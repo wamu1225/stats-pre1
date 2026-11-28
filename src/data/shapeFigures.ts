@@ -2302,7 +2302,7 @@ function powerDesign(): string {
     <line x1="${f1(PX(b, c))}" y1="${b.y - 4}" x2="${f1(PX(b, c))}" y2="${base}" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 3" />
     <line x1="${f1(PX(b, -c))}" y1="${b.y + 36}" x2="${f1(PX(b, -c))}" y2="${base}" stroke="${INK}" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.6" />
     <text x="${f1(PX(b, c) - 4)}" y="${b.y + 6}" text-anchor="end" font-size="12.4" fill="${INK}" stroke="#fff" stroke-width="4" paint-order="stroke">境界 ${f2(c)}</text>
-    <text x="${f1(PX(b, -2.4))}" y="${b.y + 30}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">差 0</text>
+    <text x="${f1(PX(b, -1.6))}" y="${b.y + 22}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">差 0</text>
     <text x="${f1(PX(b, 5.6))}" y="${b.y + 30}" text-anchor="start" font-size="12.4" font-weight="700" fill="${TEAL}">差 3.5</text>
     <text x="${f1(PX(b, c - 0.45))}" y="${base - 5}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}" stroke="#fff" stroke-width="3" paint-order="stroke">β</text>
     ${showSplit ? `
