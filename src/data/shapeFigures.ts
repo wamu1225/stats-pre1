@@ -2300,6 +2300,7 @@ function powerDesign(): string {
     ${area(b, f0, c, 8, ROSE, 0.55)}${area(b, f0, -4, -c, ROSE, 0.55)}
     ${curve(b, f0, INDIGO)}${curve(b, f1d, TEAL)}
     <line x1="${f1(PX(b, c))}" y1="${b.y - 4}" x2="${f1(PX(b, c))}" y2="${base}" stroke="${INK}" stroke-width="1.2" stroke-dasharray="4 3" />
+    <line x1="${f1(PX(b, -c))}" y1="${b.y + 36}" x2="${f1(PX(b, -c))}" y2="${base}" stroke="${INK}" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.6" />
     <text x="${f1(PX(b, c) - 4)}" y="${b.y + 6}" text-anchor="end" font-size="12.4" fill="${INK}" stroke="#fff" stroke-width="4" paint-order="stroke">境界 ${f2(c)}</text>
     <text x="${f1(PX(b, -2.4))}" y="${b.y + 30}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">差 0</text>
     <text x="${f1(PX(b, 5.6))}" y="${b.y + 30}" text-anchor="start" font-size="12.4" font-weight="700" fill="${TEAL}">差 3.5</text>
@@ -2317,7 +2318,7 @@ function powerDesign(): string {
     ${panel(82, 136, true)}
     <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">赤 ＝ α（両側で5%）／灰 ＝ β／緑 ＝ 検出力</text>
   </svg>`;
-  const cap = `横軸は観測される差（mmHg）。青の山は差が本当に0のとき、緑の山は差が本当に3.5のときの分布です。境界より外に出たら棄却します。人数を増やすと2つの山が細くなり、同じ α のまま検出力が上がります。下段では、境界までの 1.96 個分と、境界から 3.5 までの 0.84 個分の標準誤差が、差 3.5 をちょうど埋めています。`;
+  const cap = `横軸は観測される差（mmHg）。青の山は差が本当に0のとき、緑の山は差が本当に3.5のときの分布です。左右の点線が境界です。人数を増やすと2つの山が細くなり、同じ α のまま検出力が上がります。`;
   return fig(svg, cap);
 }
 
@@ -2342,7 +2343,7 @@ function powerCurve(): string {
     <text x="${b.x - 34}" y="${b.y - 10}" font-size="12.4" fill="${SLATE}">検出力</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">本当の差（mmHg）</text>
   </svg>`;
-  const cap = `標準偏差 8、有意水準 5%（両側）で2群を比べたときの検出力です。差が0の左端ではどの線も 0.05 で、これは第1種の過誤の確率です。`;
+  const cap = `標準偏差 8、有意水準 5%（両側）で2群を比べたときの検出力です。`;
   return fig(svg, cap);
 }
 
