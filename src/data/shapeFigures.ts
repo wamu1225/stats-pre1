@@ -2677,7 +2677,7 @@ function threeTests(): string {
     ${[p0, ph].map((p) => `<line x1="${f1(X(p))}" y1="${f1(Y(ll(p)))}" x2="${f1(X(p))}" y2="${yAx}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="2 3" />
     <circle cx="${f1(X(p))}" cy="${f1(Y(ll(p)))}" r="3.6" fill="${INK}" />`).join('')}
     <text x="${f1(X(ph) + 6)}" y="${f1(Y(-31.45))}" font-size="12.4" font-weight="700" fill="${ROSE}">尤度比：高さの差</text>
-    <text x="${f1(X(ph) + 6)}" y="${f1(Y(-31.45) + 16)}" font-size="12.4" fill="${ROSE}">${f2(ll(ph) - ll(p0))}（→ ${f2(LR)}）</text>
+    <text x="${f1(X(ph) + 6)}" y="${f1(Y(-31.45) + 16)}" font-size="12.4" fill="${ROSE}">${(ll(ph) - ll(p0)).toFixed(3)}（→ ${f2(LR)}）</text>
     <text x="${f1(X(ph) + 6)}" y="${yAx - 24}" font-size="12.4" font-weight="700" fill="${AMBER}">ワルド：横の距離</text>
     <text x="${f1(X(ph) + 6)}" y="${yAx - 8}" font-size="12.4" fill="${AMBER}">${f2(ph - p0)}（→ ${f2(Wd)}）</text>
     <text x="${f1(X(0.39))}" y="${f1(Y(-32.6))}" font-size="12.4" font-weight="700" fill="${TEAL}">スコア：傾き</text>
@@ -2689,7 +2689,7 @@ function threeTests(): string {
     <text x="${bx.x + bx.w}" y="${yAx + 34}" text-anchor="end" font-size="12.4" fill="${SLATE}">表の確率 p</text>
     <text x="4" y="13" font-size="12.4" fill="${SLATE}">対数尤度 ℓ(p)</text>
   </svg>`;
-  const cap = `50回投げて表が32回のときの対数尤度です。3つの検定は、同じ曲線の別の場所を測っています。括弧の中は、それぞれを χ²(1) と比べる統計量に直した値です。`;
+  const cap = `50回投げて表が32回のときの対数尤度です。括弧の中は、第2節で χ²(1) と比べる値です。`;
   return fig(svg, cap);
 }
 
