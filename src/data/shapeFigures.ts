@@ -3268,7 +3268,7 @@ function predInterval(): string {
 
 // ============ 1.4c：天気と遅れのモザイク（横幅＝天気の周辺確率、縦＝遅れの条件付き確率、面積＝同時確率） ============
 function jointMosaic(): string {
-  const W = 340, H = 250, x0 = 20, y0 = 34, w = 300, h = 160;
+  const W = 340, H = 220, x0 = 20, y0 = 34, w = 300, h = 160;
   const pX = [0.7, 0.3], pYgX = [0.08 / 0.7, 0.4];
   const names = ['晴れ', '雨'], cols = [INDIGO, ROSE];
   let x = x0;
@@ -3279,13 +3279,12 @@ function jointMosaic(): string {
       <text x="${f1(x + ww / 2)}" y="${y0 - 8}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">${names[i]}（${px}）</text>
       ${halo(x + ww / 2, y0 + (h - hd) / 2 + 4, `遅れなし ${f2(px * (1 - pYgX[i]))}`, INK, { anchor: 'middle' })}
       ${halo(x + ww / 2, y0 + h - hd / 2 + 4, `遅れあり ${f2(px * pYgX[i])}`, INK, { anchor: 'middle', bold: true })}
-      <text x="${f1(x + ww / 2)}" y="${y0 + h + 18}" text-anchor="middle" font-size="12.4" fill="${cols[i] === ROSE ? ROSE : INDIGO}">遅れあり ${pYgX[i] < 0.2 ? '約0.11' : '0.4'}</text>`;
+      <text x="${f1(x + ww / 2)}" y="${y0 + h + 18}" text-anchor="middle" font-size="12.4" fill="${cols[i] === ROSE ? ROSE : INDIGO}">高さ ${pYgX[i] < 0.2 ? '約0.11' : '0.4'}</text>`;
     x += ww + 3;
     return g;
   }).join('');
   const svg = `${svgOpen(W, H, '天気と遅れのモザイク図。横幅は晴れ0.7と雨0.3、各列の下の濃い部分は遅れの割合で、晴れは0.11、雨は0.4。面積が同時確率')}
     ${parts}
-    ${footLines(W, H, [{ s: '横幅＝周辺確率、濃い部分の高さ＝条件付き確率' }, { s: '四角の面積＝同時確率（数字）' }])}
   </svg>`;
   const cap = `横幅が天気の周辺確率（晴れ0.7、雨0.3）、各列の濃い部分の高さが、その天気で遅れありになる条件付き確率です。四角の面積が同時確率になります。`;
   return fig(svg, cap);
