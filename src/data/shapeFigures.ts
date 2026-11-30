@@ -3322,13 +3322,13 @@ function chi2Test(): string {
   const f = chi2Pdf(k);
   const svg = `${svgOpen(W, H, '自由度9のカイ二乗分布。片側5%の棄却域は16.92以上で、観測値17.64はその中に入る。両側検定の右の境目19.02には届かない')}
     ${area(b, f, c1, 30, ROSE, 0.4)}${curve(b, f, INDIGO, 0.01, 30, 2.2)}
-    <line x1="${f1(PX(b, c1))}" y1="${b.y + 62}" x2="${f1(PX(b, c1))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />
-    <text x="${f1(PX(b, c1) - 4)}" y="${b.y + 72}" text-anchor="end" font-size="12.4" fill="${ROSE}">片側の境目 16.92</text>
+    <line x1="${f1(PX(b, c1))}" y1="${b.y + 32}" x2="${f1(PX(b, c1))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />
+    <text x="${f1(PX(b, c1) - 4)}" y="${b.y + 42}" text-anchor="end" font-size="12.4" fill="${ROSE}">片側 16.92</text>
     <line x1="${f1(PX(b, c2))}" y1="${b.y + 30}" x2="${f1(PX(b, c2))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="5 3" />
-    <text x="${f1(PX(b, c2) + 4)}" y="${b.y + 40}" font-size="12.4" fill="${SLATE}">両側の境目 19.02</text>
+    <text x="${f1(PX(b, c2) + 4)}" y="${b.y + 40}" font-size="12.4" fill="${SLATE}">両側 19.02</text>
     <line x1="${f1(PX(b, obs))}" y1="${b.y - 14}" x2="${f1(PX(b, obs))}" y2="${b.y + b.h}" stroke="${INDIGO}" stroke-width="1.6" />
     <text x="${f1(PX(b, obs) + 4)}" y="${b.y - 4}" font-size="13.2" font-weight="700" fill="${INDIGO}">観測 17.64</text>
-    <text x="${f1(PX(b, 24))}" y="${f1(PY(b, 0.022))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">右の5%</text>
+    <text x="${f1(PX(b, 24))}" y="${f1(PY(b, 0.022))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">16.92より右が5%</text>
     ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H₀（σ = 0.05）のもとでの (n−1)s²/σ₀² の分布（自由度9）</text>
   </svg>`;
@@ -3344,15 +3344,15 @@ function fTest(): string {
   const svg = `${svgOpen(W, H, 'F(9,15) 分布。両側5%の棄却域は0.265以下と3.12以上で、観測した比4.0は右の棄却域に入る')}
     ${area(b, f, 0.001, lo, ROSE, 0.45)}${area(b, f, hi, 5, ROSE, 0.45)}${curve(b, f, INDIGO, 0.01, 5, 2.2)}
     <line x1="${f1(PX(b, hi))}" y1="${b.y + 70}" x2="${f1(PX(b, hi))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />
-    <text x="${f1(PX(b, hi) - 4)}" y="${b.y + 80}" text-anchor="end" font-size="12.4" fill="${ROSE}">3.12</text>
+    
     <text x="${f1(PX(b, lo) + 2)}" y="${b.y + b.h - 18}" font-size="12.4" fill="${ROSE}">0.265</text>
-    <line x1="${f1(PX(b, obs))}" y1="${b.y + 20}" x2="${f1(PX(b, obs))}" y2="${b.y + b.h}" stroke="${INDIGO}" stroke-width="1.6" />
-    <text x="${f1(PX(b, obs))}" y="${b.y + 12}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INDIGO}">F = 4.0</text>
-    <text x="${f1(PX(b, 4.5))}" y="${f1(PY(b, 0.1))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">2.5%</text>
+    <line x1="${f1(PX(b, obs))}" y1="${b.y + 96}" x2="${f1(PX(b, obs))}" y2="${b.y + b.h}" stroke="${INDIGO}" stroke-width="1.6" />
+    <text x="${f1(PX(b, obs) + 4)}" y="${b.y + 108}" font-size="13.2" font-weight="700" fill="${INDIGO}">F = 4.0</text>
+    <text x="${f1(PX(b, hi) + 4)}" y="${b.y + 80}" font-size="12.4" fill="${ROSE}">3.12より右が2.5%</text>
     ${axes(b, [0, 1, 2, 3, 4, 5])}
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H₀（2台の母分散は等しい）のもとでの標本分散の比の分布</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H₀（2台の母分散は等しい）のもとでの分散の比の分布</text>
   </svg>`;
-  const cap = `赤い部分が両側5%の棄却域で、左右に2.5%ずつあります。観測した比 4.0 は右の棄却域に入ります。`;
+  const cap = `F(9, 15) の赤い部分が両側5%の棄却域で、0.265 より左と 3.12 より右に2.5%ずつあります。観測した比 4.0 は右の棄却域に入ります。`;
   return fig(svg, cap);
 }
 
