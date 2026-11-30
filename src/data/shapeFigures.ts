@@ -3356,6 +3356,49 @@ function fTest(): string {
   return fig(svg, cap);
 }
 
+// ============ 3.3b：相関0.8の2変量正規分布の上で、メトロポリス法とギブスサンプリングの経路 ============
+// 経路は本文と同じ値（python で固定の乱数から作り、小数2桁に丸めたもの）
+const MC_MH: number[][] = [[-2,2],[-2,2],[-2,2],[-2,2],[-1.85,2.01],[-1.85,2.01],[-1.55,2.03],[-1.55,2.03],[-1.55,2.03],[-1.55,2.03],[-1.55,2.03],[-1.55,2.03],[-1.55,2.03],[-1.22,1.77],[-1.14,1.82],[-1.14,1.82],[-1.14,1.82],[-1.14,1.82],[-0.98,1.41],[-0.98,1.41],[-0.52,1.4],[-0.52,1.4],[-1.01,0.85],[-1.01,0.85],[-1.01,0.85],[-1.16,0.44],[-1.16,0.44],[-1.16,0.44],[-0.77,0.54],[-0.77,0.54],[-0.77,0.54],[-0.54,0.98],[-0.59,0.85],[-0.59,0.85],[-0.59,0.85],[-0.16,0.79],[0.45,0.98],[0.45,0.98],[0.45,0.98],[0.88,1],[0.52,1.23],[0.52,1.23],[0.52,1.23],[0.02,0.6],[-0.4,0.35],[-0.13,0.15],[-0.22,-0.27],[-0.7,-0.27],[-0.7,-0.27],[-0.73,-0.01],[-0.84,0.2],[-0.84,0.2],[-1.37,-0.25],[-0.56,-0.84],[-0.56,-0.84],[-0.68,-1.15],[-0.33,-0.82],[-0.33,-0.82],[-0.37,-0.77],[-0.37,-0.77],[-0.66,-1.36]];
+const MC_GB: number[][] = [[-2,2],[1.21,2],[1.21,0.86],[1.69,0.86],[1.69,1.75],[0.42,1.75],[0.42,0.33],[-0.11,0.33],[-0.11,0],[-0.96,0],[-0.96,-0.62],[-0.35,-0.62],[-0.35,0.67],[0.73,0.67],[0.73,0.89],[-0.18,0.89],[-0.18,1.21],[-0.18,1.21],[-0.18,0.52],[0.22,0.52],[0.22,-0.35],[-0.67,-0.35],[-0.67,-0.94],[-0.52,-0.94],[-0.52,-0.48],[0.51,-0.48],[0.51,-0.69],[-0.55,-0.69],[-0.55,-0.98],[-0.32,-0.98],[-0.32,-1.53]];
+function mcPlane(title: string, pts: number[][], color: string, aria: string, cap: string, stair: boolean): string {
+  const W = 344, H = 318;
+  const P0 = { x0: 52, y0: 16, w: 250, h: 250, xMin: -3, xMax: 3, yMin: -3, yMax: 3 };
+  const pl = plane(P0);
+  const ell = (c: number) => {
+    const p: string[] = [];
+    for (let i = 0; i <= 72; i++) {
+      const t = (2 * Math.PI * i) / 72, a = Math.sqrt(c * 1.8) * Math.cos(t), b = Math.sqrt(c * 0.2) * Math.sin(t);
+      p.push(`${f1(pl.X((a + b) / Math.SQRT2))},${f1(pl.Y((a - b) / Math.SQRT2))}`);
+    }
+    return `<polygon points="${p.join(' ')}" fill="${SLATE}" fill-opacity="0.08" stroke="${SLATE}" stroke-width="1" />`;
+  };
+  const line = pts.map((q) => `${f1(pl.X(q[0]))},${f1(pl.Y(q[1]))}`).join(' ');
+  const dots = stair ? pts.filter((_, i) => i % 2 === 0) : pts;
+  const svg = `${svgOpen(W, H, aria)}
+    ${pl.yTicks([-2, 0, 2])}${ell(5.991)}${ell(1.386)}
+    <polyline points="${line}" fill="none" stroke="${color}" stroke-width="1.4" stroke-opacity="0.85" />
+    ${dots.map((q) => `<circle cx="${f1(pl.X(q[0]))}" cy="${f1(pl.Y(q[1]))}" r="2.6" fill="${color}" />`).join('')}
+    <circle cx="${f1(pl.X(-2))}" cy="${f1(pl.Y(2))}" r="5" fill="none" stroke="${ROSE}" stroke-width="2" />
+    ${halo(pl.X(-2) + 8, pl.Y(2) - 8, '出発点 (−2, 2)', ROSE, { bold: true })}
+    ${pl.xAxis([-2, 0, 2])}
+    <text x="${P0.x0 + P0.w / 2}" y="${H - 6}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${title}</text>
+    <text x="14" y="${P0.y0 + P0.h / 2}" text-anchor="middle" font-size="12.4" fill="${SLATE}" transform="rotate(-90 14 ${P0.y0 + P0.h / 2})">θ₂</text>
+  </svg>`;
+  return fig(svg, cap);
+}
+function mhPath(): string {
+  let moved = 0;
+  for (let i = 1; i < MC_MH.length; i++) if (MC_MH[i][0] !== MC_MH[i - 1][0] || MC_MH[i][1] !== MC_MH[i - 1][1]) moved++;
+  return mcPlane('横軸 θ₁：メトロポリス法の60歩', MC_MH, INDIGO,
+    '相関0.8の2変量正規分布の等高線の上に、出発点(−2,2)からのメトロポリス法60歩の経路。左上から中心へ向かい、右下の方へ広がる',
+    `灰色の楕円は事後分布の内側50%と95%の範囲です。60歩のうち移ったのは${moved}回で、残りは候補を断ってその場に留まりました。初めの数十歩は、左上の出発点から中心へ向かう途中です。`, false);
+}
+function gibbsPath(): string {
+  return mcPlane('横軸 θ₁：ギブスサンプリングの15巡', MC_GB, TEAL,
+    '相関0.8の2変量正規分布の等高線の上に、出発点(−2,2)からのギブスサンプリング15巡の経路。横と縦に交互に動く階段状の線',
+    '横に動くのが θ₁ を、縦に動くのが θ₂ を引き直した1回です。最初の横の1歩で、出発点から θ₁ = 1.21 へ一気に移っています。', true);
+}
+
 // ============ 2.1e：週末・イベントなしの日の式に、平均の売上の信頼区間（細い帯）と予測区間（広い帯） ============
 function predInterval(): string {
   const W = 350, H = 262;
@@ -5924,7 +5967,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-chi2-test': chi2Test, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-chi2-test': chi2Test, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-pvalue': pValue,
