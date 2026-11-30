@@ -3232,6 +3232,41 @@ function tTestOne(): string {
   return fig(svg, cap);
 }
 
+// ============ 2.1e：単回帰での平均の区間（細い帯）と予測区間（広い帯） ============
+function predInterval(): string {
+  const W = 350, H = 250;
+  const pl = plane({ x0: 40, y0: 20, w: 296, h: 170, xMin: 10, xMax: 34, yMin: 10, yMax: 34 });
+  // 平日20日分の気温と売上（固定の乱れ）
+  const xs = range(0, 19).map((i) => 12 + i * 1.1);
+  const e = [1.8, -2.4, 0.6, 2.9, -1.2, -0.3, 1.5, -2.8, 0.9, 2.2, -1.9, 0.2, -0.8, 2.6, -2.1, 1.1, -0.5, 1.7, -2.5, 0.4];
+  const ys = xs.map((x, i) => 12 + 0.45 * x + e[i]);
+  const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+  const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  const b1 = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx, b0 = my - b1 * mx;
+  const s = Math.sqrt(xs.reduce((a, x, i) => a + (ys[i] - b0 - b1 * x) ** 2, 0) / (n - 2));
+  const t = 2.101; // t_{0.025}(18)
+  const fit = (x: number) => b0 + b1 * x;
+  const ci = (x: number) => t * s * Math.sqrt(1 / n + (x - mx) ** 2 / sxx);
+  const pi = (x: number) => t * s * Math.sqrt(1 + 1 / n + (x - mx) ** 2 / sxx);
+  const band = (hw: (x: number) => number, color: string, op: number) => {
+    const up: string[] = [], dn: string[] = [];
+    for (let i = 0; i <= 60; i++) { const x = 11 + (22 * i) / 60; up.push(`${f1(pl.X(x))},${f1(pl.Y(fit(x) + hw(x)))}`); dn.unshift(`${f1(pl.X(x))},${f1(pl.Y(fit(x) - hw(x)))}`); }
+    return `<polygon points="${[...up, ...dn].join(' ')}" fill="${color}" fill-opacity="${op}" />`;
+  };
+  const svg = `${svgOpen(W, H, '気温と売上の散布図に回帰直線を引き、平均の売上の95%信頼区間（細い帯）と1日の売上の95%予測区間（広い帯）を重ねた図。広い帯は点のほとんどを含み、細い帯は直線のすぐ周りだけ')}
+    ${pl.yTicks([15, 20, 25, 30])}
+    ${band(pi, AMBER, 0.22)}${band(ci, INDIGO, 0.35)}
+    ${pl.line(fit, INDIGO, 2, 11, 33)}
+    ${xs.map((x, i) => `<circle cx="${f1(pl.X(x))}" cy="${f1(pl.Y(ys[i]))}" r="3" fill="${INK}" />`).join('')}
+    ${halo(pl.X(11), pl.Y(31), '広い帯＝1日の売上の予測区間', '#b45309')}
+    ${halo(pl.X(33), pl.Y(14), '細い帯＝平均の区間', INDIGO, { anchor: 'end' })}
+    ${pl.xAxis([12, 18, 24, 30])}
+    ${footLines(W, H, [{ s: '横軸＝気温（度）、縦軸＝売上（万円）。平日20日分' }])}
+  </svg>`;
+  const cap = `青い細い帯は、その気温の日の平均の売上の95%信頼区間で、データの中心（気温 ${f1(mx)} 度）で最も細くなります。橙の広い帯は1日の売上の95%予測区間で、点のほとんどを含みます。`;
+  return fig(svg, cap);
+}
+
 function pValue(): string {
   const W = 350, H = 220;
   const b: Box = { x: 14, y: 30, w: 322, h: 140, xMin: -4, xMax: 4, yMax: 0.44 };
@@ -5743,6 +5778,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
   'f-ttest-one': tTestOne,
+  'f-pred-interval': predInterval,
   'f-pvalue': pValue,
   'f-anova': anovaDots,
   'f-dendrogram': dendrogram,
