@@ -1582,6 +1582,89 @@ function gofDice(): string {
   return fig(svg, cap);
 }
 
+
+// ============ 1.20：母相関の検定で、5%で棄却する |r| の境目を人数ごとに（r = 0.45 の 10人・20人） ============
+// 境目は t の両側5%点 c を r に戻した c/√(c² + n − 2)。c は t 分布の密度を数値積分して二分法で求める
+function tCrit975(k: number): number {
+  const f = tPdf(k);
+  let lo = 1.5, hi = 15;
+  for (let i = 0; i < 50; i++) {
+    const m = (lo + hi) / 2;
+    if (simpsonInt(f, m, 80, 800) > 0.025) lo = m; else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+const rCrit = (n: number) => { const c = tCrit975(n - 2); return c / Math.sqrt(c * c + n - 2); };
+function corrCrit(): string {
+  const W = 344, H = 250, r0 = 0.45;
+  const b: Box = { x: 34, y: 18, w: 300, h: 176, xMin: 5, xMax: 60, yMax: 1 };
+  const ns: number[] = [];
+  for (let n = 5; n <= 60; n += 1) ns.push(n);
+  const pts = ns.map((n) => `${f1(PX(b, n))},${f1(PY(b, rCrit(n)))}`);
+  const top = `${f1(PX(b, 60))},${f1(PY(b, 1))} ${f1(PX(b, 5))},${f1(PY(b, 1))}`;
+  const c10 = rCrit(10), c20 = rCrit(20);
+  const yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+  const svg = `${svgOpen(W, H, '人数ごとに、5%で棄却する相関係数の境目。20人では0.444で r=0.45 はわずかに上、10人では0.632で r=0.45 は下')}
+    <polygon points="${pts.join(' ')} ${top}" fill="${ROSE}" fill-opacity="0.12" />
+    ${yTicks.map((y) => `<line x1="${b.x}" y1="${f1(PY(b, y))}" x2="${b.x + b.w}" y2="${f1(PY(b, y))}" stroke="${SLATE}" stroke-width="0.4" stroke-dasharray="2 3" /><text x="${b.x - 4}" y="${f1(PY(b, y) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${y}</text>`).join('')}
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${ROSE}" stroke-width="2.2" />
+    <line x1="${b.x}" y1="${f1(PY(b, r0))}" x2="${b.x + b.w}" y2="${f1(PY(b, r0))}" stroke="${INDIGO}" stroke-width="1.3" stroke-dasharray="5 3" />
+    <text x="${b.x + b.w}" y="${f1(PY(b, r0) + 15)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">r = 0.45</text>
+    <circle cx="${f1(PX(b, 10))}" cy="${f1(PY(b, r0))}" r="4.5" fill="#fff" stroke="${INDIGO}" stroke-width="2" />
+    <circle cx="${f1(PX(b, 20))}" cy="${f1(PY(b, r0))}" r="4.5" fill="${INDIGO}" />
+    <text x="${f1(PX(b, 10) + 6)}" y="${f1(PY(b, c10) - 6)}" font-size="12.4" fill="${ROSE}">10人：${c10.toFixed(3)}</text>
+    <text x="${f1(PX(b, 20) + 4)}" y="${f1(PY(b, r0) - 8)}" font-size="12.4" fill="${ROSE}">20人：${c20.toFixed(3)}</text>
+    <text x="${f1(PX(b, 42))}" y="${f1(PY(b, 0.78))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">曲線より上で棄却</text>
+    ${axes(b, [5, 10, 20, 30, 40, 50, 60])}
+    <text x="${b.x + b.w / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">人数 n</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">縦軸：両側5%で棄却する |r| の境目</text>
+  </svg>`;
+  const cap = `20人の r = 0.45（塗った点）は境目 ${c20.toFixed(3)} をわずかに超え、10人（白い点）は境目 ${c10.toFixed(3)} に届きません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20：フィッシャーの z 変換（20人の r の分布。ρ = 0 と 0.8。上は r の目盛り、下は z の目盛り） ============
+// r の正確な密度（2変量正規）：ホテリングの式 (n−2)Γ(n−1)(1−ρ²)^{(n−1)/2}(1−r²)^{(n−4)/2} / {√(2π)Γ(n−½)(1−ρr)^{n−3/2}} · ₂F₁(½,½;n−½;(1+ρr)/2)
+function hyp2f1Half(c: number, x: number): number {
+  let s = 1, t = 1;
+  for (let k = 0; k < 400; k++) {
+    t *= ((0.5 + k) * (0.5 + k)) / ((c + k) * (k + 1)) * x;
+    s += t;
+    if (Math.abs(t) < 1e-12) break;
+  }
+  return s;
+}
+const rPdf = (n: number, rho: number) => (r: number) => {
+  if (r <= -1 || r >= 1) return 0;
+  const lc = Math.log(n - 2) + lgamma(n - 1) - 0.5 * Math.log(2 * Math.PI) - lgamma(n - 0.5);
+  return Math.exp(lc + ((n - 1) / 2) * Math.log(1 - rho * rho) + ((n - 4) / 2) * Math.log(1 - r * r) - (n - 1.5) * Math.log(1 - rho * r)) * hyp2f1Half(n - 0.5, (1 + rho * r) / 2);
+};
+function fisherZ(): string {
+  const W = 344, H = 372, n = 20;
+  const top: Box = { x: 14, y: 52, w: 316, h: 110, xMin: -1, xMax: 1, yMax: 6 };
+  const bot: Box = { x: 14, y: 226, w: 316, h: 100, xMin: -1.2, xMax: 2.2, yMax: 1.8 };
+  const f0 = rPdf(n, 0), f8 = rPdf(n, 0.8);
+  const g = (f: (r: number) => number) => (z: number) => { const r = Math.tanh(z); return f(r) * (1 - r * r); };
+  const z8 = Math.atanh(0.8);
+  const svg = `${svgOpen(W, H, '20人の相関係数の分布。rの目盛りではρ=0.8の山が右に詰まって左に裾を引くが、zに変換すると2つの山は同じ幅になる')}
+    <text x="2" y="14" font-size="12.4" font-weight="700" fill="${INK}">r の目盛り</text>
+    <text x="2" y="30" font-size="12.4" fill="${SLATE}">ρ = 0（灰）と ρ = 0.8（藍）</text>
+    ${area(top, f0, -0.99, 0.99, SLATE, 0.18)}${curve(top, f0, SLATE, -0.99, 0.99, 2)}
+    ${area(top, f8, -0.2, 0.995, INDIGO, 0.15)}${curve(top, f8, INDIGO, -0.2, 0.995, 2.2)}
+    <line x1="${f1(PX(top, 1))}" y1="${top.y}" x2="${f1(PX(top, 1))}" y2="${top.y + top.h}" stroke="${ROSE}" stroke-width="1.3" stroke-dasharray="4 3" />
+    <text x="${f1(PX(top, 1))}" y="${top.y - 6}" text-anchor="end" font-size="12.4" fill="${ROSE}">上限 1</text>
+    <text x="${f1(PX(top, 0.64))}" y="${f1(PY(top, 2.5))}" text-anchor="end" font-size="12.4" fill="${INDIGO}">左に裾を引く</text>
+    ${axes(top, [-1, -0.5, 0, 0.5, 1])}
+    <text x="2" y="${bot.y - 16}" font-size="12.4" font-weight="700" fill="${INK}">z = ½ log{(1+r)/(1−r)} の目盛り</text>
+    ${area(bot, g(f0), -1.2, 1.2, SLATE, 0.18)}${curve(bot, g(f0), SLATE, -1.2, 1.2, 2)}
+    ${area(bot, g(f8), -0.2, 2.2, INDIGO, 0.15)}${curve(bot, g(f8), INDIGO, -0.2, 2.2, 2.2)}
+    <text x="${f1(PX(bot, z8))}" y="${f1(PY(bot, 1.72))}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">中心 ${z8.toFixed(2)}</text>
+    ${axes(bot, [-1, 0, 1, 2])}
+    <text x="${bot.x + bot.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">どちらの山も幅は 1/√(n−3) ほど</text>
+  </svg>`;
+  const cap = `上：ρ = 0.8 の r は上限1に押しつけられ、幅が狭く左に裾を引きます。下：z に変換すると、2つの山は幅のそろった左右対称に近い形になります。`;
+  return fig(svg, cap);
+}
 function tTail(): string {
   const W = 344, H = 236, k = 9, obs = 5 / (6 / Math.sqrt(10));
   // 全体を描くと2つの曲線が重なって差が見えないので、右の裾（1.5〜4.5）だけを拡大する
@@ -5835,7 +5918,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-mean-narrow': meanNarrow,
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
-  'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice,
+  'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
   'f-quantile': quantileFn, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
