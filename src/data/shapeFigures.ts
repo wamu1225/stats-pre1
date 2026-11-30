@@ -3266,6 +3266,31 @@ function predInterval(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.4c：天気と遅れのモザイク（横幅＝天気の周辺確率、縦＝遅れの条件付き確率、面積＝同時確率） ============
+function jointMosaic(): string {
+  const W = 340, H = 250, x0 = 20, y0 = 34, w = 300, h = 160;
+  const pX = [0.7, 0.3], pYgX = [0.08 / 0.7, 0.4];
+  const names = ['晴れ', '雨'], cols = [INDIGO, ROSE];
+  let x = x0;
+  const parts = pX.map((px, i) => {
+    const ww = w * px - 3, hd = h * pYgX[i];
+    const g = `<rect x="${f1(x)}" y="${y0}" width="${f1(ww)}" height="${f1(h - hd)}" fill="${cols[i]}" fill-opacity="0.18" stroke="${cols[i]}" />
+      <rect x="${f1(x)}" y="${f1(y0 + h - hd)}" width="${f1(ww)}" height="${f1(hd)}" fill="${cols[i]}" fill-opacity="0.6" stroke="${cols[i]}" />
+      <text x="${f1(x + ww / 2)}" y="${y0 - 8}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">${names[i]}（${px}）</text>
+      ${halo(x + ww / 2, y0 + (h - hd) / 2 + 4, `遅れなし ${f2(px * (1 - pYgX[i]))}`, INK, { anchor: 'middle' })}
+      ${halo(x + ww / 2, y0 + h - hd / 2 + 4, `遅れ ${f2(px * pYgX[i])}`, INK, { anchor: 'middle', bold: true })}
+      <text x="${f1(x + ww / 2)}" y="${y0 + h + 18}" text-anchor="middle" font-size="12.4" fill="${cols[i] === ROSE ? ROSE : INDIGO}">遅れる割合 ${f2(pYgX[i])}</text>`;
+    x += ww + 3;
+    return g;
+  }).join('');
+  const svg = `${svgOpen(W, H, '天気と遅れのモザイク図。横幅は晴れ0.7と雨0.3、各列の下の濃い部分は遅れの割合で、晴れは0.11、雨は0.4。面積が同時確率')}
+    ${parts}
+    ${footLines(W, H, [{ s: '横幅＝天気の確率、濃い部分の高さ＝その天気で遅れる割合' }, { s: '四角の面積＝同時確率（数字）' }])}
+  </svg>`;
+  const cap = `横幅が周辺確率（晴れ0.7、雨0.3）、各列の濃い部分の高さが条件付き確率（遅れる割合）で、面積が同時確率です。濃い部分の高さが2列で違うので、天気と遅れは独立ではありません。独立なら、2列の高さはそろいます。`;
+  return fig(svg, cap);
+}
+
 function pValue(): string {
   const W = 350, H = 220;
   const b: Box = { x: 14, y: 30, w: 322, h: 140, xMin: -4, xMax: 4, yMax: 0.44 };
@@ -5778,6 +5803,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-ci-test': ciVsTest,
   'f-ttest-one': tTestOne,
   'f-pred-interval': predInterval,
+  'f-joint-mosaic': jointMosaic,
   'f-pvalue': pValue,
   'f-anova': anovaDots,
   'f-dendrogram': dendrogram,
