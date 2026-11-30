@@ -3232,38 +3232,37 @@ function tTestOne(): string {
   return fig(svg, cap);
 }
 
-// ============ 2.1e：単回帰での平均の区間（細い帯）と予測区間（広い帯） ============
+// ============ 2.1e：週末・イベントなしの日の式に、平均の売上の信頼区間（細い帯）と予測区間（広い帯） ============
 function predInterval(): string {
-  const W = 350, H = 250;
-  const pl = plane({ x0: 40, y0: 20, w: 296, h: 170, xMin: 10, xMax: 34, yMin: 10, yMax: 34 });
-  // 平日20日分の気温と売上（固定の乱れ）
-  const xs = range(0, 19).map((i) => 12 + i * 1.1);
-  const e = [1.8, -2.4, 0.6, 2.9, -1.2, -0.3, 1.5, -2.8, 0.9, 2.2, -1.9, 0.2, -0.8, 2.6, -2.1, 1.1, -0.5, 1.7, -2.5, 0.4];
-  const ys = xs.map((x, i) => 12 + 0.45 * x + e[i]);
-  const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
-  const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
-  const b1 = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx, b0 = my - b1 * mx;
-  const s = Math.sqrt(xs.reduce((a, x, i) => a + (ys[i] - b0 - b1 * x) ** 2, 0) / (n - 2));
-  const t = 2.101; // t_{0.025}(18)
-  const fit = (x: number) => b0 + b1 * x;
-  const ci = (x: number) => t * s * Math.sqrt(1 / n + (x - mx) ** 2 / sxx);
-  const pi = (x: number) => t * s * Math.sqrt(1 + 1 / n + (x - mx) ** 2 / sxx);
+  const W = 350, H = 262;
+  const pl = plane({ x0: 40, y0: 30, w: 296, h: 170, xMin: 14, xMax: 36, yMin: 17, yMax: 33 });
+  const fit = (x: number) => 18.5 + 0.3 * x;           // 本文の式で、週末＝1・イベント＝0
+  const s = 1.69, t = 2.056, se0 = 0.48, seb = 0.064;   // 本文の値（自由度26）。データの中心は25度
+  const seFit = (x: number) => Math.sqrt(se0 ** 2 + (seb * (x - 25)) ** 2);
+  const ci = (x: number) => t * seFit(x), pi = (x: number) => t * Math.sqrt(s ** 2 + seFit(x) ** 2);
   const band = (hw: (x: number) => number, color: string, op: number) => {
     const up: string[] = [], dn: string[] = [];
-    for (let i = 0; i <= 60; i++) { const x = 11 + (22 * i) / 60; up.push(`${f1(pl.X(x))},${f1(pl.Y(fit(x) + hw(x)))}`); dn.unshift(`${f1(pl.X(x))},${f1(pl.Y(fit(x) - hw(x)))}`); }
+    for (let i = 0; i <= 60; i++) { const x = 15 + (20 * i) / 60; up.push(`${f1(pl.X(x))},${f1(pl.Y(fit(x) + hw(x)))}`); dn.unshift(`${f1(pl.X(x))},${f1(pl.Y(fit(x) - hw(x)))}`); }
     return `<polygon points="${[...up, ...dn].join(' ')}" fill="${color}" fill-opacity="${op}" />`;
   };
-  const svg = `${svgOpen(W, H, '気温と売上の散布図に回帰直線を引き、平均の売上の95%信頼区間（細い帯）と1日の売上の95%予測区間（広い帯）を重ねた図。広い帯は点のほとんどを含み、細い帯は直線のすぐ周りだけ')}
-    ${pl.yTicks([15, 20, 25, 30])}
+  // 週末・イベントなしの日（固定の乱れ）
+  const xs = [17, 19, 20.5, 22, 23, 24.5, 26, 27.5, 29, 31, 33];
+  const e = [1.2, -1.9, 0.8, 2.1, -0.6, -1.4, 1.6, -0.3, -2.2, 0.9, 1.1];
+  const x0 = 25, y0 = fit(x0);
+  const svg = `${svgOpen(W, H, '週末でイベントの無い日の売上の式に、平均の売上の95%信頼区間（細い帯）と1日の売上の95%予測区間（広い帯）を重ねた図。25度では予測26万円、平均の区間25.0〜27.0、予測区間22.4〜29.6')}
+    ${pl.yTicks([20, 25, 30])}
     ${band(pi, AMBER, 0.22)}${band(ci, INDIGO, 0.35)}
-    ${pl.line(fit, INDIGO, 2, 11, 33)}
-    ${xs.map((x, i) => `<circle cx="${f1(pl.X(x))}" cy="${f1(pl.Y(ys[i]))}" r="3" fill="${INK}" />`).join('')}
-    ${halo(pl.X(11), pl.Y(31), '広い帯＝1日の売上の予測区間', '#b45309')}
-    ${halo(pl.X(33), pl.Y(14), '細い帯＝平均の区間', INDIGO, { anchor: 'end' })}
-    ${pl.xAxis([12, 18, 24, 30])}
-    ${footLines(W, H, [{ s: '横軸＝気温（度）、縦軸＝売上（万円）。平日20日分' }])}
+    ${pl.line(fit, INDIGO, 2, 15, 35)}
+    ${xs.map((x, i) => `<circle cx="${f1(pl.X(x))}" cy="${f1(pl.Y(fit(x) + e[i]))}" r="3" fill="${INK}" />`).join('')}
+    <line x1="${f1(pl.X(x0))}" y1="${f1(pl.Y(y0 + pi(x0)))}" x2="${f1(pl.X(x0))}" y2="${f1(pl.Y(y0 - pi(x0)))}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="3 2" />
+    <circle cx="${f1(pl.X(x0))}" cy="${f1(pl.Y(y0))}" r="4" fill="${ROSE}" />
+    ${halo(pl.X(x0) + 6, pl.Y(y0 + pi(x0)) - 4, '25度：26万円', ROSE, { bold: true })}
+    ${halo(pl.X(15), pl.Y(32.2), '広い帯＝1日の売上の予測区間', '#b45309')}
+    ${halo(pl.X(35), pl.Y(17.8), '細い帯＝平均の売上の信頼区間', INDIGO, { anchor: 'end' })}
+    ${pl.xAxis([15, 20, 25, 30, 35], 25)}
+    ${footLines(W, H, [{ s: '横軸＝気温（度）、縦軸＝売上（万円）' }, { s: '週末でイベントの無い日（点はその日の売上）' }])}
   </svg>`;
-  const cap = `青い細い帯は、その気温の日の平均の売上の95%信頼区間で、データの中心（気温 ${f1(mx)} 度）で最も細くなります。橙の広い帯は1日の売上の95%予測区間で、点のほとんどを含みます。`;
+  const cap = `細い帯は平均の売上の95%信頼区間で、データの中心（25度）でいちばん細く、離れるほど広がります。広い帯は1日の売上の95%予測区間で、25度では22.4〜29.6万円です。`;
   return fig(svg, cap);
 }
 
