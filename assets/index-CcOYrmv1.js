@@ -46,14 +46,14 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
   </svg>`}<figcaption class="venn-caption">${`節2の図と同じ指数分布で、同じ x = 1 を2つの図で見ています。上の図で 0 から 1 までの<strong>面積</strong>（青）は ${fe(t(1))} で、これが下の図の F(1) = ${fe(t(1))}、つまり<strong>曲線の高さ</strong>になります。逆に、下の図の曲線の<strong>傾き</strong>（破線）は ${fe(l)} で、これが上の図の f(1) = ${fe(e(1))} という高さです。「PDF を積分すると CDF、CDF を微分すると PDF」は、面積と傾きの往復を言っています。`}</figcaption></figure>`}var D=`#4338ca`,O=`#d97706`,k=`#0f766e`,A=`#be123c`,j=`#64748b`,M=`#1e293b`,N=e=>e.toFixed(1),P=e=>e.toFixed(2),F=(e,t=1)=>(e*100).toFixed(t)+`%`,I=e=>String(Math.round(e*10)/10);function L(e){let t=[.9999999999998099,676.5203681218851,-1259.1392167224028,771.3234287776531,-176.61503916999186,12.507343278686905,-.13857109526572012,9984369578019572e-21,1.5056327351493116e-7];if(e<.5)return Math.log(Math.PI/Math.sin(Math.PI*e))-L(1-e);--e;let n=t[0];for(let r=1;r<9;r++)n+=t[r]/(e+r);let r=e+7.5;return .5*Math.log(2*Math.PI)+(e+.5)*Math.log(r)-r+Math.log(n)}var me=(e,t)=>Math.exp(L(e+1)-L(t+1)-L(e-t+1)),he=(e,t,n)=>me(e,n)*t**n*(1-t)**(e-n),ge=(e,t)=>Math.exp(-e+t*Math.log(e)-L(t+1)),R=(e,t=0,n=1)=>Math.exp(-.5*((e-t)/n)**2)/(n*Math.sqrt(2*Math.PI));function _e(e){let t=Math.sign(e);e=Math.abs(e);let n=1/(1+.3275911*e);return t*(1-((((1.061405429*n-1.453152027)*n+1.421413741)*n-.284496736)*n+.254829592)*n*Math.exp(-e*e))}var z=e=>.5*(1+_e(e/Math.SQRT2)),ve=e=>t=>t<=0?e===1?1:0:Math.exp((e-1)*Math.log(t)-t-L(e)),ye=(e,t)=>n=>n<=0||n>=1?0:Math.exp((e-1)*Math.log(n)+(t-1)*Math.log(1-n)-(L(e)+L(t)-L(e+t))),be=e=>t=>t<=0?0:Math.exp(-.5*(Math.log(t)/e)**2)/(t*e*Math.sqrt(2*Math.PI)),xe=e=>1/(Math.PI*(1+e*e)),B=(e,t)=>e.x+(t-e.xMin)/(e.xMax-e.xMin)*e.w,V=(e,t)=>e.y+e.h-Math.min(t,e.yMax)/e.yMax*e.h;function H(e,t,n){let r=e.y+e.h;return`<line x1="${e.x}" y1="${r}" x2="${e.x+e.w}" y2="${r}" stroke="${j}" stroke-width="1" />
     ${t.map(t=>`<text x="${N(B(e,t))}" y="${r+14}" text-anchor="middle" font-size="12.4" fill="${j}">${t}</text>`).join(``)}
     ${n?`<text x="${e.x}" y="${e.y-4}" font-size="12.4" fill="${j}">${n}</text>`:``}`}function U(e,t,n,r=e.xMin,i=e.xMax,a=2,o=``){let s=[];for(let n=0;n<=120;n++){let a=r+(i-r)*n/120,o=t(a);isFinite(o)&&s.push(`${N(B(e,a))},${N(V(e,o))}`)}return`<polyline points="${s.join(` `)}" fill="none" stroke="${n}" stroke-width="${a}"${o?` stroke-dasharray="${o}"`:``} />`}function W(e,t,n,r,i,a=.22){let o=[`${N(B(e,n))},${N(V(e,0))}`];for(let i=0;i<=80;i++){let a=n+(r-n)*i/80;o.push(`${N(B(e,a))},${N(V(e,t(a)))}`)}return o.push(`${N(B(e,r))},${N(V(e,0))}`),`<polygon points="${o.join(` `)}" fill="${i}" fill-opacity="${a}" />`}function Se(e,t,n,r,i=.18){let a=(B(e,1)-B(e,0))*(1-i);return t.map((t,i)=>{let o=B(e,t)-a/2,s=V(e,n[i]);return`<rect x="${N(o)}" y="${N(s)}" width="${N(a)}" height="${N(e.y+e.h-s)}" fill="${r}" fill-opacity="0.75" />`}).join(``)}var G=(e,t)=>`<figure class="venn-figure">${e}<figcaption class="venn-caption">${t}</figcaption></figure>`,K=(e,t,n)=>`<svg viewBox="0 0 ${e} ${t}" role="img" aria-label="${n}" class="venn-svg">`,q=(e,t)=>Array.from({length:t-e+1},(t,n)=>e+n);function Ce(e){let t=t=>e.x0+(t-e.xMin)/(e.xMax-e.xMin)*e.w,n=t=>e.y0+e.h-(Math.max(e.yMin,Math.min(e.yMax,t))-e.yMin)/(e.yMax-e.yMin)*e.h;return{X:t,Y:n,line:(r,i,a=2,o=e.xMin,s=e.xMax,c=``)=>{let l=[];for(let e=0;e<=120;e++){let i=o+(s-o)*e/120,a=r(i);isFinite(a)&&l.push(`${N(t(i))},${N(n(a))}`)}return`<polyline points="${l.join(` `)}" fill="none" stroke="${i}" stroke-width="${a}"${c?` stroke-dasharray="${c}"`:``} />`},xAxis:(n,r,i=A)=>`<line x1="${e.x0}" y1="${e.y0+e.h}" x2="${e.x0+e.w}" y2="${e.y0+e.h}" stroke="${j}" />
-    ${n.map(n=>`<text x="${N(t(n))}" y="${e.y0+e.h+15}" text-anchor="middle" font-size="12" fill="${n===r?i:j}">${n}</text>`).join(``)}`,yTicks:(t,r=!0)=>t.map(t=>`<text x="${e.x0-6}" y="${N(n(t)+4)}" text-anchor="end" font-size="12" fill="${j}">${t<0?`−`+-t:t}</text>${r?`<line x1="${e.x0}" y1="${N(n(t))}" x2="${e.x0+e.w}" y2="${N(n(t))}" stroke="${j}" stroke-opacity="0.18" />`:``}`).join(``)}}var we=(e,t,n,r,i={})=>`<text x="${N(e)}" y="${N(t)}" text-anchor="${i.anchor||`start`}" font-size="${i.size||12.4}"${i.bold?` font-weight="700"`:``} fill="${r}" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>`;function Te(e,t,n){let r=e=>[...e].reduce((e,t)=>e+(/[\u3000-ヿ㐀-鿿！-｠]/.test(t)?12.4:12.4*.56),0);for(let t of n)if(r(t.s)>e-4)throw Error(`図の下の説明行が幅 ${e} に収まらない：「${t.s}」＝2行に分けるか短くする`);return n.map((r,i)=>`<text x="${e/2}" y="${t-6-(n.length-1-i)*16}" text-anchor="middle" font-size="12.4" fill="${r.color||j}">${r.s}</text>`).join(``)}function Ee(){let e={x:40,y:30,w:286,h:120,xMin:.5,xMax:6.5,yMax:.25};return G(`${K(340,190,`サイコロの確率質量関数：6本の棒の高さがそれぞれ確率1/6`)}
+    ${n.map(n=>`<text x="${N(t(n))}" y="${e.y0+e.h+15}" text-anchor="middle" font-size="12" fill="${n===r?i:j}">${n}</text>`).join(``)}`,yTicks:(t,r=!0)=>t.map(t=>`<text x="${e.x0-6}" y="${N(n(t)+4)}" text-anchor="end" font-size="12" fill="${j}">${t<0?`−`+-t:t}</text>${r?`<line x1="${e.x0}" y1="${N(n(t))}" x2="${e.x0+e.w}" y2="${N(n(t))}" stroke="${j}" stroke-opacity="0.18" />`:``}`).join(``)}}var J=(e,t,n,r,i={})=>`<text x="${N(e)}" y="${N(t)}" text-anchor="${i.anchor||`start`}" font-size="${i.size||12.4}"${i.bold?` font-weight="700"`:``} fill="${r}" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>`;function we(e,t,n){let r=e=>[...e].reduce((e,t)=>e+(/[\u3000-ヿ㐀-鿿！-｠]/.test(t)?12.4:12.4*.56),0);for(let t of n)if(r(t.s)>e-4)throw Error(`図の下の説明行が幅 ${e} に収まらない：「${t.s}」＝2行に分けるか短くする`);return n.map((r,i)=>`<text x="${e/2}" y="${t-6-(n.length-1-i)*16}" text-anchor="middle" font-size="12.4" fill="${r.color||j}">${r.s}</text>`).join(``)}function Te(){let e={x:40,y:30,w:286,h:120,xMin:.5,xMax:6.5,yMax:.25};return G(`${K(340,190,`サイコロの確率質量関数：6本の棒の高さがそれぞれ確率1/6`)}
     ${H(e,[1,2,3,4,5,6])}
     ${Se(e,[1,2,3,4,5,6],[,,,,,,].fill(1/6),D,.35)}
     <line x1="${e.x}" y1="${N(V(e,1/6))}" x2="${e.x+e.w}" y2="${N(V(e,1/6))}" stroke="${M}" stroke-width="1" stroke-dasharray="3 3" />
     <text x="${e.x-6}" y="${N(V(e,1/6)+4)}" text-anchor="end" font-size="12.4" fill="${j}">1/6</text>
     <text x="${e.x+e.w/2}" y="${N(V(e,1/6)-8)}" text-anchor="middle" font-size="13.2" fill="${M}">P(X = x) ＝ 棒の高さ ＝ 1/6</text>
     <text x="${e.x+e.w/2}" y="184" text-anchor="middle" font-size="13.2" fill="${D}">横軸 ＝ 出た目 x　6本の高さの合計 ＝ 1</text>
-  </svg>`,`サイコロの目の確率質量関数です。とりうる値（1〜6）ごとに棒が1本立ち、その<strong>高さ</strong>がそのまま確率 P(X = x) です。6本の高さを足すと 6 × 1/6 = 1 になります。`)}function De(){let e={x:14,y:34,w:312,h:130,xMin:152,xMax:188,yMax:.075},t=e=>R(e,170,6),n=z(2/6)-z(0/6);return G(`${K(340,210,`身長の確率密度関数：170から172cmに入る確率は曲線の下の塗った面積`)}
+  </svg>`,`サイコロの目の確率質量関数です。とりうる値（1〜6）ごとに棒が1本立ち、その<strong>高さ</strong>がそのまま確率 P(X = x) です。6本の高さを足すと 6 × 1/6 = 1 になります。`)}function Ee(){let e={x:14,y:34,w:312,h:130,xMin:152,xMax:188,yMax:.075},t=e=>R(e,170,6),n=z(2/6)-z(0/6);return G(`${K(340,210,`身長の確率密度関数：170から172cmに入る確率は曲線の下の塗った面積`)}
     ${H(e,[155,160,165,170,175,180,185])}
     ${W(e,t,170,172,O,.55)}
     ${U(e,t,O)}
@@ -62,7 +62,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,171))}" y="${e.y-14}" text-anchor="middle" font-size="13.2" font-weight="700" fill="#b45309">170〜172cm の面積 ＝ ${P(n)}</text>
     <text x="${N(B(e,179))}" y="${N(V(e,t(179))-18)}" font-size="13.2" fill="${M}">曲線 f(x)</text>
     <text x="${e.x+e.w/2}" y="204" text-anchor="middle" font-size="13.2" fill="${j}">横軸 ＝ 身長 x（cm）　曲線の下の面積の合計 ＝ 1</text>
-  </svg>`,`身長の分布を、平均 170cm・標準偏差 6cm の正規分布（左右対称の釣鐘形の分布。<a href="/stats-pre1/1.10-normal-dist/">正規分布の性質</a>で詳しく学びます）と仮定して描いた確率密度関数です。「170〜172cm に入る確率」は、その区間で曲線の下を塗った<strong>面積</strong>で、約 ${P(n)} です。`)}function Oe(){let e={x:40,y:30,w:286,h:110,xMin:-.25,xMax:1.25,yMax:2.4};return G(`${K(340,180,`0から0.5の一様分布では密度の高さが2になるが、面積は1`)}
+  </svg>`,`身長の分布を、平均 170cm・標準偏差 6cm の正規分布（左右対称の釣鐘形の分布。<a href="/stats-pre1/1.10-normal-dist/">正規分布の性質</a>で詳しく学びます）と仮定して描いた確率密度関数です。「170〜172cm に入る確率」は、その区間で曲線の下を塗った<strong>面積</strong>で、約 ${P(n)} です。`)}function De(){let e={x:40,y:30,w:286,h:110,xMin:-.25,xMax:1.25,yMax:2.4};return G(`${K(340,180,`0から0.5の一様分布では密度の高さが2になるが、面積は1`)}
     ${H(e,[0,.5,1])}
     <rect x="${N(B(e,0))}" y="${N(V(e,2))}" width="${N(B(e,.5)-B(e,0))}" height="${N(V(e,0)-V(e,2))}" fill="${O}" fill-opacity="0.35" stroke="${O}" stroke-width="2" />
     <line x1="${e.x}" y1="${N(V(e,1))}" x2="${e.x+e.w}" y2="${N(V(e,1))}" stroke="${j}" stroke-width="1" stroke-dasharray="3 3" />
@@ -72,7 +72,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,.58))}" y="${N(V(e,1.45))}" font-size="13.2" fill="#b45309">幅 0.5 × 高さ 2 ＝ 1</text>
     <text x="${N(B(e,.55))}" y="${N(V(e,2)+4)}" font-size="13.2" fill="${M}">高さ 2（1を超える）</text>
     <text x="${e.x+e.w/2}" y="174" text-anchor="middle" font-size="13.2" fill="${j}">0〜0.5 の一様分布</text>
-  </svg>`,`0〜0.5 のどこかに一様に出る値の確率密度関数です。幅が 0.5 しかないので、面積を1にするには高さが2必要です。高さ（密度）は1を超えていますが、確率はどの区間でも面積で測るので1を超えることはありません。`)}function ke(){let e={x:34,y:20,w:290,h:150,xMin:0,xMax:3,yMax:1.05},t=e=>1-Math.exp(-e),n=e=>Math.exp(-e),r=Math.log(2);return G(`${K(340,210,`累積分布関数と生存関数は足すと常に1になり、中央値で交わる`)}
+  </svg>`,`0〜0.5 のどこかに一様に出る値の確率密度関数です。幅が 0.5 しかないので、面積を1にするには高さが2必要です。高さ（密度）は1を超えていますが、確率はどの区間でも面積で測るので1を超えることはありません。`)}function Oe(){let e={x:34,y:20,w:290,h:150,xMin:0,xMax:3,yMax:1.05},t=e=>1-Math.exp(-e),n=e=>Math.exp(-e),r=Math.log(2);return G(`${K(340,210,`累積分布関数と生存関数は足すと常に1になり、中央値で交わる`)}
     ${H(e,[0,1,2,3])}
     <text x="${e.x-6}" y="${N(V(e,1)+4)}" text-anchor="end" font-size="12.4" fill="${j}">1</text>
     <text x="${e.x-6}" y="${N(V(e,.5)+4)}" text-anchor="end" font-size="12.4" fill="${j}">0.5</text>
@@ -86,7 +86,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,2.55))}" y="${N(V(e,t(2.55))-6)}" text-anchor="middle" font-size="13.2" font-weight="700" fill="#b45309">F(x)</text>
     <text x="${N(B(e,.35))}" y="${N(V(e,n(.35))-6)}" font-size="13.2" font-weight="700" fill="${k}">S(x)</text>
     <text x="${e.x+e.w/2}" y="206" text-anchor="middle" font-size="12.4" fill="${j}">横軸 x（指数分布。例：故障までの年数）</text>
-  </svg>`,`指数分布 F(x) = 1 − e<sup>−x</sup> で、<strong>F(x)</strong>（x 以下で終わる確率）と<strong>S(x)</strong>（x を超えて続く確率）を重ねました。どの x でも2本の高さを足すと1です（x = 2 なら ${P(t(2))} + ${P(n(2))} = 1）。F は0から1へ上がり、S は1から0へ下がり、両者は確率がちょうど半々になる中央値 x = ${P(r)} で交わります。`)}function Ae(){let e={x:30,y:24,w:294,h:146,xMin:-3,xMax:4,yMax:1.05},t=e=>R(e);return G(`${K(340,210,`平均0・分散1が同じでも、歪度が違う2つの分布`)}
+  </svg>`,`指数分布 F(x) = 1 − e<sup>−x</sup> で、<strong>F(x)</strong>（x 以下で終わる確率）と<strong>S(x)</strong>（x を超えて続く確率）を重ねました。どの x でも2本の高さを足すと1です（x = 2 なら ${P(t(2))} + ${P(n(2))} = 1）。F は0から1へ上がり、S は1から0へ下がり、両者は確率がちょうど半々になる中央値 x = ${P(r)} で交わります。`)}function ke(){let e={x:30,y:24,w:294,h:146,xMin:-3,xMax:4,yMax:1.05},t=e=>R(e);return G(`${K(340,210,`平均0・分散1が同じでも、歪度が違う2つの分布`)}
     ${H(e,[-3,-2,-1,0,1,2,3,4])}
     <line x1="${N(B(e,0))}" y1="${e.y}" x2="${N(B(e,0))}" y2="${e.y+e.h}" stroke="${j}" stroke-width="1" stroke-dasharray="3 3" />
     ${W(e,t,-3,4,D,.12)}
@@ -99,7 +99,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,1.3))}" y="${N(V(e,.42)+15)}" font-size="13.2" fill="#b45309">歪度 2・尖度 9</text>
     <text x="${N(B(e,0)+4)}" y="${e.y+10}" font-size="12.4" fill="${j}">平均 0</text>
     <text x="${e.x+e.w/2}" y="206" text-anchor="middle" font-size="12.4" fill="${j}">どちらも 平均 0・分散 1（1次と2次のモーメントが同じ）</text>
-  </svg>`,`青は平均0・分散1の正規分布、橙は指数分布（本文の節2で使った待ち時間の分布）を1だけ左にずらしたもの（X − 1）です。どちらも<strong>平均 0・分散 1</strong>で、期待値と分散だけでは区別できません。違いが出るのは3次と4次の中心モーメントで、歪度は 0 と 2、尖度は 3 と 9 です。「次数を上げるほど形を細かく区別できる」とはこのことです。`)}function je(){let e={x:20,y:30,w:304,h:140,xMin:0,xMax:16,yMax:.45},t=e=>R(e,5,1),n=e=>R(e,8,1),r=e=>R(e,10,2);return G(`${K(340,220,`定数を足すと分布は形を変えずに平行移動し、定数倍すると横に伸びて低くなる`)}
+  </svg>`,`青は平均0・分散1の正規分布、橙は指数分布（本文の節2で使った待ち時間の分布）を1だけ左にずらしたもの（X − 1）です。どちらも<strong>平均 0・分散 1</strong>で、期待値と分散だけでは区別できません。違いが出るのは3次と4次の中心モーメントで、歪度は 0 と 2、尖度は 3 と 9 です。「次数を上げるほど形を細かく区別できる」とはこのことです。`)}function Ae(){let e={x:20,y:30,w:304,h:140,xMin:0,xMax:16,yMax:.45},t=e=>R(e,5,1),n=e=>R(e,8,1),r=e=>R(e,10,2);return G(`${K(340,220,`定数を足すと分布は形を変えずに平行移動し、定数倍すると横に伸びて低くなる`)}
     ${H(e,[0,2,4,6,8,10,12,14,16])}
     ${U(e,t,D)}
     ${U(e,n,k,e.xMin,e.xMax,2,`5 3`)}
@@ -110,13 +110,13 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,8.7))}" y="${N(V(e,n(8))+18)}" font-size="12.4" fill="${k}">平均8・SD1</text>
     <text x="${N(B(e,13))}" y="${N(V(e,r(12))-4)}" text-anchor="middle" font-size="13.2" font-weight="700" fill="#b45309">2X</text>
     <text x="${N(B(e,13.6))}" y="${N(V(e,r(12))+11)}" text-anchor="middle" font-size="12.4" fill="#b45309">平均10・SD2</text>
-  </svg>`,`X（平均5・標準偏差1）に<strong>3を足す</strong>と、山はそのまま右へ3ずれるだけで幅は変わりません（分散は1のまま）。<strong>2倍する</strong>と平均は10になり、幅は2倍、そのぶん山は半分の高さになります。分散は 2² = 4 倍です。Var(aX + b) = a²Var(X) の b が消えて a が2乗で効くのは、この「ずらしても幅は変わらない・伸ばすと幅が a 倍」の言い換えです。`)}function Me(){let e=[{n:10,p:.2},{n:10,p:.5},{n:10,p:.8},{n:50,p:.2}],t=t=>{let n=t%2,r=Math.floor(t/2);return e[t].n===50?{x:194,y:44+r*162,w:146,h:100,xMin:-.5,xMax:25.5,yMax:.32}:{x:18+n*176,y:44+r*162,w:146,h:100,xMin:-.5,xMax:10.5,yMax:.32}},n=e.map((e,n)=>{let r=t(n),i=e.n===50?q(0,25):q(0,10),a=i.map(t=>he(e.n,e.p,t)),o=e.n*e.p,s=Math.sqrt(e.n*e.p*(1-e.p)),c=e.n===50?[0,5,10,15,20,25]:[0,2,4,6,8,10];return`<text x="${r.x}" y="${r.y-22}" font-size="13.2" font-weight="700" fill="${M}">B(${e.n}, ${e.p})</text>
+  </svg>`,`X（平均5・標準偏差1）に<strong>3を足す</strong>と、山はそのまま右へ3ずれるだけで幅は変わりません（分散は1のまま）。<strong>2倍する</strong>と平均は10になり、幅は2倍、そのぶん山は半分の高さになります。分散は 2² = 4 倍です。Var(aX + b) = a²Var(X) の b が消えて a が2乗で効くのは、この「ずらしても幅は変わらない・伸ばすと幅が a 倍」の言い換えです。`)}function je(){let e=[{n:10,p:.2},{n:10,p:.5},{n:10,p:.8},{n:50,p:.2}],t=t=>{let n=t%2,r=Math.floor(t/2);return e[t].n===50?{x:194,y:44+r*162,w:146,h:100,xMin:-.5,xMax:25.5,yMax:.32}:{x:18+n*176,y:44+r*162,w:146,h:100,xMin:-.5,xMax:10.5,yMax:.32}},n=e.map((e,n)=>{let r=t(n),i=e.n===50?q(0,25):q(0,10),a=i.map(t=>he(e.n,e.p,t)),o=e.n*e.p,s=Math.sqrt(e.n*e.p*(1-e.p)),c=e.n===50?[0,5,10,15,20,25]:[0,2,4,6,8,10];return`<text x="${r.x}" y="${r.y-22}" font-size="13.2" font-weight="700" fill="${M}">B(${e.n}, ${e.p})</text>
       <text x="${r.x}" y="${r.y-7}" font-size="12.4" fill="${j}">期待値 ${o}・標準偏差 ${P(s)}</text>
       ${H(r,c)}
       ${Se(r,i,a,e.n===50?k:D,e.n===50?.25:.3)}
       <line x1="${N(B(r,o))}" y1="${r.y}" x2="${N(B(r,o))}" y2="${r.y+r.h}" stroke="${O}" stroke-width="1.4" stroke-dasharray="3 2" />`}).join(``),r=`${K(350,350,`二項分布の形：p が小さいと右に裾、p=0.5 で左右対称、p が大きいと左に裾、n を大きくすると釣鐘形に近づく`)}${n}
     <text x="${350/2}" y="344" text-anchor="middle" font-size="12.4" fill="${j}">棒の高さ ＝ P(X = k)。橙の点線 ＝ 期待値 np</text>
-  </svg>`;return he(10,.2,0),he(10,.2,2),Math.max(...q(0,50).map(e=>he(50,.2,e))),G(r,`B(10, 0.2) は2個のところがいちばん高く、右へなだらかに裾を引きます。不良の確率が0.5なら左右対称、0.8なら逆に左へ裾を引きます。n を 50 に増やすと（緑の図）、山は期待値10のあたりで左右がほぼ対称の釣鐘形になります。`)}function Ne(){let e=[17.5,19.5],t=(t,n,r,i)=>{let a=312/n,o=new Set(e.map(e=>Math.floor(e/(60/n)))),s=q(0,n-1).map(e=>`<rect x="${N(14+e*a)}" y="${t}" width="${N(a)}" height="26" fill="${o.has(e)?O:`#ffffff`}" fill-opacity="${o.has(e)?.45:1}" stroke="${j}" stroke-width="${n>20?.5:1}" />`).join(``),c=e.map(e=>`<circle cx="${N(14+e/60*312)}" cy="${t+13}" r="3.4" fill="${A}" />`).join(``);return`<text x="14" y="${t-7}" font-size="13.2" font-weight="700" fill="${M}">${r}</text>
+  </svg>`;return he(10,.2,0),he(10,.2,2),Math.max(...q(0,50).map(e=>he(50,.2,e))),G(r,`B(10, 0.2) は2個のところがいちばん高く、右へなだらかに裾を引きます。不良の確率が0.5なら左右対称、0.8なら逆に左へ裾を引きます。n を 50 に増やすと（緑の図）、山は期待値10のあたりで左右がほぼ対称の釣鐘形になります。`)}function Me(){let e=[17.5,19.5],t=(t,n,r,i)=>{let a=312/n,o=new Set(e.map(e=>Math.floor(e/(60/n)))),s=q(0,n-1).map(e=>`<rect x="${N(14+e*a)}" y="${t}" width="${N(a)}" height="26" fill="${o.has(e)?O:`#ffffff`}" fill-opacity="${o.has(e)?.45:1}" stroke="${j}" stroke-width="${n>20?.5:1}" />`).join(``),c=e.map(e=>`<circle cx="${N(14+e/60*312)}" cy="${t+13}" r="3.4" fill="${A}" />`).join(``);return`<text x="14" y="${t-7}" font-size="13.2" font-weight="700" fill="${M}">${r}</text>
       <text x="326" y="${t-7}" text-anchor="end" font-size="12.4" fill="${n>20?k:`#b45309`}">${i}</text>
       ${s}${c}`};return G(`${K(340,196,`1時間を5分ごとの12区間と1分ごとの60区間に区切った図。17分台と19分台の2件の事故が、12区間では同じ区間に入り、60区間では別々の区間に分かれる`)}
     ${t(40,12,`5分ごとに 12 区間`,`2件が同じ区間に入る`)}
@@ -126,7 +126,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="26" y="186" font-size="12.4" fill="${M}">＝ 事故　</text>
     <rect x="84" y="175" width="12" height="12" fill="${O}" fill-opacity="0.45" stroke="${j}" stroke-width="1" />
     <text x="102" y="186" font-size="12.4" fill="${M}">＝「起きた」と数える区間</text>
-  </svg>`,`1時間のうち、17分台と19分台に事故が2件起きた例です。5分ごとの12区間に区切ると、2件とも同じ区間（15〜20分）に入ってしまい、区間ごとの「起きた／起きない」で数えると1件になってしまいます。1分ごとの60区間なら別々の区間に分かれ、2件と正しく数えられます。`)}function Pe(){let e={x:18,y:40,w:312,h:150,xMin:-.5,xMax:12.5,yMax:.3},t=q(0,12),n=t.map(e=>e<=8?he(8,.5,e):0),r=t.map(e=>he(100,.04,e)),i=t.map((t,r)=>`<circle cx="${N(B(e,t))}" cy="${N(V(e,n[r]))}" r="3.4" fill="${O}" />`).join(``),a=t.map((t,n)=>`<circle cx="${N(B(e,t))}" cy="${N(V(e,r[n]))}" r="3.6" fill="none" stroke="${M}" stroke-width="1.4" />`).join(``),o=`${K(340,230,`ポアソン分布 λ=4 の棒に、二項分布 B(8,0.5) と B(100,0.04) を点で重ねた図。100区間の方が棒の頭にほぼ重なる`)}
+  </svg>`,`1時間のうち、17分台と19分台に事故が2件起きた例です。5分ごとの12区間に区切ると、2件とも同じ区間（15〜20分）に入ってしまい、区間ごとの「起きた／起きない」で数えると1件になってしまいます。1分ごとの60区間なら別々の区間に分かれ、2件と正しく数えられます。`)}function Ne(){let e={x:18,y:40,w:312,h:150,xMin:-.5,xMax:12.5,yMax:.3},t=q(0,12),n=t.map(e=>e<=8?he(8,.5,e):0),r=t.map(e=>he(100,.04,e)),i=t.map((t,r)=>`<circle cx="${N(B(e,t))}" cy="${N(V(e,n[r]))}" r="3.4" fill="${O}" />`).join(``),a=t.map((t,n)=>`<circle cx="${N(B(e,t))}" cy="${N(V(e,r[n]))}" r="3.6" fill="none" stroke="${M}" stroke-width="1.4" />`).join(``),o=`${K(340,230,`ポアソン分布 λ=4 の棒に、二項分布 B(8,0.5) と B(100,0.04) を点で重ねた図。100区間の方が棒の頭にほぼ重なる`)}
     ${H(e,[0,2,4,6,8,10,12])}
     ${Se(e,t,t.map(e=>ge(4,e)),D,.35)}
     ${i}${a}
@@ -137,14 +137,14 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <circle cx="${e.x+e.w-163}" cy="${e.y+5}" r="3.6" fill="none" stroke="${M}" stroke-width="1.4" />
     <text x="${e.x+e.w-152}" y="${e.y+9}" font-size="12.4" fill="${M}">B(100, 0.04)：100 区間</text>
     <text x="${e.x+e.w/2}" y="226" text-anchor="middle" font-size="12.4" fill="${j}">横軸 k（1時間の件数）／高さ ＝ P(X = k)</text>
-  </svg>`,s=Math.max(...t.map((e,t)=>Math.abs(r[t]-ge(4,e))));return G(o,`棒は平均4件のポアソン分布です。● は1時間を8区間に区切った二項分布 B(8, 0.5)、○ は100区間に区切った B(100, 0.04) で、どちらも平均は4件です。8区間では山が高く細く（4件の確率が ${P(n[4])}、ポアソン分布では ${P(ge(4,4))}）、区間が8つしかないので9件以上は起こりえません。100区間にすると ○ は棒の頭とほぼ重なります（差は最大でも約 ${s.toFixed(3)}）。`)}function Fe(){let e={x:26,y:26,w:312,h:160,xMin:-.5,xMax:18.5,yMax:.4},t=[{l:1,c:D},{l:4,c:O},{l:10,c:k}],n=q(0,18),r=(B(e,1)-B(e,0))*.26,i=t.map(({l:t,c:i},a)=>n.map(n=>{let o=V(e,ge(t,n));return`<rect x="${N(B(e,n)-1.5*r+a*r)}" y="${N(o)}" width="${N(r)}" height="${N(e.y+e.h-o)}" fill="${i}" fill-opacity="0.8" />`}).join(``)).join(``);return G(`${K(350,240,`ポアソン分布の形：λ が大きいほど山が右に移り、低く広がる`)}
+  </svg>`,s=Math.max(...t.map((e,t)=>Math.abs(r[t]-ge(4,e))));return G(o,`棒は平均4件のポアソン分布です。● は1時間を8区間に区切った二項分布 B(8, 0.5)、○ は100区間に区切った B(100, 0.04) で、どちらも平均は4件です。8区間では山が高く細く（4件の確率が ${P(n[4])}、ポアソン分布では ${P(ge(4,4))}）、区間が8つしかないので9件以上は起こりえません。100区間にすると ○ は棒の頭とほぼ重なります（差は最大でも約 ${s.toFixed(3)}）。`)}function Pe(){let e={x:26,y:26,w:312,h:160,xMin:-.5,xMax:18.5,yMax:.4},t=[{l:1,c:D},{l:4,c:O},{l:10,c:k}],n=q(0,18),r=(B(e,1)-B(e,0))*.26,i=t.map(({l:t,c:i},a)=>n.map(n=>{let o=V(e,ge(t,n));return`<rect x="${N(B(e,n)-1.5*r+a*r)}" y="${N(o)}" width="${N(r)}" height="${N(e.y+e.h-o)}" fill="${i}" fill-opacity="0.8" />`}).join(``)).join(``);return G(`${K(350,240,`ポアソン分布の形：λ が大きいほど山が右に移り、低く広がる`)}
     ${H(e,[0,2,4,6,8,10,12,14,16,18])}
     ${i}
     <text x="${N(B(e,1)+6)}" y="${N(V(e,ge(1,0))+2)}" font-size="13.2" font-weight="700" fill="${D}">λ = 1</text>
     <text x="${N(B(e,4)+8)}" y="${N(V(e,ge(4,4))-8)}" font-size="13.2" font-weight="700" fill="#b45309">λ = 4</text>
     <text x="${N(B(e,10)+6)}" y="${N(V(e,ge(10,10))-8)}" font-size="13.2" font-weight="700" fill="${k}">λ = 10</text>
     <text x="${e.x+e.w/2}" y="236" text-anchor="middle" font-size="12.4" fill="${j}">横軸 k（一定時間に起きる回数）／棒の高さ ＝ P(X = k)</text>
-  </svg>`,`λ = 1 では0件と1件が同じ高さ（どちらも ${P(ge(1,0))}）で、そこから急に減ります。λ = 4、10 と大きくなるにつれて、山は右へ移り、低く横に広がって、左右対称の形に近づきます。山の位置は平均 λ のあたりです。`)}function Ie(){let e={x:14,y:40,w:316,h:150,xMin:5.5,xMax:27.5,yMax:.11},t=q(6,27),n=B(e,1)-B(e,0),r=t.map(t=>{let r=V(e,ge(16,t)),i=t<=20;return`<rect x="${N(B(e,t-.5))}" y="${N(r)}" width="${N(n)}" height="${N(e.y+e.h-r)}" fill="${i?D:j}" fill-opacity="${i?.55:.2}" stroke="#ffffff" stroke-width="0.8" />`}).join(``),i=e=>R(e,16,4),a=q(0,20).reduce((e,t)=>e+ge(16,t),0),o=z(4.5/4),s=z(4/4),c=(t,n,r)=>`<line x1="${N(B(e,t))}" y1="${e.y-4}" x2="${N(B(e,t))}" y2="${e.y+e.h}" stroke="${n}" stroke-width="1.6"${r?` stroke-dasharray="${r}"`:``} />`;return G(`${K(340,236,`ポアソン分布 λ=16 の棒に正規分布の曲線を重ねた図。20件の棒は19.5から20.5までの幅を持つので、20件以下は20.5までの面積で近似する`)}
+  </svg>`,`λ = 1 では0件と1件が同じ高さ（どちらも ${P(ge(1,0))}）で、そこから急に減ります。λ = 4、10 と大きくなるにつれて、山は右へ移り、低く横に広がって、左右対称の形に近づきます。山の位置は平均 λ のあたりです。`)}function Fe(){let e={x:14,y:40,w:316,h:150,xMin:5.5,xMax:27.5,yMax:.11},t=q(6,27),n=B(e,1)-B(e,0),r=t.map(t=>{let r=V(e,ge(16,t)),i=t<=20;return`<rect x="${N(B(e,t-.5))}" y="${N(r)}" width="${N(n)}" height="${N(e.y+e.h-r)}" fill="${i?D:j}" fill-opacity="${i?.55:.2}" stroke="#ffffff" stroke-width="0.8" />`}).join(``),i=e=>R(e,16,4),a=q(0,20).reduce((e,t)=>e+ge(16,t),0),o=z(4.5/4),s=z(4/4),c=(t,n,r)=>`<line x1="${N(B(e,t))}" y1="${e.y-4}" x2="${N(B(e,t))}" y2="${e.y+e.h}" stroke="${n}" stroke-width="1.6"${r?` stroke-dasharray="${r}"`:``} />`;return G(`${K(340,236,`ポアソン分布 λ=16 の棒に正規分布の曲線を重ねた図。20件の棒は19.5から20.5までの幅を持つので、20件以下は20.5までの面積で近似する`)}
     ${H(e,[8,12,16,20,24])}
     ${r}
     ${U(e,i,O,e.xMin,e.xMax,2.2)}
@@ -154,7 +154,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,20.5)+4)}" y="${e.y-22}" font-size="12.4" font-weight="700" fill="${k}">20.5 で切る</text>
     <text x="${N(B(e,20.5)+4)}" y="${e.y-8}" font-size="12.4" font-weight="700" fill="${k}">→ ${P(o)}</text>
     <text x="${e.x+e.w/2}" y="232" text-anchor="middle" font-size="12.4" fill="${j}">濃い棒 ＝ 20件以下（${P(a)}）／灰 ＝ 21件以上</text>
-  </svg>`,`平均16件のポアソン分布（棒）に、平均16・標準偏差4の正規分布（橙の曲線）を重ねました。20件以下の確率（濃い棒の合計 ${P(a)}）を曲線の下の面積で近似するとき、20 で切ると20件の棒の右半分が入らず ${P(s)} と小さく出ます。20.5 で切れば棒が丸ごと入り、${P(o)} とほぼ一致します。`)}function Le(){let e=1/6,t={x:14,y:30,w:316,h:150,xMin:.5,xMax:20.5,yMax:.18},n=q(1,20),r=n.map(t=>(1-e)**(t-1)*e),i=(1-e)**10;return G(`${K(340,220,`サイコロで初めて6が出る回数の分布。1回目が最も高く、そこから5/6倍ずつ低くなる。平均は6回目`)}
+  </svg>`,`平均16件のポアソン分布（棒）に、平均16・標準偏差4の正規分布（橙の曲線）を重ねました。20件以下の確率（濃い棒の合計 ${P(a)}）を曲線の下の面積で近似するとき、20 で切ると20件の棒の右半分が入らず ${P(s)} と小さく出ます。20.5 で切れば棒が丸ごと入り、${P(o)} とほぼ一致します。`)}function Ie(){let e=1/6,t={x:14,y:30,w:316,h:150,xMin:.5,xMax:20.5,yMax:.18},n=q(1,20),r=n.map(t=>(1-e)**(t-1)*e),i=(1-e)**10;return G(`${K(340,220,`サイコロで初めて6が出る回数の分布。1回目が最も高く、そこから5/6倍ずつ低くなる。平均は6回目`)}
     ${H(t,[1,5,10,15,20])}
     ${Se(t,n.slice(0,10),r.slice(0,10),D,.3)}${Se(t,n.slice(10),r.slice(10),j,.3)}
     <line x1="${N(B(t,6))}" y1="${t.y}" x2="${N(B(t,6))}" y2="${t.y+t.h}" stroke="${O}" stroke-width="1.6" stroke-dasharray="4 3" />
@@ -162,22 +162,22 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(t,1)+8)}" y="${N(V(t,r[0])+4)}" font-size="12.4" fill="${D}">1回目 ${P(r[0])}</text>
     <text x="${N(B(t,15))}" y="${N(V(t,r[10])-26)}" text-anchor="middle" font-size="12.4" fill="${j}">灰色（11回目以降）の合計 ${P(i)}</text>
     <text x="${t.x+t.w/2}" y="216" text-anchor="middle" font-size="12.4" fill="${j}">横軸 k（初めて6が出る回）／高さ ＝ P(X = k)</text>
-  </svg>`,`サイコロで初めて6が出る回の分布（p = 1/6）です。山の頂上は1回目で、平均の6回目より左にあります。灰色の棒（11回目以降）の合計が、10回振っても出ない確率で、約${Math.round(i*100)}%です。`)}var Re=.05,ze=e=>e<0?0:Re*Math.exp(-Re*e);function Be(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:100,yMax:.055},t=Math.exp(-Re*20);return G(`${K(340,226,`指数分布：次の電話までの待ち時間。0分のところが最も高く、右へなだらかに下がる。20分より長く待つ確率は約0.37`)}
+  </svg>`,`サイコロで初めて6が出る回の分布（p = 1/6）です。山の頂上は1回目で、平均の6回目より左にあります。灰色の棒（11回目以降）の合計が、10回振っても出ない確率で、約${Math.round(i*100)}%です。`)}var Le=.05,Re=e=>e<0?0:Le*Math.exp(-Le*e);function ze(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:100,yMax:.055},t=Math.exp(-Le*20);return G(`${K(340,226,`指数分布：次の電話までの待ち時間。0分のところが最も高く、右へなだらかに下がる。20分より長く待つ確率は約0.37`)}
     ${H(e,[0,20,40,60,80,100])}
-    ${W(e,ze,20,100,D,.2)}
-    ${U(e,ze,D,0,100,2.2)}
+    ${W(e,Re,20,100,D,.2)}
+    ${U(e,Re,D,0,100,2.2)}
     <line x1="${N(B(e,20))}" y1="${e.y}" x2="${N(B(e,20))}" y2="${e.y+e.h}" stroke="${O}" stroke-width="1.6" stroke-dasharray="4 3" />
     <text x="${N(B(e,20)+5)}" y="${e.y+10}" font-size="12.4" font-weight="700" fill="#b45309">平均 20分</text>
-    <text x="${N(B(e,52))}" y="${N(V(e,ze(40))-12)}" font-size="12.4" fill="${D}">20分より長く待つ確率</text>
-    <text x="${N(B(e,52))}" y="${N(V(e,ze(40))+4)}" font-size="12.4" font-weight="700" fill="${D}">＝ 塗った面積 ${P(t)}</text>
+    <text x="${N(B(e,52))}" y="${N(V(e,Re(40))-12)}" font-size="12.4" fill="${D}">20分より長く待つ確率</text>
+    <text x="${N(B(e,52))}" y="${N(V(e,Re(40))+4)}" font-size="12.4" font-weight="700" fill="${D}">＝ 塗った面積 ${P(t)}</text>
     <text x="${e.x+e.w/2}" y="222" text-anchor="middle" font-size="12.4" fill="${j}">横軸 t（次の電話までの待ち時間・分）／高さ ＝ 密度</text>
-  </svg>`,`1時間に平均3件の電話が来る窓口で、次の電話までの待ち時間の分布です。密度は0分で最も高く、待つほど下がります。`)}var Ve=e=>t=>Re*ve(e)(Re*t);function He(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:150,yMax:.055},t=[{k:1,c:D,lx:6,ly:.046,t:`1件目（指数分布）`},{k:2,c:O,lx:22,ly:.024,t:`2件目`},{k:3,c:k,lx:62,ly:.0165,t:`3件目`}];return G(`${K(340,226,`ガンマ分布：1件目・2件目・3件目の電話が来るまでの待ち時間。件数が増えるほど山が右へ移り、低く広がる。平均は20分・40分・60分`)}
+  </svg>`,`1時間に平均3件の電話が来る窓口で、次の電話までの待ち時間の分布です。密度は0分で最も高く、待つほど下がります。`)}var Be=e=>t=>Le*ve(e)(Le*t);function Ve(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:150,yMax:.055},t=[{k:1,c:D,lx:6,ly:.046,t:`1件目（指数分布）`},{k:2,c:O,lx:22,ly:.024,t:`2件目`},{k:3,c:k,lx:62,ly:.0165,t:`3件目`}];return G(`${K(340,226,`ガンマ分布：1件目・2件目・3件目の電話が来るまでの待ち時間。件数が増えるほど山が右へ移り、低く広がる。平均は20分・40分・60分`)}
     ${H(e,[0,30,60,90,120,150])}
-    ${t.map(({k:t,c:n})=>U(e,Ve(t),n,.01,150,2.2)).join(``)}
-    ${t.map(({k:t,c:n})=>`<line x1="${N(B(e,20*t))}" y1="${N(V(e,Ve(t)(20*t)))}" x2="${N(B(e,20*t))}" y2="${e.y+e.h}" stroke="${n}" stroke-width="1.2" stroke-dasharray="3 3" />`).join(``)}
+    ${t.map(({k:t,c:n})=>U(e,Be(t),n,.01,150,2.2)).join(``)}
+    ${t.map(({k:t,c:n})=>`<line x1="${N(B(e,20*t))}" y1="${N(V(e,Be(t)(20*t)))}" x2="${N(B(e,20*t))}" y2="${e.y+e.h}" stroke="${n}" stroke-width="1.2" stroke-dasharray="3 3" />`).join(``)}
     ${t.map(({c:t,lx:n,ly:r,t:i})=>`<text x="${N(B(e,n))}" y="${N(V(e,r))}" font-size="12.4" font-weight="700" fill="${t===O?`#b45309`:t}">${i}</text>`).join(``)}
     <text x="${e.x+e.w/2}" y="222" text-anchor="middle" font-size="12.4" fill="${j}">横軸 t（分）／点線 ＝ 平均（20分・40分・60分）</text>
-  </svg>`,`同じ窓口で、1件目・2件目・3件目の電話が来るまでの待ち時間です。待つ件数 α が増えるほど山は右へ移り、低く横に広がります。平均は 20分 × α です。`)}function Ue(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:1,yMax:2.7};return G(`${K(340,226,`ベータ分布：0から1の値の分布。(2,5) は左寄り、(5,2) は右寄り、(2,2) は真ん中、(1,1) は平らな一様分布`)}
+  </svg>`,`同じ窓口で、1件目・2件目・3件目の電話が来るまでの待ち時間です。待つ件数 α が増えるほど山は右へ移り、低く横に広がります。平均は 20分 × α です。`)}function He(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:1,yMax:2.7};return G(`${K(340,226,`ベータ分布：0から1の値の分布。(2,5) は左寄り、(5,2) は右寄り、(2,2) は真ん中、(1,1) は平らな一様分布`)}
     ${H(e,[0,.25,.5,.75,1])}
     ${U(e,()=>1,j,0,1,1.5,`4 3`)}
     ${U(e,ye(2,5),D,.001,.999,2.2)}${U(e,ye(5,2),O,.001,.999,2.2)}${U(e,ye(2,2),k,.001,.999,2.2)}
@@ -185,7 +185,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,.83))}" y="${N(V(e,2.55))}" font-size="12.4" font-weight="700" fill="#b45309">(5, 2)</text>
     <text x="${N(B(e,.5))}" y="${N(V(e,1.62))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${k}">(2, 2)</text>
     <text x="${e.x+e.w/2}" y="222" text-anchor="middle" font-size="12.4" fill="${j}">横軸 x（割合）／点線 (1, 1) ＝ 一様分布</text>
-  </svg>`,`α が β より大きいと山は右寄り、小さいと左寄りになり、等しいと真ん中で左右対称になります。`)}function We(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:5,yMax:.95},t=Math.exp(.5);return G(`${K(340,226,`対数正規分布：0より大きい値だけをとり、右に長い裾を引く。σ=1 では中央値1、平均1.65で、平均が中央値より右にある`)}
+  </svg>`,`α が β より大きいと山は右寄り、小さいと左寄りになり、等しいと真ん中で左右対称になります。`)}function Ue(){let e={x:14,y:34,w:316,h:150,xMin:0,xMax:5,yMax:.95},t=Math.exp(.5);return G(`${K(340,226,`対数正規分布：0より大きい値だけをとり、右に長い裾を引く。σ=1 では中央値1、平均1.65で、平均が中央値より右にある`)}
     ${H(e,[0,1,2,3,4,5])}
     ${U(e,be(.5),k,.01,5,1.8,`5 3`)}
     ${U(e,be(1),D,.01,5,2.2)}
@@ -195,7 +195,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,2.3))}" y="${N(V(e,.22))}" font-size="12.4" font-weight="700" fill="${D}">σ = 1</text>
     <text x="${N(B(e,1.25))}" y="${N(V(e,.82))}" font-size="12.4" font-weight="700" fill="${k}">σ = 0.5</text>
     <text x="${e.x+e.w/2}" y="222" text-anchor="middle" font-size="12.4" fill="${j}">灰の線 ＝ 中央値 1／橙の点線 ＝ 平均（σ = 1）</text>
-  </svg>`,`ln X が平均0の正規分布に従うときの X の分布です。0より大きい値だけをとり、右に長い裾を引きます。σ が大きいほど裾は長くなります。`)}function Ge(){let e={x:14,y:34,w:316,h:150,xMin:-6,xMax:6,yMax:.42},t=2*(1-z(3)),n=1-2/Math.PI*Math.atan(3);return G(`${K(340,226,`コーシー分布と標準正規分布：コーシー分布は山が低く裾が重い。3より外に出る確率は正規分布0.27%、コーシー分布20.5%`)}
+  </svg>`,`ln X が平均0の正規分布に従うときの X の分布です。0より大きい値だけをとり、右に長い裾を引きます。σ が大きいほど裾は長くなります。`)}function We(){let e={x:14,y:34,w:316,h:150,xMin:-6,xMax:6,yMax:.42},t=2*(1-z(3)),n=1-2/Math.PI*Math.atan(3);return G(`${K(340,226,`コーシー分布と標準正規分布：コーシー分布は山が低く裾が重い。3より外に出る確率は正規分布0.27%、コーシー分布20.5%`)}
     ${H(e,[-6,-3,0,3,6])}
     ${W(e,xe,-6,-3,A,.25)}${W(e,xe,3,6,A,.25)}
     ${U(e,e=>R(e),D,-6,6,2.2)}${U(e,xe,A,-6,6,2.2)}
@@ -204,7 +204,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,4.5))}" y="${N(V(e,.13))}" text-anchor="middle" font-size="12.4" fill="${A}">3 より外</text>
     <text x="${N(B(e,4.5))}" y="${N(V(e,.13)+15)}" text-anchor="middle" font-size="12.4" fill="${A}">（両側で ${F(n)}）</text>
     <text x="${e.x+e.w/2}" y="222" text-anchor="middle" font-size="12.4" fill="${j}">塗った面積 ＝ |X| が3を超える確率（正規は ${F(t,2)}）</text>
-  </svg>`,`コーシー分布は真ん中の山が低く、そのぶん裾がゆっくりとしか下がりません。|X| が3を超える確率は、標準正規分布では ${F(t,2)} ですが、コーシー分布では ${F(n)} もあります。`)}function Ke(){let e={x:14,y:46,w:322,h:140,xMin:170-3.6*6,xMax:191.6,yMax:R(170,170,6)*1.08},t=e=>R(e,170,6),n=[3,2,1],r=[`#e0e7ff`,`#a5b4fc`,`#6366f1`],i=e=>2*z(e)-1;return G(`${K(350,250,`身長が平均170cm・標準偏差6cmの正規分布で、平均から1σ・2σ・3σの範囲に入る割合`)}
+  </svg>`,`コーシー分布は真ん中の山が低く、そのぶん裾がゆっくりとしか下がりません。|X| が3を超える確率は、標準正規分布では ${F(t,2)} ですが、コーシー分布では ${F(n)} もあります。`)}function Ge(){let e={x:14,y:46,w:322,h:140,xMin:170-3.6*6,xMax:191.6,yMax:R(170,170,6)*1.08},t=e=>R(e,170,6),n=[3,2,1],r=[`#e0e7ff`,`#a5b4fc`,`#6366f1`],i=e=>2*z(e)-1;return G(`${K(350,250,`身長が平均170cm・標準偏差6cmの正規分布で、平均から1σ・2σ・3σの範囲に入る割合`)}
     ${n.map((n,i)=>W(e,t,170-n*6,170+n*6,r[i],.9)).join(``)}
     ${U(e,t,D)}
     ${H(e,[152,158,164,170,176,182,188])}
@@ -216,7 +216,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <line x1="${N(B(e,170-1.96*6))}" y1="${e.y}" x2="${N(B(e,170-1.96*6))}" y2="${e.y+e.h}" stroke="${A}" stroke-width="1.2" stroke-dasharray="3 2" />
     <line x1="${N(B(e,181.76))}" y1="${e.y}" x2="${N(B(e,181.76))}" y2="${e.y+e.h}" stroke="${A}" stroke-width="1.2" stroke-dasharray="3 2" />
     <text x="${e.x+e.w/2}" y="246" text-anchor="middle" font-size="12.4" fill="${j}">身長（cm）。平均 170・標準偏差 6</text>
-  </svg>`,`本文の身長の例（平均 170cm・標準偏差 6cm）で、色の濃い順に ±1σ・±2σ・±3σ の範囲です。赤の点線は ±1.96σ で、この内側がちょうど 95% です。どの正規分布も (X − μ)/σ で標準正規分布にそろうので、この割合は平均や標準偏差の値によらず同じです。`)}function qe(){let e=R(0,0,4)*1.08,t={x:14,y:40,w:316,h:92,xMin:146,xMax:194,yMax:e},n={x:14,y:198,w:316,h:92,xMin:146,xMax:194,yMax:e},r=[150,160,170,180,190],i=[{m:164,c:k},{m:170,c:D},{m:176,c:O}],a=[{s:4,c:k,lx:158.5,ly:.088,t:`σ = 4`},{s:6,c:D,lx:177.5,ly:.058,t:`σ = 6`},{s:9,c:O,lx:185,ly:.03,t:`σ = 9`}],o=e=>e===O?`#b45309`:e;return G(`${K(344,330,`上は標準偏差6のまま平均を164・170・176と変えた正規分布で、形は同じまま左右に動く。下は平均170のまま標準偏差を4・6・9と変えたもので、大きいほど低く横に広がる`)}
+  </svg>`,`本文の身長の例（平均 170cm・標準偏差 6cm）で、色の濃い順に ±1σ・±2σ・±3σ の範囲です。赤の点線は ±1.96σ で、この内側がちょうど 95% です。どの正規分布も (X − μ)/σ で標準正規分布にそろうので、この割合は平均や標準偏差の値によらず同じです。`)}function Ke(){let e=R(0,0,4)*1.08,t={x:14,y:40,w:316,h:92,xMin:146,xMax:194,yMax:e},n={x:14,y:198,w:316,h:92,xMin:146,xMax:194,yMax:e},r=[150,160,170,180,190],i=[{m:164,c:k},{m:170,c:D},{m:176,c:O}],a=[{s:4,c:k,lx:158.5,ly:.088,t:`σ = 4`},{s:6,c:D,lx:177.5,ly:.058,t:`σ = 6`},{s:9,c:O,lx:185,ly:.03,t:`σ = 9`}],o=e=>e===O?`#b45309`:e;return G(`${K(344,330,`上は標準偏差6のまま平均を164・170・176と変えた正規分布で、形は同じまま左右に動く。下は平均170のまま標準偏差を4・6・9と変えたもので、大きいほど低く横に広がる`)}
     <text x="${t.x}" y="${t.y-22}" font-size="13.2" font-weight="700" fill="${M}">平均を変える（標準偏差は 6）</text>
     ${i.map(({m:e,c:n})=>U(t,t=>R(t,e,6),n)).join(``)}
     ${i.map(({m:e,c:n})=>`<text x="${N(B(t,e))}" y="${N(V(t,R(e,e,6))-5)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${o(n)}">${e}</text>`).join(``)}
@@ -226,7 +226,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${a.map(({c:e,lx:t,ly:r,t:i})=>`<text x="${N(B(n,t))}" y="${N(V(n,r))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${o(e)}">${i}</text>`).join(``)}
     ${H(n,r)}
     <text x="${344/2}" y="326" text-anchor="middle" font-size="12.4" fill="${j}">横軸 身長 cm</text>
-  </svg>`,`上の3本は標準偏差を6cmに固定し、平均だけを164・170・176cmと変えたものです。下の3本は平均を170cmに固定し、標準偏差を4・6・9cmと変えたものです。面積は1のままなので、σ = 4 の山の高さは σ = 9 の${I(9/4)}倍です。`)}function Je(){let e=10/6,t=1-z(e),n={x:14,y:40,w:316,h:120,xMin:152,xMax:188,yMax:R(170,170,6)*1.08},r=e=>R(e,170,6),i=n.y+n.h;return G(`${K(344,236,`身長が平均170cm・標準偏差6cmの正規分布で、180cm以上の部分に色を付けた図。下に標準化した Z の目盛りを並べてある`)}
+  </svg>`,`上の3本は標準偏差を6cmに固定し、平均だけを164・170・176cmと変えたものです。下の3本は平均を170cmに固定し、標準偏差を4・6・9cmと変えたものです。面積は1のままなので、σ = 4 の山の高さは σ = 9 の${I(9/4)}倍です。`)}function qe(){let e=10/6,t=1-z(e),n={x:14,y:40,w:316,h:120,xMin:152,xMax:188,yMax:R(170,170,6)*1.08},r=e=>R(e,170,6),i=n.y+n.h;return G(`${K(344,236,`身長が平均170cm・標準偏差6cmの正規分布で、180cm以上の部分に色を付けた図。下に標準化した Z の目盛りを並べてある`)}
     ${W(n,r,180,n.xMax,A,.45)}
     ${U(n,r,D)}
     <line x1="${N(B(n,180))}" y1="${n.y-4}" x2="${N(B(n,180))}" y2="${i}" stroke="${A}" stroke-width="1.4" stroke-dasharray="4 3" />
@@ -235,7 +235,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${H(n,[152,158,164,170,176,182,188])}
     ${[-3,-2,-1,0,1,2,3].map(e=>`<text x="${N(B(n,170+e*6))}" y="${i+32}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${D}">${e}</text>`).join(``)}
     <text x="${344/2}" y="${i+56}" text-anchor="middle" font-size="12.4" fill="${j}">灰の目盛り＝身長 cm／藍の目盛り＝Z ＝（身長 − 170）÷ 6</text>
-  </svg>`,`同じ山に、身長の目盛り（灰）と標準化した Z の目盛り（藍）を並べました。180cm は平均から 10cm、標準偏差6cmで割ると Z ≈ ${P(e)} の位置です。色を付けた180cm以上の面積は、標準正規分布の Z ≥ ${P(e)} の面積と同じで、約${(t*100).toFixed(1)}%です。`)}function Ye(){let e={x:14,y:44,w:316,h:104,xMin:0,xMax:180,yMax:R(0,0,10)*1.1},t=e=>R(e,50,10),n=e=>R(e,110,20);return G(`${K(344,196,`平均50点・標準偏差10点の点数を2倍して10点足すと、山の中心は110点へ動き、幅は2倍に広がって高さは半分になる`)}
+  </svg>`,`同じ山に、身長の目盛り（灰）と標準化した Z の目盛り（藍）を並べました。180cm は平均から 10cm、標準偏差6cmで割ると Z ≈ ${P(e)} の位置です。色を付けた180cm以上の面積は、標準正規分布の Z ≥ ${P(e)} の面積と同じで、約${(t*100).toFixed(1)}%です。`)}function Je(){let e={x:14,y:44,w:316,h:104,xMin:0,xMax:180,yMax:R(0,0,10)*1.1},t=e=>R(e,50,10),n=e=>R(e,110,20);return G(`${K(344,196,`平均50点・標準偏差10点の点数を2倍して10点足すと、山の中心は110点へ動き、幅は2倍に広がって高さは半分になる`)}
     ${W(e,t,30,70,D,.18)}
     ${W(e,n,70,150,O,.18)}
     ${U(e,t,D)}
@@ -246,7 +246,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,110))}" y="${N(V(e,n(110))-6)}" text-anchor="middle" font-size="12.4" fill="#b45309">N(110, 20²)</text>
     ${H(e,[10,30,50,70,90,110,130,150,170])}
     <text x="${344/2}" y="192" text-anchor="middle" font-size="12.4" fill="${j}">横軸 点数。色の帯＝平均 ± 2標準偏差</text>
-  </svg>`,`平均50点・標準偏差10点の山（藍）を、全員2倍して10点足すと橙の山になります。中心は 50 × 2 + 10 = 110 点へ動き、幅は2倍、面積は1のままなので高さは半分です。色の帯（平均 ± 2標準偏差）も 30〜70点から 70〜150点へ、幅が40点から80点に伸びています。形は正規分布のまま変わりません。`)}function Xe(){let e=Math.sqrt(164),t={x:14,y:52,w:316,h:148,xMin:-40,xMax:160,yMax:R(0,0,8)*1.12},n=e=>R(e,60,10),r=e=>R(e,55,8),i=t=>R(t,115,e),a=t=>R(t,5,e);return G(`${K(344,250,`数学 N(60,100) と英語 N(55,64) の山、その合計 N(115,164) と点差 N(5,164) の山。合計と点差は同じ幅で、どちらも元の2科目より広い。標準偏差を足した18点の山は破線で、実際の合計より広すぎる`)}
+  </svg>`,`平均50点・標準偏差10点の山（藍）を、全員2倍して10点足すと橙の山になります。中心は 50 × 2 + 10 = 110 点へ動き、幅は2倍、面積は1のままなので高さは半分です。色の帯（平均 ± 2標準偏差）も 30〜70点から 70〜150点へ、幅が40点から80点に伸びています。形は正規分布のまま変わりません。`)}function Ye(){let e=Math.sqrt(164),t={x:14,y:52,w:316,h:148,xMin:-40,xMax:160,yMax:R(0,0,8)*1.12},n=e=>R(e,60,10),r=e=>R(e,55,8),i=t=>R(t,115,e),a=t=>R(t,5,e);return G(`${K(344,250,`数学 N(60,100) と英語 N(55,64) の山、その合計 N(115,164) と点差 N(5,164) の山。合計と点差は同じ幅で、どちらも元の2科目より広い。標準偏差を足した18点の山は破線で、実際の合計より広すぎる`)}
     ${U(t,r,j,t.xMin,t.xMax,1.6)}
     ${U(t,n,k,t.xMin,t.xMax,1.6)}
     ${U(t,e=>R(e,115,18),A,t.xMin,t.xMax,1.6,`5 3`)}
@@ -262,7 +262,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="222" y="26" font-size="12.4" fill="${A}">SD 18点の山（誤り）</text>
     ${H(t,[-40,-20,0,20,40,60,80,100,120,140,160])}
     <text x="${344/2}" y="246" text-anchor="middle" font-size="12.4" fill="${j}">横軸 点数</text>
-  </svg>`,`数学（緑・標準偏差10点）と英語（灰・8点）を足した合計（藍）は、中心が115点、標準偏差は約${N(e)}点です。点差（橙）は中心が5点に動くだけで、幅は合計とまったく同じです。どちらも元の2科目より広がっています。破線は標準偏差どうしを足した18点の山で、実際の合計より明らかに広すぎます。`)}function Ze(){let e={x:14,y:40,w:316,h:168,xMin:29.5,xMax:70.5,yMax:.088},t=q(30,70),n=t.map(e=>he(100,.5,e)),r=V(e,R(55,50,5)),i=t.filter(e=>e>=45&&e<=55).reduce((e,t)=>e+he(100,.5,t),0),a={x:22,y:44,w:92,h:66},o=e=>`<rect x="${e-11}" y="${a.y+20}" width="22" height="${a.h-34}" fill="${j}" fill-opacity="0.6" />`;return G(`${K(344,262,`コインを100回投げたときの表の枚数の確率。0と1の2本の棒しかない1回分の分布から、平均50・標準偏差5の釣鐘形になる`)}
+  </svg>`,`数学（緑・標準偏差10点）と英語（灰・8点）を足した合計（藍）は、中心が115点、標準偏差は約${N(e)}点です。点差（橙）は中心が5点に動くだけで、幅は合計とまったく同じです。どちらも元の2科目より広がっています。破線は標準偏差どうしを足した18点の山で、実際の合計より明らかに広すぎます。`)}function Xe(){let e={x:14,y:40,w:316,h:168,xMin:29.5,xMax:70.5,yMax:.088},t=q(30,70),n=t.map(e=>he(100,.5,e)),r=V(e,R(55,50,5)),i=t.filter(e=>e>=45&&e<=55).reduce((e,t)=>e+he(100,.5,t),0),a={x:22,y:44,w:92,h:66},o=e=>`<rect x="${e-11}" y="${a.y+20}" width="22" height="${a.h-34}" fill="${j}" fill-opacity="0.6" />`;return G(`${K(344,262,`コインを100回投げたときの表の枚数の確率。0と1の2本の棒しかない1回分の分布から、平均50・標準偏差5の釣鐘形になる`)}
     ${H(e,[30,40,50,60,70])}
     ${Se(e,t,n,D,.25)}
     ${U(e,e=>R(e,50,5),A,29.5,70.5,2)}
@@ -278,7 +278,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="336" y="${e.y+30}" text-anchor="end" font-size="12.4" fill="${D}">棒＝実際の確率</text>
     <text x="336" y="${e.y+48}" text-anchor="end" font-size="12.4" fill="${A}">曲線＝N(50, 25)</text>
     <text x="${e.x+e.w/2}" y="258" text-anchor="middle" font-size="12.4" fill="${j}">横軸＝100回のうち表が出た枚数</text>
-  </svg>`,`左上が1回分のコイン（棒2本）。100回投げたときの表の枚数の確率（青い棒）は、正規分布の曲線（赤）にほぼ重なります。45〜55枚に入る確率は約${F(i,0)}です。`)}function Qe(){let e=1e3,t=.6,n=.02,r=.05,i=Math.round(e*t),a=e-i,o=Math.round(i*n),s=Math.round(a*r),c=(e,t,n,r,i,a)=>`<rect x="${e}" y="${t}" width="${n}" height="40" rx="4" fill="${a}" fill-opacity="0.14" stroke="${a}" stroke-width="1.2" />
+  </svg>`,`左上が1回分のコイン（棒2本）。100回投げたときの表の枚数の確率（青い棒）は、正規分布の曲線（赤）にほぼ重なります。45〜55枚に入る確率は約${F(i,0)}です。`)}function Ze(){let e=1e3,t=.6,n=.02,r=.05,i=Math.round(e*t),a=e-i,o=Math.round(i*n),s=Math.round(a*r),c=(e,t,n,r,i,a)=>`<rect x="${e}" y="${t}" width="${n}" height="40" rx="4" fill="${a}" fill-opacity="0.14" stroke="${a}" stroke-width="1.2" />
      <text x="${e+n/2}" y="${t+17}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${M}">${r}</text>
      <text x="${e+n/2}" y="${t+33}" text-anchor="middle" font-size="13.2" fill="${M}">${i}</text>`,l=(e,t,n,r)=>`<line x1="${e}" y1="${t}" x2="${n}" y2="${r}" stroke="${j}" stroke-width="1.2" />`,u=(e,t,n)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="12.4" fill="${j}" stroke="#fff" stroke-width="4" paint-order="stroke">${n}</text>`;return G(`${K(350,250,`製品1000個を工場ごとに分け、不良品を数えて足す樹形図`)}
     ${c(125,4,100,`製品`,`${e}個`,j)}
@@ -290,7 +290,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${c(206,160,72,`不良`,`${s}個`,A)}${c(282,160,64,`良品`,`${a-s}個`,j)}
     <text x="${350/2}" y="228" text-anchor="middle" font-size="13.2" font-weight="700" fill="${M}">不良品の合計 ${o} ＋ ${s} ＝ ${o+s}個</text>
     <text x="${350/2}" y="245" text-anchor="middle" font-size="13.2" font-weight="700" fill="${A}">P(不良) ＝ ${o+s} ÷ ${e} ＝ ${((o+s)/e).toFixed(3)}</text>
-  </svg>`,`赤い枠が不良品の枝。どの不良品もAかBのどちらか一方から来るので、2本の枝を足すと全体の不良品になります。`)}function $e(){let e=1e3,t=.01,n=.95,r=.9,i=Math.round(e*t),a=e-i,o=Math.round(i*n*10)/10,s=Math.round((i-o)*10)/10,c=Math.round(a*(1-r)*10)/10,l=Math.round((a-c)*10)/10,u=Math.round((o+c)*10)/10,d=o/(o+c),f=(e,t,n,r,i,a)=>`<rect x="${e}" y="${t}" width="${n}" height="40" rx="4" fill="${a}" fill-opacity="0.14" stroke="${a}" stroke-width="1.2" />
+  </svg>`,`赤い枠が不良品の枝。どの不良品もAかBのどちらか一方から来るので、2本の枝を足すと全体の不良品になります。`)}function Qe(){let e=1e3,t=.01,n=.95,r=.9,i=Math.round(e*t),a=e-i,o=Math.round(i*n*10)/10,s=Math.round((i-o)*10)/10,c=Math.round(a*(1-r)*10)/10,l=Math.round((a-c)*10)/10,u=Math.round((o+c)*10)/10,d=o/(o+c),f=(e,t,n,r,i,a)=>`<rect x="${e}" y="${t}" width="${n}" height="40" rx="4" fill="${a}" fill-opacity="0.14" stroke="${a}" stroke-width="1.2" />
      <text x="${e+n/2}" y="${t+17}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${M}">${r}</text>
      <text x="${e+n/2}" y="${t+33}" text-anchor="middle" font-size="13.2" fill="${M}">${i}</text>`,p=(e,t,n,r,i)=>`<line x1="${e}" y1="${t}" x2="${n}" y2="${r}" stroke="${j}" stroke-width="1.2" /><text x="${(e+n)/2+(n>e?4:-4)}" y="${(t+r)/2}" text-anchor="${n>e?`start`:`end`}" font-size="12.4" fill="${j}" stroke="#fff" stroke-width="4" paint-order="stroke">${i}</text>`;return G(`${K(350,250,`1000人の検査を樹形図で数える`)}
     ${f(125,4,100,`検査を受ける`,`${e}人`,j)}
@@ -302,7 +302,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${f(206,160,72,`陽性`,`${I(c)}人`,O)}${f(282,160,64,`陰性`,`${I(l)}人`,j)}
     <text x="${350/2}" y="228" text-anchor="middle" font-size="13.2" font-weight="700" fill="${M}">陽性 ${I(u)}人のうち、病気は ${I(o)}人</text>
     <text x="${350/2}" y="245" text-anchor="middle" font-size="13.2" font-weight="700" fill="${A}">P(病気 ∣ 陽性) = ${I(o)} ÷ ${I(u)} ≈ ${F(d)}</text>
-  </svg>`,`健康な${a}人の${F(1-r,0)}という小さな誤りでも、陽性のほとんどを占めます。`)}function et(){let e=(e,t,n,r=M,i=400,a=13)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="${a}" font-weight="${i}" fill="${r}">${n}</text>`,t=(e,t)=>{let n=``;for(let r=0;r<2;r++){let i=r===0?12:18,a=r===0?D:O;for(let o=0;o<20;o++){let s=e+8+o%10*14,c=62+(r*2+Math.floor(o/10))*16;o<i?n+=`<circle cx="${s}" cy="${c}" r="5.5" fill="${a}" />`:n+=t?`<circle cx="${s}" cy="${c}" r="5" fill="none" stroke="#cbd5e1" stroke-width="1" />`:`<circle cx="${s}" cy="${c}" r="5" fill="#ffffff" stroke="${a}" stroke-width="1.4" />`}}return n};return G(`${K(340,262,`40人のうち合格者30人だけに絞ると、女子の割合が 20/40 から 18/30 に変わる`)}
+  </svg>`,`健康な${a}人の${F(1-r,0)}という小さな誤りでも、陽性のほとんどを占めます。`)}function $e(){let e=(e,t,n,r=M,i=400,a=13)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="${a}" font-weight="${i}" fill="${r}">${n}</text>`,t=(e,t)=>{let n=``;for(let r=0;r<2;r++){let i=r===0?12:18,a=r===0?D:O;for(let o=0;o<20;o++){let s=e+8+o%10*14,c=62+(r*2+Math.floor(o/10))*16;o<i?n+=`<circle cx="${s}" cy="${c}" r="5.5" fill="${a}" />`:n+=t?`<circle cx="${s}" cy="${c}" r="5" fill="none" stroke="#cbd5e1" stroke-width="1" />`:`<circle cx="${s}" cy="${c}" r="5" fill="#ffffff" stroke="${a}" stroke-width="1.4" />`}}return n};return G(`${K(340,262,`40人のうち合格者30人だけに絞ると、女子の割合が 20/40 から 18/30 に変わる`)}
     ${e(83,22,`全体 40人`,M,700,13)}${e(257,22,`合格者だけ 30人`,M,700,13)}
     ${e(83,40,`上が男子・下が女子`,j,400,12.5)}${e(257,40,`不合格は数えない`,j,400,12.5)}
     ${t(13,!1)}${t(187,!0)}
@@ -315,7 +315,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <rect x="254" y="190" width="11" height="11" fill="${O}" /><text x="269" y="200" font-size="12.5" fill="${M}">女子</text>
     ${e(340/2,230,`P(女子 | 合格) ＝ P(合格∩女子) ÷ P(合格)`,M,700,13)}
     ${e(340/2,250,`＝ (18/40) ÷ (30/40) ＝ 18/30`,M,700,13)}
-  </svg>`,`「合格」とわかると、考える世界が右の枠の30人に縮みます。`)}function tt(){let e=(e,t,n)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="18" font-weight="700" fill="${M}">${n}</text>`,t=(e,t,n,r=M,i=400,a=13)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="${a}" font-weight="${i}" fill="${r}">${n}</text>`;return G(`${K(340,262,`サイコロの目のベン図：偶数 A と3の倍数 B、どちらでもない目は 1 と 5`)}
+  </svg>`,`「合格」とわかると、考える世界が右の枠の30人に縮みます。`)}function et(){let e=(e,t,n)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="18" font-weight="700" fill="${M}">${n}</text>`,t=(e,t,n,r=M,i=400,a=13)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="${a}" font-weight="${i}" fill="${r}">${n}</text>`;return G(`${K(340,262,`サイコロの目のベン図：偶数 A と3の倍数 B、どちらでもない目は 1 と 5`)}
     <rect x="8" y="8" width="324" height="186" rx="8" fill="${j}" fill-opacity="0.16" stroke="${j}" stroke-width="1" />
     <text x="20" y="28" font-size="13" font-weight="700" fill="${j}">Ω（6つの目）</text>
     <circle cx="140" cy="118" r="60" fill="#ffffff" />
@@ -328,7 +328,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="320" y="28" text-anchor="end" font-size="12" fill="${j}">灰色＝どちらでもない</text>
     ${t(340/2,220,`包除原理：3 ＋ 2 − 1 ＝ 4 個 → 4/6 ＝ 2/3`,M,700,13)}
     ${t(340/2,244,`補事象から：6 − 2（灰色の 1, 5）＝ 4 個 → 2/3`,M,700,13)}
-  </svg>`,`A と B を足すと 6 を2回数えるので1回引きます。灰色は A も B も起きない目です。`)}function nt(){let e=[{x:140,y:95,n:`A`,col:D},{x:200,y:95,n:`B`,col:O},{x:170,y:147,n:`C`,col:k}],t=(e,t,n,r=400)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="12.4" font-weight="${r}" fill="${M}">${n}</text>`;return G(`${K(340,250,`3つの事象のベン図：各領域が何回数えられるか`)}
+  </svg>`,`A と B を足すと 6 を2回数えるので1回引きます。灰色は A も B も起きない目です。`)}function tt(){let e=[{x:140,y:95,n:`A`,col:D},{x:200,y:95,n:`B`,col:O},{x:170,y:147,n:`C`,col:k}],t=(e,t,n,r=400)=>`<text x="${e}" y="${t}" text-anchor="middle" font-size="12.4" font-weight="${r}" fill="${M}">${n}</text>`;return G(`${K(340,250,`3つの事象のベン図：各領域が何回数えられるか`)}
     ${e.map(e=>`<circle cx="${e.x}" cy="${e.y}" r="62" fill="${e.col}" fill-opacity="0.13" stroke="${e.col}" stroke-width="1.5" />`).join(``)}
     ${e.map((e,t)=>`<text x="${e.x+[-58,58,-66][t]}" y="${e.y+[-48,-48,50][t]}" text-anchor="middle" font-size="16" font-weight="700" fill="${e.col}">${e.n}</text>`).join(``)}
     ${t(112,82,`1`)}${t(228,82,`1`)}${t(170,186,`1`)}
@@ -336,7 +336,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${t(170,113,`3−3+1`,700)}
     <text x="${340/2}" y="228" text-anchor="middle" font-size="13.2" fill="${M}">数字 ＝ 足す・引く・足すで、その領域を何回数えたか</text>
     <text x="${340/2}" y="244" text-anchor="middle" font-size="13.2" font-weight="700" fill="${D}">最後はどの領域もちょうど1回になる</text>
-  </svg>`,`3つを足した時点で、2つの重なりは2回、中心は3回数えられています。`)}function J(e){return()=>{e|=0,e=e+1831565813|0;let t=Math.imul(e^e>>>15,1|e);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}function rt(e){return()=>Math.sqrt(-2*Math.log(1-e()))*Math.cos(2*Math.PI*e())}function it(e,t){let n=t.length,r=e.map((e,n)=>[...e,t[n]]);for(let e=0;e<n;e++){let t=e;for(let i=e+1;i<n;i++)Math.abs(r[i][e])>Math.abs(r[t][e])&&(t=i);[r[e],r[t]]=[r[t],r[e]];for(let t=e+1;t<n;t++){let i=r[t][e]/r[e][e];for(let a=e;a<=n;a++)r[t][a]-=i*r[e][a]}}let i=Array(n).fill(0);for(let e=n-1;e>=0;e--){let t=r[e][n];for(let a=e+1;a<n;a++)t-=r[e][a]*i[a];i[e]=t/r[e][e]}return i}function at(e,t,n){let r=n+1,i=e.map(e=>Array.from({length:r},(t,n)=>e**n));return r===e.length?it(i,t):it(Array.from({length:r},(e,t)=>Array.from({length:r},(e,n)=>i.reduce((e,r)=>e+r[t]*r[n],0))),Array.from({length:r},(e,n)=>i.reduce((e,r,i)=>e+r[n]*t[i],0)))}var ot=(e,t)=>e.reduce((e,n,r)=>e+n*t**r,0),st=(e,t,n)=>Math.sqrt(t.reduce((t,r,i)=>t+(n[i]-ot(e,r))**2,0)/t.length);function ct(){let e=e=>.5+1.2*e-1.5*e*e,t=rt(J(20261011)),n=.25,r=Array.from({length:10},(e,t)=>-.9+.2*t),i=r.map(r=>e(r)+n*t()),a=Array.from({length:10},(e,t)=>-.95+.2*t);return{truth:e,xs:r,ys:i,tx:a,ty:a.map(r=>e(r)+n*t())}}function lt(){let{xs:e,ys:t,tx:n,ty:r}=ct(),i=[{d:1,name:`直線（1次）`},{d:2,name:`曲線（2次）`},{d:9,name:`9次式（10点すべてを通る）`}].map(i=>{let a=at(e,t,i.d);return{...i,coef:a,tr:st(a,e,t),te:st(a,n,r)}}),a=`${K(350,470,`同じ10点に直線・2次式・9次式を当てはめると、9次式は学習データを完全に通るがテストデータで大きく外れる`)}
+  </svg>`,`3つを足した時点で、2つの重なりは2回、中心は3回数えられています。`)}function nt(e){return()=>{e|=0,e=e+1831565813|0;let t=Math.imul(e^e>>>15,1|e);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}function rt(e){return()=>Math.sqrt(-2*Math.log(1-e()))*Math.cos(2*Math.PI*e())}function it(e,t){let n=t.length,r=e.map((e,n)=>[...e,t[n]]);for(let e=0;e<n;e++){let t=e;for(let i=e+1;i<n;i++)Math.abs(r[i][e])>Math.abs(r[t][e])&&(t=i);[r[e],r[t]]=[r[t],r[e]];for(let t=e+1;t<n;t++){let i=r[t][e]/r[e][e];for(let a=e;a<=n;a++)r[t][a]-=i*r[e][a]}}let i=Array(n).fill(0);for(let e=n-1;e>=0;e--){let t=r[e][n];for(let a=e+1;a<n;a++)t-=r[e][a]*i[a];i[e]=t/r[e][e]}return i}function at(e,t,n){let r=n+1,i=e.map(e=>Array.from({length:r},(t,n)=>e**n));return r===e.length?it(i,t):it(Array.from({length:r},(e,t)=>Array.from({length:r},(e,n)=>i.reduce((e,r)=>e+r[t]*r[n],0))),Array.from({length:r},(e,n)=>i.reduce((e,r,i)=>e+r[n]*t[i],0)))}var ot=(e,t)=>e.reduce((e,n,r)=>e+n*t**r,0),st=(e,t,n)=>Math.sqrt(t.reduce((t,r,i)=>t+(n[i]-ot(e,r))**2,0)/t.length);function ct(){let e=e=>.5+1.2*e-1.5*e*e,t=rt(nt(20261011)),n=.25,r=Array.from({length:10},(e,t)=>-.9+.2*t),i=r.map(r=>e(r)+n*t()),a=Array.from({length:10},(e,t)=>-.95+.2*t);return{truth:e,xs:r,ys:i,tx:a,ty:a.map(r=>e(r)+n*t())}}function lt(){let{xs:e,ys:t,tx:n,ty:r}=ct(),i=[{d:1,name:`直線（1次）`},{d:2,name:`曲線（2次）`},{d:9,name:`9次式（10点すべてを通る）`}].map(i=>{let a=at(e,t,i.d);return{...i,coef:a,tr:st(a,e,t),te:st(a,n,r)}}),a=`${K(350,470,`同じ10点に直線・2次式・9次式を当てはめると、9次式は学習データを完全に通るがテストデータで大きく外れる`)}
     ${i.map((i,a)=>{let o={x:26,y:34+a*148,w:310,h:96,xMin:-1,xMax:1,yMax:1},s=-2.6,c=1.2,l=e=>o.y+o.h-(Math.max(s,Math.min(c,e))-s)/(c-s)*o.h,u=[[]];for(let e=0;e<=400;e++){let t=-1+2*e/400,n=ot(i.coef,t);if(n<s||n>c){u[u.length-1].length&&u.push([]);continue}u[u.length-1].push(`${N(B(o,t))},${N(l(n))}`)}let d=i.te>i.tr*2.5?A:D;return`<text x="${o.x}" y="${o.y-18}" font-size="13.2" font-weight="700" fill="${M}">${i.name}</text>
       <text x="${o.x}" y="${o.y-4}" font-size="12.4" fill="${j}">学習データの誤差 ${P(i.tr)}　テストの誤差 <tspan font-weight="700" fill="${d}">${P(i.te)}</tspan></text>
       <rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="none" stroke="#e2e8f0" />
@@ -345,7 +345,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
       ${n.map((e,t)=>`<circle cx="${N(B(o,e))}" cy="${N(l(r[t]))}" r="3.4" fill="#fff" stroke="${O}" stroke-width="1.6" />`).join(``)}`}).join(``)}
     <circle cx="40" cy="456" r="3.4" fill="${M}" /><text x="48" y="460" font-size="12.4" fill="${M}">学習データ（当てはめに使う）</text>
     <circle cx="232" cy="456" r="3.4" fill="#fff" stroke="${O}" stroke-width="1.6" /><text x="240" y="460" font-size="12.4" fill="${M}">テスト用の10点</text>
-  </svg>`,[o,s,c]=i;return G(a,`真の関係が2次式のデータ（黒の10点）に、3通りの式を最小二乗法で当てはめました。誤差は各点のずれの二乗平均の平方根です。直線は曲がりを表せず、学習データでも ${P(o.tr)} ずれます。2次式は学習 ${P(s.tr)}、テスト ${P(s.te)} と、どちらも小さく収まります。9次式は10点すべてを通るので学習データの誤差は ${P(c.tr)} ですが、点と点の間や両端で大きく波打ち（枠の外へ出る所は線を切っています）、同じ仕組みで作った別の10点（白抜きの丸）では誤差が ${P(c.te)} と、2次式の約 ${Math.round(c.te/s.te)} 倍になります。手元のデータへの当てはまりだけでモデルを選ぶと、この9次式を選んでしまいます。`)}function ut(){let e=rt(J(8)),t=(t,n)=>{let r={x:n,y:30,w:150,h:150,xMin:-3,xMax:3,yMax:1},i=e=>r.y+r.h/2-e/3*(r.h/2),a=Array.from({length:150},()=>{let n=e(),r=e();return[n,t*n+Math.sqrt(1-t*t)*r]}),o=e=>{let n=[];for(let a=0;a<=72;a++){let o=2*Math.PI*a/72,s=e*Math.sqrt(1+t)*Math.cos(o),c=e*Math.sqrt(1-t)*Math.sin(o),l=(s-c)/Math.SQRT2,u=(s+c)/Math.SQRT2;n.push(`${N(B(r,l))},${N(i(u))}`)}return`<polygon points="${n.join(` `)}" fill="none" stroke="${D}" stroke-width="1.6" />`},s=(()=>{let e=a.length,t=a.reduce((e,t)=>e+t[0],0)/e,n=a.reduce((e,t)=>e+t[1],0)/e,r=0,i=0,o=0;return a.forEach(([e,a])=>{r+=(e-t)*(a-n),i+=(e-t)**2,o+=(a-n)**2}),r/Math.sqrt(i*o)})();return`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#e2e8f0" />
+  </svg>`,[o,s,c]=i;return G(a,`真の関係が2次式のデータ（黒の10点）に、3通りの式を最小二乗法で当てはめました。誤差は各点のずれの二乗平均の平方根です。直線は曲がりを表せず、学習データでも ${P(o.tr)} ずれます。2次式は学習 ${P(s.tr)}、テスト ${P(s.te)} と、どちらも小さく収まります。9次式は10点すべてを通るので学習データの誤差は ${P(c.tr)} ですが、点と点の間や両端で大きく波打ち（枠の外へ出る所は線を切っています）、同じ仕組みで作った別の10点（白抜きの丸）では誤差が ${P(c.te)} と、2次式の約 ${Math.round(c.te/s.te)} 倍になります。手元のデータへの当てはまりだけでモデルを選ぶと、この9次式を選んでしまいます。`)}function ut(){let e=rt(nt(8)),t=(t,n)=>{let r={x:n,y:30,w:150,h:150,xMin:-3,xMax:3,yMax:1},i=e=>r.y+r.h/2-e/3*(r.h/2),a=Array.from({length:150},()=>{let n=e(),r=e();return[n,t*n+Math.sqrt(1-t*t)*r]}),o=e=>{let n=[];for(let a=0;a<=72;a++){let o=2*Math.PI*a/72,s=e*Math.sqrt(1+t)*Math.cos(o),c=e*Math.sqrt(1-t)*Math.sin(o),l=(s-c)/Math.SQRT2,u=(s+c)/Math.SQRT2;n.push(`${N(B(r,l))},${N(i(u))}`)}return`<polygon points="${n.join(` `)}" fill="none" stroke="${D}" stroke-width="1.6" />`},s=(()=>{let e=a.length,t=a.reduce((e,t)=>e+t[0],0)/e,n=a.reduce((e,t)=>e+t[1],0)/e,r=0,i=0,o=0;return a.forEach(([e,a])=>{r+=(e-t)*(a-n),i+=(e-t)**2,o+=(a-n)**2}),r/Math.sqrt(i*o)})();return`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#e2e8f0" />
       ${a.filter(([e,t])=>Math.abs(e)<3&&Math.abs(t)<3).map(([e,t])=>`<circle cx="${N(B(r,e))}" cy="${N(i(t))}" r="1.8" fill="${j}" fill-opacity="0.55" />`).join(``)}
       ${o(1)}${o(2)}
       <text x="${r.x+r.w/2}" y="${r.y-10}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${M}">相関 ρ = ${t}</text>
@@ -397,7 +397,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${n.slice(1).map(({n,c:r})=>`<line x1="${N(B(e,Math.log(n)))}" y1="${N(V(e,t(n)(Math.log(n))))}" x2="${N(B(e,Math.log(n)))}" y2="${e.y+e.h}" stroke="${r}" stroke-width="1.2" stroke-dasharray="3 3" />`).join(``)}
     ${n.map(({c:t,lx:n,ly:r,t:i})=>`<text x="${N(B(e,n))}" y="${N(V(e,r))}" font-size="12.4" font-weight="700" fill="${t===O?`#b45309`:t}">${i}</text>`).join(``)}
     <text x="${e.x+e.w/2}" y="222" text-anchor="middle" font-size="12.4" fill="${j}">横軸 ＝ n 個の最大値／点線 ＝ ln n（${P(Math.log(10))}・${P(Math.log(100))}）</text>
-  </svg>`,`n を10倍にするたびに山は右へ ${P(Math.log(10))} ずれ、形はほぼ同じです。ずらして重ねるとガンベル分布に近づきます。`)}function ht(){let e=.7,t={x:62,y:22,w:220,h:220,xMin:-3,xMax:3,yMax:1},n=e=>t.y+t.h/2-e/3*(t.h/2),r=(t,n)=>Math.sqrt((t*t-2*e*t*n+n*n)/(1-e*e)),i=r=>{let i=[];for(let a=0;a<=72;a++){let o=2*Math.PI*a/72,s=r*Math.sqrt(1+e)*Math.cos(o),c=r*Math.sqrt(1-e)*Math.sin(o);i.push(`${N(B(t,(s-c)/Math.SQRT2))},${N(n((s+c)/Math.SQRT2))}`)}return`<polygon points="${i.join(` `)}" fill="none" stroke="${D}" stroke-opacity="${1-r*.22}" stroke-width="1.5" />`},a=[1.2,1.2],o=[1.2,-1.2],s=Math.hypot(a[0],a[1]),c=rt(J(8)),l=Array.from({length:200},()=>{let t=c(),n=c();return[t,e*t+Math.sqrt(1-e*e)*n]}).filter(([e,t])=>Math.abs(e)<3&&Math.abs(t)<3),u=`<circle cx="${N(B(t,0))}" cy="${N(n(0))}" r="${N(B(t,s)-B(t,0))}" fill="none" stroke="${j}" stroke-width="1.4" stroke-dasharray="5 4" />`,d=([e,i],a,o)=>`<line x1="${N(B(t,0))}" y1="${N(n(0))}" x2="${N(B(t,e))}" y2="${N(n(i))}" stroke="${a}" stroke-width="1.4" stroke-dasharray="4 3" />
+  </svg>`,`n を10倍にするたびに山は右へ ${P(Math.log(10))} ずれ、形はほぼ同じです。ずらして重ねるとガンベル分布に近づきます。`)}function ht(){let e=.7,t={x:62,y:22,w:220,h:220,xMin:-3,xMax:3,yMax:1},n=e=>t.y+t.h/2-e/3*(t.h/2),r=(t,n)=>Math.sqrt((t*t-2*e*t*n+n*n)/(1-e*e)),i=r=>{let i=[];for(let a=0;a<=72;a++){let o=2*Math.PI*a/72,s=r*Math.sqrt(1+e)*Math.cos(o),c=r*Math.sqrt(1-e)*Math.sin(o);i.push(`${N(B(t,(s-c)/Math.SQRT2))},${N(n((s+c)/Math.SQRT2))}`)}return`<polygon points="${i.join(` `)}" fill="none" stroke="${D}" stroke-opacity="${1-r*.22}" stroke-width="1.5" />`},a=[1.2,1.2],o=[1.2,-1.2],s=Math.hypot(a[0],a[1]),c=rt(nt(8)),l=Array.from({length:200},()=>{let t=c(),n=c();return[t,e*t+Math.sqrt(1-e*e)*n]}).filter(([e,t])=>Math.abs(e)<3&&Math.abs(t)<3),u=`<circle cx="${N(B(t,0))}" cy="${N(n(0))}" r="${N(B(t,s)-B(t,0))}" fill="none" stroke="${j}" stroke-width="1.4" stroke-dasharray="5 4" />`,d=([e,i],a,o)=>`<line x1="${N(B(t,0))}" y1="${N(n(0))}" x2="${N(B(t,e))}" y2="${N(n(i))}" stroke="${a}" stroke-width="1.4" stroke-dasharray="4 3" />
     <circle cx="${N(B(t,e))}" cy="${N(n(i))}" r="4.5" fill="${a}" />
     <text x="${N(B(t,e)+8)}" y="${N(n(i)+(i>0?-6:16))}" font-size="13.2" font-weight="700" fill="${a}">${o}（${P(r(e,i))}）</text>`;return G(`${K(344,290,`相関0.7の2変量正規分布で、中心から同じ距離にある2点。楕円に沿った点Pはマハラノビス距離が小さく、楕円を横切る点Qは大きい`)}
     <line x1="${t.x}" y1="${N(n(0))}" x2="${t.x+t.w}" y2="${N(n(0))}" stroke="#e2e8f0" />
@@ -409,7 +409,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(t,0))}" y="${t.y-6}" text-anchor="middle" font-size="12.4" fill="${j}">Y</text>
     <text x="${344/2}" y="268" text-anchor="middle" font-size="12.4" fill="${j}">灰の点線の円＝ふつうの距離が P・Q と同じ</text>
     <text x="${344/2}" y="285" text-anchor="middle" font-size="12.4" fill="${j}">藍の楕円＝マハラノビス距離 1・2・3（かっこ内は点の値）</text>
-  </svg>`,`相関0.7の散らばりで、P と Q は同じ円の上にあり、ふつうの距離はどちらも ${P(s)} です。しかし P のまわりには点が多く、Q のまわりにはほとんどありません。`)}function gt(){let e=.7,t=4.5,n={x:14,y:44,w:150,h:150,xMin:-t,xMax:t,yMax:1},r={x:186,y:44,w:150,h:150,xMin:-t,xMax:t,yMax:1},i=(e,n)=>e.y+e.h/2-n/t*(e.h/2),a=rt(J(8)),o=Array.from({length:200},()=>{let t=a(),n=a();return[t,e*t+Math.sqrt(1-e*e)*n]}),s=o.map(([e,t])=>[e+t,e-t]),c=e=>Math.abs(e[0])<t&&Math.abs(e[1])<t,l=e=>`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="#e2e8f0" />
+  </svg>`,`相関0.7の散らばりで、P と Q は同じ円の上にあり、ふつうの距離はどちらも ${P(s)} です。しかし P のまわりには点が多く、Q のまわりにはほとんどありません。`)}function gt(){let e=.7,t=4.5,n={x:14,y:44,w:150,h:150,xMin:-t,xMax:t,yMax:1},r={x:186,y:44,w:150,h:150,xMin:-t,xMax:t,yMax:1},i=(e,n)=>e.y+e.h/2-n/t*(e.h/2),a=rt(nt(8)),o=Array.from({length:200},()=>{let t=a(),n=a();return[t,e*t+Math.sqrt(1-e*e)*n]}),s=o.map(([e,t])=>[e+t,e-t]),c=e=>Math.abs(e[0])<t&&Math.abs(e[1])<t,l=e=>`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="#e2e8f0" />
     <line x1="${e.x}" y1="${N(i(e,0))}" x2="${e.x+e.w}" y2="${N(i(e,0))}" stroke="#e2e8f0" />
     <line x1="${N(B(e,0))}" y1="${e.y}" x2="${N(B(e,0))}" y2="${e.y+e.h}" stroke="#e2e8f0" />`,u=(()=>{let t=[];for(let r=0;r<=72;r++){let a=2*Math.PI*r/72,o=2*Math.sqrt(1+e)*Math.cos(a),s=2*Math.sqrt(1-e)*Math.sin(a);t.push(`${N(B(n,(o-s)/Math.SQRT2))},${N(i(n,(o+s)/Math.SQRT2))}`)}return t.join(` `)})(),d=2+2*e,f=2-2*e,p=(()=>{let e=[];for(let t=0;t<=72;t++){let n=2*Math.PI*t/72;e.push(`${N(B(r,2*Math.sqrt(d)*Math.cos(n)))},${N(i(r,2*Math.sqrt(f)*Math.sin(n)))}`)}return e.join(` `)})(),m=o.findIndex(([e,t])=>e>1.1&&e<1.8&&t>.4&&t<1.2),h=e=>Math.round(e*10)/10,g=h(o[m][0]),_=h(o[m][1]),v=g+_,y=g-_;return G(`${K(344,286,`相関0.7の点を1つずつ U=X+Y、V=X−Y に移すと、右上がりの楕円が横長の楕円になる。楕円は楕円のままで、U と V の相関は0`)}
     <text x="${n.x+n.w/2}" y="${n.y-24}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${M}">(X, Y)：相関 0.7</text>
@@ -440,7 +440,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${e(0,12,`相関 0`)}${e(.5,186,`相関 0.5`)}
     <text x="${344/2}" y="240" text-anchor="middle" font-size="12.4" fill="${j}">横軸＝身長 cm　縦軸＝体重 41〜89kg</text>
     <text x="${344/2}" y="257" text-anchor="middle" font-size="12.4" fill="${j}">身長160・170・180cmで切った体重の分布</text>
-  </svg>`,`相関0では、どの身長で切っても体重の分布は同じ（平均65kg・標準偏差8kg）で、身長を知っても体重の予想は変わりません。これが独立です。`)}function vt(){let e={x:62,y:22,w:220,h:220,xMin:-3,xMax:3,yMax:1},t=t=>e.y+e.h/2-t/3*(e.h/2),n=rt(J(91)),r=J(19),i=Array.from({length:200},()=>{let e=n();return[e,(r()<.5?-1:1)*e]}),a=i.length,o=i.reduce((e,t)=>e+t[0],0)/a,s=i.reduce((e,t)=>e+t[1],0)/a,c=0,l=0,u=0;i.forEach(([e,t])=>{c+=(e-o)*(t-s),l+=(e-o)**2,u+=(t-s)**2});let d=c/Math.sqrt(l*u),f=i.filter(([e])=>Math.abs(e)<3);return G(`${K(344,280,`X は標準正規分布、Y は X に確率1/2で+1か−1を掛けた値。点は y=x と y=−x の2本の線の上にしかない`)}
+  </svg>`,`相関0では、どの身長で切っても体重の分布は同じ（平均65kg・標準偏差8kg）で、身長を知っても体重の予想は変わりません。これが独立です。`)}function vt(){let e={x:62,y:22,w:220,h:220,xMin:-3,xMax:3,yMax:1},t=t=>e.y+e.h/2-t/3*(e.h/2),n=rt(nt(91)),r=nt(19),i=Array.from({length:200},()=>{let e=n();return[e,(r()<.5?-1:1)*e]}),a=i.length,o=i.reduce((e,t)=>e+t[0],0)/a,s=i.reduce((e,t)=>e+t[1],0)/a,c=0,l=0,u=0;i.forEach(([e,t])=>{c+=(e-o)*(t-s),l+=(e-o)**2,u+=(t-s)**2});let d=c/Math.sqrt(l*u),f=i.filter(([e])=>Math.abs(e)<3);return G(`${K(344,280,`X は標準正規分布、Y は X に確率1/2で+1か−1を掛けた値。点は y=x と y=−x の2本の線の上にしかない`)}
     <rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="#e2e8f0" />
     <line x1="${e.x}" y1="${N(t(0))}" x2="${e.x+e.w}" y2="${N(t(0))}" stroke="#e2e8f0" />
     <line x1="${N(B(e,0))}" y1="${e.y}" x2="${N(B(e,0))}" y2="${e.y+e.h}" stroke="#e2e8f0" />
@@ -518,7 +518,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,2)+4)}" y="${e.y+12}" font-size="12.4" fill="${k}">上限 2</text>
     <text x="${N(B(e,4.1))}" y="${N(V(e,.1))}" font-size="12.4" fill="#b45309">長い裾</text>
     <text x="${e.x+e.w/2}" y="247" text-anchor="middle" font-size="12.4" fill="${j}">塗り＝4を超える部分（右の裾）</text>
-  </svg>`,i=e=>F(n(e,4));return G(r,`4を超える確率は、フレシェ型 ${i(.5)}、ガンベル型 ${i(0)}、ワイブル型 0 です。裾の長い分布の最大値ほど、とびぬけた値が出ます。`)}function Dt(){let e=.7,t={x:92,y:14,w:180,h:180,xMin:-3,xMax:3,yMax:1},n=e=>t.y+t.h/2-e/3*(t.h/2),r=rt(J(8)),i=Array.from({length:200},()=>{let t=r(),n=r();return[t,e*t+Math.sqrt(1-e*e)*n]}).filter(([e,t])=>Math.abs(e)<3&&Math.abs(t)<3),a=40/R(0),o=[],s=[];for(let e=0;e<=80;e++){let r=-3+6*e/80;o.push(`${N(B(t,r))},${N(t.y+t.h+44-a*R(r))}`),s.push(`${N(t.x-4-a*R(r))},${N(n(r))}`)}return G(`${K(344,262,`相関0.7の2変量正規分布の点と、横軸と縦軸に落とした周辺分布。どちらも標準正規分布の形`)}
+  </svg>`,i=e=>F(n(e,4));return G(r,`4を超える確率は、フレシェ型 ${i(.5)}、ガンベル型 ${i(0)}、ワイブル型 0 です。裾の長い分布の最大値ほど、とびぬけた値が出ます。`)}function Dt(){let e=.7,t={x:92,y:14,w:180,h:180,xMin:-3,xMax:3,yMax:1},n=e=>t.y+t.h/2-e/3*(t.h/2),r=rt(nt(8)),i=Array.from({length:200},()=>{let t=r(),n=r();return[t,e*t+Math.sqrt(1-e*e)*n]}).filter(([e,t])=>Math.abs(e)<3&&Math.abs(t)<3),a=40/R(0),o=[],s=[];for(let e=0;e<=80;e++){let r=-3+6*e/80;o.push(`${N(B(t,r))},${N(t.y+t.h+44-a*R(r))}`),s.push(`${N(t.x-4-a*R(r))},${N(n(r))}`)}return G(`${K(344,262,`相関0.7の2変量正規分布の点と、横軸と縦軸に落とした周辺分布。どちらも標準正規分布の形`)}
     <rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" fill="none" stroke="#e2e8f0" />
     ${i.map(([e,r])=>`<circle cx="${N(B(t,e))}" cy="${N(n(r))}" r="1.8" fill="${j}" fill-opacity="0.5" />`).join(``)}
     <polyline points="${o.join(` `)}" fill="none" stroke="${D}" stroke-width="2.2" />
@@ -539,7 +539,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,560))}" y="${N(V(e,.72))}" font-size="12.4" font-weight="700" fill="${D}">1個（平均1000時間）</text>
     <text x="${N(B(e,240))}" y="${N(V(e,.3))}" font-size="12.4" font-weight="700" fill="${A}">10個とも（平均100時間）</text>
     <text x="${e.x+e.w/2}" y="231" text-anchor="middle" font-size="12.4" fill="${j}">横軸 時間／縦軸＝まだ1個も壊れていない確率</text>
-  </svg>`,`1個なら1000時間後も ${F(t(1e3))} が動いていますが、10個が全部動き続ける確率は300時間で ${F(n(300))} まで下がります。`)}function kt(){let e={x:34,y:30,w:300,h:194,xMin:0,xMax:3,yMax:1},t=t=>e.y+e.h-(Math.max(1,Math.min(6,t))-1)/5*e.h,n=[1101,2202,3303].map(e=>{let t=J(e),n=0;return Array.from({length:1e3},(e,r)=>(n+=1+Math.floor(t()*6),n/(r+1)))}),r=[D,O,k],i=n.map((n,i)=>`<polyline points="${n.map((n,r)=>`${N(B(e,Math.log10(r+1)))},${N(t(n))}`).join(` `)}" fill="none" stroke="${r[i]}" stroke-width="1.6" />`).join(``),a=Math.sqrt(35/12),o=Array.from({length:61},(e,t)=>10**(t/20)),s=`<polygon points="${[...o.map(n=>`${N(B(e,Math.log10(n)))},${N(t(3.5+2*a/Math.sqrt(n)))}`),...o.reverse().map(n=>`${N(B(e,Math.log10(n)))},${N(t(3.5-2*a/Math.sqrt(n)))}`)].join(` `)}" fill="${j}" fill-opacity="0.16" />`,c=`${K(350,270,`サイコロを振る回数を増やすと、3人それぞれの平均が3.5に近づいていく。灰色の帯（平均のほとんどが入る範囲）は回数とともに細くなる`)}
+  </svg>`,`1個なら1000時間後も ${F(t(1e3))} が動いていますが、10個が全部動き続ける確率は300時間で ${F(n(300))} まで下がります。`)}function kt(){let e={x:34,y:30,w:300,h:194,xMin:0,xMax:3,yMax:1},t=t=>e.y+e.h-(Math.max(1,Math.min(6,t))-1)/5*e.h,n=[1101,2202,3303].map(e=>{let t=nt(e),n=0;return Array.from({length:1e3},(e,r)=>(n+=1+Math.floor(t()*6),n/(r+1)))}),r=[D,O,k],i=n.map((n,i)=>`<polyline points="${n.map((n,r)=>`${N(B(e,Math.log10(r+1)))},${N(t(n))}`).join(` `)}" fill="none" stroke="${r[i]}" stroke-width="1.6" />`).join(``),a=Math.sqrt(35/12),o=Array.from({length:61},(e,t)=>10**(t/20)),s=`<polygon points="${[...o.map(n=>`${N(B(e,Math.log10(n)))},${N(t(3.5+2*a/Math.sqrt(n)))}`),...o.reverse().map(n=>`${N(B(e,Math.log10(n)))},${N(t(3.5-2*a/Math.sqrt(n)))}`)].join(` `)}" fill="${j}" fill-opacity="0.16" />`,c=`${K(350,270,`サイコロを振る回数を増やすと、3人それぞれの平均が3.5に近づいていく。灰色の帯（平均のほとんどが入る範囲）は回数とともに細くなる`)}
     ${s}
     ${[1,2,3,4,5,6].map(n=>`<text x="${e.x-6}" y="${N(t(n)+4)}" text-anchor="end" font-size="12.4" fill="${j}">${n}</text>`).join(``)}
     <line x1="${e.x}" y1="${N(t(3.5))}" x2="${e.x+e.w}" y2="${N(t(3.5))}" stroke="${A}" stroke-width="1.2" stroke-dasharray="4 3" />
@@ -548,7 +548,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <line x1="${e.x}" y1="${e.y+e.h}" x2="${e.x+e.w}" y2="${e.y+e.h}" stroke="${j}" />
     ${[[0,`1`],[1,`10`],[2,`100`],[3,`1000`]].map(([t,n])=>`<text x="${N(B(e,t))}" y="${e.y+e.h+14}" text-anchor="middle" font-size="12.4" fill="${j}">${n}</text>`).join(``)}
     <text x="${e.x+e.w/2}" y="264" text-anchor="middle" font-size="12.4" fill="${j}">横軸＝振った回数（10倍ごと）／縦軸＝目の平均</text>
-  </svg>`,l=e=>n.map(t=>t[e-1].toFixed(2)).join(`・`);return G(c,`線は3人それぞれの平均の推移（乱数で振ったシミュレーション）。緑の人は最初の6回が ${((e,t)=>{let n=J([1101,2202,3303][e]);return Array.from({length:t},()=>1+Math.floor(n()*6)).join(`・`)})(2,6)} と偏って平均が2を下回り、10回目でも3人は ${l(10)} とばらばらですが、1000回目は ${l(1e3)} です。灰色の帯は平均の約95%が入る範囲で、100回で ${(e=>`${(3.5-2*a/Math.sqrt(e)).toFixed(2)}〜${(3.5+2*a/Math.sqrt(e)).toFixed(2)}`)(100)} です。`)}function At(){let e={x:14,y:30,w:316,h:170,xMin:0,xMax:3,yMax:3.6},t=e=>t=>t<=0?e===1?1:0:e*ve(e)(e*t),n=[{n:1,c:j,lx:.3,t:`n = 1（元の分布）`},{n:4,c:k,lx:.75,t:`n = 4`},{n:16,c:O,lx:.94,t:`n = 16`},{n:64,c:D,lx:.985,t:`n = 64`}];return G(`${K(344,250,`指数分布から n 個とった平均の分布。n が増えると山の幅が縮んで期待値の1に集まり、形は右に歪んだ形から左右対称の釣鐘形に変わる`)}
+  </svg>`,l=e=>n.map(t=>t[e-1].toFixed(2)).join(`・`);return G(c,`線は3人それぞれの平均の推移（乱数で振ったシミュレーション）。緑の人は最初の6回が ${((e,t)=>{let n=nt([1101,2202,3303][e]);return Array.from({length:t},()=>1+Math.floor(n()*6)).join(`・`)})(2,6)} と偏って平均が2を下回り、10回目でも3人は ${l(10)} とばらばらですが、1000回目は ${l(1e3)} です。灰色の帯は平均の約95%が入る範囲で、100回で ${(e=>`${(3.5-2*a/Math.sqrt(e)).toFixed(2)}〜${(3.5+2*a/Math.sqrt(e)).toFixed(2)}`)(100)} です。`)}function At(){let e={x:14,y:30,w:316,h:170,xMin:0,xMax:3,yMax:3.6},t=e=>t=>t<=0?e===1?1:0:e*ve(e)(e*t),n=[{n:1,c:j,lx:.3,t:`n = 1（元の分布）`},{n:4,c:k,lx:.75,t:`n = 4`},{n:16,c:O,lx:.94,t:`n = 16`},{n:64,c:D,lx:.985,t:`n = 64`}];return G(`${K(344,250,`指数分布から n 個とった平均の分布。n が増えると山の幅が縮んで期待値の1に集まり、形は右に歪んだ形から左右対称の釣鐘形に変わる`)}
     <line x1="${N(B(e,1))}" y1="${e.y-6}" x2="${N(B(e,1))}" y2="${e.y+e.h}" stroke="${A}" stroke-width="1.2" stroke-dasharray="4 3" />
     <text x="${N(B(e,1)+4)}" y="${e.y+4}" font-size="12.4" fill="${A}">期待値 1</text>
     ${n.map(({n,c:r})=>U(e,t(n),r,.001,3,n===64?2.2:1.8)).join(``)}
@@ -777,7 +777,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="342" y="14" text-anchor="end" font-size="12.4" font-weight="700" fill="${j}">N(0, 1)（点線）：右に2.5%（灰）</text>
     ${H(n,[1.5,2,2.5,3,3.5,4])}
     <text x="${n.x+n.w/2}" y="231" text-anchor="middle" font-size="12.4" fill="${j}">右の裾だけを拡大（左の裾も同じ形）</text>
-  </svg>`,`t(9) は裾が厚いので、右に同じ2.5%を残すには、正規分布の1.96より外の2.262まで進む必要があります。`)}function en(){let e=1.2,t=1.96*e,n={x:14,y:30,w:312,h:176,xMin:165,xMax:177,yMax:1},r=rt(J(1016)),i=Array.from({length:20},()=>171+e*r()),a=i.filter(e=>Math.abs(e-171)>t).length;return G(`${K(340,244,`25人を測って95%信頼区間を作ることを20回くり返した模擬。20本中${a}本が真の平均を外す`)}
+  </svg>`,`t(9) は裾が厚いので、右に同じ2.5%を残すには、正規分布の1.96より外の2.262まで進む必要があります。`)}function en(){let e=1.2,t=1.96*e,n={x:14,y:30,w:312,h:176,xMin:165,xMax:177,yMax:1},r=rt(nt(1016)),i=Array.from({length:20},()=>171+e*r()),a=i.filter(e=>Math.abs(e-171)>t).length;return G(`${K(340,244,`25人を測って95%信頼区間を作ることを20回くり返した模擬。20本中${a}本が真の平均を外す`)}
     <line x1="${N(B(n,171))}" y1="22" x2="${N(B(n,171))}" y2="${n.y+n.h}" stroke="${A}" stroke-width="1.5" stroke-dasharray="4 3" />
     <text x="${N(B(n,171))}" y="15" text-anchor="middle" font-size="12.4" font-weight="700" fill="${A}">真の平均 μ ＝ 171（動かない）</text>
     ${i.map((e,r)=>{let i=n.y+6+r*8.4,a=Math.abs(e-171)>t?A:D;return`<line x1="${N(B(n,e-t))}" y1="${N(i)}" x2="${N(B(n,e+t))}" y2="${N(i)}" stroke="${a}" stroke-width="2" /><circle cx="${N(B(n,e))}" cy="${N(i)}" r="2.2" fill="${a}" />`}).join(``)}
@@ -960,8 +960,8 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${(()=>{let t=e.length,n=e.reduce((e,t)=>e+t,0)/t,r=e.reduce((e,t)=>e+(t-n)**2,0),i=Math.sqrt(e.reduce((e,t)=>e+(t-n)**2*(.08*t)**2,0))/r,a=e.map(e=>1/(.08*e)**2),o=a.reduce((e,t)=>e+t,0),s=a.reduce((t,n,r)=>t+n*e[r],0),c=a.reduce((t,n,r)=>t+n*e[r]**2,0),l=Math.sqrt(o/(o*c-s*s)),u=Ce({x0:36,y0:290,w:290,h:72,xMin:.4,xMax:.6,yMin:0,yMax:21});return`<text x="14" y="272" font-size="12.6" font-weight="700" fill="${M}">作り直したときの傾きの分布（数字＝標準偏差）</text>
         ${u.line(e=>R(e,.5,i),O,2.2,.4,.6,`6 4`)}${u.line(e=>R(e,.5,l),k,2.2)}
         ${u.xAxis([.4,.45,.5,.55,.6],.5)}
-        ${we(u.X(.48),u.Y(19),`重み付き　${l.toFixed(4)}`,k,{anchor:`end`})}
-        ${we(u.X(.47),u.Y(10.5),`最小二乗法　${i.toFixed(4)}`,`#b45309`,{anchor:`end`})}
+        ${J(u.X(.48),u.Y(19),`重み付き　${l.toFixed(4)}`,k,{anchor:`end`})}
+        ${J(u.X(.47),u.Y(10.5),`最小二乗法　${i.toFixed(4)}`,`#b45309`,{anchor:`end`})}
         <text x="${340/2}" y="396" text-anchor="middle" font-size="12.4" fill="${j}">横軸＝傾きの推定値（真の値 0.5）</text>`})()}
   </svg>`,`模擬データです（真の直線は 売上 ＝ 2 ＋ 0.5 × 広さ、誤差の標準偏差は広さの 0.08 倍）。薄い帯は真の直線から標準偏差2つ分の範囲で、右へ行くほど広がります。この1回では2本の直線はほぼ重なりますが、下段のとおり、重み付きのほうが傾きの推定値が真の値の近くに集まります。`)}function hn(){let e=[2,.4],t=1.5,n=t=>{let n=t[0]-e[0],r=t[1]-e[1];return n*n+2*.5*n*r+r*r},r=e=>{let t=e(0),r=n(t);for(let i=1;i<=4e3;i++){let a=e(2*Math.PI*i/4e3);n(a)<r&&(r=n(a),t=a)}return t},i=e=>{let n=Math.cos(e),r=Math.sin(e),i=t/(Math.abs(n)+Math.abs(r));return[i*n,i*r]},a=e=>[t*Math.cos(e),t*Math.sin(e)],o=-1.6,s=2.8,c=(t,i,a,c)=>{let l=r(c),u=n(l),d=e=>t+(e-o)/(s-o)*136,f=e=>182-(e-o)/(s-o)*136,p=Array.from({length:121},(t,r)=>{let i=2*Math.PI*r/120,a=[Math.cos(i),Math.sin(i)],o=Math.sqrt(u/n([e[0]+a[0],e[1]+a[1]]));return`${N(d(e[0]+o*a[0]))},${N(f(e[1]+o*a[1]))}`}).join(` `),m=Array.from({length:121},(e,t)=>{let n=c(2*Math.PI*t/120);return`${N(d(n[0]))},${N(f(n[1]))}`}).join(` `),h=Math.abs(l[1])<.005?0:l[1];return{p:l,svg:`
     <text x="${t+136/2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${a}">${i}</text>
@@ -1218,7 +1218,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,1.22))}" y="${N(V(e,2.3))}" font-size="12.4" font-weight="700" fill="#b45309">モーメント：2X̄</text>
     <text x="${e.x+e.w/2}" y="228" text-anchor="middle" font-size="12.4" fill="${j}">横軸＝推定値／縦軸＝密度</text>
     <text x="${e.x+e.w/2}" y="245" text-anchor="middle" font-size="12.4" fill="${j}">U(0, 1) から10個とった場合</text>
-  </svg>`,`同じ10個のデータでも、2X̄ は平均は1でも広く散らばり、最大値は1の少し手前（平均 ${P(o)}）に偏りますが鋭く集まります。真の値からのずれの大きさ（二乗誤差の平方根）は、最尤 ${P(s)}、モーメント ${P(a)} です。`)}function Pn(){let e=rt(J(1515)),t=[{bx:0,by:0,sd:.12,t:`偏りなし・ばらつき小`,s:`不偏で有効`},{bx:0,by:0,sd:.34,t:`偏りなし・ばらつき大`,s:`不偏だが有効とは限らない`},{bx:.42,by:-.3,sd:.12,t:`偏りあり・ばらつき小`,s:`まとまっているが的外れ`},{bx:.42,by:-.3,sd:.34,t:`偏りあり・ばらつき大`,s:`最悪`}].map((t,n)=>{let r=92+n%2*170,i=92+Math.floor(n/2)*150,a=Array.from({length:12},()=>[t.bx+t.sd*e(),t.by+t.sd*e()]),o=a.reduce((e,t)=>e+t[0],0)/12,s=a.reduce((e,t)=>e+t[1],0)/12;return`${[1,.66,.33].map(e=>`<circle cx="${r}" cy="${i}" r="${N(56*e)}" fill="none" stroke="#cbd5e1" />`).join(``)}
+  </svg>`,`同じ10個のデータでも、2X̄ は平均は1でも広く散らばり、最大値は1の少し手前（平均 ${P(o)}）に偏りますが鋭く集まります。真の値からのずれの大きさ（二乗誤差の平方根）は、最尤 ${P(s)}、モーメント ${P(a)} です。`)}function Pn(){let e=rt(nt(1515)),t=[{bx:0,by:0,sd:.12,t:`偏りなし・ばらつき小`,s:`不偏で有効`},{bx:0,by:0,sd:.34,t:`偏りなし・ばらつき大`,s:`不偏だが有効とは限らない`},{bx:.42,by:-.3,sd:.12,t:`偏りあり・ばらつき小`,s:`まとまっているが的外れ`},{bx:.42,by:-.3,sd:.34,t:`偏りあり・ばらつき大`,s:`最悪`}].map((t,n)=>{let r=92+n%2*170,i=92+Math.floor(n/2)*150,a=Array.from({length:12},()=>[t.bx+t.sd*e(),t.by+t.sd*e()]),o=a.reduce((e,t)=>e+t[0],0)/12,s=a.reduce((e,t)=>e+t[1],0)/12;return`${[1,.66,.33].map(e=>`<circle cx="${r}" cy="${i}" r="${N(56*e)}" fill="none" stroke="#cbd5e1" />`).join(``)}
       ${a.map(([e,t])=>`<circle cx="${N(r+e*56)}" cy="${N(i-t*56)}" r="2.6" fill="${D}" />`).join(``)}
       <path d="M${N(r+o*56-5)},${N(i-s*56)} h10 M${N(r+o*56)},${N(i-s*56-5)} v10" stroke="${O}" stroke-width="2" />
       <circle cx="${r}" cy="${i}" r="7" fill="none" stroke="${A}" stroke-width="2" />
@@ -1273,17 +1273,17 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="172" y="187" text-anchor="middle" font-size="13.2" font-weight="700" fill="${A}">OLS</text>
     <text x="204" y="178" font-size="12.4" fill="${A}">← この中で</text>
     <text x="204" y="194" font-size="12.4" fill="${A}">分散が最小</text>
-  </svg>`,`ガウス・マルコフの定理が言えるのは、藍の枠（線形不偏推定量）の中で OLS の分散が最小ということです。誤差が正規分布なら、緑の枠（すべての不偏推定量）の中でも最小になります。`)}function Bn(){let e=rt(J(20261147)),t=[10,12,13,15,16,18,19,21,22,24,25,27],n=[20,23,25,26,28,30,31,32],r=[...t.map(e=>({t:e,w:0})),...n.map(e=>({t:e,w:1}))].map(t=>({...t,y:15+.3*t.t+3.5*t.w+.6*e()})),i=e=>e.reduce((e,t)=>e+t,0)/e.length,a=((e,t)=>{let n=i(e),r=i(t);return e.reduce((e,i,a)=>e+(i-n)*(t[a]-r),0)/e.reduce((e,t)=>e+(t-n)**2,0)})(r.map(e=>e.t),r.map(e=>e.y)),o=i(r.map(e=>e.y))-a*i(r.map(e=>e.t)),s=[0,1].map(e=>r.filter(t=>t.w===e)),c=0,l=0;for(let e of s){let t=i(e.map(e=>e.t)),n=i(e.map(e=>e.y));for(let r of e)c+=(r.t-t)*(r.y-n),l+=(r.t-t)**2}let u=c/l;return{pts:r,bAll:a,aAll:o,b:u,a:s.map(e=>i(e.map(e=>e.y))-u*i(e.map(e=>e.t)))}}function Vn(){let{pts:e,bAll:t,aAll:n,b:r,a:i}=Bn(),a=Ce({x0:34,y0:30,w:304,h:186,xMin:8,xMax:34,yMin:16,yMax:30});return G(`${K(350,270,`暑い日に週末が多いと、気温だけの直線は急になる。週末かどうかをそろえると平日と週末の2本の直線は同じ傾きになる`)}
+  </svg>`,`ガウス・マルコフの定理が言えるのは、藍の枠（線形不偏推定量）の中で OLS の分散が最小ということです。誤差が正規分布なら、緑の枠（すべての不偏推定量）の中でも最小になります。`)}function Bn(){let e=rt(nt(20261147)),t=[10,12,13,15,16,18,19,21,22,24,25,27],n=[20,23,25,26,28,30,31,32],r=[...t.map(e=>({t:e,w:0})),...n.map(e=>({t:e,w:1}))].map(t=>({...t,y:15+.3*t.t+3.5*t.w+.6*e()})),i=e=>e.reduce((e,t)=>e+t,0)/e.length,a=((e,t)=>{let n=i(e),r=i(t);return e.reduce((e,i,a)=>e+(i-n)*(t[a]-r),0)/e.reduce((e,t)=>e+(t-n)**2,0)})(r.map(e=>e.t),r.map(e=>e.y)),o=i(r.map(e=>e.y))-a*i(r.map(e=>e.t)),s=[0,1].map(e=>r.filter(t=>t.w===e)),c=0,l=0;for(let e of s){let t=i(e.map(e=>e.t)),n=i(e.map(e=>e.y));for(let r of e)c+=(r.t-t)*(r.y-n),l+=(r.t-t)**2}let u=c/l;return{pts:r,bAll:a,aAll:o,b:u,a:s.map(e=>i(e.map(e=>e.y))-u*i(e.map(e=>e.t)))}}function Vn(){let{pts:e,bAll:t,aAll:n,b:r,a:i}=Bn(),a=Ce({x0:34,y0:30,w:304,h:186,xMin:8,xMax:34,yMin:16,yMax:30});return G(`${K(350,270,`暑い日に週末が多いと、気温だけの直線は急になる。週末かどうかをそろえると平日と週末の2本の直線は同じ傾きになる`)}
     ${a.yTicks([18,22,26,30])}${a.xAxis([10,15,20,25,30])}
     <text x="4" y="18" font-size="12.4" fill="${j}">売上（万円）</text>
     ${a.line(e=>n+t*e,j,2,9,33,`5 4`)}
     ${a.line(e=>i[0]+r*e,D,2.2,9,33)}
     ${a.line(e=>i[1]+r*e,O,2.2,9,33)}
     ${e.map(e=>e.w?`<circle cx="${N(a.X(e.t))}" cy="${N(a.Y(e.y))}" r="3.6" fill="#fff" stroke="${O}" stroke-width="1.8" />`:`<circle cx="${N(a.X(e.t))}" cy="${N(a.Y(e.y))}" r="3.4" fill="${D}" />`).join(``)}
-    ${we(a.X(9),a.Y(i[1]+r*16.5)-8,`週末　傾き ${P(r)}`,`#b45309`,{bold:!0})}
-    ${we(a.X(17),a.Y(i[0]+r*17)+22,`平日　共通の傾き ${P(r)}`,D,{bold:!0})}
-    ${we(a.X(33),a.Y(n+t*33)-10,`気温だけ　傾き ${P(t)}`,M,{anchor:`end`,bold:!0})}
-    ${Te(350,270,[{s:`横軸 ＝ 気温（℃）　イベントの無い20日`}])}
+    ${J(a.X(9),a.Y(i[1]+r*16.5)-8,`週末　傾き ${P(r)}`,`#b45309`,{bold:!0})}
+    ${J(a.X(17),a.Y(i[0]+r*17)+22,`平日　共通の傾き ${P(r)}`,D,{bold:!0})}
+    ${J(a.X(33),a.Y(n+t*33)-10,`気温だけ　傾き ${P(t)}`,M,{anchor:`end`,bold:!0})}
+    ${we(350,270,[{s:`横軸 ＝ 気温（℃）　イベントの無い20日`}])}
   </svg>`,`白丸の週末は暑い日に偏っています。気温だけで直線を引くと（灰の破線）、週末の上乗せまで気温のせいになり、傾きは ${P(t)} です。週末かどうかを式に入れると、平日の中・週末の中で比べた傾き ${P(r)} が残ります。これが偏回帰係数です。`)}function Hn(){let e={x:14,y:36,w:322,h:140,xMin:-4,xMax:4,yMax:.44},t=1.96,n=2.19;return G(`${K(350,230,`棄却域：帰無仮説のもとで左右合わせて5%しか出ない範囲と、観測した z`)}
     ${W(e,R,-4,-t,A,.45)}${W(e,R,t,4,A,.45)}
     ${U(e,R,D)}
@@ -1322,16 +1322,19 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,-3.2))}" y="${N(V(e,.05))}" text-anchor="middle" font-size="12.4" fill="${A}">2.5%</text>
     <text x="${N(B(e,3.2))}" y="${N(V(e,.05))}" text-anchor="middle" font-size="12.4" fill="${A}">2.5%</text>
     <text x="${e.x+e.w/2}" y="216" text-anchor="middle" font-size="12.4" fill="${j}">H₀（下がった量の平均は0）のもとでの t の分布（自由度9）</text>
-  </svg>`,`赤い部分が両側5%の棄却域で、±2.262 より外側です。観測した t = ${r} は右の棄却域に入ります。`)}function Gn(){let e=Ce({x0:40,y0:20,w:296,h:170,xMin:10,xMax:34,yMin:10,yMax:34}),t=q(0,19).map(e=>12+e*1.1),n=[1.8,-2.4,.6,2.9,-1.2,-.3,1.5,-2.8,.9,2.2,-1.9,.2,-.8,2.6,-2.1,1.1,-.5,1.7,-2.5,.4],r=t.map((e,t)=>12+.45*e+n[t]),i=t.length,a=t.reduce((e,t)=>e+t,0)/i,o=r.reduce((e,t)=>e+t,0)/i,s=t.reduce((e,t)=>e+(t-a)**2,0),c=t.reduce((e,t,n)=>e+(t-a)*(r[n]-o),0)/s,l=o-c*a,u=Math.sqrt(t.reduce((e,t,n)=>e+(r[n]-l-c*t)**2,0)/(i-2)),d=2.101,f=e=>l+c*e,p=e=>d*u*Math.sqrt(1/i+(e-a)**2/s),m=e=>d*u*Math.sqrt(1+1/i+(e-a)**2/s),h=(t,n,r)=>{let i=[],a=[];for(let n=0;n<=60;n++){let r=11+22*n/60;i.push(`${N(e.X(r))},${N(e.Y(f(r)+t(r)))}`),a.unshift(`${N(e.X(r))},${N(e.Y(f(r)-t(r)))}`)}return`<polygon points="${[...i,...a].join(` `)}" fill="${n}" fill-opacity="${r}" />`};return G(`${K(350,250,`気温と売上の散布図に回帰直線を引き、平均の売上の95%信頼区間（細い帯）と1日の売上の95%予測区間（広い帯）を重ねた図。広い帯は点のほとんどを含み、細い帯は直線のすぐ周りだけ`)}
-    ${e.yTicks([15,20,25,30])}
-    ${h(m,O,.22)}${h(p,D,.35)}
-    ${e.line(f,D,2,11,33)}
-    ${t.map((t,n)=>`<circle cx="${N(e.X(t))}" cy="${N(e.Y(r[n]))}" r="3" fill="${M}" />`).join(``)}
-    ${we(e.X(11),e.Y(31),`広い帯＝1日の売上の予測区間`,`#b45309`)}
-    ${we(e.X(33),e.Y(14),`細い帯＝平均の区間`,D,{anchor:`end`})}
-    ${e.xAxis([12,18,24,30])}
-    ${Te(350,250,[{s:`横軸＝気温（度）、縦軸＝売上（万円）。平日20日分`}])}
-  </svg>`,`青い細い帯は、その気温の日の平均の売上の95%信頼区間で、データの中心（気温 ${N(a)} 度）で最も細くなります。橙の広い帯は1日の売上の95%予測区間で、点のほとんどを含みます。`)}function Kn(){let e={x:14,y:30,w:322,h:140,xMin:-4,xMax:4,yMax:.44},t=2.19,n=1.96,r=2*(1-z(t));return G(`${K(350,220,`P値は帰無仮説のもとでの分布で、観測値より外側の面積。棄却域の境 ±1.96 より外にある`)}
+  </svg>`,`赤い部分が両側5%の棄却域で、±2.262 より外側です。観測した t = ${r} は右の棄却域に入ります。`)}function Gn(){let e=Ce({x0:40,y0:30,w:296,h:170,xMin:14,xMax:36,yMin:17,yMax:33}),t=e=>18.5+.3*e,n=2.056,r=e=>Math.sqrt(.48**2+(.064*(e-25))**2),i=e=>n*r(e),a=e=>n*Math.sqrt(1.69**2+r(e)**2),o=(n,r,i)=>{let a=[],o=[];for(let r=0;r<=60;r++){let i=15+20*r/60;a.push(`${N(e.X(i))},${N(e.Y(t(i)+n(i)))}`),o.unshift(`${N(e.X(i))},${N(e.Y(t(i)-n(i)))}`)}return`<polygon points="${[...a,...o].join(` `)}" fill="${r}" fill-opacity="${i}" />`},s=[17,19,20.5,22,23,24.5,26,27.5,29,31,33],c=[1.2,-1.9,.8,2.1,-.6,-1.4,1.6,-.3,-2.2,.9,1.1],l=t(25);return G(`${K(350,262,`週末でイベントの無い日の売上の式に、平均の売上の95%信頼区間（細い帯）と1日の売上の95%予測区間（広い帯）を重ねた図。25度では予測26万円、平均の区間25.0〜27.0、予測区間22.4〜29.6`)}
+    ${e.yTicks([20,25,30])}
+    ${o(a,O,.22)}${o(i,D,.35)}
+    ${e.line(t,D,2,15,35)}
+    ${s.map((n,r)=>`<circle cx="${N(e.X(n))}" cy="${N(e.Y(t(n)+c[r]))}" r="3" fill="${M}" />`).join(``)}
+    <line x1="${N(e.X(25))}" y1="${N(e.Y(l+a(25)))}" x2="${N(e.X(25))}" y2="${N(e.Y(l-a(25)))}" stroke="${A}" stroke-width="1.4" stroke-dasharray="3 2" />
+    <circle cx="${N(e.X(25))}" cy="${N(e.Y(l))}" r="4" fill="${A}" />
+    ${J(e.X(25)+6,e.Y(l+a(25))-4,`25度：26万円`,A,{bold:!0})}
+    ${J(e.X(15),e.Y(32.2),`広い帯＝1日の売上の予測区間`,`#b45309`)}
+    ${J(e.X(35),e.Y(17.8),`細い帯＝平均の売上の信頼区間`,D,{anchor:`end`})}
+    ${e.xAxis([15,20,25,30,35],25)}
+    ${we(350,262,[{s:`横軸＝気温（度）、縦軸＝売上（万円）`},{s:`週末でイベントの無い日（点はその日の売上）`}])}
+  </svg>`,`細い帯は平均の売上の95%信頼区間で、データの中心（25度）でいちばん細く、離れるほど広がります。広い帯は1日の売上の95%予測区間で、25度では22.4〜29.6万円です。`)}function Kn(){let e={x:14,y:30,w:322,h:140,xMin:-4,xMax:4,yMax:.44},t=2.19,n=1.96,r=2*(1-z(t));return G(`${K(350,220,`P値は帰無仮説のもとでの分布で、観測値より外側の面積。棄却域の境 ±1.96 より外にある`)}
     ${W(e,R,-4,-t,A,.45)}${W(e,R,t,4,A,.45)}
     ${U(e,R,D)}
     ${H(e,[-4,-3,-2,-1,0,1,2,3,4])}
@@ -1457,7 +1460,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <line x1="190" y1="222" x2="208" y2="222" stroke="${D}" stroke-width="3" /><text x="212" y="226" font-size="12.4" fill="${D}" font-weight="700">新薬（x=1）</text>
     <text x="${a.x+a.w}" y="${a.y+a.h+30}" text-anchor="end" font-size="12" fill="${j}">（年）</text>
     <text x="${o.x+o.w}" y="${o.y+o.h+30}" text-anchor="end" font-size="12" fill="${j}">（年）</text>
-  </svg>`,`左：新薬群のハザードは、どの時点でも従来薬群の ${P(e)} 倍（比が時間で変わらない＝比例ハザード）。右：同じ比でも生存割合は ${P(r(5))} → ${P(i(5))} で、6割にはなりません。`)}function ar(){let e=J(3606),t=Array.from({length:500},()=>[e(),e()]),n=t.filter(([e,t])=>e*e+t*t<=1).length,r=4*n/500,i=Array.from({length:61},(e,t)=>{let n=Math.PI/2*(t/60);return`${N(20+Math.cos(n)*190)},${N(210-Math.sin(n)*190)}`}).join(` `);return G(`${K(340,250,`正方形に500点を打ち、四分円の内側に入った割合から円周率を推定する`)}
+  </svg>`,`左：新薬群のハザードは、どの時点でも従来薬群の ${P(e)} 倍（比が時間で変わらない＝比例ハザード）。右：同じ比でも生存割合は ${P(r(5))} → ${P(i(5))} で、6割にはなりません。`)}function ar(){let e=nt(3606),t=Array.from({length:500},()=>[e(),e()]),n=t.filter(([e,t])=>e*e+t*t<=1).length,r=4*n/500,i=Array.from({length:61},(e,t)=>{let n=Math.PI/2*(t/60);return`${N(20+Math.cos(n)*190)},${N(210-Math.sin(n)*190)}`}).join(` `);return G(`${K(340,250,`正方形に500点を打ち、四分円の内側に入った割合から円周率を推定する`)}
     <rect x="20" y="20" width="190" height="190" fill="none" stroke="${j}" />
     <polyline points="${i}" fill="none" stroke="${M}" stroke-width="1.6" />
     ${t.map(([e,t])=>`<circle cx="${N(20+e*190)}" cy="${N(210-t*190)}" r="1.7" fill="${e*e+t*t<=1?D:O}" />`).join(``)}
@@ -1503,11 +1506,11 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${t.line(Math.log,D,1.6)}
     ${t.line(e=>Math.log(1-e),k,1.6)}
     ${t.line(n,O,3)}
-    ${we(t.X(.3),t.Y(-1.93),`表のとき log p`,D)}
-    ${we(t.X(.85),t.Y(-2.27),`裏のとき log(1−p)`,k,{anchor:`end`})}
-    ${we(t.X(.47),t.Y(-1.58),`0.7×表 ＋ 0.3×裏（太線）`,`#b45309`,{anchor:`middle`,bold:!0})}
+    ${J(t.X(.3),t.Y(-1.93),`表のとき log p`,D)}
+    ${J(t.X(.85),t.Y(-2.27),`裏のとき log(1−p)`,k,{anchor:`end`})}
+    ${J(t.X(.47),t.Y(-1.58),`0.7×表 ＋ 0.3×裏（太線）`,`#b45309`,{anchor:`middle`,bold:!0})}
     ${t.xAxis([.1,.3,.5,.7,.9],e)}
-    ${Te(350,232,[{s:`横軸＝p の候補、縦軸＝1回分の対数尤度`},{s:`仮に真の確率が 0.7 なら`,color:A}])}
+    ${we(350,232,[{s:`横軸＝p の候補、縦軸＝1回分の対数尤度`},{s:`仮に真の確率が 0.7 なら`,color:A}])}
   </svg>`,`真の確率が仮に ${e} なら、コインは表を7割、裏を3割出します。その割合で2本の曲線を平均した太線は ${e} を頂上とする山になり、頂上での曲がり具合が I(${e}) = ${P(4.761904761904762)} です。`)}function ur(){let e=.7,t=(t,n,r,i)=>{let a={x:14,y:n,w:322,h:84,xMin:.3,xMax:1.1,yMax:r},o=Math.sqrt(e*(1-e)/t),s=t=>R(t,e,o),c=Math.max(1.6,(B(a,1/t)-B(a,0))*.8),l=q(Math.ceil(.34*t),t).map(n=>{let r=V(a,he(t,e,n)*t);return`<rect x="${N(B(a,n/t)-c/2)}" y="${N(r)}" width="${N(c)}" height="${N(a.y+a.h-r)}" fill="${D}" fill-opacity="0.45" />`}).join(``);return`<text x="${a.x}" y="${n-8}" font-size="12.4" font-weight="700" fill="${M}">${i}</text>
       ${l}${W(a,s,1,1.1,A,.55)}${U(a,s,O,.3,1.1,2.2)}
       <line x1="${N(B(a,1))}" y1="${n}" x2="${N(B(a,1))}" y2="${n+a.h}" stroke="${A}" stroke-width="1.2" stroke-dasharray="4 3" />
@@ -1574,7 +1577,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,.55))}" y="${N(V(e,2))}" text-anchor="end" font-size="13.2" font-weight="700" fill="#b45309">100回中70回</text>
     <text x="${e.x+e.w/2}" y="216" text-anchor="middle" font-size="12.4" fill="${j}">横軸＝p の候補</text>
     <text x="${e.x+e.w/2}" y="231" text-anchor="middle" font-size="12.4" fill="${j}">縦軸＝対数尤度（頂上を 0 とし、下は −6 で打ち切り）</text>
-  </svg>`,`同じ「表が7割」でも、回数で山の鋭さが変わります。山が鋭いほど、頂上から少しずれた候補はすぐに尤もらしくなくなり、p を狭く絞り込めます。鋭さ（曲がり具合）は回数に比例して10倍、山の幅は約1/3になります。`)}function hr(){let e=rt(J(7)),t=Array.from({length:30},()=>e()).sort((e,t)=>e-t),n=e=>(e+.5)/30,r=(e,t)=>{let n=-40,r=40;for(let i=0;i<80;i++){let i=(n+r)/2;e(i)<t?n=i:r=i}return(n+r)/2},i=Array.from({length:30},(e,t)=>-Math.log(1-n(t))),a=e=>.5+(e/(Math.sqrt(3)*(1+e*e/3))+Math.atan(e/Math.sqrt(3)))/Math.PI,o=Array.from({length:30},(e,t)=>r(a,n(t))),s=Array.from({length:30},(e,t)=>r(z,n(t))),c=e=>{let t=e.reduce((e,t)=>e+t,0)/e.length,n=Math.sqrt(e.reduce((e,n)=>e+(n-t)**2,0)/(e.length-1));return e.map(e=>(e-t)/n)},l=3.4,u=[18,132,246],d=[[c(t),D,`正規分布`,`直線上に並ぶ`,``],[c(i),`#b45309`,`右に裾が長い`,`左下は浮き、`,`右上は上へそる`],[c(o),k,`両裾が重い`,`左下は下、`,`右上は上へ離れる`]].map(([e,t,n,r,i],a)=>{let o=u[a],c=e=>o+(e+l)/(2*l)*96,d=e=>130-(e+l)/(2*l)*96,f=e.map((e,n)=>`<circle cx="${N(c(s[n]))}" cy="${N(d(Math.max(-l,Math.min(l,e))))}" r="2.6" fill="${t}" fill-opacity="0.85" />`).join(``),p=[-2,0,2].map(e=>`<text x="${N(c(e))}" y="144" text-anchor="middle" font-size="12" fill="${j}">${e}</text>`).join(``);return`<rect x="${o}" y="34" width="96" height="96" fill="none" stroke="${j}" stroke-width="1" />
+  </svg>`,`同じ「表が7割」でも、回数で山の鋭さが変わります。山が鋭いほど、頂上から少しずれた候補はすぐに尤もらしくなくなり、p を狭く絞り込めます。鋭さ（曲がり具合）は回数に比例して10倍、山の幅は約1/3になります。`)}function hr(){let e=rt(nt(7)),t=Array.from({length:30},()=>e()).sort((e,t)=>e-t),n=e=>(e+.5)/30,r=(e,t)=>{let n=-40,r=40;for(let i=0;i<80;i++){let i=(n+r)/2;e(i)<t?n=i:r=i}return(n+r)/2},i=Array.from({length:30},(e,t)=>-Math.log(1-n(t))),a=e=>.5+(e/(Math.sqrt(3)*(1+e*e/3))+Math.atan(e/Math.sqrt(3)))/Math.PI,o=Array.from({length:30},(e,t)=>r(a,n(t))),s=Array.from({length:30},(e,t)=>r(z,n(t))),c=e=>{let t=e.reduce((e,t)=>e+t,0)/e.length,n=Math.sqrt(e.reduce((e,n)=>e+(n-t)**2,0)/(e.length-1));return e.map(e=>(e-t)/n)},l=3.4,u=[18,132,246],d=[[c(t),D,`正規分布`,`直線上に並ぶ`,``],[c(i),`#b45309`,`右に裾が長い`,`左下は浮き、`,`右上は上へそる`],[c(o),k,`両裾が重い`,`左下は下、`,`右上は上へ離れる`]].map(([e,t,n,r,i],a)=>{let o=u[a],c=e=>o+(e+l)/(2*l)*96,d=e=>130-(e+l)/(2*l)*96,f=e.map((e,n)=>`<circle cx="${N(c(s[n]))}" cy="${N(d(Math.max(-l,Math.min(l,e))))}" r="2.6" fill="${t}" fill-opacity="0.85" />`).join(``),p=[-2,0,2].map(e=>`<text x="${N(c(e))}" y="144" text-anchor="middle" font-size="12" fill="${j}">${e}</text>`).join(``);return`<rect x="${o}" y="34" width="96" height="96" fill="none" stroke="${j}" stroke-width="1" />
     <line x1="${N(c(-l))}" y1="${N(d(-l))}" x2="${N(c(l))}" y2="${N(d(l))}" stroke="${j}" stroke-width="1.1" stroke-dasharray="4 3" />
     ${f}${p}
     <text x="${o+96/2}" y="24" text-anchor="middle" font-size="12.8" font-weight="700" fill="${t}">${n}</text>
@@ -1637,7 +1640,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="8" y="214" font-size="12.4" fill="${j}">灰の輪＝実際の位置／青の点＝復元した位置</text>
     <text x="8" y="230" font-size="12.4" fill="${j}">入力は上の表の距離 6 個だけ</text>
     <text x="8" y="246" font-size="12.4" fill="${j}">北は上（向きは実際にそろえた）</text>
-  </svg>`,`復元した位置（青）は、実際の位置（灰の輪）と最大 ${Math.round(te)} km のずれにおさまります。距離から座標を作ると、回転や反転の自由度が残ります（距離は回しても裏返しても変わらないため）。図では実際の向きにそろえて重ねました。表の距離は球面上の値なので平面の距離と少し食い違い、それが次の図の負の固有値に出ますが、食い違いは小さく済みます。`)}function xr(){let e=.8,t=[-1.2,.6],n=[1.2,-.6],r=e=>175+e*34,i=e=>124-e*34,a=1.8,o=a*Math.sqrt(1+e),s=a*Math.sqrt(1-e),c=(e,t)=>`<ellipse cx="${N(r(e[0]))}" cy="${N(i(e[1]))}" rx="${N(o*34)}" ry="${N(s*34)}" transform="rotate(-45 ${N(r(e[0]))} ${N(i(e[1]))})" fill="${t}" fill-opacity="0.12" stroke="${t}" stroke-width="1.6" />`,l=rt(J(11)),u=(t,n)=>Array.from({length:n},()=>{let n=l(),r=l();return[t[0]+n,t[1]+e*n+Math.sqrt(1-e*e)*r]}),d=(e,t)=>e.map(e=>`<circle cx="${N(r(e[0]))}" cy="${N(i(e[1]))}" r="2.8" fill="${t}" fill-opacity="0.85" />`).join(``),f=1-e*e,p=[t[0]-n[0],t[1]-n[1]],m=[(p[0]-e*p[1])/f,(-e*p[0]+p[1])/f],h=[(t[0]+n[0])/2,(t[1]+n[1])/2],g=(e,t,n)=>{let a=[-e[1],e[0]],o=5/Math.hypot(a[0],a[1]),s=[h[0]-a[0]*o,h[1]-a[1]*o],c=[h[0]+a[0]*o,h[1]+a[1]*o];return`<line x1="${N(r(s[0]))}" y1="${N(i(s[1]))}" x2="${N(r(c[0]))}" y2="${N(i(c[1]))}" stroke="${t}" stroke-width="2.2" ${n?`stroke-dasharray="${n}"`:``} />`},_=e=>Math.round(Math.atan2(e[1],e[0])*180/Math.PI);return G(`${K(350,300,`線形判別分析の境界：2群が同じ向きの楕円状に広がるとき、LDA の境界は中点の垂直二等分線ではなく、楕円の形に合わせて傾く`)}
+  </svg>`,`復元した位置（青）は、実際の位置（灰の輪）と最大 ${Math.round(te)} km のずれにおさまります。距離から座標を作ると、回転や反転の自由度が残ります（距離は回しても裏返しても変わらないため）。図では実際の向きにそろえて重ねました。表の距離は球面上の値なので平面の距離と少し食い違い、それが次の図の負の固有値に出ますが、食い違いは小さく済みます。`)}function xr(){let e=.8,t=[-1.2,.6],n=[1.2,-.6],r=e=>175+e*34,i=e=>124-e*34,a=1.8,o=a*Math.sqrt(1+e),s=a*Math.sqrt(1-e),c=(e,t)=>`<ellipse cx="${N(r(e[0]))}" cy="${N(i(e[1]))}" rx="${N(o*34)}" ry="${N(s*34)}" transform="rotate(-45 ${N(r(e[0]))} ${N(i(e[1]))})" fill="${t}" fill-opacity="0.12" stroke="${t}" stroke-width="1.6" />`,l=rt(nt(11)),u=(t,n)=>Array.from({length:n},()=>{let n=l(),r=l();return[t[0]+n,t[1]+e*n+Math.sqrt(1-e*e)*r]}),d=(e,t)=>e.map(e=>`<circle cx="${N(r(e[0]))}" cy="${N(i(e[1]))}" r="2.8" fill="${t}" fill-opacity="0.85" />`).join(``),f=1-e*e,p=[t[0]-n[0],t[1]-n[1]],m=[(p[0]-e*p[1])/f,(-e*p[0]+p[1])/f],h=[(t[0]+n[0])/2,(t[1]+n[1])/2],g=(e,t,n)=>{let a=[-e[1],e[0]],o=5/Math.hypot(a[0],a[1]),s=[h[0]-a[0]*o,h[1]-a[1]*o],c=[h[0]+a[0]*o,h[1]+a[1]*o];return`<line x1="${N(r(s[0]))}" y1="${N(i(s[1]))}" x2="${N(r(c[0]))}" y2="${N(i(c[1]))}" stroke="${t}" stroke-width="2.2" ${n?`stroke-dasharray="${n}"`:``} />`},_=e=>Math.round(Math.atan2(e[1],e[0])*180/Math.PI);return G(`${K(350,300,`線形判別分析の境界：2群が同じ向きの楕円状に広がるとき、LDA の境界は中点の垂直二等分線ではなく、楕円の形に合わせて傾く`)}
     <rect x="8" y="14" width="334" height="220" fill="none" stroke="${j}" stroke-width="1" />
     ${c(t,D)}${c(n,O)}
     ${d(u(t,16),D)}${d(u(n,16),O)}
@@ -1656,37 +1659,37 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${t}${e}
     <rect x="70" y="198" width="18" height="12" rx="3" fill="${A}" fill-opacity="0.9" /><text x="94" y="209" font-size="12.4" fill="${M}">検証に使う塊（2点）</text>
     <rect x="70" y="218" width="18" height="12" rx="3" fill="${D}" fill-opacity="0.16" stroke="${D}" /><text x="94" y="229" font-size="12.4" fill="${M}">学習に使う塊（残り8点）</text>
-  </svg>`,`10点を5つの塊（2点ずつ）に分けた例です。赤い塊は対角線に並び、どの点もちょうど1回だけ検証に使われます。5回の検証誤差を平均したものが予測誤差の推定値です。塊を1点ずつにすると、列が 10 本になり LOOCV（学習 10 回）になります。`)}function Cr(){let e=1e3,t=rt(J(1123)),n=Array.from({length:30},(e,t)=>-1+2*t/29),r=n.map(e=>1+e+1.5*e*e),i=(e,t)=>-15*Math.log(2*Math.PI)-e.reduce((e,n,r)=>e+(n-t[r])**2,0)/2,a=(e,t)=>{let r=Array.from({length:e},(t,r)=>Array.from({length:e},(e,t)=>n.reduce((e,n)=>e+n**(r+t),0))).map((e,r)=>[...e,n.reduce((e,n,i)=>e+t[i]*n**r,0)]);for(let t=0;t<e;t++){let n=t;for(let i=t+1;i<e;i++)Math.abs(r[i][t])>Math.abs(r[n][t])&&(n=i);[r[t],r[n]]=[r[n],r[t]];for(let n=t+1;n<e;n++){let i=r[n][t]/r[t][t];for(let a=t;a<=e;a++)r[n][a]-=i*r[t][a]}}let i=Array(e).fill(0);for(let t=e-1;t>=0;t--){let n=r[t][e];for(let a=t+1;a<e;a++)n-=r[t][a]*i[a];i[t]=n/r[t][t]}return n.map(e=>i.reduce((t,n,r)=>t+n*e**r,0))},o=Array(9).fill(0),s=Array(9).fill(0);for(let n=0;n<e;n++){let n=r.map(e=>e+t()),c=r.map(e=>e+t());for(let t=1;t<=8;t++){let r=a(t,n);o[t]+=i(n,r)/e,s[t]+=i(c,r)/e}}let c=q(1,8),l=Ce({x0:46,y0:22,w:276,h:170,xMin:.6,xMax:8.4,yMin:-54,yMax:-37}),u=(e,t,n,r=``)=>`<polyline points="${c.map(t=>`${N(l.X(t))},${N(l.Y(e[t]))}`).join(` `)}" fill="none" stroke="${t}" stroke-width="${n}"${r?` stroke-dasharray="${r}"`:``} />`,d=c.map(e=>o[e]-e),f=c.reduce((e,t)=>s[t]>s[e]?t:e);return G(`${K(340,316,`手元のデータの対数尤度は係数を増やすほど上がるが、新しいデータでの対数尤度は ${f} 個で最大。2本の差はほぼ k で、手元の値から k を引くと新しいデータでの値に重なる`)}
+  </svg>`,`10点を5つの塊（2点ずつ）に分けた例です。赤い塊は対角線に並び、どの点もちょうど1回だけ検証に使われます。5回の検証誤差を平均したものが予測誤差の推定値です。塊を1点ずつにすると、列が 10 本になり LOOCV（学習 10 回）になります。`)}function Cr(){let e=1e3,t=rt(nt(1123)),n=Array.from({length:30},(e,t)=>-1+2*t/29),r=n.map(e=>1+e+1.5*e*e),i=(e,t)=>-15*Math.log(2*Math.PI)-e.reduce((e,n,r)=>e+(n-t[r])**2,0)/2,a=(e,t)=>{let r=Array.from({length:e},(t,r)=>Array.from({length:e},(e,t)=>n.reduce((e,n)=>e+n**(r+t),0))).map((e,r)=>[...e,n.reduce((e,n,i)=>e+t[i]*n**r,0)]);for(let t=0;t<e;t++){let n=t;for(let i=t+1;i<e;i++)Math.abs(r[i][t])>Math.abs(r[n][t])&&(n=i);[r[t],r[n]]=[r[n],r[t]];for(let n=t+1;n<e;n++){let i=r[n][t]/r[t][t];for(let a=t;a<=e;a++)r[n][a]-=i*r[t][a]}}let i=Array(e).fill(0);for(let t=e-1;t>=0;t--){let n=r[t][e];for(let a=t+1;a<e;a++)n-=r[t][a]*i[a];i[t]=n/r[t][t]}return n.map(e=>i.reduce((t,n,r)=>t+n*e**r,0))},o=Array(9).fill(0),s=Array(9).fill(0);for(let n=0;n<e;n++){let n=r.map(e=>e+t()),c=r.map(e=>e+t());for(let t=1;t<=8;t++){let r=a(t,n);o[t]+=i(n,r)/e,s[t]+=i(c,r)/e}}let c=q(1,8),l=Ce({x0:46,y0:22,w:276,h:170,xMin:.6,xMax:8.4,yMin:-54,yMax:-37}),u=(e,t,n,r=``)=>`<polyline points="${c.map(t=>`${N(l.X(t))},${N(l.Y(e[t]))}`).join(` `)}" fill="none" stroke="${t}" stroke-width="${n}"${r?` stroke-dasharray="${r}"`:``} />`,d=c.map(e=>o[e]-e),f=c.reduce((e,t)=>s[t]>s[e]?t:e);return G(`${K(340,316,`手元のデータの対数尤度は係数を増やすほど上がるが、新しいデータでの対数尤度は ${f} 個で最大。2本の差はほぼ k で、手元の値から k を引くと新しいデータでの値に重なる`)}
     ${l.yTicks([-50,-45,-40])}${l.xAxis(c,f)}<text x="8" y="14" font-size="12.4" fill="${j}">対数尤度</text>
     ${u(o,j,1.8,`5 4`)}${u(s,A,2.4)}
     ${c.map(e=>`<circle cx="${N(l.X(e))}" cy="${N(l.Y(s[e]))}" r="3" fill="${A}" />`).join(``)}
     ${c.map(e=>`<circle cx="${N(l.X(e))}" cy="${N(l.Y(d[e-1]))}" r="5.5" fill="none" stroke="${D}" stroke-width="1.8" />`).join(``)}
     <line x1="${N(l.X(6))}" y1="${N(l.Y(o[6]))}" x2="${N(l.X(6))}" y2="${N(l.Y(s[6]))}" stroke="${M}" stroke-width="1.4" />
-    ${we(l.X(6)+6,(l.Y(o[6])+l.Y(s[6]))/2+4,`差 ${(o[6]-s[6]).toFixed(1)}（k＝6）`,M,{bold:!0})}
-    ${we(l.X(f),l.Y(s[f])-12,`最大：k＝${f}`,A,{anchor:`middle`,bold:!0})}
+    ${J(l.X(6)+6,(l.Y(o[6])+l.Y(s[6]))/2+4,`差 ${(o[6]-s[6]).toFixed(1)}（k＝6）`,M,{bold:!0})}
+    ${J(l.X(f),l.Y(s[f])-12,`最大：k＝${f}`,A,{anchor:`middle`,bold:!0})}
     <line x1="14" y1="236" x2="40" y2="236" stroke="${j}" stroke-width="1.8" stroke-dasharray="5 4" /><text x="46" y="240" font-size="12.4" fill="${M}">手元のデータでの最大対数尤度</text>
     <line x1="14" y1="256" x2="40" y2="256" stroke="${A}" stroke-width="2.4" /><text x="46" y="260" font-size="12.4" fill="${M}">同じ推定値で新しいデータを測った値</text>
     <circle cx="27" cy="275" r="5.5" fill="none" stroke="${D}" stroke-width="1.8" /><text x="46" y="280" font-size="12.4" fill="${M}">手元の値 − k（AIC を −2 で割った値）</text>
-    ${Te(340,316,[{s:`横軸＝多項式の係数の数 k（次数＋1）`}])}
+    ${we(340,316,[{s:`横軸＝多項式の係数の数 k（次数＋1）`}])}
   </svg>`,`候補に真のモデルを含むよう、真の式 y＝1＋x＋1.5x²（係数3個）に誤差を足した 30 点を ${e} 回取り直し、係数 k 個の多項式を当てはめた平均です。手元のデータでの値（灰）は k とともに上がり続けますが、新しいデータでの値（赤）は k＝${f} で最大になります。2本の差はどの k でもほぼ k なので、k を引いた青い丸は赤に重なり、同じ k＝${f} を選びます。`)}function wr(){let e=[[1,2.4],[2,3.1],[3,3.3],[4,4.1],[5,4.4],[6,5.2],[7,5.4],[8,6.1]],t=[14,4],n=[4.5,7.6],r=[...e,t,n],i=e=>{let t=e.length,n=e.reduce((e,t)=>e+t[0],0)/t,r=e.reduce((e,t)=>e+t[1],0)/t,i=e.reduce((e,t)=>e+(t[0]-n)**2,0),a=e.reduce((e,t)=>e+(t[0]-n)*(t[1]-r),0)/i;return{b0:r-a*n,b1:a,mx:n,sxx:i,n:t}},a=i(r),o=r.map(e=>e[1]-(a.b0+a.b1*e[0])),s=o.reduce((e,t)=>e+t*t,0)/(a.n-2),c=e=>1/a.n+(e-a.mx)**2/a.sxx,l=e=>{let t=c(r[e][0]);return o[e]**2/(2*s)*(t/(1-t)**2)},u=r.length-2,d=r.length-1,f=c(t[0]),p=c(n[0]),m=l(u),h=l(d),g=i(r.filter((e,t)=>t!==u)),_=i(r.filter((e,t)=>t!==d)),v=Ce({x0:36,y0:20,w:290,h:190,xMin:0,xMax:15,yMin:0,yMax:9}),y=(e,t,n=``,r=2.2)=>v.line(t=>e.b0+e.b1*t,t,r,0,15,n),b=(e,t,n=3.4)=>`<circle cx="${N(v.X(e[0]))}" cy="${N(v.Y(e[1]))}" r="${n}" fill="${t}" />`;return G(`${K(340,300,`右端の点Aはてこ比 ${P(f)} で直線を引っ張り、クックの距離は ${P(m)}。中央の点Bは残差が大きいがてこ比 ${P(p)} で、クックの距離は ${P(h)}`)}
     ${v.yTicks([0,3,6,9])}${v.xAxis([0,5,10,15])}
     ${v.line(e=>g.b0+g.b1*e,j,1.8,0,Math.min(15,(8.8-g.b0)/g.b1),`5 4`)}${y(a,A)}
     ${e.map(e=>b(e,D)).join(``)}
     ${b(t,O,5.5)}${b(n,k,5.5)}
-    ${we(v.X(t[0])-4,v.Y(t[1])+22,`A：てこ比 ${P(f)}`,`#b45309`,{anchor:`end`,bold:!0})}
-    ${we(v.X(t[0])-4,v.Y(t[1])+38,`クック ${P(m)}`,`#b45309`,{anchor:`end`})}
-    ${we(v.X(n[0])+10,v.Y(n[1])-2,`B：てこ比 ${P(p)}`,k,{bold:!0})}
-    ${we(v.X(n[0])+10,v.Y(n[1])+14,`クック ${P(h)}`,k)}
+    ${J(v.X(t[0])-4,v.Y(t[1])+22,`A：てこ比 ${P(f)}`,`#b45309`,{anchor:`end`,bold:!0})}
+    ${J(v.X(t[0])-4,v.Y(t[1])+38,`クック ${P(m)}`,`#b45309`,{anchor:`end`})}
+    ${J(v.X(n[0])+10,v.Y(n[1])-2,`B：てこ比 ${P(p)}`,k,{bold:!0})}
+    ${J(v.X(n[0])+10,v.Y(n[1])+14,`クック ${P(h)}`,k)}
     <line x1="14" y1="252" x2="40" y2="252" stroke="${A}" stroke-width="2.2" /><text x="46" y="256" font-size="12.4" fill="${M}">全10点の回帰直線</text>
     <line x1="14" y1="272" x2="40" y2="272" stroke="${j}" stroke-width="1.8" stroke-dasharray="5 4" /><text x="46" y="276" font-size="12.4" fill="${M}">A を除いた回帰直線</text>
     <text x="14" y="294" font-size="12.3" fill="${j}">横軸＝説明変数 x、縦軸＝目的変数 y</text>
-  </svg>`,`A は説明変数の端にあり（てこ比 ${P(f)}、平均 ${P(2/a.n)} の約${(f/(2/a.n)).toFixed(1)}倍）、A を除くと傾きが ${P(a.b1)} から ${P(g.b1)} に変わります。クックの距離 ${P(m)} は 1 を超えるので、まず入力の誤りを疑い、除く前と後の結果を並べて示します。B は残差が大きくても中央にあり（てこ比 ${P(p)}）、除いても傾きは ${P(_.b1)} とほぼ変わらず、クックの距離は ${P(h)} です。`)}function Tr(){let e=rt(J(20261122)),t=Array.from({length:36},(e,t)=>1+9*t/35),n=[{t:`① 模様なし：前提どおり`,c:k,e:t=>1.1*e()+0*t},{t:`② 曲がる：式の形が合っていない`,c:O,e:t=>.27*(t-5.5)**2-1.8+.5*e()},{t:`③ 右へ広がる：分散がそろっていない`,c:A,e:t=>.24*t*e()}];return G(`${K(340,330,`残差プロットの3つの形。1つ目は0の上下に模様なく散らばる。2つ目は両端で上、中央で下に曲がって並ぶ。3つ目は右へ行くほど上下に広がる`)}
+  </svg>`,`A は説明変数の端にあり（てこ比 ${P(f)}、平均 ${P(2/a.n)} の約${(f/(2/a.n)).toFixed(1)}倍）、A を除くと傾きが ${P(a.b1)} から ${P(g.b1)} に変わります。クックの距離 ${P(m)} は 1 を超えるので、まず入力の誤りを疑い、除く前と後の結果を並べて示します。B は残差が大きくても中央にあり（てこ比 ${P(p)}）、除いても傾きは ${P(_.b1)} とほぼ変わらず、クックの距離は ${P(h)} です。`)}function Tr(){let e=rt(nt(20261122)),t=Array.from({length:36},(e,t)=>1+9*t/35),n=[{t:`① 模様なし：前提どおり`,c:k,e:t=>1.1*e()+0*t},{t:`② 曲がる：式の形が合っていない`,c:O,e:t=>.27*(t-5.5)**2-1.8+.5*e()},{t:`③ 右へ広がる：分散がそろっていない`,c:A,e:t=>.24*t*e()}];return G(`${K(340,330,`残差プロットの3つの形。1つ目は0の上下に模様なく散らばる。2つ目は両端で上、中央で下に曲がって並ぶ。3つ目は右へ行くほど上下に広がる`)}
     ${n.map((e,n)=>{let r={x0:36,y0:30+n*96,w:290,h:62},i={...r,...Ce({...r,xMin:0,xMax:10.5,yMin:-5,yMax:5})};return`<text x="14" y="${22+n*96}" font-size="12.6" font-weight="700" fill="${e.c===O?`#b45309`:e.c}">${e.t}</text>
       <rect x="${i.x0}" y="${i.y0}" width="${i.w}" height="${i.h}" fill="none" stroke="#e2e8f0" />
       <line x1="${i.x0}" y1="${N(i.Y(0))}" x2="${i.x0+i.w}" y2="${N(i.Y(0))}" stroke="${j}" stroke-dasharray="4 3" />
       <text x="${i.x0-6}" y="${N(i.Y(0)+4)}" text-anchor="end" font-size="12" fill="${j}">0</text>
       ${t.map(t=>{let n=e.e(t);if(n<-5||n>5)throw Error(`f-resid：点が枠の外（${n}）＝種か係数を変える`);return`<circle cx="${N(i.X(t))}" cy="${N(i.Y(n))}" r="3" fill="${e.c}" fill-opacity="0.8" />`}).join(``)}`}).join(``)}
-    ${Te(340,330,[{s:`横軸＝予測値（右ほど大きい）、縦軸＝残差`}])}
+    ${we(340,330,[{s:`横軸＝予測値（右ほど大きい）、縦軸＝残差`}])}
   </svg>`,`②は直線では表せない曲がりが残差に残った形で、2乗の項を足すなど式の形を見直します。③は予測値が大きいほどズレも大きい形で、y の尺度を変える Box-Cox 変換か、y はそのままで点に重みを付ける重み付き最小二乗法（第3節）で扱います。`)}function Er(){let e=.7,t=.6,n=1+e,r=1+t,i=2*.3,a=(n+r)/2,o=Math.sqrt(((n-r)/2)**2+i*i),s=a+o,c=a-o,l=e=>{let t=i,r=e-n,a=Math.hypot(t,r);return[t/a,r/a]},[u,d]=l(s),[f,p]=l(c),m=f>0?-1:1;return{lam:[s,c,1-t,1-e].sort((e,t)=>t-e),load:{mr:[Math.sqrt(s)*u/Math.SQRT2,m*Math.sqrt(c)*f/Math.SQRT2],ke:[Math.sqrt(s)*d/Math.SQRT2,m*Math.sqrt(c)*p/Math.SQRT2]}}}function Dr(){let{lam:e}=Er(),t=e.reduce((e,t)=>e+t,0),n={x0:40,y0:44,w:286,h:150,xMin:.5,xMax:4.5,yMin:0,yMax:2.5},r={...n,...Ce(n)},i=0,a=e.map((e,n)=>{i+=e/t;let a=r.X(n+1),o=e>=1,s=o?D:`#94a3b8`;return`<rect x="${N(a-40/2)}" y="${N(r.Y(e))}" width="40" height="${N(r.Y(0)-r.Y(e))}" fill="${s}" fill-opacity="0.8" />
       <text x="${N(a)}" y="${N(r.Y(e)-6)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${o?D:j}">${P(e)}</text>
       <text x="${N(a)}" y="${r.y0+r.h+16}" text-anchor="middle" font-size="12.4" fill="${M}">第${n+1}</text>
@@ -1697,7 +1700,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <line x1="${r.x0}" y1="${r.y0+r.h}" x2="${r.x0+r.w}" y2="${r.y0+r.h}" stroke="${j}" />
     ${a}
     <line x1="${r.x0}" y1="${N(r.Y(1))}" x2="${r.x0+r.w}" y2="${N(r.Y(1))}" stroke="${A}" stroke-width="1.6" stroke-dasharray="5 4" />
-    ${we(r.x0+r.w,r.Y(1)-6,`カイザー基準（固有値 1）`,A,{anchor:`end`})}
+    ${J(r.x0+r.w,r.Y(1)-6,`カイザー基準（固有値 1）`,A,{anchor:`end`})}
     <text x="8" y="${r.y0+r.h+33}" font-size="12" fill="${j}">寄与</text>
     <text x="8" y="${r.y0+r.h+49}" font-size="12" fill="${j}">累積</text>
   </svg>`,`固有値の和は ${I(t)} です。固有値が1を超える第1と第2（濃い棒）を残し、灰色の棒は捨てます。2つの累積寄与率は ${F((e[0]+e[1])/t,1)} です。`)}function Or(){let{load:e}=Er(),t={x0:44,y0:24,w:270,h:220,xMin:-.2,xMax:1,yMin:-.8,yMax:.8},n={...t,...Ce(t)},r=(e,t)=>`<line x1="${N(n.X(0))}" y1="${N(n.Y(0))}" x2="${N(n.X(e[0]))}" y2="${N(n.Y(e[1]))}" stroke="${t}" stroke-width="2.4" />
@@ -1706,9 +1709,9 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${n.xAxis([0,.5,1])}
     <line x1="${N(n.X(0))}" y1="${n.y0}" x2="${N(n.X(0))}" y2="${n.y0+n.h}" stroke="${j}" stroke-opacity="0.5" />
     ${r(i,D)}${r(a,O)}
-    ${we(Math.min(336,n.X(i[0])+34),n.Y(i[1])+24,`数学・理科（${P(i[0])}, ${o(i[1])}）`,D,{anchor:`end`,bold:!0})}
-    ${we(Math.min(336,n.X(a[0])+34),n.Y(a[1])-14,`国語・英語（${P(a[0])}, ${o(a[1])}）`,`#b45309`,{anchor:`end`,bold:!0})}
-    ${Te(340,300,[{s:`横軸＝第1主成分との相関、縦軸＝第2主成分との相関`}])}
+    ${J(Math.min(336,n.X(i[0])+34),n.Y(i[1])+24,`数学・理科（${P(i[0])}, ${o(i[1])}）`,D,{anchor:`end`,bold:!0})}
+    ${J(Math.min(336,n.X(a[0])+34),n.Y(a[1])-14,`国語・英語（${P(a[0])}, ${o(a[1])}）`,`#b45309`,{anchor:`end`,bold:!0})}
+    ${we(340,300,[{s:`横軸＝第1主成分との相関、縦軸＝第2主成分との相関`}])}
   </svg>`,`例の相関が対称なので、2科目ずつ同じ点に重なります。横軸がすべて正なので、第1主成分は「総合的な学力」です。縦軸は理系2科目が負、文系2科目が正なので、第2主成分は「文系寄りか理系寄りか」を表します。`)}function kr(){let e=[-1.1,.6],t=[1.2,-.5],n=[[.5,.4],[.4,.5]],r=[[2.5,-.75],[-.75,2.5]],i=e=>{let t=e[0][0]*e[1][1]-e[0][1]*e[1][0];return{I:[[e[1][1]/t,-e[0][1]/t],[-e[1][0]/t,e[0][0]/t]],d:t}},a=(e,t,n,r)=>{let{I:a}=i(e),o=n-t[0],s=r-t[1];return a[0][0]*o*o+2*a[0][1]*o*s+a[1][1]*s*s},o=(o,s)=>a(n,e,o,s)+Math.log(i(n).d)-a(r,t,o,s)-Math.log(i(r).d),s=[[(n[0][0]+r[0][0])/2,(n[0][1]+r[0][1])/2],[(n[1][0]+r[1][0])/2,(n[1][1]+r[1][1])/2]],c=(n,r)=>a(s,e,n,r)-a(s,t,n,r),l=[-4.9,4.9],u=[-3.2,3.2],d=e=>175+e*34,f=e=>124-e*34,p=(e,t,n)=>{let r=[],i=(l[1]-l[0])/90,a=(u[1]-u[0])/90;for(let t=0;t<90;t++)for(let n=0;n<90;n++){let o=l[0]+t*i,s=u[0]+n*a,c=[[o,s],[o+i,s],[o+i,s+a],[o,s+a]],p=c.map(t=>e(t[0],t[1])),m=[];for(let e=0;e<4;e++){let t=e,n=(e+1)%4;if(p[t]>0!=p[n]>0){let e=p[t]/(p[t]-p[n]);m.push([c[t][0]+e*(c[n][0]-c[t][0]),c[t][1]+e*(c[n][1]-c[t][1])])}}m.length===2&&r.push(`M${N(d(m[0][0]))},${N(f(m[0][1]))}L${N(d(m[1][0]))},${N(f(m[1][1]))}`)}return`<path d="${r.join(``)}" fill="none" stroke="${t}" stroke-width="2.2" stroke-linecap="round"${n?` stroke-dasharray="${n}"`:``} />`},m=(e,t,n)=>{let r=e[0][0]+e[1][1],i=e[0][0]*e[1][1]-e[0][1]**2,a=r/2+Math.sqrt(r*r/4-i),o=r/2-Math.sqrt(r*r/4-i),s=Math.abs(e[0][1])<1e-9?0:Math.atan2(a-e[0][0],e[0][1])*180/Math.PI,c=1.8;return`<ellipse cx="${N(d(t[0]))}" cy="${N(f(t[1]))}" rx="${N(c*Math.sqrt(a)*34)}" ry="${N(c*Math.sqrt(o)*34)}" transform="rotate(${N(-s)} ${N(d(t[0]))} ${N(f(t[1]))})" fill="${n}" fill-opacity="0.12" stroke="${n}" stroke-width="1.6" />`};return G(`${K(350,300,`2次判別分析の境界：群1は右上がりの細い楕円、群2は大きく丸い楕円。群ごとの分散共分散行列で距離を測ると、境界は群1の楕円を包むように曲がる。共通の行列を使う LDA の境界は直線`)}
     <rect x="8" y="14" width="334" height="220" fill="none" stroke="${j}" stroke-width="1" />
     <clipPath id="qda-clip"><rect x="8" y="14" width="334" height="220" /></clipPath>
@@ -1744,7 +1747,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${[0,.5,1].map(e=>`<text x="${N(f(e))}" y="${d.y+d.s+14}" text-anchor="middle" font-size="12" fill="${j}">${e}</text><text x="${d.x-4}" y="${N(p(e)+4)}" text-anchor="end" font-size="12" fill="${j}">${e}</text>`).join(``)}
     <text x="${d.x+d.s/2}" y="368" text-anchor="middle" font-size="12" fill="${j}">横軸 偽陽性率</text>
     <text x="${d.x-30}" y="${d.y+d.s/2}" text-anchor="middle" font-size="12" fill="${j}" transform="rotate(-90 ${d.x-30} ${d.y+d.s/2})">縦軸 真陽性率</text>
-  </svg>`,`正常 800通・スパム 200通の得点の分布（模擬）です。閾値より右が「スパムと判定」で、正常の ${F(n)}（約 ${a}通）と、スパムの ${F(r)}（約 ${o}通）が入ります。閾値を右へ動かすと、点は ROC 曲線を左下へ進みます。`)}function jr(){let e=.3,t=e=>Math.sin(Math.PI*(e+.3)),n=rt(J(5)),r=Array.from({length:15},(e,t)=>-1+2*t/14),i=Array.from({length:41},(e,t)=>-1+t/20),a=(e,t)=>{let n=t.length,r=e.map((e,n)=>[...e,t[n]]);for(let e=0;e<n;e++){let t=e;for(let i=e+1;i<n;i++)Math.abs(r[i][e])>Math.abs(r[t][e])&&(t=i);[r[e],r[t]]=[r[t],r[e]];for(let t=e+1;t<n;t++){let i=r[t][e]/r[e][e];for(let a=e;a<=n;a++)r[t][a]-=i*r[e][a]}}let i=Array(n).fill(0);for(let e=n-1;e>=0;e--){let t=r[e][n];for(let a=e+1;a<n;a++)t-=r[e][a]*i[a];i[e]=t/r[e][e]}return i},o=Array.from({length:9},(o,s)=>{let c=s+1,l=c+1,u=[],d=0;for(let o=0;o<300;o++){let o=r.map(r=>t(r)+e*n()),s=a(Array.from({length:l},(e,t)=>Array.from({length:l},(e,n)=>r.reduce((e,r)=>e+r**(t+n),0))),Array.from({length:l},(e,t)=>r.reduce((e,n,r)=>e+o[r]*n**t,0))),c=e=>s.reduce((t,n,r)=>t+n*e**r,0);d+=r.reduce((e,t,n)=>e+(c(t)-o[n])**2,0)/15,u.push(i.map(c))}let f=i.map((e,t)=>u.reduce((e,n)=>e+n[t],0)/300),p=i.reduce((e,n,r)=>e+(f[r]-t(n))**2,0)/i.length,m=i.reduce((e,t,n)=>e+u.reduce((e,t)=>e+(t[n]-f[n])**2,0)/300,0)/i.length;return{d:c,train:d/300,bias2:p,vr:m,test:p+m+e*e}}),s=.55,c=e=>42+(e-1)/8*292,l=e=>194-Math.min(e,s)/s*170,u=(e,t,n,r=``)=>`<polyline points="${o.map(t=>`${N(c(t.d))},${N(l(t[e]))}`).join(` `)}" fill="none" stroke="${t}" stroke-width="${n}" ${r?`stroke-dasharray="${r}"`:``} />`,d=o.reduce((e,t)=>t.test<e.test?t:e);return G(`${K(350,300,`バイアスとバリアンスのトレードオフ：多項式の次数を上げるとバイアスは減りバリアンスは増え、将来データの誤差は中くらいの次数で最小になる`)}
+  </svg>`,`正常 800通・スパム 200通の得点の分布（模擬）です。閾値より右が「スパムと判定」で、正常の ${F(n)}（約 ${a}通）と、スパムの ${F(r)}（約 ${o}通）が入ります。閾値を右へ動かすと、点は ROC 曲線を左下へ進みます。`)}function jr(){let e=.3,t=e=>Math.sin(Math.PI*(e+.3)),n=rt(nt(5)),r=Array.from({length:15},(e,t)=>-1+2*t/14),i=Array.from({length:41},(e,t)=>-1+t/20),a=(e,t)=>{let n=t.length,r=e.map((e,n)=>[...e,t[n]]);for(let e=0;e<n;e++){let t=e;for(let i=e+1;i<n;i++)Math.abs(r[i][e])>Math.abs(r[t][e])&&(t=i);[r[e],r[t]]=[r[t],r[e]];for(let t=e+1;t<n;t++){let i=r[t][e]/r[e][e];for(let a=e;a<=n;a++)r[t][a]-=i*r[e][a]}}let i=Array(n).fill(0);for(let e=n-1;e>=0;e--){let t=r[e][n];for(let a=e+1;a<n;a++)t-=r[e][a]*i[a];i[e]=t/r[e][e]}return i},o=Array.from({length:9},(o,s)=>{let c=s+1,l=c+1,u=[],d=0;for(let o=0;o<300;o++){let o=r.map(r=>t(r)+e*n()),s=a(Array.from({length:l},(e,t)=>Array.from({length:l},(e,n)=>r.reduce((e,r)=>e+r**(t+n),0))),Array.from({length:l},(e,t)=>r.reduce((e,n,r)=>e+o[r]*n**t,0))),c=e=>s.reduce((t,n,r)=>t+n*e**r,0);d+=r.reduce((e,t,n)=>e+(c(t)-o[n])**2,0)/15,u.push(i.map(c))}let f=i.map((e,t)=>u.reduce((e,n)=>e+n[t],0)/300),p=i.reduce((e,n,r)=>e+(f[r]-t(n))**2,0)/i.length,m=i.reduce((e,t,n)=>e+u.reduce((e,t)=>e+(t[n]-f[n])**2,0)/300,0)/i.length;return{d:c,train:d/300,bias2:p,vr:m,test:p+m+e*e}}),s=.55,c=e=>42+(e-1)/8*292,l=e=>194-Math.min(e,s)/s*170,u=(e,t,n,r=``)=>`<polyline points="${o.map(t=>`${N(c(t.d))},${N(l(t[e]))}`).join(` `)}" fill="none" stroke="${t}" stroke-width="${n}" ${r?`stroke-dasharray="${r}"`:``} />`,d=o.reduce((e,t)=>t.test<e.test?t:e);return G(`${K(350,300,`バイアスとバリアンスのトレードオフ：多項式の次数を上げるとバイアスは減りバリアンスは増え、将来データの誤差は中くらいの次数で最小になる`)}
     <rect x="42" y="24" width="292" height="170" fill="none" stroke="${j}" stroke-width="1" />
     ${[0,.2,.4].map(e=>`<line x1="42" y1="${N(l(e))}" x2="334" y2="${N(l(e))}" stroke="${j}" stroke-opacity="0.2" /><text x="36" y="${N(l(e)+4)}" text-anchor="end" font-size="12.3" fill="${j}">${e}</text>`).join(``)}
     ${o.map(e=>`<text x="${N(c(e.d))}" y="210" text-anchor="middle" font-size="12.3" fill="${j}">${e.d}</text>`).join(``)}
@@ -1929,7 +1932,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${N(B(e,n(.9))+5)}" y="${i-6}" font-size="12.4" font-weight="700" fill="${A}">1.15</text>
     ${H(e,[0,.5,1,1.5,2,2.5])}
     <text x="${340/2}" y="244" text-anchor="middle" font-size="12.4" fill="${j}">縦軸 ＝ 一様乱数 u／横軸 ＝ 写した値 x</text>
-  </svg>`,`縦軸に等間隔に置いた10個の u（0.05, 0.15, …, 0.95）を、曲線で横軸へ写しました。横軸では0の近くに詰まり、右へ行くほどまばらになります。これが指数分布の形です。`)}function Zr(){let e=J(3608),t=1.5,n=e=>6*e*(1-e),r=Array.from({length:300},()=>[e(),e()*t]),i=r.filter(([e,t])=>t<=n(e)).length,a={x:34,y:26,w:290,h:160,xMin:0,xMax:1,yMax:t};return G(`${K(340,236,`高さ1.5の箱に300点を打ち、密度6x(1−x)の山の下に入った点だけを残す。残ったのは約3分の2`)}
+  </svg>`,`縦軸に等間隔に置いた10個の u（0.05, 0.15, …, 0.95）を、曲線で横軸へ写しました。横軸では0の近くに詰まり、右へ行くほどまばらになります。これが指数分布の形です。`)}function Zr(){let e=nt(3608),t=1.5,n=e=>6*e*(1-e),r=Array.from({length:300},()=>[e(),e()*t]),i=r.filter(([e,t])=>t<=n(e)).length,a={x:34,y:26,w:290,h:160,xMin:0,xMax:1,yMax:t};return G(`${K(340,236,`高さ1.5の箱に300点を打ち、密度6x(1−x)の山の下に入った点だけを残す。残ったのは約3分の2`)}
     <rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="none" stroke="${j}" />
     ${r.map(([e,t])=>`<circle cx="${N(B(a,e))}" cy="${N(V(a,t))}" r="2" fill="${t<=n(e)?D:O}" />`).join(``)}
     ${U(a,n,M,0,1,2)}
@@ -1938,7 +1941,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     ${[0,1.5].map(e=>`<text x="${a.x-6}" y="${N(V(a,e)+4)}" text-anchor="end" font-size="12.4" fill="${j}">${e}</text>`).join(``)}
     ${H(a,[0,.25,.5,.75,1])}
     <text x="${340/2}" y="230" text-anchor="middle" font-size="12.4" fill="${j}">青 ＝ 山の下で採択 ${i}／橙 ＝ 棄却 ${300-i}</text>
-  </svg>`,`横の位置 x は0〜1の一様乱数、高さは0〜1.5の一様乱数です。山 f(x) = 6x(1−x) の下に入った点の x だけを残すと、その x は山の形の分布に従います。残る割合は面積の比 1/1.5 ≈ 0.67（今回は ${i}/300）です。`)}function Qr(){let e=[3,5,6,8,13],t=J(3607),n=1e3,r=[],i=[];for(let a=0;a<n;a++){let n=Array.from({length:5},()=>e[Math.floor(t()*5)]);a<3&&i.push(n),r.push(n.reduce((e,t)=>e+t,0)/5)}let a=[...r].sort((e,t)=>e-t),o=a[24],s=a[974],c=r.reduce((e,t)=>e+t,0)/n,l=Math.sqrt(r.reduce((e,t)=>e+(t-c)**2,0)/(n-1)),u=new Map;r.forEach(e=>{let t=Math.round(e*5);u.set(t,(u.get(t)||0)+1)});let d={x:20,y:132,w:304,h:120,xMin:3,xMax:13,yMax:Math.max(...u.values())},f=(B(d,.2)-B(d,0))*.85,p=(e,t,n,r)=>`
+  </svg>`,`横の位置 x は0〜1の一様乱数、高さは0〜1.5の一様乱数です。山 f(x) = 6x(1−x) の下に入った点の x だけを残すと、その x は山の形の分布に従います。残る割合は面積の比 1/1.5 ≈ 0.67（今回は ${i}/300）です。`)}function Qr(){let e=[3,5,6,8,13],t=nt(3607),n=1e3,r=[],i=[];for(let a=0;a<n;a++){let n=Array.from({length:5},()=>e[Math.floor(t()*5)]);a<3&&i.push(n),r.push(n.reduce((e,t)=>e+t,0)/5)}let a=[...r].sort((e,t)=>e-t),o=a[24],s=a[974],c=r.reduce((e,t)=>e+t,0)/n,l=Math.sqrt(r.reduce((e,t)=>e+(t-c)**2,0)/(n-1)),u=new Map;r.forEach(e=>{let t=Math.round(e*5);u.set(t,(u.get(t)||0)+1)});let d={x:20,y:132,w:304,h:120,xMin:3,xMax:13,yMax:Math.max(...u.values())},f=(B(d,.2)-B(d,0))*.85,p=(e,t,n,r)=>`
     <text x="20" y="${e}" font-size="12.4" fill="${j}">${n}</text>
     <text x="104" y="${e}" font-size="13.2" fill="${r}">${t.join(`　`)}</text>
     <text x="324" y="${e}" text-anchor="end" font-size="13.2" font-weight="700" fill="${r}">平均 ${I(t.reduce((e,t)=>e+t,0)/5)}</text>`;return G(`${K(340,300,`データ3,5,6,8,13から復元抽出で5個ずつ選び直し、平均を1000回計算した。平均の分布の標準偏差は${P(l)}、小さい順に25番目と975番目は${o}と${s}`)}
@@ -2139,7 +2142,7 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <text x="${i.x+i.w}" y="14" text-anchor="end" font-size="12" font-weight="700" fill="${M}">黒線＝全体平均 ${I(t)}</text>
     ${l}
     <text x="${i.x}" y="256" font-size="12" fill="${j}">点線＝全員を合わせた分布</text>
-  </svg>`,`山の幅（横棒は平均±σ）が群内のばらつき、各群の平均と全体平均の差が群間のばらつきです。比率で重み付けて平均すると、群内 ${I(n)}、群間 ${P(r)}、合わせて全体の分散 ${P(n+r)} になります。`)}var hi={"f-pmf":Ee,"f-pdf":De,"f-density-over-1":Oe,"f-survival":ke,"f-same-moments":Ae,"f-skew-mean-median":fi,"f-zero-corr":pi,"f-total-var":mi,"f-linear-transform":je,"f-binomial":Me,"f-uniform":or,"f-bernoulli":sr,"f-hypergeo":cr,"f-poisson":Fe,"f-poisson-slice":Ne,"f-poisson-binom":Pe,"f-continuity":Ie,"f-geometric":Le,"f-exponential":Be,"f-wait-total":He,"f-ratio-dist":Ue,"f-lognormal":We,"f-cauchy":Ge,"f-normal-areas":Ke,"f-normal-params":qe,"f-standardize":Je,"f-normal-affine":Ye,"f-normal-plus":Xe,"f-clt-coin":Ze,"f-bayes-tree":$e,"f-factory-tree":Qe,"f-venn3":nt,"f-dice-venn":tt,"f-pass-grid":et,"f-overfit":lt,"f-bivariate":ut,"f-cov-matrix":ft,"f-transform-strips":dt,"f-conditional":pt,"f-max-shift":mt,"f-mahalanobis":ht,"f-uncorr-dependent":vt,"f-fold-square":yt,"f-wait-pair":bt,"f-shear-area":xt,"f-shear-half":St,"f-max-cdf":wt,"f-gev-types":Et,"f-return-level":Tt,"f-marginal":Dt,"f-linear-uv":gt,"f-independent-slices":_t,"f-min-parts":Ot,"f-lln":kt,"f-mean-narrow":At,"f-dist-family":jt,"f-noncentral-t":Mt,"f-chi2-tail":Lt,"f-t-tail":zt,"f-t-fold":Vt,"f-df-three":Ht,"f-t-scale":Ut,"f-rcbd-layout":Wt,"f-rcbd-ss":Gt,"f-f-tail":Bt,"f-order-stats":Kt,"f-order-split":qt,"f-median-spread":Jt,"f-var-ratio-ci":Yt,"f-poisson-test":On,"f-gof-dice":Rt,"f-quantile":Xt,"f-nminus1":Zt,"f-ci-z":Qt,"f-ci-t":$t,"f-ci-coverage":en,"f-ci-chi2":tn,"f-ci-chi2-flip":nn,"f-ci-prop-n":an,"f-ci-exact":rn,"f-ci-diff":on,"f-paired":sn,"f-one-sided":cn,"f-wald-coverage":ln,"f-jackknife":un,"f-np-region":xn,"f-ump-power":Sn,"f-three-tests":Cn,"f-canonical-disc":wn,"f-ci-ad":dn,"f-power-design":fn,"f-power-curve":pn,"f-wls":mn,"f-lasso-ridge":hn,"f-logit-age":gn,"f-logit-probit":_n,"f-nn-layers":vn,"f-suff-poisson":yn,"f-median-cdf":bn,"f-likelihood":kn,"f-estimator-flow":An,"f-likelihood-peak":jn,"f-likelihood-trouble":Mn,"f-mm-vs-mle":Nn,"f-darts":Pn,"f-variance-estimators":Fn,"f-consistency":In,"f-mean-vs-median":Ln,"f-info-sharpness":Rn,"f-estimator-classes":zn,"f-weekend-slope":Vn,"f-reject":Hn,"f-ci-test":Un,"f-ttest-one":Wn,"f-pred-interval":Gn,"f-pvalue":Kn,"f-anova":qn,"f-dendrogram":Yn,"f-linkage":Xn,"f-kmeans-steps":Qn,"f-elbow":er,"f-timeseries":tr,"f-ts-diff":ii,"f-ts-acf":ai,"f-state-space":oi,"f-markov-converge":si,"f-markov-fail":ci,"f-random-walk":li,"f-km":nr,"f-hazard-shapes":rr,"f-cox-ph":ir,"f-fisher-exact":ui,"f-cond-indep":di,"f-montecarlo":ar,"f-loglik":mr,"f-loglik-mix":lr,"f-mle-sampling":ur,"f-sqrtn":dr,"f-logit-interval":fr,"f-delta-slope":pr,"f-qq":hr,"f-rank-ab":Tn,"f-test-choice":En,"f-interaction":Dn,"f-factor-path":()=>gr(!1),"f-factor-vs-pca":()=>gr(!0),"f-factor-rotation":vr,"f-strata-cluster":yr,"f-mds":br,"f-lda":xr,"f-qda":kr,"f-cook":wr,"f-resid":Tr,"f-pca-scree":Dr,"f-pca-loading":Or,"f-cv-grid":Sr,"f-aic-optimism":Cr,"f-roc":Ar,"f-biasvar":jr,"f-dag-basic":Nr,"f-dsep-practice":Rr,"f-simpson":zr,"f-dag-front":Pr,"f-dag-iv":Fr,"f-frontdoor-calc":Ir,"f-mediation":Lr,"f-ca":Gr,"f-ca-profile":Ur,"f-mds-steps":Wr,"f-sem-path":$r,"f-mv-choose":ei,"f-bayes-spam":ti,"f-conjugate-coin":ni,"f-shrinkage":ri,"f-memoryless-geo":qr,"f-negbin-strip":Kr,"f-memoryless-cont":Jr,"f-em":Yr,"f-inverse-cdf":Xr,"f-rejection":Zr,"f-bootstrap":Qr},gi=11.05,_i=316;function vi(e){let t=e.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!t)return e;let n=gi*+t[1]/_i;return e.replace(/font-size="([\d.]+)"/g,(e,t)=>+t<n?`font-size="${n.toFixed(1)}"`:e)}var yi=Object.fromEntries(Object.entries(hi).map(([e,t])=>[e,()=>vi(t())])),Y=[{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
+  </svg>`,`山の幅（横棒は平均±σ）が群内のばらつき、各群の平均と全体平均の差が群間のばらつきです。比率で重み付けて平均すると、群内 ${I(n)}、群間 ${P(r)}、合わせて全体の分散 ${P(n+r)} になります。`)}var hi={"f-pmf":Te,"f-pdf":Ee,"f-density-over-1":De,"f-survival":Oe,"f-same-moments":ke,"f-skew-mean-median":fi,"f-zero-corr":pi,"f-total-var":mi,"f-linear-transform":Ae,"f-binomial":je,"f-uniform":or,"f-bernoulli":sr,"f-hypergeo":cr,"f-poisson":Pe,"f-poisson-slice":Me,"f-poisson-binom":Ne,"f-continuity":Fe,"f-geometric":Ie,"f-exponential":ze,"f-wait-total":Ve,"f-ratio-dist":He,"f-lognormal":Ue,"f-cauchy":We,"f-normal-areas":Ge,"f-normal-params":Ke,"f-standardize":qe,"f-normal-affine":Je,"f-normal-plus":Ye,"f-clt-coin":Xe,"f-bayes-tree":Qe,"f-factory-tree":Ze,"f-venn3":tt,"f-dice-venn":et,"f-pass-grid":$e,"f-overfit":lt,"f-bivariate":ut,"f-cov-matrix":ft,"f-transform-strips":dt,"f-conditional":pt,"f-max-shift":mt,"f-mahalanobis":ht,"f-uncorr-dependent":vt,"f-fold-square":yt,"f-wait-pair":bt,"f-shear-area":xt,"f-shear-half":St,"f-max-cdf":wt,"f-gev-types":Et,"f-return-level":Tt,"f-marginal":Dt,"f-linear-uv":gt,"f-independent-slices":_t,"f-min-parts":Ot,"f-lln":kt,"f-mean-narrow":At,"f-dist-family":jt,"f-noncentral-t":Mt,"f-chi2-tail":Lt,"f-t-tail":zt,"f-t-fold":Vt,"f-df-three":Ht,"f-t-scale":Ut,"f-rcbd-layout":Wt,"f-rcbd-ss":Gt,"f-f-tail":Bt,"f-order-stats":Kt,"f-order-split":qt,"f-median-spread":Jt,"f-var-ratio-ci":Yt,"f-poisson-test":On,"f-gof-dice":Rt,"f-quantile":Xt,"f-nminus1":Zt,"f-ci-z":Qt,"f-ci-t":$t,"f-ci-coverage":en,"f-ci-chi2":tn,"f-ci-chi2-flip":nn,"f-ci-prop-n":an,"f-ci-exact":rn,"f-ci-diff":on,"f-paired":sn,"f-one-sided":cn,"f-wald-coverage":ln,"f-jackknife":un,"f-np-region":xn,"f-ump-power":Sn,"f-three-tests":Cn,"f-canonical-disc":wn,"f-ci-ad":dn,"f-power-design":fn,"f-power-curve":pn,"f-wls":mn,"f-lasso-ridge":hn,"f-logit-age":gn,"f-logit-probit":_n,"f-nn-layers":vn,"f-suff-poisson":yn,"f-median-cdf":bn,"f-likelihood":kn,"f-estimator-flow":An,"f-likelihood-peak":jn,"f-likelihood-trouble":Mn,"f-mm-vs-mle":Nn,"f-darts":Pn,"f-variance-estimators":Fn,"f-consistency":In,"f-mean-vs-median":Ln,"f-info-sharpness":Rn,"f-estimator-classes":zn,"f-weekend-slope":Vn,"f-reject":Hn,"f-ci-test":Un,"f-ttest-one":Wn,"f-pred-interval":Gn,"f-pvalue":Kn,"f-anova":qn,"f-dendrogram":Yn,"f-linkage":Xn,"f-kmeans-steps":Qn,"f-elbow":er,"f-timeseries":tr,"f-ts-diff":ii,"f-ts-acf":ai,"f-state-space":oi,"f-markov-converge":si,"f-markov-fail":ci,"f-random-walk":li,"f-km":nr,"f-hazard-shapes":rr,"f-cox-ph":ir,"f-fisher-exact":ui,"f-cond-indep":di,"f-montecarlo":ar,"f-loglik":mr,"f-loglik-mix":lr,"f-mle-sampling":ur,"f-sqrtn":dr,"f-logit-interval":fr,"f-delta-slope":pr,"f-qq":hr,"f-rank-ab":Tn,"f-test-choice":En,"f-interaction":Dn,"f-factor-path":()=>gr(!1),"f-factor-vs-pca":()=>gr(!0),"f-factor-rotation":vr,"f-strata-cluster":yr,"f-mds":br,"f-lda":xr,"f-qda":kr,"f-cook":wr,"f-resid":Tr,"f-pca-scree":Dr,"f-pca-loading":Or,"f-cv-grid":Sr,"f-aic-optimism":Cr,"f-roc":Ar,"f-biasvar":jr,"f-dag-basic":Nr,"f-dsep-practice":Rr,"f-simpson":zr,"f-dag-front":Pr,"f-dag-iv":Fr,"f-frontdoor-calc":Ir,"f-mediation":Lr,"f-ca":Gr,"f-ca-profile":Ur,"f-mds-steps":Wr,"f-sem-path":$r,"f-mv-choose":ei,"f-bayes-spam":ti,"f-conjugate-coin":ni,"f-shrinkage":ri,"f-memoryless-geo":qr,"f-negbin-strip":Kr,"f-memoryless-cont":Jr,"f-em":Yr,"f-inverse-cdf":Xr,"f-rejection":Zr,"f-bootstrap":Qr},gi=11.05,_i=316;function vi(e){let t=e.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!t)return e;let n=gi*+t[1]/_i;return e.replace(/font-size="([\d.]+)"/g,(e,t)=>+t<n?`font-size="${n.toFixed(1)}"`:e)}var yi=Object.fromEntries(Object.entries(hi).map(([e,t])=>[e,()=>vi(t())])),Y=[{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 「サイコロで偶数か3の倍数が出る確率は？」を正確に解くための土台として、確率が守るルール（**コルモゴロフの公理**）と、重なりのある事象を足すときのルール（**包除原理**）を学びます。
 
@@ -5457,7 +5460,7 @@ $$t = \\frac{r\\sqrt{n-2}}{\\sqrt{1-r^2}} = \\frac{0.45\\sqrt{18}}{\\sqrt{1-0.20
 
 $H_0$ のもとで $t$ は自由度 $n-2 = 18$ の $t$ 分布に従います。$\\lvert t \\rvert$ がこれを超える確率が5%の境目は 2.10 なので、わずかに超えて棄却します（P値は約0.047）。
 
-- 自由度が $n-2$ なのは、この $t$ が、散布図に当てはめた直線の傾きが0かを調べる統計量と同じ値になるから。直線の切片と傾きの2つをデータから決めるので、2つ減る（直線の当てはめは[回帰分析](/stats-pre1/2.1-regression/)で扱う）
+- 自由度が $n-2$ なのは、この $t$ が、散布図に当てはめた直線の傾きが0かを調べる統計量と同じ値になるから。直線の切片と傾きの2つをデータから決めるので、2つ減る（傾きの検定は[回帰係数の推測](/stats-pre1/2.1e-regression-inference/)で扱う）
 - $r$ が同じ 0.45 でも、10人なら $t = 1.43$ で棄却されず、相関の大きさと、相関が0でないと言えるかは別の話
 
 ---
@@ -5901,20 +5904,20 @@ $$\\hat{\\boldsymbol{\\beta}} = (X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}$$
 
 「最良」は、比べる相手を $\\mathbf{y}$ の1次式で不偏な推定量に限ったときの話です。誤差が正規分布ならさらに、線形に限らずすべての不偏推定量の中で分散が最小（[推定量の性質：有効性とクラーメル・ラオの下限](/stats-pre1/1.15b-efficiency-cramer-rao/)で学んだ最小分散不偏推定量）になります。偏りを許すと、OLS より平均二乗誤差の小さい推定量（[正則化](/stats-pre1/2.1d-regularization-gls/)のリッジ回帰など）があります。
 
-[[f-estimator-classes]]`,keyFormulas:[{label:`重回帰モデル`,formula:`y = \\beta_0 + \\beta_1 X_1 + \\cdots + \\beta_p X_p + \\varepsilon`},{label:`OLS 推定量（行列形）`,formula:`\\hat{\\boldsymbol{\\beta}} = (X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}`}],quiz:[{id:`r1-8`,question:`血液型のように $m$ 個のカテゴリをもつ変数を、ダミー変数にして切片のある重回帰に入れる。必要なダミー変数の数は？`,options:[`$2m$`,`$m$`,`$m-1$`,`$m+1$`],correctAnswer:2,explanation:`例えば「血液型（A/B/O/AB）」を4つのダミー変数 $d_A, d_B, d_O, d_{AB}$ で全部作ると $d_A+d_B+d_O+d_{AB}=1$ が常に成立し、切片の列（すべて1）と完全に重なり、係数が決まりません（完全な多重共線性）。そのため1カテゴリを「基準」にして除外し、$m-1=3$ 個のダミー変数を使います。係数は「基準カテゴリとの差」として解釈します。`},{id:`r1-9`,question:`最小二乗推定量が「最良線形不偏推定量(BLUE)」であることを保証する定理は？`,options:[`大数の法則`,`ベイズの定理`,`中心極限定理`,`ガウス＝マルコフの定理`],correctAnswer:3,explanation:`ガウス＝マルコフの定理は「誤差が期待値0・等分散・無相関という条件のもとで、最小二乗推定量（OLS）は線形不偏推定量の中で分散が最小（BLUE）」であることを保証します。正規性の仮定は不要です。比べる相手は線形で不偏な推定量に限られ、偏りのある推定量（リッジ回帰など）は比べる対象に入りません。`},{id:`r1-11`,question:`カフェの売上の式 $\\hat{y} = 15 + 0.3 \\times \\text{気温} + 3.5 \\times \\text{週末} + 2.1 \\times \\text{イベント}$ で、0.3 の読み方として正しいものはどれか？`,options:[`気温が売上の変動のうち30%を説明している`,`週末かどうかとイベントの有無が同じ日どうしで比べたときの、気温1度あたりの売上の差`,`ほかの変数は考えずに、気温だけで単回帰したときの、気温1度あたりの売上の平均的な差`,`気温が1度上がると、売上が0.3%増える`],correctAnswer:1,explanation:`偏回帰係数は、式に入っているほかの変数（週末・イベント）を同じにしたときの差です。気温だけの単回帰では、暑い日に週末が多いと週末の効果まで気温の係数に入り込みます。0.3 は割合ではなく、売上の単位（万円）での差です。`},{id:`r1-15`,question:`説明変数の行列を $X$、目的変数のベクトルを $\\mathbf{y}$ とするとき、最小二乗推定量はどれか？`,options:[`$X^{\\top}\\mathbf{y}$`,`$(X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}$`,`$(X^{\\top}X + I)^{-1}X^{\\top}\\mathbf{y}$`,`$X^{-1}\\mathbf{y}$`],correctAnswer:1,explanation:`残差の二乗和を各係数で微分して0と置くと、正規方程式 $X^{\\top}X\\boldsymbol{\\beta} = X^{\\top}\\mathbf{y}$ が出ます。両辺に $(X^{\\top}X)^{-1}$ を掛けたものが最小二乗推定量です。$X$ はふつう正方行列ではないので、逆行列 $X^{-1}$ はありません。`},{id:`rg1-1`,question:`本文のカフェの売上の式 $\\hat{y} = 15 + 0.3 \\times \\text{気温} + 3.5 \\times \\text{週末} + 2.1 \\times \\text{イベント}$ で、気温25度・週末・イベントなしの日の売上の予測値はどれか？（単位：万円）`,options:[`24.6`,`22.5`,`26.0`,`28.1`],correctAnswer:2,explanation:`$15 + 0.3 \\times 25 + 3.5 \\times 1 + 2.1 \\times 0 = 26.0$ です。週末は1、イベントなしは0を入れます。24.6 は週末とイベントを取り違えた値、22.5 は週末を0にした値、28.1 はイベントも1にした値です。`},{id:`rg1-2`,question:`暑い日に週末が多い店で、気温だけの単回帰で求めた傾きが、週末を加えた重回帰の気温の係数より大きく出た。理由として正しいものはどれか？`,options:[`重回帰では誤差項が加わるので、係数はいつも小さくなるから`,`週末の上乗せの分まで、気温の傾きに入り込んでいたから`,`単回帰では最小二乗法を使わないから`,`重回帰では気温の単位が変わるから`],correctAnswer:1,explanation:`暑い日ほど週末が多いと、気温だけの直線は「暑い日＝週末で売上が多い」分まで気温のせいにします。週末を式に入れると、週末かどうかが同じ日どうしで比べた傾きになり、上乗せの分が外れます。重回帰の係数がいつも小さくなるわけではありません。`},{id:`rg1-3`,question:`気温と曜日（月〜日の7区分）で売上を説明する、切片のある重回帰を作る。曜日をダミー変数で入れるとき、切片を含めた係数の数はいくつか？`,options:[`7`,`8`,`9`,`14`],correctAnswer:1,explanation:`7区分なら、1つ（例えば月曜）を基準にしてダミー変数は $7 - 1 = 6$ 個です。切片1つ・気温1つと合わせて $1 + 1 + 6 = 8$ 個です。7個全部を作ると足して常に1になり、切片の列と重なって係数が決まりません。`},{id:`rg1-4`,question:`ガウス＝マルコフの定理で、最小二乗推定量が最良線形不偏推定量（BLUE）になるための条件に**含まれない**ものはどれか？`,options:[`誤差の期待値が0`,`誤差の分散がどのデータでも同じ`,`誤差どうしが無相関`,`誤差が正規分布に従う`],correctAnswer:3,explanation:`必要なのは、期待値が0・分散が同じ・無相関の3つです。正規分布であることは要らず、係数の検定や区間を正確に出すときに加える仮定です。`},{id:`rg1-5`,question:`説明変数が1つのとき、最小二乗推定量 $\\hat{\\boldsymbol{\\beta}} = (X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}$ の2つの成分は何になるか？`,options:[`単回帰の切片と傾き`,`目的変数と説明変数の平均`,`相関係数と決定係数`,`残差の平均と分散`],correctAnswer:0,explanation:`$X$ は「1の列」と「説明変数の列」の2列になり、正規方程式 $X^{\\top}X\\boldsymbol{\\beta} = X^{\\top}\\mathbf{y}$ は、単回帰の切片と傾きを決める2本の式そのものです。`},{id:`rg1-6`,question:`説明変数どうしがほぼ同じ動きをする（例えば気温と体感温度を両方入れる）と、最小二乗推定量はどうなるか？`,options:[`$X^{\\top}X$ が単位行列になり、係数が0になる`,`決定係数が必ず下がる`,`$(X^{\\top}X)^{-1}$ が不安定になり、データが少し変わるだけで係数が大きく揺れる`,`誤差が正規分布でなくなる`],correctAnswer:2,explanation:`2つの列がほぼ同じだと $X^{\\top}X$ の逆行列が不安定になり、データが少し変わるだけで係数が大きく動きます。これが多重共線性で、調べ方と対処は回帰診断・正則化のモジュールで扱います。決定係数は下がりません。`}]},{id:`2.1e-regression-inference`,updatedAt:`2026-11-30`,title:`回帰係数の推測：t 検定・F 検定・予測区間`,chapter:11,description:`カフェの売上の重回帰で、誤差分散の推定、係数の標準誤差と t 検定・信頼区間、回帰全体の F 検定、平均の区間と予測区間の違いを学びます。`,content:`💡 **このモジュールで学ぶこと**
+[[f-estimator-classes]]`,keyFormulas:[{label:`重回帰モデル`,formula:`y = \\beta_0 + \\beta_1 X_1 + \\cdots + \\beta_p X_p + \\varepsilon`},{label:`OLS 推定量（行列形）`,formula:`\\hat{\\boldsymbol{\\beta}} = (X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}`}],quiz:[{id:`r1-8`,question:`血液型のように $m$ 個のカテゴリをもつ変数を、ダミー変数にして切片のある重回帰に入れる。必要なダミー変数の数は？`,options:[`$2m$`,`$m$`,`$m-1$`,`$m+1$`],correctAnswer:2,explanation:`例えば「血液型（A/B/O/AB）」を4つのダミー変数 $d_A, d_B, d_O, d_{AB}$ で全部作ると $d_A+d_B+d_O+d_{AB}=1$ が常に成立し、切片の列（すべて1）と完全に重なり、係数が決まりません（完全な多重共線性）。そのため1カテゴリを「基準」にして除外し、$m-1=3$ 個のダミー変数を使います。係数は「基準カテゴリとの差」として解釈します。`},{id:`r1-9`,question:`最小二乗推定量が「最良線形不偏推定量(BLUE)」であることを保証する定理は？`,options:[`大数の法則`,`ベイズの定理`,`中心極限定理`,`ガウス＝マルコフの定理`],correctAnswer:3,explanation:`ガウス＝マルコフの定理は「誤差が期待値0・等分散・無相関という条件のもとで、最小二乗推定量（OLS）は線形不偏推定量の中で分散が最小（BLUE）」であることを保証します。正規性の仮定は不要です。比べる相手は線形で不偏な推定量に限られ、偏りのある推定量（リッジ回帰など）は比べる対象に入りません。`},{id:`r1-11`,question:`カフェの売上の式 $\\hat{y} = 15 + 0.3 \\times \\text{気温} + 3.5 \\times \\text{週末} + 2.1 \\times \\text{イベント}$ で、0.3 の読み方として正しいものはどれか？`,options:[`気温が売上の変動のうち30%を説明している`,`週末かどうかとイベントの有無が同じ日どうしで比べたときの、気温1度あたりの売上の差`,`ほかの変数は考えずに、気温だけで単回帰したときの、気温1度あたりの売上の平均的な差`,`気温が1度上がると、売上が0.3%増える`],correctAnswer:1,explanation:`偏回帰係数は、式に入っているほかの変数（週末・イベント）を同じにしたときの差です。気温だけの単回帰では、暑い日に週末が多いと週末の効果まで気温の係数に入り込みます。0.3 は割合ではなく、売上の単位（万円）での差です。`},{id:`r1-15`,question:`説明変数の行列を $X$、目的変数のベクトルを $\\mathbf{y}$ とするとき、最小二乗推定量はどれか？`,options:[`$X^{\\top}\\mathbf{y}$`,`$(X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}$`,`$(X^{\\top}X + I)^{-1}X^{\\top}\\mathbf{y}$`,`$X^{-1}\\mathbf{y}$`],correctAnswer:1,explanation:`残差の二乗和を各係数で微分して0と置くと、正規方程式 $X^{\\top}X\\boldsymbol{\\beta} = X^{\\top}\\mathbf{y}$ が出ます。両辺に $(X^{\\top}X)^{-1}$ を掛けたものが最小二乗推定量です。$X$ はふつう正方行列ではないので、逆行列 $X^{-1}$ はありません。`},{id:`rg1-1`,question:`本文のカフェの売上の式 $\\hat{y} = 15 + 0.3 \\times \\text{気温} + 3.5 \\times \\text{週末} + 2.1 \\times \\text{イベント}$ で、気温25度・週末・イベントなしの日の売上の予測値はどれか？（単位：万円）`,options:[`24.6`,`22.5`,`26.0`,`28.1`],correctAnswer:2,explanation:`$15 + 0.3 \\times 25 + 3.5 \\times 1 + 2.1 \\times 0 = 26.0$ です。週末は1、イベントなしは0を入れます。24.6 は週末とイベントを取り違えた値、22.5 は週末を0にした値、28.1 はイベントも1にした値です。`},{id:`rg1-2`,question:`暑い日に週末が多い店で、気温だけの単回帰で求めた傾きが、週末を加えた重回帰の気温の係数より大きく出た。理由として正しいものはどれか？`,options:[`重回帰では誤差項が加わるので、係数はいつも小さくなるから`,`週末の上乗せの分まで、気温の傾きに入り込んでいたから`,`単回帰では最小二乗法を使わないから`,`重回帰では気温の単位が変わるから`],correctAnswer:1,explanation:`暑い日ほど週末が多いと、気温だけの直線は「暑い日＝週末で売上が多い」分まで気温のせいにします。週末を式に入れると、週末かどうかが同じ日どうしで比べた傾きになり、上乗せの分が外れます。重回帰の係数がいつも小さくなるわけではありません。`},{id:`rg1-3`,question:`気温と曜日（月〜日の7区分）で売上を説明する、切片のある重回帰を作る。曜日をダミー変数で入れるとき、切片を含めた係数の数はいくつか？`,options:[`7`,`8`,`9`,`14`],correctAnswer:1,explanation:`7区分なら、1つ（例えば月曜）を基準にしてダミー変数は $7 - 1 = 6$ 個です。切片1つ・気温1つと合わせて $1 + 1 + 6 = 8$ 個です。7個全部を作ると足して常に1になり、切片の列と重なって係数が決まりません。`},{id:`rg1-4`,question:`ガウス＝マルコフの定理で、最小二乗推定量が最良線形不偏推定量（BLUE）になるための条件に**含まれない**ものはどれか？`,options:[`誤差の期待値が0`,`誤差の分散がどのデータでも同じ`,`誤差どうしが無相関`,`誤差が正規分布に従う`],correctAnswer:3,explanation:`必要なのは、期待値が0・分散が同じ・無相関の3つです。正規分布であることは要らず、係数の検定や区間を正確に出すときに加える仮定です。`},{id:`rg1-5`,question:`説明変数が1つのとき、最小二乗推定量 $\\hat{\\boldsymbol{\\beta}} = (X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}$ の2つの成分は何になるか？`,options:[`単回帰の切片と傾き`,`目的変数と説明変数の平均`,`相関係数と決定係数`,`残差の平均と分散`],correctAnswer:0,explanation:`$X$ は「1の列」と「説明変数の列」の2列になり、正規方程式 $X^{\\top}X\\boldsymbol{\\beta} = X^{\\top}\\mathbf{y}$ は、単回帰の切片と傾きを決める2本の式そのものです。`},{id:`rg1-6`,question:`説明変数どうしがほぼ同じ動きをする（例えば気温と体感温度を両方入れる）と、最小二乗推定量はどうなるか？`,options:[`$X^{\\top}X$ が単位行列になり、係数が0になる`,`決定係数が必ず下がる`,`$(X^{\\top}X)^{-1}$ が不安定になり、データが少し変わるだけで係数が大きく揺れる`,`誤差が正規分布でなくなる`],correctAnswer:2,explanation:`2つの列がほぼ同じだと $X^{\\top}X$ の逆行列が不安定になり、データが少し変わるだけで係数が大きく動きます。これが多重共線性で、調べ方と対処は回帰診断・正則化のモジュールで扱います。決定係数は下がりません。`}]},{id:`2.1e-regression-inference`,updatedAt:`2026-11-30`,title:`回帰係数の推測：t 検定・F 検定・予測区間`,chapter:11,description:`カフェの売上の重回帰で、誤差分散の推定、係数の標準誤差と t 検定・信頼区間、回帰全体の F 検定と分散分析表、平均の売上の信頼区間と予測区間の違いを学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 [重回帰分析](/stats-pre1/2.1-regression/)では、カフェの1日の売上（万円）を、気温、週末かどうか、イベントの有無で表す式を求めました。
 
 $$\\hat{y} = 15 + 0.3 \\times \\text{気温} + 3.5 \\times \\text{週末} + 2.1 \\times \\text{イベント}$$
 
-この式は30日分のデータから求めたものなので、別の30日なら係数は少し違う値になります。では、気温の0.3やイベントの2.1は、偶然ではないと言えるでしょうか。また、明日の売上はどのくらいの幅で予想できるでしょうか。
+この式は30日分のデータから求めたものなので、別の30日なら係数は少し違う値になります。そこで、次の3つを確かめます。気温の0.3やイベントの2.1は、偶然ではないと言えるでしょうか。式全体としては、売上の説明に役立っているでしょうか。そして、明日の売上はどのくらいの幅で予想できるでしょうか。
 
 読み終えると、次のことができるようになります。
 
 - 残差から誤差の大きさを推定し、係数の標準誤差の意味を説明できる
 - 係数が0かどうかを $t$ 検定で調べ、係数の信頼区間を作れる
 - 回帰全体の $F$ 検定で、式が役に立っているかを調べられる
-- 平均の売上の区間と、1日の売上の予測区間を区別できる
+- 平均の売上の信頼区間と、1日の売上の予測区間を区別できる
 
 ---
 
@@ -5922,13 +5925,13 @@ $$\\hat{y} = 15 + 0.3 \\times \\text{気温} + 3.5 \\times \\text{週末} + 2.1 
 
 係数の揺れは、式で説明しきれない誤差項 $\\varepsilon$ がどれだけ大きいかで決まります。そこで、まず誤差の分散 $\\sigma^2$ を推定します。
 
-手がかりは、実際の売上と式の予測のずれ（残差）です。30日分の残差の2乗和（**残差平方和**）が117だったとします。これを自由度 $n - p - 1$ で割ったものが、誤差分散の推定値 $s^2$ です。ここで $n$ はデータの数、$p$ は説明変数の数です。
+手がかりは、実際の売上と式の予測のずれ（残差）です。30日分の残差の2乗和（**残差平方和**）は74.3でした（[モデルの評価と変数選択](/stats-pre1/2.1c-model-evaluation/)と同じ30日分です）。これを自由度 $n - p - 1$ で割ったものが、誤差分散の推定値 $s^2$ です。$n$ はデータの数、$p$ は説明変数の数です。
 
-$$s^2 = \\frac{\\text{残差平方和}}{n - p - 1} = \\frac{117}{30 - 3 - 1} = 4.5, \\qquad s \\approx 2.12$$
+$$s^2 = \\frac{\\text{残差平方和}}{n - p - 1} = \\frac{74.3}{30 - 3 - 1} \\approx 2.86, \\qquad s \\approx 1.69$$
 
-$n$ でなく $n - p - 1$ で割るのは、係数を $p + 1$ 個（切片を含む）推定した分だけ、残差が小さめに出るからです。この割り方で、$s^2$ は $\\sigma^2$ の不偏推定量になります。1つの平均を推定した標本分散で $n - 1$ で割るのと同じ考え方です。
+$n$ でなく $n - p - 1$ で割るのは、係数を $p + 1$ 個（切片を含む）推定した分だけ、残差が小さめに出るからです。この割り方で、$s^2$ は $\\sigma^2$ の不偏推定量になります。1つの平均を推定した標本分散で、$n - 1$ で割るのと同じ考え方です。
 
-$s \\approx 2.12$ は、式で予測した売上から、実際の売上がふつう2万円ほどずれることを表します。
+$s \\approx 1.69$ は、式で予測した売上から、実際の売上がふつう1.7万円ほどずれることを表します。
 
 ---
 
@@ -5936,7 +5939,7 @@ $s \\approx 2.12$ は、式で予測した売上から、実際の売上がふ�
 
 **係数の標準誤差**
 
-推定した係数も、データを取り直すたびに揺れます。その揺れの大きさが**係数の標準誤差**です。
+第1節の $s$ を使って、係数の揺れの大きさを測ります。これが**係数の標準誤差**です。
 
 説明変数が1つ（単回帰）なら、傾きの標準誤差は $s/\\sqrt{\\sum (x_i - \\bar{x})^2}$ です。誤差が小さいほど、また $x$ が広く散らばっているほど、傾きはよく決まります。
 
@@ -5944,10 +5947,10 @@ $s \\approx 2.12$ は、式で予測した売上から、実際の売上がふ�
 
 | | 係数 | 標準誤差 | $t$ | P値 |
 |---|---|---|---|---|
-| 切片 | 15 | 2.0 | 7.50 | 0.000 |
-| 気温 | 0.30 | 0.08 | 3.75 | 0.001 |
-| 週末 | 3.5 | 0.90 | 3.89 | 0.001 |
-| イベント | 2.1 | 1.30 | 1.62 | 0.12 |
+| 切片 | 15 | 1.6 | 9.38 | <0.001 |
+| 気温 | 0.30 | 0.064 | 4.69 | <0.001 |
+| 週末 | 3.5 | 0.72 | 4.86 | <0.001 |
+| イベント | 2.1 | 1.04 | 2.02 | 0.054 |
 
 **係数が0かどうかの $t$ 検定**
 
@@ -5957,53 +5960,63 @@ $$t = \\frac{\\hat{\\beta}_j}{\\text{標準誤差}}$$
 
 誤差が正規分布に従うなら、$H_0$ のもとでこの $t$ は自由度 $n - p - 1 = 26$ の $t$ 分布に従います。両側5%の点は $t_{0.025}(26) = 2.056$ です。
 
-気温（3.75）と週末（3.89）は2.056を超えるので、係数は0ではないと判断します。イベント（1.62）は超えないので棄却しません。イベントの日の2.1万円の上乗せは、30日分のデータでは偶然の揺れと区別できなかった、ということです。
+気温と週末の $t$（4.69、4.86）は2.056を超えるので、$H_0$ を棄却します。イベントの $t$（2.02）はわずかに届かないので、棄却しません（P値0.054）。イベントの日の2.1万円の上乗せは、30日分のデータでは偶然の揺れと区別しきれなかった、ということです。
+
+単回帰では自由度が $n - 2$ になり、傾きの $t$ は、[相関係数の検定](/stats-pre1/1.20-testing-applied/)の $t = r\\sqrt{n-2}/\\sqrt{1-r^2}$ と同じ値になります。
 
 **係数の信頼区間**
 
-区間の作り方も[信頼区間](/stats-pre1/1.16-ci/)と同じで、推定値の左右に「倍率 × 標準誤差」をとります。気温の係数の95%信頼区間は次のとおりです。
+区間の作り方も[信頼区間](/stats-pre1/1.16-ci/)と同じで、推定値の左右に「$t$ 分布の点 × 標準誤差」の幅をとります。気温の係数の95%信頼区間は次のとおりです。
 
-$$0.30 \\pm 2.056 \\times 0.08 = [0.14,\\ 0.46]$$
+$$0.30 \\pm 2.056 \\times 0.064 = [0.17,\\ 0.43]$$
 
-気温が1度上がると、ほかの条件が同じなら売上は0.14万〜0.46万円増える、と読みます。区間は0を含まないので、$t$ 検定の結論と一致します。
+気温が1度上がると、ほかの条件が同じなら売上は0.17万〜0.43万円増える、と読みます。区間は0を含まないので、$t$ 検定の結論と一致します。
 
 ---
 
 ### 3. 式全体は役に立っているか：回帰全体の $F$ 検定
 
-係数を1つずつ調べる前に、「説明変数がどれも売上と関係ない」かどうかを1回で調べる方法があります。帰無仮説は $H_0: \\beta_1 = \\beta_2 = \\beta_3 = 0$ です。
+$t$ 検定を3つの係数で別々に行うと、どれか1つが偶然有意になる確率は5%より大きくなります（[多重検定](/stats-pre1/1.18b-power/)）。そこで、「説明変数がどれも売上と関係ない」かどうかを、1回の検定で調べます。帰無仮説は $H_0: \\beta_1 = \\beta_2 = \\beta_3 = 0$ です。
 
-売上のばらつき全体（平方和300）を、式で説明できた分（**回帰平方和** $300 - 117 = 183$）と残差平方和117に分けます。それぞれを自由度で割って比べたものが $F$ です。
+売上のばらつき全体（**総平方和** 276.2）を、式で説明できた分（**回帰平方和** 201.9）と残差平方和74.3に分け、それぞれを自由度で割って比べます。この表を回帰の**分散分析表**と呼びます（[分散分析](/stats-pre1/1.21-anova/)と同じ形です）。
 
-$$F = \\frac{\\text{回帰平方和}/p}{\\text{残差平方和}/(n-p-1)} = \\frac{183/3}{117/26} \\approx 13.6$$
+| | 平方和 | 自由度 | 平均平方 | $F$ |
+|---|---|---|---|---|
+| 回帰 | 201.9 | 3 | 67.3 | 23.6 |
+| 残差 | 74.3 | 26 | 2.86 | |
+| 全体 | 276.2 | 29 | | |
 
-$H_0$ のもとで、$F$ は自由度 $(p,\\ n-p-1) = (3,\\ 26)$ の[$F$ 分布](/stats-pre1/1.12b-f-noncentral/)に従います。5%の点は2.975なので、13.6はそれを大きく超えます。式は売上の説明に役立っている、と判断します。
+$$F = \\frac{\\text{回帰平方和}/p}{\\text{残差平方和}/(n-p-1)} = \\frac{67.3}{2.86} \\approx 23.6$$
 
-決定係数 $R^2 = 183/300 = 0.61$ を使うと、$F = \\dfrac{R^2/p}{(1-R^2)/(n-p-1)}$ とも書けます。
+$H_0$ のもとで、$F$ は自由度 $(3,\\ 26)$ の[$F$ 分布](/stats-pre1/1.12b-f-noncentral/)に従います。5%の点は2.975で、23.6はそれを大きく超えます。式は売上の説明に役立っている、と判断します。
 
-$F$ 検定で有意でも、個々の係数がすべて有意とは限りません。逆に、説明変数どうしが強く相関していると、$F$ は有意なのに、どの係数の $t$ も有意にならないことがあります。似た変数どうしで、効きを分け合ってしまうからです。
+決定係数 $R^2 = 201.9/276.2 \\approx 0.731$ を使うと、$F = \\dfrac{R^2/p}{(1-R^2)/(n-p-1)}$ とも書けます。
+
+係数が1つだけなら、この $F$ は第2節の $t$ の2乗に等しくなります。一部の係数だけをまとめて0とみる検定（**部分 $F$ 検定**）も、その係数を入れた式と除いた式の残差平方和の差を使う、同じ形の検定です。
+
+$F$ 検定で有意でも、個々の係数がすべて有意とは限りません。第2節で見たとおり、似た変数どうしは売上への効果を分け合い、標準誤差が大きくなるからです。
 
 ---
 
-### 4. 明日の売上を予測する：平均の区間と予測区間
+### 4. 明日の売上を予測する：2つの区間
 
 明日は気温25度の週末で、イベントはありません。式に入れると、予測は次のとおりです。
 
 $$\\hat{y} = 15 + 0.3 \\times 25 + 3.5 \\times 1 + 2.1 \\times 0 = 26 \\text{ 万円}$$
 
-この26万円には、2種類の幅のつけ方があります。
+1つ目は、「25度・週末・イベントなし」の日の平均の売上の**信頼区間**です。この区間で揺れるのは、係数の推定だけです。ソフトで計算すると、この条件での予測値の標準誤差は0.48でした。
 
-1つ目は、「25度・週末・イベントなし」の日の**平均の売上**の区間です。揺れるのは係数の推定だけで、この条件での当てはめ値の標準誤差は0.6だったとします。
+$$26 \\pm 2.056 \\times 0.48 = [25.0,\\ 27.0]$$
 
-$$26 \\pm 2.056 \\times 0.6 = [24.8,\\ 27.2]$$
+2つ目は、明日1日の売上がどこに入るかの区間で、**予測区間**と呼びます。係数の揺れに加えて、明日1日の誤差 $\\varepsilon$ も加わるので、$0.48^2$ と $s^2$ を足して平方根をとります。
 
-2つ目は、**明日1日の売上**がどこに入るかの区間で、**予測区間**と呼びます。係数の揺れに加えて、明日1日の誤差 $\\varepsilon$（標準偏差 $s$）も入るので、分散を足します。
-
-$$26 \\pm 2.056 \\times \\sqrt{2.12^2 + 0.6^2} = 26 \\pm 4.53 = [21.5,\\ 30.5]$$
+$$26 \\pm 2.056 \\times \\sqrt{0.48^2 + 1.69^2} = 26 \\pm 3.61 = [22.4,\\ 29.6]$$
 
 [[f-pred-interval]]
 
-予測区間は、データを増やしても $\\pm 2.056 \\times s$（約 $\\pm 4.4$）より狭くなりません。係数がいくら正確に決まっても、1日ごとの偶然のずれは消えないからです。[信頼区間](/stats-pre1/1.16-ci/)で見た「区間は平均の範囲で、一人ひとりの値の範囲ではない」の、回帰での形です。
+予測値の標準誤差は、データの中心から離れるほど大きくなります。単回帰なら、$x_0$ での予測値の標準誤差は $s\\sqrt{1/n + (x_0-\\bar{x})^2/\\sum(x_i-\\bar{x})^2}$、予測区間に使う標準誤差は $s\\sqrt{1 + 1/n + (x_0-\\bar{x})^2/\\sum(x_i-\\bar{x})^2}$ です。
+
+この30日では、係数の揺れ0.48が0になっても、$\\pm 2.056 \\times 1.69 \\approx \\pm 3.5$ は残ります。1日ごとの偶然のずれは、データを増やしても消えないからです。これは、[信頼区間](/stats-pre1/1.16-ci/)で見た「区間は平均の範囲で、一人ひとりの値の範囲ではない」を、回帰に当てはめたものです。
 
 ---
 
@@ -6013,9 +6026,9 @@ $t$ 検定、$F$ 検定、予測区間はどれも、誤差が「平均0、分�
 
 また、同じデータで変数を選んでから検定すると、P値は小さく出がちです（[モデルの評価と変数選択](/stats-pre1/2.1c-model-evaluation/)）。
 
-最初の問いに戻ります。気温と週末の係数は、0とは考えにくいと言えます。イベントの2.1万円は、30日分では偶然と区別できません。式全体は $F \\approx 13.6$ で売上の説明に役立っています。
+最初の問いに戻ります。気温と週末の係数は、0とは考えにくいと言えます。イベントの2.1万円は、30日分では偶然と区別しきれません（P値0.054）。式全体は $F \\approx 23.6$ で、売上の説明に役立っています。
 
-明日の売上の予測は26万円です。この条件の日の平均なら24.8万〜27.2万円ですが、明日1日の売上としては21.5万〜30.5万円の幅を見込む必要があります。`,keyFormulas:[{label:`誤差分散の推定値（p は説明変数の数）`,formula:`s^2 = \\dfrac{\\text{残差平方和}}{n-p-1}`},{label:`係数の t 検定と区間（自由度 n−p−1）`,formula:`t = \\dfrac{\\hat{\\beta}_j}{\\text{SE}(\\hat{\\beta}_j)},\\qquad \\hat{\\beta}_j \\pm t_{\\alpha/2}(n-p-1)\\,\\text{SE}(\\hat{\\beta}_j)`},{label:`回帰全体の F 検定（自由度 p, n−p−1）`,formula:`F = \\dfrac{\\text{回帰平方和}/p}{\\text{残差平方和}/(n-p-1)} = \\dfrac{R^2/p}{(1-R^2)/(n-p-1)}`},{label:`予測区間（1日の値）`,formula:`\\hat{y}_0 \\pm t_{\\alpha/2}(n-p-1)\\sqrt{s^2 + \\text{SE}(\\hat{y}_0)^2}`}],quiz:[{id:`rgi1-1`,question:`30日分のデータで説明変数3つの重回帰を当てはめ、残差平方和が117でした。誤差分散の推定値 $s^2$ はいくらですか。`,options:[`$3.9$`,`$4.5$`,`$4.0$`,`$39$`],correctAnswer:1,explanation:`$s^2 = 117/(30-3-1) = 4.5$ です。3.9 は $n$ で割った値、4.0 は $n-1$ で割った値で、推定した係数の数（切片を含めて4つ）を引いていません。`},{id:`rgi1-2`,question:`誤差分散を推定するとき、残差平方和を $n$ でなく $n-p-1$ で割る理由はどれですか。`,options:[`計算を簡単にするため`,`外れ値の影響を小さくするため`,`係数を $p+1$ 個推定した分だけ残差が小さめに出るので、それを補って不偏にするため`,`説明変数の数が多いほど誤差が大きくなるから`],correctAnswer:2,explanation:`係数を推定すると、式がデータに合わせて動く分だけ残差が小さくなります。推定した数 $p+1$ を自由度から引くと、$s^2$ は $\\sigma^2$ の不偏推定量になります。標本分散で $n-1$ で割るのと同じ考え方です。`},{id:`rgi1-3`,question:`係数 0.30、標準誤差 0.08、自由度26（$t_{0.025}(26) = 2.056$）のとき、$H_0: \\beta = 0$ の両側5%検定の結論はどれですか。`,options:[`$t = 3.75$ で棄却する`,`$t = 0.024$ で棄却しない`,`$t = 3.75$ だが自由度が小さいので判断できない`,`$t = 0.27$ で棄却しない`],correctAnswer:0,explanation:`$t = 0.30/0.08 = 3.75$ で2.056を超えるので棄却します。0.024 は係数と標準誤差を掛けた値です。`},{id:`rgi1-4`,question:`イベントの係数 2.1、標準誤差 1.30 で $t = 1.62$（P値0.12）でした。正しい読み方はどれですか。`,options:[`イベントは売上と関係がないと分かった`,`イベントの係数は1.62万円である`,`イベントを式から必ず除かなければならない`,`イベントの日の上乗せは、このデータでは偶然の揺れと区別できなかった`],correctAnswer:3,explanation:`棄却しないのは、係数が0だと分かったからではありません。30日分ではイベントのある日が少なく、標準誤差が大きいので、2.1万円の差を偶然と区別できなかっただけです。`},{id:`rgi1-5`,question:`係数 0.30、標準誤差 0.08、$t_{0.025}(26) = 2.056$ のとき、係数の95%信頼区間はどれですか。`,options:[`$[0.22,\\ 0.38]$`,`$[0.28,\\ 0.32]$`,`$[0.14,\\ 0.46]$`,`$[0.10,\\ 0.50]$`],correctAnswer:2,explanation:`$0.30 \\pm 2.056 \\times 0.08 = 0.30 \\pm 0.16$ で $[0.14,\\ 0.46]$ です。$[0.22,\\ 0.38]$ は倍率を掛け忘れた区間です。`},{id:`rgi1-6`,question:`重回帰で係数の標準誤差が大きくなりやすいのはどんなときですか。`,options:[`その説明変数がほかの説明変数と強く相関しているとき`,`データの数が多いとき`,`決定係数が1に近いとき`,`説明変数の値が広く散らばっているとき`],correctAnswer:0,explanation:`説明変数どうしが似た動きをすると、それぞれの効きを分けにくくなり、$s^2(X^{\\top}X)^{-1}$ の対角が大きくなります（多重共線性）。データが多いとき、値が広く散らばっているときは、逆に小さくなります。`},{id:`rgi1-7`,question:`$n = 30$、$p = 3$、回帰平方和183、残差平方和117のとき、回帰全体の $F$ はいくらですか。`,options:[`$1.56$`,`$4.7$`,`$13.6$`,`$61$`],correctAnswer:2,explanation:`$F = (183/3)/(117/26) = 61/4.5 \\approx 13.6$ です。1.56 は平方和をそのまま割った値、61 は分子だけです。`},{id:`rgi1-8`,question:`回帰全体の $F$ 検定が有意でも、どの係数の $t$ 検定も有意にならないことがあるのは、主にどんなときですか。`,options:[`データの数が多すぎるとき`,`説明変数どうしが強く相関しているとき`,`誤差が正規分布に従うとき`,`切片が0のとき`],correctAnswer:1,explanation:`似た説明変数が効きを分け合うと、全体としては売上を説明できても、1つずつの係数の標準誤差が大きくなり、どれも有意になりません。`},{id:`rgi1-9`,question:`予測区間が、同じ条件の平均の売上の信頼区間より必ず広くなる理由はどれですか。`,options:[`予測区間は99%で作るから`,`予測区間は自由度が小さいから`,`予測区間は単回帰でしか使えないから`,`予測区間には、係数の揺れに加えて、その1日の誤差の分散 $s^2$ も入るから`],correctAnswer:3,explanation:`平均の区間は係数の揺れだけを見ますが、1日の売上には、その日の偶然のずれ $\\varepsilon$ も加わります。分散を足すので、$\\sqrt{s^2 + \\text{SE}^2}$ となって広くなります。`},{id:`rgi1-10`,question:`データの数を大きく増やしたとき、予測区間の幅はどうなりますか。`,options:[`平均の区間と同じように、0に近づく`,`狭くなるが、$\\pm t_{\\alpha/2}\\,s$ 程度より狭くはならない`,`広くなる`,`変わらない`],correctAnswer:1,explanation:`データを増やすと係数の標準誤差は0に近づきますが、1日ごとの誤差 $s$ は残ります。そのため予測区間は $\\pm t_{\\alpha/2}\\,s$ より狭くなりません。`}]},{id:`2.1c-model-evaluation`,updatedAt:`2026-11-23`,title:`モデルの評価と変数選択：決定係数・AIC・変数増加法`,chapter:11,description:`変数の数が違う回帰式を、決定係数・自由度調整済み決定係数・AIC で比べ、変数増加法で入れる変数を決める手順を、カフェの売上の例で学びます。`,content:`💡 **このモジュールで学ぶこと**
+明日の売上の予測は26万円です。この条件の日の平均なら25.0万〜27.0万円ですが、明日1日の売上としては22.4万〜29.6万円の幅を見込む必要があります。`,keyFormulas:[{label:`誤差分散の推定値（p は説明変数の数）`,formula:`s^2 = \\text{残差平方和} / (n-p-1)`},{label:`係数の t 検定と区間（自由度 n−p−1）`,formula:`t = \\hat{\\beta}_j / \\text{SE}(\\hat{\\beta}_j),\\qquad \\hat{\\beta}_j \\pm t_{\\alpha/2}(n-p-1)\\,\\text{SE}(\\hat{\\beta}_j)`},{label:`回帰全体の F 検定（自由度 p, n−p−1）`,formula:`F = \\dfrac{\\text{回帰平方和}/p}{\\text{残差平方和}/(n-p-1)} = \\dfrac{R^2/p}{(1-R^2)/(n-p-1)}`},{label:`予測区間（1日の値）`,formula:`\\hat{y}_0 \\pm t_{\\alpha/2}(n-p-1)\\sqrt{s^2 + \\text{SE}(\\hat{y}_0)^2}`}],quiz:[{id:`rgi1-1`,question:`30日分のデータで説明変数3つの重回帰を当てはめ、残差平方和が78でした。誤差分散の推定値 $s^2$ はいくらですか。`,options:[`$2.6$`,`$3.0$`,`$2.69$`,`$0.33$`],correctAnswer:1,explanation:`$s^2 = 78/(30-3-1) = 3.0$ です。2.6 は $n$ で、2.69 は $n-1$ で割った値で、推定した係数の数（切片を含めて4つ）を引いていません。0.33 は割る向きが逆です。`},{id:`rgi1-2`,question:`誤差分散を推定するとき、残差平方和を $n$ でなく $n-p-1$ で割る理由はどれですか。`,options:[`計算を簡単にするため`,`外れ値の影響を小さくするため`,`係数を $p+1$ 個推定した分だけ残差が小さめに出るので、それを補って不偏にするため`,`説明変数の数が多いほど誤差が大きくなるから`],correctAnswer:2,explanation:`係数を推定すると、式がデータに合わせて動く分だけ残差が小さくなります。推定した数 $p+1$ を自由度から引くと、$s^2$ は $\\sigma^2$ の不偏推定量になります。標本分散で $n-1$ で割るのと同じ考え方です。`},{id:`rgi1-3`,question:`係数 0.30、標準誤差 0.064、自由度26（$t_{0.025}(26) = 2.056$）のとき、$H_0: \\beta = 0$ の両側5%検定の結論はどれですか。`,options:[`$t \\approx 4.69$ で棄却する`,`$t \\approx 0.019$ で棄却しない`,`$t \\approx 4.69$ だが自由度が小さいので判断できない`,`$t \\approx 0.21$ で棄却しない`],correctAnswer:0,explanation:`$t = 0.30/0.064 \\approx 4.69$ で2.056を超えるので棄却します。0.019 は係数と標準誤差を掛けた値、0.21 は標準誤差を係数で割った値です。`},{id:`rgi1-4`,question:`イベントの係数 2.1、標準誤差 1.04 で $t \\approx 2.02$（P値0.054）でした。正しい読み方はどれですか。`,options:[`イベントは売上と関係がないと分かった`,`イベントの係数は2.02万円である`,`イベントを式から必ず除かなければならない`,`イベントの日の上乗せは、このデータでは偶然の揺れと区別しきれなかった`],correctAnswer:3,explanation:`棄却しないのは、係数が0だと分かったからではありません。30日分では標準誤差が1.04と大きく、2.1万円の差を偶然と区別しきれなかっただけです。データを増やせば区別できるかもしれません。`},{id:`rgi1-5`,question:`係数 0.30、標準誤差 0.064、$t_{0.025}(26) = 2.056$ のとき、係数の95%信頼区間はどれですか。`,options:[`$[0.24,\\ 0.36]$`,`$[0.29,\\ 0.31]$`,`$[0.17,\\ 0.43]$`,`$[0.10,\\ 0.50]$`],correctAnswer:2,explanation:`$0.30 \\pm 2.056 \\times 0.064 = 0.30 \\pm 0.13$ で $[0.17,\\ 0.43]$ です。$[0.24,\\ 0.36]$ は $t$ 分布の点を掛け忘れた区間です。`},{id:`rgi1-6`,question:`重回帰で係数の標準誤差が大きくなりやすいのはどんなときですか。`,options:[`その説明変数がほかの説明変数と強く相関しているとき`,`データの数が多いとき`,`誤差の分散が小さいとき`,`説明変数の値が広く散らばっているとき`],correctAnswer:0,explanation:`説明変数どうしが似た動きをすると、それぞれの効果を分けにくくなり、$s^2(X^{\\top}X)^{-1}$ の対角が大きくなります（多重共線性）。データが多いとき、誤差が小さいとき、値が広く散らばっているときは、逆に小さくなります。`},{id:`rgi1-7`,question:`$n = 30$、$p = 3$、回帰平方和201.9、残差平方和74.3のとき、回帰全体の $F$ はいくらですか。`,options:[`$2.72$`,`$67.3$`,`$23.6$`,`$0.37$`],correctAnswer:2,explanation:`$F = (201.9/3)/(74.3/26) = 67.3/2.86 \\approx 23.6$ です。2.72 は平方和をそのまま割った値、67.3 は分子（回帰の平均平方）だけ、0.37 は割る向きが逆です。`},{id:`rgi1-8`,question:`予測値26万円、この条件での予測値の標準誤差0.48、$t_{0.025}(26) = 2.056$ のとき、この条件の日の平均の売上の95%信頼区間はどれですか。`,options:[`$[22.4,\\ 29.6]$`,`$[25.0,\\ 27.0]$`,`$[25.5,\\ 26.5]$`,`$[24.0,\\ 28.0]$`],correctAnswer:1,explanation:`$26 \\pm 2.056 \\times 0.48 = 26 \\pm 0.99$ で $[25.0,\\ 27.0]$ です。$[22.4,\\ 29.6]$ は、誤差の分散 $s^2$ も足した1日の売上の予測区間です。$[25.5,\\ 26.5]$ は $t$ 分布の点を掛け忘れた区間です。`},{id:`rgi1-9`,question:`予測区間が、同じ条件の平均の売上の信頼区間より必ず広くなる理由はどれですか。`,options:[`予測区間は99%で作るから`,`予測区間は自由度が小さいから`,`予測区間は単回帰でしか使えないから`,`予測区間には、係数の揺れに加えて、その1日の誤差の分散 $s^2$ も入るから`],correctAnswer:3,explanation:`平均の区間は係数の揺れだけを見ますが、1日の売上には、その日の偶然のずれ $\\varepsilon$ も加わります。分散を足すので、$\\sqrt{s^2 + (\\text{予測値の標準誤差})^2}$ となって広くなります。`},{id:`rgi1-10`,question:`データの数を大きく増やしたとき、予測区間の幅はどうなりますか。`,options:[`平均の区間と同じように、0に近づく`,`狭くなるが、$\\pm t_{\\alpha/2}\\,s$ 程度より狭くはならない`,`広くなる`,`変わらない`],correctAnswer:1,explanation:`データを増やすと予測値の標準誤差は0に近づきますが、1日ごとの誤差 $s$ は残ります。そのため予測区間は $\\pm t_{\\alpha/2}\\,s$ 程度より狭くなりません。`}]},{id:`2.1c-model-evaluation`,updatedAt:`2026-11-23`,title:`モデルの評価と変数選択：決定係数・AIC・変数増加法`,chapter:11,description:`変数の数が違う回帰式を、決定係数・自由度調整済み決定係数・AIC で比べ、変数増加法で入れる変数を決める手順を、カフェの売上の例で学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 [重回帰分析](/stats-pre1/2.1-regression/)では、カフェの売上を気温・週末・イベントで説明する式を最小二乗法で当てはめました。候補に湿度も加えたとき、入れた式と入れない式のどちらがよいのでしょうか。当てはまりだけで比べると、変数の多い式がいつも勝ってしまいます。読み終えると、次の3つができるようになります。
 
