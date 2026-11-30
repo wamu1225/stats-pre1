@@ -54,7 +54,7 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-DpqltOCb.js"></script>
+    <script type="module" crossorigin src="../assets/index-BOXNg60K.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -70,7 +70,7 @@
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホーム</a>
     <a href="/stats-pre1/3.1-bayes/" style="color:#2563eb;text-decoration:none">← ベイズ推定とMCMC</a>
-    <a href="/stats-pre1/3.2-timeseries/" style="color:#2563eb;text-decoration:none">時系列解析 →</a>
+    <a href="/stats-pre1/3.3b-mcmc/" style="color:#2563eb;text-decoration:none">MCMC の手順：メトロポリス・ヘイスティングス法とギブスサンプリング →</a>
   </nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">マルコフ連鎖と確率過程の基礎</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">「次の状態は現在だけで決まる」確率過程の理論と、ランダムウォーク・ポアソン過程を学びます。</p>
@@ -149,7 +149,7 @@
   </svg><figcaption class="venn-caption">左は (1, 0) も (0, 1) も定常分布で、1つに決まりません。右の定常分布は (1/2, 1/2) ですが、A にいる確率はそこへ近づかず揺れ続けます。</figcaption></figure>
 <ul><li><strong>既約</strong>（Irreducible）：どの状態からどの状態へも、何歩かで行けること。図の左は A と B の間を行き来できないので既約ではありません</li><li><strong>周期</strong>（Period）：状態 <span class="katex-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span></span> に戻れる歩数がすべて <span class="katex-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></span> の倍数になるとき、周期 <span class="katex-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></span> と言います。図の右は2歩ごとにしか A に戻れないので周期2です。<span class="katex-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span> を<strong>非周期的</strong>と呼びます</li><li><strong>再帰的</strong>（Recurrent）：出発した状態にいつか必ず戻ってくること。有限個の状態で既約なら、すべての状態が再帰的です</li></ul>
 <p class="content-p">状態が有限個で、既約かつ非周期的な連鎖を<strong>エルゴード的</strong>と呼びます。このとき定常分布はただ1つで、どこから出発しても <span class="katex-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></span> 日後の確率がそこへ近づきます。天気の例は、晴れと雨を行き来でき、晴れから1日で晴れに戻れるので、エルゴード的です。</p>
-<p class="content-p">MCMC は、目標の分布を定常分布に持つエルゴード的な連鎖を作り、長く動かして状態を集めます。</p>
+<p class="content-p">MCMC は、目標の分布を定常分布に持つエルゴード的な連鎖を作り、長く動かして状態を集めます。連鎖の作り方はMCMC の手順で扱います。</p>
 <hr class="content-hr">
 <h3 class="content-h3">4. ランダムウォーク</h3>
 <p class="content-p">「コインを投げるたびに1歩右か左に動く人は、100歩後にどこにいるか？」を考えるのが<strong>ランダムウォーク</strong>（Random Walk）です。株価の日々の変動や粒子の拡散の基礎モデルです。</p>
@@ -215,13 +215,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第15章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
     <li><a href="/stats-pre1/3.1-bayes/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">ベイズ推定とMCMC</a></li>
+    <li><a href="/stats-pre1/3.3b-mcmc/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">MCMC の手順：メトロポリス・ヘイスティングス法とギブスサンプリング</a></li>
     <li><a href="/stats-pre1/3.2-timeseries/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">時系列解析</a></li>
   </ul>
 </section>
   <nav style="margin-top:32px;border-top:1px solid #ddd;padding-top:16px;display:flex;gap:12px;font-size:0.9rem;flex-wrap:wrap">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a>
     <a href="/stats-pre1/3.1-bayes/" style="color:#2563eb;text-decoration:none">← ベイズ推定とMCMC</a>
-    <a href="/stats-pre1/3.2-timeseries/" style="color:#2563eb;text-decoration:none">時系列解析 →</a>
+    <a href="/stats-pre1/3.3b-mcmc/" style="color:#2563eb;text-decoration:none">MCMC の手順：メトロポリス・ヘイスティングス法とギブスサンプリング →</a>
   </nav>
   <nav style="margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:0.82rem">
     <a href="/stats-pre1/glossary/" style="color:#6b7280;text-decoration:none">用語集</a>
