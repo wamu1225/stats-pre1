@@ -1619,7 +1619,7 @@ function corrCrit(): string {
     <text x="${b.x + b.w / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">人数 n</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">縦軸：両側5%で棄却する |r| の境目</text>
   </svg>`;
-  const cap = `20人の r = 0.45（塗った点）は境目 ${c20.toFixed(3)} をわずかに超え、10人（白い点）は境目 ${c10.toFixed(3)} に届きません。`;
+  const cap = `塗った点は20人、白い点は10人で、どちらも r = 0.45 です。人数が増えるほど、境目は0に近づきます。`;
   return fig(svg, cap);
 }
 
@@ -1648,21 +1648,21 @@ function fisherZ(): string {
   const z8 = Math.atanh(0.8);
   const svg = `${svgOpen(W, H, '20人の相関係数の分布。rの目盛りではρ=0.8の山が右に詰まって左に裾を引くが、zに変換すると2つの山は同じ幅になる')}
     <text x="2" y="14" font-size="12.4" font-weight="700" fill="${INK}">r の目盛り</text>
-    <text x="2" y="30" font-size="12.4" fill="${SLATE}">ρ = 0（灰）と ρ = 0.8（藍）</text>
+    <text x="2" y="30" font-size="12.4" fill="${SLATE}">20人の r の分布：ρ = 0（灰）と ρ = 0.8（藍）</text>
     ${area(top, f0, -0.99, 0.99, SLATE, 0.18)}${curve(top, f0, SLATE, -0.99, 0.99, 2)}
     ${area(top, f8, -0.2, 0.995, INDIGO, 0.15)}${curve(top, f8, INDIGO, -0.2, 0.995, 2.2)}
     <line x1="${f1(PX(top, 1))}" y1="${top.y}" x2="${f1(PX(top, 1))}" y2="${top.y + top.h}" stroke="${ROSE}" stroke-width="1.3" stroke-dasharray="4 3" />
     <text x="${f1(PX(top, 1))}" y="${top.y - 6}" text-anchor="end" font-size="12.4" fill="${ROSE}">上限 1</text>
-    <text x="${f1(PX(top, 0.64))}" y="${f1(PY(top, 2.5))}" text-anchor="end" font-size="12.4" fill="${INDIGO}">左に裾を引く</text>
+    <line x1="${f1(PX(top, 0.62))}" y1="${f1(PY(top, 2.7))}" x2="${f1(PX(top, 0.66))}" y2="${f1(PY(top, 0.9))}" stroke="${INDIGO}" stroke-width="1" /><text x="${f1(PX(top, 0.64))}" y="${f1(PY(top, 3.0))}" text-anchor="end" font-size="12.4" fill="${INDIGO}">左に裾を引く</text>
     ${axes(top, [-1, -0.5, 0, 0.5, 1])}
     <text x="2" y="${bot.y - 16}" font-size="12.4" font-weight="700" fill="${INK}">z = ½ log{(1+r)/(1−r)} の目盛り</text>
     ${area(bot, g(f0), -1.2, 1.2, SLATE, 0.18)}${curve(bot, g(f0), SLATE, -1.2, 1.2, 2)}
     ${area(bot, g(f8), -0.2, 2.2, INDIGO, 0.15)}${curve(bot, g(f8), INDIGO, -0.2, 2.2, 2.2)}
-    <text x="${f1(PX(bot, z8))}" y="${f1(PY(bot, 1.72))}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">中心 ${z8.toFixed(2)}</text>
+    <text x="${f1(PX(bot, z8))}" y="${f1(PY(bot, 1.72))}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">中心 ${z8.toFixed(3)}</text>
     ${axes(bot, [-1, 0, 1, 2])}
-    <text x="${bot.x + bot.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">どちらの山も幅は 1/√(n−3) ほど</text>
+    <text x="${bot.x + bot.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">どちらの山も幅（標準偏差）は 1/√17 ≈ ${(1 / Math.sqrt(n - 3)).toFixed(2)} ほど</text>
   </svg>`;
-  const cap = `上：ρ = 0.8 の r は上限1に押しつけられ、幅が狭く左に裾を引きます。下：z に変換すると、2つの山は幅のそろった左右対称に近い形になります。`;
+  const cap = `上：ρ = 0.8 の r は上限1に押しつけられ、幅が狭く左に裾を引きます。下：z に変換すると、2つの山は同じ幅の左右対称に近い形になります。`;
   return fig(svg, cap);
 }
 function tTail(): string {
