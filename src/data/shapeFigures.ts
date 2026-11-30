@@ -3278,16 +3278,16 @@ function jointMosaic(): string {
       <rect x="${f1(x)}" y="${f1(y0 + h - hd)}" width="${f1(ww)}" height="${f1(hd)}" fill="${cols[i]}" fill-opacity="0.6" stroke="${cols[i]}" />
       <text x="${f1(x + ww / 2)}" y="${y0 - 8}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">${names[i]}（${px}）</text>
       ${halo(x + ww / 2, y0 + (h - hd) / 2 + 4, `遅れなし ${f2(px * (1 - pYgX[i]))}`, INK, { anchor: 'middle' })}
-      ${halo(x + ww / 2, y0 + h - hd / 2 + 4, `遅れ ${f2(px * pYgX[i])}`, INK, { anchor: 'middle', bold: true })}
-      <text x="${f1(x + ww / 2)}" y="${y0 + h + 18}" text-anchor="middle" font-size="12.4" fill="${cols[i] === ROSE ? ROSE : INDIGO}">遅れる割合 ${f2(pYgX[i])}</text>`;
+      ${halo(x + ww / 2, y0 + h - hd / 2 + 4, `遅れあり ${f2(px * pYgX[i])}`, INK, { anchor: 'middle', bold: true })}
+      <text x="${f1(x + ww / 2)}" y="${y0 + h + 18}" text-anchor="middle" font-size="12.4" fill="${cols[i] === ROSE ? ROSE : INDIGO}">遅れあり ${pYgX[i] < 0.2 ? '約0.11' : '0.4'}</text>`;
     x += ww + 3;
     return g;
   }).join('');
   const svg = `${svgOpen(W, H, '天気と遅れのモザイク図。横幅は晴れ0.7と雨0.3、各列の下の濃い部分は遅れの割合で、晴れは0.11、雨は0.4。面積が同時確率')}
     ${parts}
-    ${footLines(W, H, [{ s: '横幅＝天気の確率、濃い部分の高さ＝その天気で遅れる割合' }, { s: '四角の面積＝同時確率（数字）' }])}
+    ${footLines(W, H, [{ s: '横幅＝周辺確率、濃い部分の高さ＝条件付き確率' }, { s: '四角の面積＝同時確率（数字）' }])}
   </svg>`;
-  const cap = `横幅が周辺確率（晴れ0.7、雨0.3）、各列の濃い部分の高さが条件付き確率（遅れる割合）で、面積が同時確率です。濃い部分の高さが2列で違うので、天気と遅れは独立ではありません。独立なら、2列の高さはそろいます。`;
+  const cap = `横幅が天気の周辺確率（晴れ0.7、雨0.3）、各列の濃い部分の高さが、その天気で遅れありになる条件付き確率です。四角の面積が同時確率になります。`;
   return fig(svg, cap);
 }
 
