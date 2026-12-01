@@ -3329,6 +3329,7 @@ function chi2Test(): string {
     <line x1="${f1(PX(b, obs))}" y1="${b.y - 14}" x2="${f1(PX(b, obs))}" y2="${b.y + b.h}" stroke="${INDIGO}" stroke-width="1.6" />
     <text x="${f1(PX(b, obs) + 4)}" y="${b.y - 4}" font-size="13.2" font-weight="700" fill="${INDIGO}">観測 17.64</text>
     <text x="${f1(PX(b, 24))}" y="${f1(PY(b, 0.022))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">16.92より右が5%</text>
+    <line x1="${f1(PX(b, 20.6))}" y1="${f1(PY(b, 0.022) + 4)}" x2="${f1(PX(b, 17.5))}" y2="${f1(PY(b, 0.006))}" stroke="${ROSE}" stroke-width="1.2" />
     ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="-2.5" font-size="11">0</tspan>（σ = 0.05）のもとでの (n−1)s²/σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>² の分布（自由度9）</text>
   </svg>`;
@@ -3342,7 +3343,7 @@ function fTest(): string {
   const b: Box = { x: 14, y: 34, w: 316, h: 150, xMin: 0, xMax: 5, yMax: 0.86 };
   const f = fPdf(a, c);
   const svg = `${svgOpen(W, H, 'F(9,15) 分布。両側5%の棄却域は0.265以下と3.12以上で、観測した比4.0は右の棄却域に入る')}
-    ${area(b, f, 0.001, lo, ROSE, 0.45)}${area(b, f, hi, 5, ROSE, 0.45)}${curve(b, f, INDIGO, 0.01, 5, 2.2)}
+    ${area(b, f, 0.001, lo, ROSE, 0.45)}${area(b, f, hi, 5, ROSE, 0.8)}${curve(b, f, INDIGO, 0.01, 5, 2.2)}
     <line x1="${f1(PX(b, hi))}" y1="${b.y + 70}" x2="${f1(PX(b, hi))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />
     
     <text x="${f1(PX(b, lo) + 2)}" y="${b.y + b.h - 18}" font-size="12.4" fill="${ROSE}">0.265</text>
