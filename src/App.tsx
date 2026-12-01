@@ -393,10 +393,10 @@ function App() {
                     <polyline points={curve(mu0, 52, 300)} fill="none" stroke="#4338ca" strokeWidth={2} />
                     <polyline points={curve(mu1, 130, 360)} fill="none" stroke="#0f766e" strokeWidth={2} />
                     <line x1={c} y1={52} x2={c} y2={base} stroke="#111827" strokeWidth={1.2} strokeDasharray="4 3" />
-                    <text x={mu0} y={base + 15} textAnchor="middle" fontSize={14.7} fill="#3730a3">μ₀</text>
+                    <text x={mu0} y={base + 15} textAnchor="middle" fontSize={14.7} fill="#3730a3">μ<tspan baselineShift="sub" fontSize={11}>0</tspan></text>
                     <text x={mu1} y={base + 15} textAnchor="middle" fontSize={14.7} fill="#0f766e">μ₁</text>
                     <text x={c} y={48} textAnchor="middle" fontSize={14.7} fill="#111827">境界 c</text>
-                    <text x={mu0} y={64} textAnchor="middle" fontSize={14.7} fontWeight={700} fill="#3730a3">H₀ 真</text>
+                    <text x={mu0} y={64} textAnchor="middle" fontSize={14.7} fontWeight={700} fill="#3730a3">H<tspan baselineShift="sub" fontSize={11}>0</tspan> 真</text>
                     <text x={mu1} y={64} textAnchor="middle" fontSize={14.7} fontWeight={700} fill="#0f766e">H₁ 真</text>
                     <text x={224} y={183} textAnchor="middle" fontSize={14.7} fontWeight={700} fill="#991b1b">α</text>
                     <text x={189} y={170} textAnchor="middle" fontSize={14.7} fontWeight={700} fill="#374151">β</text>
@@ -453,7 +453,7 @@ function App() {
                     <text x={x0 - 6} y={py(1) + 4} textAnchor="end" fontSize={12.6} fill="#6b7280">1</text>
                     <text x={x0 - 6} y={py(0) + 4} textAnchor="end" fontSize={12.6} fill="#6b7280">0</text>
                     <text x={px(0) + 7} y={py(0.5) - 6} textAnchor="start" fontSize={12.6} fontWeight={700} fill="#0f766e">p=0.5</text>
-                    <text x={x1} y={yBot + 20} textAnchor="end" fontSize={12.6} fill="#6b7280">β₀+β·x（線形予測子）</text>
+                    <text x={x1} y={yBot + 20} textAnchor="end" fontSize={12.6} fill="#6b7280">β<tspan baselineShift="sub" fontSize={11}>0</tspan>+β·x（線形予測子）</text>
                     <text x={x0 - 4} y={yTop - 12} textAnchor="start" fontSize={12.6} fill="#6b7280">確率 p</text>
                   </svg>
                   <figcaption className="venn-caption">

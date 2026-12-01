@@ -2767,7 +2767,7 @@ function threeTests(): string {
     <text x="${f1(X(0.39))}" y="${f1(Y(-32.6) + 16)}" font-size="12.4" fill="${TEAL}">${U}（→ ${f2(S)}）</text>
     <line x1="${bx.x}" y1="${yAx}" x2="${bx.x + bx.w}" y2="${yAx}" stroke="${SLATE}" />
     ${[0.4, 0.5, 0.6, 0.7, 0.8].map((p) => `<text x="${f1(X(p))}" y="${yAx + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${p}</text>`).join('')}
-    <text x="${f1(X(p0))}" y="${yAx + 34}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">p₀</text>
+    <text x="${f1(X(p0))}" y="${yAx + 34}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">p<tspan baseline-shift="sub" font-size="11">0</tspan></text>
     <text x="${f1(X(ph))}" y="${yAx + 34}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">p̂ = 0.64</text>
     <text x="${bx.x + bx.w}" y="${yAx + 34}" text-anchor="end" font-size="12.4" fill="${SLATE}">表の確率 p</text>
     <text x="4" y="13" font-size="12.4" fill="${SLATE}">対数尤度 ℓ(p)</text>
@@ -2923,7 +2923,7 @@ function poissonTest(): string {
     <text x="${f1(PX(b, 11))}" y="${f1(PY(b, 0.075))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">9件以上の合計</text>
     <text x="${f1(PX(b, 11))}" y="${f1(PY(b, 0.075) + 16)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">P値 ＝ ${tail.toFixed(3)}</text>
     <text x="${f1(PX(b, 4))}" y="${b.y - 10}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">平均 λ ＝ 4 件</text>
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 1年の事故の件数／高さ ＝ 確率（H₀: λ ＝ 4）</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 1年の事故の件数／高さ ＝ 確率（H<tspan baseline-shift="sub" font-size="11">0</tspan>: λ ＝ 4）</text>
   </svg>`;
   const cap = `年平均4件が正しいとしたときの、1年の事故の件数の分布です。今年の9件以上になる赤い棒をすべて足した約${(tail * 100).toFixed(1)}%が P値です。左右対称でなく、右に裾を引いている形にも注目します。`;
   return fig(svg, cap);
@@ -3309,7 +3309,7 @@ function tTestOne(): string {
     <text x="${f1(PX(b, t) + 4)}" y="${b.y + 16}" font-size="13.2" font-weight="700" fill="${ROSE}">t = ${t}</text>
     <text x="${f1(PX(b, -3.2))}" y="${f1(PY(b, 0.05))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">2.5%</text>
     <text x="${f1(PX(b, 3.2))}" y="${f1(PY(b, 0.05))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">2.5%</text>
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H₀（下がった量の平均は0）のもとでの t の分布（自由度9）</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="sub" font-size="11">0</tspan>（下がった量の平均は0）のもとでの t の分布（自由度9）</text>
   </svg>`;
   const cap = `赤い部分が両側5%の棄却域で、±2.262 より外側です。観測した t = ${t} は右の棄却域に入ります。`;
   return fig(svg, cap);
@@ -3330,7 +3330,7 @@ function chi2Test(): string {
     <text x="${f1(PX(b, obs) + 4)}" y="${b.y - 4}" font-size="13.2" font-weight="700" fill="${INDIGO}">観測 17.64</text>
     <text x="${f1(PX(b, 24))}" y="${f1(PY(b, 0.022))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">16.92より右が5%</text>
     ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H₀（σ = 0.05）のもとでの (n−1)s²/σ₀² の分布（自由度9）</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="sub" font-size="11">0</tspan>（σ = 0.05）のもとでの (n−1)s²/σ<tspan baseline-shift="sub" font-size="11">0</tspan>² の分布（自由度9）</text>
   </svg>`;
   const cap = `赤い部分が片側5%の棄却域で、16.92 より右です。観測した 17.64 はこの中に入りますが、両側検定の境目 19.02 には届きません。`;
   return fig(svg, cap);
@@ -3350,7 +3350,7 @@ function fTest(): string {
     <text x="${f1(PX(b, obs) + 4)}" y="${b.y + 108}" font-size="13.2" font-weight="700" fill="${INDIGO}">F = 4.0</text>
     <text x="${f1(PX(b, hi) + 4)}" y="${b.y + 80}" font-size="12.4" fill="${ROSE}">3.12より右が2.5%</text>
     ${axes(b, [0, 1, 2, 3, 4, 5])}
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H₀（2台の母分散は等しい）のもとでの分散の比の分布</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="sub" font-size="11">0</tspan>（2台の母分散は等しい）のもとでの分散の比の分布</text>
   </svg>`;
   const cap = `F(9, 15) の赤い部分が両側5%の棄却域で、0.265 より左と 3.12 より右に2.5%ずつあります。観測した比 4.0 は右の棄却域に入ります。`;
   return fig(svg, cap);
