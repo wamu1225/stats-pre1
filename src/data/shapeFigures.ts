@@ -3399,6 +3399,77 @@ function gibbsPath(): string {
     '横に動くのが θ₁ を、縦に動くのが θ₂ を引き直した1回です。最初の横の1歩で、出発点から θ₁ = 1.21 へ一気に移っています。', true);
 }
 
+// ============ 1.20e 節1：短くなった時間 d を数直線に置き、絶対値の順位を添える（40 は軸を切って右端に） ============
+const RK_D = [3, 5, -1, 4, 7, 2, 40, 6];
+function signedRank(): string {
+  const W = 344, H = 172, x0 = 26, base = 92;
+  const X = (v: number) => (v <= 10 ? x0 + ((v + 4) / 14) * 228 : x0 + 290);
+  const sorted = [...RK_D].sort((a, b) => Math.abs(a) - Math.abs(b));
+  const rank = (v: number) => sorted.indexOf(v) + 1;
+  const tMinus = RK_D.filter((v) => v < 0).reduce((a, v) => a + rank(v), 0);
+  const brk = x0 + 254;
+  const svg = `${svgOpen(W, H, '短くなった時間8人分を数直線に置いた図。マイナスは−1の1人だけで順位1。40分は右端に離れているが順位は8')}
+    <line x1="${x0}" y1="${base}" x2="${brk - 6}" y2="${base}" stroke="${SLATE}" />
+    <line x1="${brk + 6}" y1="${base}" x2="${x0 + 304}" y2="${base}" stroke="${SLATE}" />
+    <text x="${brk}" y="${base + 5}" text-anchor="middle" font-size="13.2" fill="${SLATE}">≈</text>
+    <line x1="${f1(X(0))}" y1="${base - 40}" x2="${f1(X(0))}" y2="${base + 6}" stroke="${SLATE}" stroke-dasharray="3 2" />
+    ${[-4, -2, 0, 2, 4, 6, 8, 10, 40].map((t) => `<text x="${f1(X(t))}" y="${base + 20}" text-anchor="middle" font-size="12" fill="${SLATE}">${t < 0 ? '−' + -t : t}</text>`).join('')}
+    ${RK_D.map((v) => `<circle cx="${f1(X(v))}" cy="${base - 8}" r="5" fill="${v < 0 ? ROSE : INDIGO}" />
+      <text x="${f1(X(v))}" y="${base - 20}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${v < 0 ? ROSE : INDIGO}">${rank(v)}</text>`).join('')}
+    <text x="${f1(X(0) - 4)}" y="${base - 46}" text-anchor="end" font-size="12.4" fill="${ROSE}">長くなった</text>
+    <text x="${f1(X(0) + 4)}" y="${base - 46}" font-size="12.4" fill="${INDIGO}">短くなった</text>
+    ${footLines(W, H, [{ s: '横軸＝短くなった時間 d（分）、点の上の数字＝|d| の順位' }, { s: `赤の順位の和 T₋ = ${tMinus}、青の順位の和 T₊ = ${36 - tMinus}` }])}
+  </svg>`;
+  const cap = `マイナスは −1 の1人だけで、順位は1です。40分は数直線では遠く離れていますが、順位は8で、7分の人の次にすぎません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20e 節2：15人の作業時間を手順ごとの段に置き、全体での順位を添える ============
+function kwRanks(): string {
+  const W = 344, H = 236, x0 = 30, x1 = 330;
+  const G = [{ n: 'A', v: [12, 14, 15, 17, 20], c: INDIGO }, { n: 'B', v: [16, 19, 21, 23, 24], c: AMBER }, { n: 'C', v: [22, 25, 26, 28, 40], c: ROSE }];
+  const all = G.flatMap((g) => g.v).sort((a, b) => a - b);
+  const X = (v: number) => x0 + ((v - 10) / 32) * (x1 - x0);
+  const rows = G.map((g, i) => {
+    const y = 50 + i * 54;
+    const ranks = g.v.map((v) => all.indexOf(v) + 1);
+    const mean = ranks.reduce((a, r) => a + r, 0) / ranks.length;
+    return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${SLATE}" stroke-opacity="0.25" />
+      <text x="${x0 - 10}" y="${y + 5}" text-anchor="end" font-size="13.2" font-weight="700" fill="${g.c}">${g.n}</text>
+      ${g.v.map((v, k) => `<circle cx="${f1(X(v))}" cy="${y}" r="5" fill="${g.c}" />
+        <text x="${f1(X(v))}" y="${k % 2 === 0 ? y - 10 : y + 20}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${g.c}">${ranks[k]}</text>`).join('')}
+      ${halo(i === 2 ? X(33) : X(v0(g.v)) , y + 5, `平均 ${num(mean)}`, g.c, { anchor: i === 2 ? 'middle' : 'start' })}`;
+  }).join('');
+  function v0(v: number[]) { return v[v.length - 1] + 2; }
+  const svg = `${svgOpen(W, H, '3つの手順の作業時間を段に分けて数直線に置き、15人の中での順位を添えた図。A は1〜7位、B は4〜11位、C は9〜15位で、順位の平均は3.6、7.8、12.6')}
+    ${rows}
+    <line x1="${x0}" y1="${H - 50}" x2="${x1}" y2="${H - 50}" stroke="${SLATE}" />
+    ${[10, 20, 30, 40].map((t) => `<text x="${f1(X(t))}" y="${H - 34}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝作業時間（分）、点の上下の数字＝15人の中の順位' }])}
+  </svg>`;
+  const cap = `A は短い方に、C は長い方に固まっています。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20e 節3：経験年数と作業時間の散布図（減り方が鈍る曲がった関係。同じ向きの1組を強調） ============
+function rankScatter(): string {
+  const W = 344, H = 262;
+  const xs = [1, 2, 3, 5, 8, 12], ys = [30, 24, 25, 20, 19, 18];
+  const pl = plane({ x0: 44, y0: 24, w: 284, h: 170, xMin: 0, xMax: 13, yMin: 15, yMax: 32 });
+  const sorted = [...ys].sort((a, b) => a - b);
+  const svg = `${svgOpen(W, H, '経験年数と作業時間の散布図。経験が長いほど時間は短いが、減り方は初めに大きく後で小さい。2年と3年の2人だけは経験の長い方が時間も長い')}
+    ${pl.yTicks([15, 20, 25, 30])}
+    <line x1="${f1(pl.X(2))}" y1="${f1(pl.Y(24))}" x2="${f1(pl.X(3))}" y2="${f1(pl.Y(25))}" stroke="${AMBER}" stroke-width="3" />
+    ${xs.map((x, i) => `<circle cx="${f1(pl.X(x))}" cy="${f1(pl.Y(ys[i]))}" r="4.5" fill="${INDIGO}" />
+      ${halo(pl.X(x) + 7, pl.Y(ys[i]) + (x === 2 ? 18 : -7), `${sorted.indexOf(ys[i]) + 1}位`, INDIGO)}`).join('')}
+    ${halo(pl.X(3.4), pl.Y(27.6), '2年と3年は同じ向き', '#b45309')}
+    ${pl.xAxis([0, 2, 4, 6, 8, 10, 12])}
+    ${footLines(W, H, [{ s: '横軸＝経験年数、縦軸＝作業時間（分）' }, { s: '点の横＝時間の順位（短い順）' }])}
+  </svg>`;
+  const cap = `線で結んだ2年と3年の2人だけは、経験の長い方が時間も長くなっています。`;
+  return fig(svg, cap);
+}
+
 // ============ 2.1e：週末・イベントなしの日の式に、平均の売上の信頼区間（細い帯）と予測区間（広い帯） ============
 function predInterval(): string {
   const W = 350, H = 262;
@@ -5967,7 +6038,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-chi2-test': chi2Test, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-pvalue': pValue,
