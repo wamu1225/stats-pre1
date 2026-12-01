@@ -3420,7 +3420,7 @@ function signedRank(): string {
     <text x="${f1(X(0) + 4)}" y="${base - 46}" font-size="12.4" fill="${INDIGO}">短くなった</text>
     ${footLines(W, H, [{ s: '横軸＝短くなった時間 d（分）、点の上の数字＝|d| の順位' }, { s: `赤の順位の和 T₋ = ${tMinus}、青の順位の和 T₊ = ${36 - tMinus}` }])}
   </svg>`;
-  const cap = `マイナスは −1 の1人だけで、順位は1です。40分は数直線では遠く離れていますが、順位は8で、7分の人の次にすぎません。`;
+  const cap = `40分は数直線では遠く離れていますが、順位は8で、7分の人の次にすぎません。`;
   return fig(svg, cap);
 }
 
