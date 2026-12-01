@@ -3438,7 +3438,7 @@ function kwRanks(): string {
       <text x="${x0 - 10}" y="${y + 5}" text-anchor="end" font-size="13.2" font-weight="700" fill="${g.c}">${g.n}</text>
       ${g.v.map((v, k) => `<circle cx="${f1(X(v))}" cy="${y}" r="5" fill="${g.c}" />
         <text x="${f1(X(v))}" y="${k % 2 === 0 ? y - 10 : y + 20}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${g.c}">${ranks[k]}</text>`).join('')}
-      ${halo(i === 2 ? X(33) : X(v0(g.v)) , y + 5, `平均 ${num(mean)}`, g.c, { anchor: i === 2 ? 'middle' : 'start' })}`;
+      ${halo(i === 2 ? X(34) : X(v0(g.v)) , y + 5, `順位の平均 ${num(mean)}`, g.c, { anchor: i === 2 ? 'middle' : 'start' })}`;
   }).join('');
   function v0(v: number[]) { return v[v.length - 1] + 2; }
   const svg = `${svgOpen(W, H, '3つの手順の作業時間を段に分けて数直線に置き、15人の中での順位を添えた図。A は1〜7位、B は4〜11位、C は9〜15位で、順位の平均は3.6、7.8、12.6')}
