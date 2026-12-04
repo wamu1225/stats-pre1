@@ -1537,3 +1537,8 @@ a.brand { color: inherit; }
 .stage-label { font-size: 0.85rem; font-weight: 800; margin: 1.5rem 0 0.25rem; }
 .stage-label:first-child { margin-top: 0; }
 .stage-label span { font-weight: 400; color: var(--text-muted); margin-left: 0.5rem; font-size: 0.75rem; }
+
+/* 今日の復習：問題と公式カードの見出し（12-04） */
+.rv-section { font-size: 1rem; font-weight: 800; margin: 1.5rem 0 0.5rem; }
+.rv-section:first-of-type { margin-top: 0.5rem; }
+.rv-section-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.75rem; line-height: 1.7; }

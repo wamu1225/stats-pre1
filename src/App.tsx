@@ -1117,7 +1117,7 @@ function App() {
             <motion.div key="rv" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <a className="btn-back" href={sitePath(null)} onClick={spaClick(() => switchView('dashboard'))}><ChevronLeft size={18} /> 一覧に戻る</a>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 1rem', lineHeight: 1.7 }}>
-                これまでに解いた問題のうち、今日もう一度解くとよい問題です。正解するたびに、次に出るまでの間が延びます（初めて正解した問題は3日後、続けて正解すると1週間、2週間、1か月後）。間違えた問題は翌日に出て、また短い間から始まります。
+                これまでに解いた問題と、学んだモジュールの公式のうち、今日もう一度確かめるとよいものです。正解するたびに、次に出るまでの間が延びます（初めて正解したものは3日後、続けて正解すると1週間、2週間、1か月後）。間違えたものは翌日に出て、また短い間から始まります。
               </p>
               {dueTypeIds.length > 0 && (
                 <div className="card practice-entry" style={{ marginTop: 0, marginBottom: '1rem' }}>
@@ -1129,13 +1129,13 @@ function App() {
                   </div>
                 </div>
               )}
-              <FormulaCards key={`fc-${quizNonce}`} cards={reviewCards} renderInline={parseInlineContent} onOpenModule={updateModuleId} onDone={() => setLogTick(t => t + 1)} />
+              <h3 className="rv-section">理解度チェックの問題</h3>
               <MixedQuiz key={`rv-${quizNonce}`} title="今日の復習" draw={drawReview}
                 renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
                 onAnswer={answerMixed} retryLabel="残りの復習を続ける"
                 empty={
                   <div className="card" style={{ lineHeight: 1.8 }}>
-                    <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.05rem' }}>今日の復習はありません</h3>
+                    <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.05rem' }}>{reviewCards.length > 0 ? '今日解き直す問題はありません（公式カードは下にあります）' : '今日の復習はありません'}</h3>
                     <p style={{ margin: 0, fontSize: '0.9rem' }}>
                       モジュールの理解度チェックを解くと、その問題が忘れかけたころにここへ戻ってきます。
                     </p>
@@ -1146,6 +1146,13 @@ function App() {
                     )}
                   </div>
                 } />
+              {reviewCards.length > 0 && (
+                <>
+                  <h3 className="rv-section">公式カード（{reviewCards.length}枚）</h3>
+                  <p className="rv-section-note">学んだモジュールの主要な公式を、名前だけを見て思い出す練習です。式を頭に浮かべてから開き、思い出せたかどうかを自分で選びます。</p>
+                  <FormulaCards key={`fc-${quizNonce}`} cards={reviewCards} renderInline={parseInlineContent} onOpenModule={updateModuleId} onDone={() => setLogTick(t => t + 1)} />
+                </>
+              )}
             </motion.div>
           ) : view === 'plan' ? (
             <motion.div key="pl" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -1158,9 +1165,11 @@ function App() {
               <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>本番形式の演習・模試</h2>
               <Practice key={practiceType ?? 'all'} initialType={practiceType} renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
                 moduleTitle={(id) => modules.find(m => m.id === id)?.title ?? id} />
-              <p style={{ fontSize: '0.82rem', marginTop: '1.5rem' }}>
-                <a href={sitePath('tables')} onClick={spaClick(() => switchView('tables'))}><Table2 size={14} /> 付表1〜4（統計数値表）だけを開く</a>
-              </p>
+              <details className="pr-tables" style={{ marginTop: '1.5rem' }}>
+                <summary><Table2 size={14} /> 付表1〜4をすべて、このページで開く（解いている問題はそのまま）</summary>
+                <p className="pr-note" style={{ marginTop: '0.4rem' }}>表はどれも上側の確率（右の裾の面積）で引きます。<a href={sitePath('tables')} target="_blank" rel="noopener">付表だけのページを別のタブで開く</a></p>
+                <NormalTable /><TTable /><Chi2Table /><FTable alpha={0.05} /><FTable alpha={0.025} /><FTable alpha={0.01} />
+              </details>
             </motion.div>
           ) : view === 'tables' ? (
             <motion.div key="tb" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
