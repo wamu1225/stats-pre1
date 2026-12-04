@@ -1517,3 +1517,9 @@ a.brand { color: inherit; }
 .plan-area-n { flex: none; width: 6.8rem; text-align: right; color: var(--text-muted); font-size: 0.72rem; }
 .plan-mock { color: #b45309; font-weight: 600; }
 .plan-backup { margin-top: 1rem; }
+
+/* 公式カード（12-04） */
+.fc-card { border: 1px solid var(--border); margin-bottom: 1rem; }
+.fc-head { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; }
+.fc-label { font-size: 1.02rem; font-weight: 700; margin: 0.25rem 0 0.9rem; line-height: 1.6; }
+.fc-formula { padding: 0.6rem; background: var(--bg-warm); border-radius: 8px; margin-bottom: 0.8rem; overflow-x: auto; }

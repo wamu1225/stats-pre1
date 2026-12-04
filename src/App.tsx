@@ -17,6 +17,7 @@ import { DistributionSelector } from './components/DistributionSelector';
 import { ModuleSidebar } from './components/ModuleSidebar';
 import { ExamGuide } from './components/ExamGuide';
 import { Practice } from './components/Practice';
+import { FormulaCards, type FormulaCard } from './components/FormulaCards';
 import { Plan } from './components/Plan';
 import { loadPlan, buildPlan, costsFor, type PlanModule } from './utils/plan';
 import { GENERATORS } from './data/practice/generators';
@@ -85,6 +86,16 @@ function drawRandomQuiz(): MixedItem[] {
 // 問題IDから問題とモジュールを引く（今日の復習で使う）
 const QUESTION_INDEX: Record<string, MixedItem> = {};
 for (const m of modules) for (const q of m.quiz) QUESTION_INDEX[q.id] = { q, moduleId: m.id, moduleTitle: m.title };
+// 公式カード：解いたことのあるモジュールの主要公式から、期日の来たカードと、新しいカードを1日5枚まで
+const FORMULA_INDEX: Record<string, FormulaCard> = {};
+for (const m of modules) (m.keyFormulas ?? []).forEach((f, i) => { const id = `f:${m.id}:${i}`; FORMULA_INDEX[id] = { id, mod: m.id, label: f.label, formula: f.formula, moduleTitle: m.title, isNew: false }; });
+const NEW_CARDS_PER_DAY = 5;
+function drawFormulaCards(progressIds: string[]): FormulaCard[] {
+  const log = loadLog();
+  const due = dueIds(log).filter(id => FORMULA_INDEX[id]).map(id => FORMULA_INDEX[id]);
+  const fresh = Object.values(FORMULA_INDEX).filter(c => progressIds.includes(c.mod) && !log[c.id]).slice(0, NEW_CARDS_PER_DAY).map(c => ({ ...c, isNew: true }));
+  return [...due, ...fresh];
+}
 const REVIEW_SIZE = 20;
 function drawReview(): MixedItem[] {
   return dueIds().map(id => QUESTION_INDEX[id]).filter(Boolean).slice(0, REVIEW_SIZE);
@@ -159,6 +170,9 @@ function App() {
   const dueTypeIds = useMemo(() => { void view; return dueTypes().filter(g => GENERATORS.some(x => x.id === g)); }, [view]);
   const solidCount = useMemo(() => { void logTick; void view; return Object.values(loadLog()).filter(r => r.box >= 3).length; }, [logTick, view]);
   const [planTick, setPlanTick] = useState(0);
+  // 公式カードは復習を開いた時点で決める（答えるたびに並びが変わらないように）
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reviewCards = useMemo(() => (view === 'review' ? drawFormulaCards(Object.keys(progress)) : []), [quizNonce, view]);
   // 計画があれば、今日の分と遅れ（予定日を過ぎて合格していないモジュール）
   const planToday = useMemo(() => {
     void planTick;
@@ -1115,6 +1129,7 @@ function App() {
                   </div>
                 </div>
               )}
+              <FormulaCards key={`fc-${quizNonce}`} cards={reviewCards} renderInline={parseInlineContent} onOpenModule={updateModuleId} onDone={() => setLogTick(t => t + 1)} />
               <MixedQuiz key={`rv-${quizNonce}`} title="今日の復習" draw={drawReview}
                 renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
                 onAnswer={answerMixed} retryLabel="残りの復習を続ける"
