@@ -1273,7 +1273,7 @@ function App() {
                   <RotateCcw size={22} className="today-icon" />
                   <span className="today-text">
                     <span className="today-label">今日の復習</span>
-                    <span className="today-main">{dueCount > 0 ? `${dueCount}問が復習の時期です` : '今日の分はありません'}</span>
+                    <span className="today-main">{dueCount + dueTypeIds.length > 0 ? `${dueCount + dueTypeIds.length}件が復習の時期です（問題、公式カード、間違えた計算の型）` : '今日の分はありません'}</span>
                   </span>
                   <ArrowRight size={18} />
                 </a>

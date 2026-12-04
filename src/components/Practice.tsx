@@ -118,7 +118,14 @@ const PracticeOne: React.FC<Props> = (props) => {
   const [mode, setMode] = useState<Mode>('number');
   const pool = useMemo(() => GENERATORS.filter(g => area === 'all' || g.area === area), [area]);
   const draw = () => {
-    const g = gid !== 'any' && GENERATOR_BY_ID[gid] ? GENERATOR_BY_ID[gid] : pool[Math.floor(Math.random() * pool.length)];
+    let g = gid !== 'any' && gid !== 'weak' && GENERATOR_BY_ID[gid] ? GENERATOR_BY_ID[gid] : pool[Math.floor(Math.random() * pool.length)];
+    if (gid === 'weak') {
+      // 苦手から：正答率が低い型ほど、まだ解いていない型ほど出やすくする（解いた数が少ないほど不確かなので重みを足す）
+      const st = load<Stats>(STAT_KEY, {});
+      const w = pool.map(x => { const [n, k] = st[x.id] ?? [0, 0]; return 1 - (k + 1) / (n + 2) + 1 / (n + 2); });
+      let t = Math.random() * w.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < pool.length; i++) { t -= w[i]; if (t <= 0) { g = pool[i]; break; } }
+    }
     return g.gen(newSeed());
   };
   const [p, setP] = useState<Problem>(draw);
@@ -147,6 +154,7 @@ const PracticeOne: React.FC<Props> = (props) => {
         </select>
         <select value={gid} onChange={e => setGid(e.target.value)} aria-label="問題の型">
           <option value="any">型はおまかせ</option>
+          <option value="weak">苦手な型から（正答率の低い型を多めに）</option>
           {pool.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
         </select>
         <div className="pr-mode" role="group" aria-label="答え方">

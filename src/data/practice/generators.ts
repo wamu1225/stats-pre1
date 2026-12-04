@@ -96,6 +96,7 @@ function textChoices(r: R, correctText: string, wrongs: string[]): { choices: st
   return { choices: opts, correct: pos };
 }
 const num = (x: number, d: number) => fmt(x, d);
+const pn = (x: number) => (x < 0 ? `(${x})` : `${x}`); // 式の中の負の数は括弧で包む
 
 // ── 生成器 ─────────────────────────────
 export const GENERATORS: Generator[] = [];
@@ -829,17 +830,22 @@ def({ id: 'km-survival', title: 'カプラン・マイヤー推定量', moduleId
   const cens = times.map(() => r() < 0.3);
   cens[0] = false; // 最初は必ず死亡（事象）にして、答えが1にならないように
   const t0 = times[Math.min(7, 4 + randint(r, 0, 2))];
-  let S = 1; const facs: string[] = [];
-  times.forEach((t, i) => { if (t <= t0 && !cens[i]) { const n = 8 - i; S *= (n - 1) / n; facs.push(`${n - 1}/${n}`); } });
+  let S = 1, Sbefore = 1; const facs: string[] = []; const lines: string[] = [];
+  times.forEach((t, i) => {
+    const n = 8 - i;
+    if (t <= t0 && !cens[i]) { if (t < t0) Sbefore *= (n - 1) / n; S *= (n - 1) / n; facs.push(`${n - 1}/${n}`); lines.push(`${t}か月：残り${n}人のうち1人が死亡、$\\times ${n - 1}/${n}$`); }
+    else if (t <= t0) lines.push(`${t}か月：打ち切り。残り${n}人から外すだけ`);
+  });
   const ans = S;
   const d = 3;
   const evN = times.filter((t, i) => t <= t0 && !cens[i]).length;
-  const c = makeChoices(r, ans, [1 - evN / 8, 1 - times.filter(t => t <= t0).length / 8, Math.pow(1 - 1 / 8, evN), S * 0.875], d, 'prob');
+  const c = makeChoices(r, ans, [Sbefore, 1 - evN / 8, 1 - times.filter(t => t <= t0).length / 8, Math.pow(1 - 1 / 8, evN)], d, 'prob');
   const list = times.map((t, i) => cens[i] ? `${t}+` : `${t}`).join(',\\ ');
   return { gid: 'km-survival', seed, digits: d, answer: roundTo(ans, d), ...c,
-    stem: String.raw`8人の生存時間（月）は $${list}$ でした（$+$ は、その時点で追跡が終わった打ち切り）。カプラン・マイヤー法で、$${t0}$ か月の時点の生存率 $\hat{S}(${t0})$ を求めてください。`,
+    stem: String.raw`8人の生存時間（月）は $${list}$ でした（$+$ は、その時点で追跡が終わった打ち切り）。カプラン・マイヤー法で、$${t0}$ か月を超えて生存する確率 $\hat{S}(${t0})$ を求めてください（$${t0}$ か月ちょうどの死亡も含めて数えます）。`,
     steps: [
       String.raw`事象（死亡）が起きた時点ごとに、その直前に残っていた人数 $n$ で $(n-1)/n$ を掛けます。打ち切りは掛けずに、残っている人数から外すだけです`,
+      ...lines,
       String.raw`$\hat{S}(${t0}) = ${facs.join(' \\times ')} = ${num(ans, 4)}$`,
     ],
     params: { times: times.join(','), cens: cens.map(x => (x ? 1 : 0)).join(','), t0 } };
@@ -858,8 +864,8 @@ def({ id: 'mahalanobis', title: 'マハラノビス距離', moduleId: '2.3-discr
   return { gid: 'mahalanobis', seed, digits: d, answer: roundTo(D2, d), ...ch,
     stem: String.raw`2変数の母集団の平均が $(\mu_1, \mu_2)$、分散共分散行列が $\Sigma = \begin{pmatrix} ${a} & ${c} \\ ${c} & ${b} \end{pmatrix}$ です。平均からのずれが $(x_1 - \mu_1,\ x_2 - \mu_2) = (${u},\ ${v})$ の点の、マハラノビス距離の2乗 $D^2$ を求めてください。`,
     steps: [
-      String.raw`$D^2 = (x - \mu)^{\top}\Sigma^{-1}(x - \mu)$。2×2 の逆行列は $\Sigma^{-1} = \dfrac{1}{${a} \times ${b} - ${c}^2}\begin{pmatrix} ${b} & ${-c} \\ ${-c} & ${a} \end{pmatrix}$（行列式 $${num(det, 4)}$）`,
-      String.raw`$D^2 = (${b} \times ${u}^2 - 2 \times ${c} \times ${u} \times ${v} + ${a} \times ${v}^2) / ${num(det, 4)} = ${num(D2, 4)}$`,
+      String.raw`ずれを縦のベクトル $d = (${u}, ${v})^{\top}$ とみて、$D^2 = d^{\top}\Sigma^{-1}d$。2×2 の逆行列は $\Sigma^{-1} = \dfrac{1}{${a} \times ${b} - ${pn(c)}^2}\begin{pmatrix} ${b} & ${-c} \\ ${-c} & ${a} \end{pmatrix}$（行列式 $${+det.toFixed(4)}$）`,
+      String.raw`$D^2 = \{${b} \times ${pn(u)}^2 - 2 \times ${pn(c)} \times ${pn(u)} \times ${pn(v)} + ${a} \times ${pn(v)}^2\} / ${+det.toFixed(4)} = ${num(D2, 4)}$`,
     ],
     params: { a, b, c, u, v } };
 } });
@@ -872,11 +878,11 @@ def({ id: 'delta-logodds', title: 'デルタ法による標準誤差（対数オ
   const d = 4;
   const c = makeChoices(r, se, [Math.sqrt(ph * (1 - ph) / n), se * se, 1 / Math.sqrt(n * ph), Math.sqrt(ph * (1 - ph) / n) / (ph * (1 - ph)) / Math.sqrt(2)], d, 'pos');
   return { gid: 'delta-logodds', seed, digits: d, answer: roundTo(se, d), ...c,
-    stem: String.raw`$${n}$ 回の独立な試行で $${x}$ 回成功しました。成功確率の推定値 $\hat{p}$ の対数オッズ $\log\{\hat{p}/(1-\hat{p})\}$ の標準誤差を、デルタ法で求めてください。`,
+    stem: String.raw`$${n}$ 回の独立な試行で $${x}$ 回成功しました。成功確率の推定値 $\hat{p}$ の対数オッズ $\log\{\hat{p}/(1-\hat{p})\}$（$\log$ は自然対数）の標準誤差を、デルタ法で求めてください。`,
     steps: [
       String.raw`$g(p) = \log\{p/(1-p)\}$ の微分は $g'(p) = 1/\{p(1-p)\}$`,
       String.raw`デルタ法：$V[g(\hat{p})] \approx g'(p)^2 \, p(1-p)/n = 1/\{n\,p(1-p)\}$`,
-      String.raw`標準誤差 $= 1/\sqrt{${n} \times ${ph} \times ${num(1 - ph, 2)}} = ${num(se, 4)}$`,
+      String.raw`$p$ を推定値 $\hat{p} = ${ph}$ で置き換えて、標準誤差 $= 1/\sqrt{${n} \times ${ph} \times ${num(1 - ph, 2)}} = ${num(se, 4)}$`,
     ],
     params: { n, x } };
 } });
@@ -910,11 +916,11 @@ def({ id: 'normal-posterior', title: '正規分布の事後平均（共役事前
   const d = 2;
   const c = makeChoices(r, ans, [(mu0 + xbar) / 2, (tau2 * mu0 + (s2 / n) * xbar) / (tau2 + s2 / n), (w0 * mu0 + (1 / s2) * xbar) / (w0 + 1 / s2), xbar], d, 'pos');
   return { gid: 'normal-posterior', seed, digits: d, answer: roundTo(ans, d), ...c,
-    stem: String.raw`データは $N(\mu,\ ${s2})$（分散は既知）に従い、$\mu$ の事前分布を $N(${mu0},\ ${tau2})$ とします。$${n}$ 個のデータの平均が $${xbar}$ でした。$\mu$ の事後平均を求めてください。`,
+    stem: String.raw`データは $N(\mu,\ ${s2})$（分散 ${s2} は既知）に従い、$\mu$ の事前分布を平均 ${mu0}、分散 ${tau2} の正規分布 $N(${mu0},\ ${tau2})$ とします。$${n}$ 個のデータの平均が $${xbar}$ でした。$\mu$ の事後平均を求めてください。`,
     steps: [
       String.raw`事後平均は、事前の平均とデータの平均を「分散の逆数（精度）」で重みづけした平均です`,
-      String.raw`重み：事前 $1/${tau2} = ${num(w0, 4)}$、データ $n/\sigma^2 = ${n}/${s2} = ${num(w1, 4)}$`,
-      String.raw`$(${num(w0, 4)} \times ${mu0} + ${num(w1, 4)} \times ${xbar}) / (${num(w0, 4)} + ${num(w1, 4)}) = ${num(ans, 3)}$`,
+      String.raw`重みは事前が $1/\tau^2 = 1/${tau2}$、データが $n/\sigma^2 = ${n}/${s2}$。分母を払うと、整数だけで計算できます`,
+      String.raw`$\dfrac{\sigma^2\mu_0 + n\tau^2\bar{x}}{\sigma^2 + n\tau^2} = \dfrac{${s2} \times ${mu0} + ${n} \times ${tau2} \times ${xbar}}{${s2} + ${n} \times ${tau2}} = \dfrac{${s2 * mu0 + n * tau2 * xbar}}{${s2 + n * tau2}} = ${num(ans, 3)}$`,
     ],
     params: { mu0, tau2, s2, n, xbar } };
 } });
@@ -924,9 +930,9 @@ def({ id: 'ma1-acf', title: 'MA(1) の自己相関', moduleId: '3.2-timeseries',
   const th = pick(r, [0.3, 0.5, 0.6, 0.8, -0.4, -0.7]);
   const ans = th / (1 + th * th);
   const d = 3;
-  const c = makeChoices(r, ans, [th, th * th, th / (1 - th * th), 1 / (1 + th * th)], d, 'any');
+  const c = makeChoices(r, ans, [th, th * th, th / (1 + Math.abs(th)), 1 / (1 + th * th)], d, 'any');
   return { gid: 'ma1-acf', seed, digits: d, answer: roundTo(ans, d), ...c,
-    stem: String.raw`MA(1) モデル $X_t = \varepsilon_t + ${th < 0 ? '(' + th + ')' : th}\,\varepsilon_{t-1}$（$\varepsilon_t$ はホワイトノイズ）のラグ1の自己相関係数を求めてください。`,
+    stem: String.raw`MA(1) モデル $X_t = \varepsilon_t ${th < 0 ? '-' : '+'} ${Math.abs(th)}\,\varepsilon_{t-1}$（$\varepsilon_t$ はホワイトノイズ。$X_t = \varepsilon_t + \theta\varepsilon_{t-1}$ の形で $\theta = ${th}$）のラグ1の自己相関係数を求めてください。`,
     steps: [
       String.raw`$\gamma_0 = (1 + \theta^2)\sigma^2$、$\gamma_1 = \theta\sigma^2$（ラグ2以上は0）`,
       String.raw`$\rho_1 = \theta/(1 + \theta^2) = ${th}/(1 + ${num(th * th, 2)}) = ${num(ans, 4)}$`,
