@@ -1471,7 +1471,7 @@ function App() {
             <motion.div key="privacy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="privacy-page">
                 <h2>プライバシーポリシー</h2>
-                <p className="privacy-updated">最終更新：2025年4月</p>
+                <p className="privacy-updated">最終更新：2026年12月</p>
 
                 <section>
                   <h3>1. サイトについて</h3>
@@ -1503,7 +1503,7 @@ function App() {
 
                 <section>
                   <h3>5. 学習進捗データについて</h3>
-                  <p>クイズの得点・完了状況は、お使いのブラウザの <strong>ローカルストレージ</strong> にのみ保存されます。このデータは外部サーバーへ送信されることはなく、運営者も閲覧できません。ブラウザのデータ削除により消去されます。</p>
+                  <p>クイズの得点と合格の状況、問題ごとの正誤と復習の予定、学習計画、本番形式の演習と模試の結果は、お使いのブラウザの <strong>ローカルストレージ</strong> にのみ保存されます。これらのデータは外部サーバーへ送信されることはなく、運営者も閲覧できません。ブラウザのデータ削除により消去されます。「記録の書き出し」で作ったファイルも、お使いの端末にだけ保存されます。</p>
                 </section>
 
                 <section>

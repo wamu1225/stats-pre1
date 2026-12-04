@@ -221,7 +221,9 @@ export function buildRootStaticContent(base: string, moduleListHtml: string): st
 
   <p style="color:#444;margin-bottom:16px">統計検定準1級の合格を目指す方のための学習サイトです。確率論・推測統計・多変量解析・ベイズ統計・時系列分析など全出題範囲を${modules.length}の学習モジュールに分けて解説しています。数学的な素養が中学〜高校レベルの方でも理解できるよう、すべての概念を日常の具体例から説明します。</p>
 
-  <p style="color:#444;margin-bottom:24px">各モジュールにはインタラクティブなグラフ（分布の形をスライダーで確認）と10問の確認クイズが付いています。学習進捗はブラウザに自動保存されます。</p>
+  <p style="color:#444;margin-bottom:16px">各モジュールには図と10問の確認クイズが付いています。解いた問題は、忘れかけたころに「今日の復習」に戻ってきます。</p>
+
+  <p style="color:#444;margin-bottom:24px">本番と同じ CBT 形式（5肢選択と数値入力）の計算問題を数値を変えて何度でも解ける<a href="${base}/practice/">演習・模試</a>、付表1〜4と同じ<a href="${base}/tables/">統計数値表</a>、試験日から逆算する<a href="${base}/plan/">学習計画</a>もあります。学習の記録はブラウザにだけ保存されます。</p>
 
   <section style="margin-bottom:28px;background:#f0f7ff;padding:16px;border-radius:8px">
     <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">このサイトで学べること</h2>
