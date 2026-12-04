@@ -15,9 +15,13 @@ interface Props {
   renderContent: (text: string) => React.ReactNode;
   showModuleLabel?: string;
   onAnswer?: (qid: string, correct: boolean) => void;
+  // 合格に届かなかったときに勧める、このモジュールが本文で参照している前のモジュール
+  prereqs?: { id: string; title: string }[];
+  onOpenModule?: (id: string) => void;
+  renderInline?: (text: string) => React.ReactNode;
 }
 
-export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, showModuleLabel, onAnswer }) => {
+export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, showModuleLabel, onAnswer, prereqs, onOpenModule, renderInline }) => {
   // set：いま解いている問題の並び（最初は全問、やり直しでは間違えた問題だけ）
   const [set, setSet] = useState<QuizQuestion[]>(questions);
   const [round, setRound] = useState(1);
@@ -88,6 +92,16 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
             ? 'このモジュールは合格です（8割以上）。解いた問題は、忘れかけたころに「今日の復習」に出てきます。'
             : `合格は${Math.ceil(total * PASS_RATE)}問以上です。間違えた問題の解説を読み直してから、もう一度解いてみましょう。`}
         </p>
+        {!passed && prereqs && prereqs.length > 0 && onOpenModule && (
+          <div style={{ marginTop: '0.75rem', fontSize: '0.85rem', lineHeight: 1.7 }}>
+            <p style={{ margin: '0 0 0.3rem', fontWeight: 700 }}>このモジュールが前提にしているページ：</p>
+            <div className="links-row">
+              {prereqs.slice(0, 3).map(p => (
+                <button key={p.id} className="btn-link" onClick={() => onOpenModule(p.id)}>{renderInline ? renderInline(p.title) : p.title}</button>
+              ))}
+            </div>
+          </div>
+        )}
         {round > 1 && (
           <p style={{ margin: '0.4rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             {roundWrong === 0 ? 'やり直した問題はすべて正解しました。' : `やり直しで、まだ ${roundWrong} 問を間違えています。`}

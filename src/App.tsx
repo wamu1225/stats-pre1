@@ -89,6 +89,13 @@ function drawReview(): MixedItem[] {
   return dueIds().map(id => QUESTION_INDEX[id]).filter(Boolean).slice(0, REVIEW_SIZE);
 }
 const passed = (p?: { score: number; total: number }) => !!p && p.score >= Math.ceil(p.total * PASS_RATE);
+// 本文で参照している前のモジュール（理解度チェックで合格に届かなかったときに勧める）。後ろの方で参照しているものほど直接の前提なので、近い順に並べる
+const PREREQS: Record<string, { id: string; title: string }[]> = Object.fromEntries(modules.map((m, k) => {
+  const seen = new Set<string>();
+  for (const x of m.content.matchAll(/\/stats-pre1\/([\w.-]+)\//g)) seen.add(x[1]);
+  const prev = modules.slice(0, k).filter(p => seen.has(p.id)).reverse().map(p => ({ id: p.id, title: p.title }));
+  return [m.id, prev];
+}));
 const PLAN_MODULES: PlanModule[] = modules.map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
 
 // 「🔍 **見出し**」の行から「🔍/」の行までを「参考」ブロックに分ける（scripts/prerender.ts の splitAsides と同じ規則）。
@@ -1027,6 +1034,7 @@ function App() {
                   questions={activeModule?.quiz || []}
                   onComplete={(score, total) => handleQuizComplete(activeModuleId, score, total)}
                   onAnswer={(qid, ok) => { recordAnswer(qid, activeModuleId, ok); setLogTick(t => t + 1); }}
+                  prereqs={PREREQS[activeModuleId]} onOpenModule={updateModuleId} renderInline={parseInlineContent}
                   renderContent={parseContent}
                 />
               </div>
