@@ -222,7 +222,7 @@ function sameMomentsDifferentShape(): string {
   return fig(svg, cap);
 }
 
-// ============ 1.4b 節4：aX+b（くじBをずらす場合と2倍の場合。12-04 くじの例にそろえた） ============
+// ============ 1.4b 節3：aX+b（くじBをずらす場合と2倍の場合。12-04 くじの例にそろえた） ============
 function linearTransform(): string {
   const W = 340, H = 300;
   const ticks = [0, 500, 1000, 1500, 2000];
