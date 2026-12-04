@@ -1589,9 +1589,9 @@ import{a as e}from"./rolldown-runtime-COnpUsM8.js";import{i as t,n,r,t as i}from
     <circle cx="${N(B(t,n))}" cy="${N(V(t,n*(1-n)))}" r="3.5" fill="${D}" />
     <text x="${N(B(t,n)-6)}" y="${N(V(t,n*(1-n))+16)}" text-anchor="end" font-size="12.4" fill="${D}">${P(n*(1-n))}</text>
     <text x="${t.x+t.w/2}" y="${t.y+t.h+28}" text-anchor="middle" font-size="12.4" fill="${j}">横軸 ＝ 不良の確率 p</text>
-  </svg>`,`左は p = ${n} のベルヌーイ分布で、1（不良）の棒が ${n}、0（良品）の棒が ${1-n} です。右は分散 p(1−p) を p の関数として描いたものです。分散は p = 0.5 のとき最大の 0.25 になります。不良か良品か、どちらが出るかいちばん予想しにくいからです。p が0や1に近いと結果がほぼ決まるので、分散は0に近づきます。`)}function Er(){let e=e=>me(10,e)*me(40,10-e)/me(50,10),t=e=>he(10,10/50,e),n=q(0,6),r={x:30,y:30,w:296,h:140,xMin:-.5,xMax:6.5,yMax:.4},i=(B(r,1)-B(r,0))*.34,a=(e,t,n,a)=>{let o=V(r,t);return`<rect x="${N(B(r,e)+n)}" y="${N(o)}" width="${N(i)}" height="${N(r.y+r.h-o)}" fill="${a}" fill-opacity="0.8" />`};return G(`${K(340,220,`不良品10個・良品40個の箱から10個取り出す超幾何分布と、大量生産から10個調べる二項分布 B(10, 0.2) の比較`)}
+  </svg>`,`左は p = ${n} のベルヌーイ分布で、1（不良）の棒が ${n}、0（良品）の棒が ${1-n} です。右は分散 p(1−p) を p の関数として描いたものです。分散は p = 0.5 のとき最大の 0.25 になります。不良か良品か、どちらが出るかいちばん予想しにくいからです。p が0や1に近いと結果がほぼ決まるので、分散は0に近づきます。`)}function Er(){let e=e=>me(10,e)*me(40,10-e)/me(50,10),t=e=>he(10,10/50,e),n=q(0,6),r={x:30,y:30,w:296,h:140,xMin:-.5,xMax:6.5,yMax:.46},i=(B(r,1)-B(r,0))*.34,a=(e,t,n,a)=>{let o=V(r,t);return`<rect x="${N(B(r,e)+n)}" y="${N(o)}" width="${N(i)}" height="${N(r.y+r.h-o)}" fill="${a}" fill-opacity="0.8" />`};return G(`${K(340,220,`不良品10個・良品40個の箱から10個取り出す超幾何分布と、大量生産から10個調べる二項分布 B(10, 0.2) の比較`)}
     ${H(r,n)}
-    ${n.map(n=>a(n,t(n),-i,D)+a(n,e(n),0,A)).join(``)}
+    ${n.map(n=>a(n,e(n),-i,A)+a(n,t(n),0,D)).join(``)}
     <rect x="${r.x+104}" y="${r.y-2}" width="10" height="10" fill="${D}" /><text x="${r.x+118}" y="${r.y+7}" font-size="12.4" fill="${M}">大量生産から（二項 B(10, 0.2)）</text>
     <rect x="${r.x+104}" y="${r.y+14}" width="10" height="10" fill="${A}" /><text x="${r.x+118}" y="${r.y+23}" font-size="12.4" fill="${M}">50個の箱から（超幾何）</text>
     <text x="${r.x+r.w/2}" y="216" text-anchor="middle" font-size="12.4" fill="${j}">横軸 ＝ 10個のうちの不良品の数 k（7個以上はほぼ0）</text>
