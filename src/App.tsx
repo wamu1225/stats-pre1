@@ -27,7 +27,7 @@ import { MixedQuiz, type MixedItem } from './components/MixedQuiz';
 import { shuffle } from './utils/shuffle';
 import { sitePath, spaClick } from './utils/spaLink';
 import { buildUsecaseHtml } from './data/usecaseGuide';
-import { ChevronLeft, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, Sigma, ChevronUp, ListOrdered, Sun, Moon, RotateCcw, PlayCircle, Timer, Table2, CalendarDays } from 'lucide-react';
+import { ChevronLeft, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, Sigma, ChevronUp, ListOrdered, Sun, Moon, RotateCcw, PlayCircle, Timer, Table2, CalendarDays, MoreHorizontal, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -109,6 +109,7 @@ const PREREQS: Record<string, { id: string; title: string }[]> = Object.fromEntr
   return [m.id, prev];
 }));
 // 全体の地図の4つの段階（上の段階が下の段階の土台）
+const SECONDARY_VIEWS: string[] = ['glossary', 'cheatsheet', 'tables', 'randomquiz', 'guide', 'usecase'];
 const CH_STAGES: { name: string; note: string; chapters: number[] }[] = [
   { name: '1. 確率と分布', note: '2級の内容を深める土台', chapters: [1, 2, 3, 4, 5] },
   { name: '2. 推定と検定', note: 'データから母集団を推し量る', chapters: [6, 7, 8, 9, 10] },
@@ -148,6 +149,9 @@ function App() {
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [view, setView] = useState<View>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
+  // 章ごとの一覧は、開いた章だけを見せる（初めは次に学ぶ章）
+  const [openChapters, setOpenChapters] = useState<Set<number> | null>(null);
   const [, setQuizCompleted] = useState(false);
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [theme, setTheme] = useState<'light' | 'dark'>(loadTheme);
@@ -186,6 +190,12 @@ function App() {
     return { first, behind: behind.length, todays: todays.length };
   }, [planTick, progress]);
   const nextToStudy = useMemo(() => modules.find(m => !passed(progress[m.id])) ?? null, [progress]);
+  const chapterOpen = (ch: number) => !!searchQuery || (openChapters ? openChapters.has(ch) : ch === (nextToStudy?.chapter ?? 1));
+  const setChapter = (ch: number, open: boolean) => setOpenChapters(prev => {
+    const next = new Set(prev ?? [nextToStudy?.chapter ?? 1]);
+    if (open) next.add(ch); else next.delete(ch);
+    return next;
+  });
 
   const finishChapterTest = useCallback((ch: number, score: number, total: number) => {
     const cur = loadChapterBest();
@@ -926,7 +936,6 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [activeModuleId]);
 
-  const completedCount = modules.filter(m => passed(progress[m.id])).length;
   const totalModules = modules.length;
 
   return (
@@ -936,50 +945,40 @@ function App() {
           <Sigma className="brand-icon" strokeWidth={1.5} />
           <h1 className="title">統計検定 準1級</h1>
         </a>
-        <p className="subtitle">学習リファレンス</p>
+        <button onClick={toggleTheme} className="theme-toggle" title={theme === 'light' ? 'ダークモードに切替' : 'ライトモードに切替'} aria-label="テーマ切替">
+          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
       </header>
 
       {!activeModuleId && (
         <nav className="site-nav">
-          {/* 学ぶ流れ（毎日使う4つ）と、調べもの（ときどき使うもの）を分ける（12-04） */}
+          {/* スマホでも1行に収まる5つ。調べものは「その他」にまとめる（12-04） */}
           <div className="nav-primary">
           <a href={sitePath(null)} onClick={spaClick(() => switchView('dashboard'))} className={`nav-tab ${view === 'dashboard' ? 'active' : ''}`}>
-            <LayoutDashboard size={18} /> ロードマップ
-            {completedCount > 0 && <span className="nav-progress-badge">{completedCount}/{totalModules}</span>}
+            <LayoutDashboard size={18} /> <span>ホーム</span>
           </a>
           <a href={sitePath('review')} onClick={spaClick(startReview)} className={`nav-tab ${view === 'review' ? 'active' : ''}`}>
-            <RotateCcw size={18} /> 今日の復習
+            <RotateCcw size={18} /> <span>復習</span>
             {dueCount + dueTypeIds.length > 0 && <span className="nav-progress-badge">{dueCount + dueTypeIds.length}</span>}
           </a>
           <a href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))} className={`nav-tab ${view === 'plan' ? 'active' : ''}`}>
-            <CalendarDays size={18} /> 学習計画
+            <CalendarDays size={18} /> <span>計画</span>
           </a>
           <a href={sitePath('practice')} onClick={spaClick(() => openPractice())} className={`nav-tab ${view === 'practice' ? 'active' : ''}`}>
-            <Timer size={18} /> 演習・模試
+            <Timer size={18} /> <span>演習・模試</span>
           </a>
-          </div>
-          <div className="nav-secondary">
-          <a href={sitePath('glossary')} onClick={spaClick(() => switchView('glossary'))} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
-            <Book size={15} /> 用語集
-          </a>
-          <a href={sitePath('cheatsheet')} onClick={spaClick(() => switchView('cheatsheet'))} className={`nav-tab ${view === 'cheatsheet' ? 'active' : ''}`}>
-            <FileText size={15} /> 公式集
-          </a>
-          <a href={sitePath('tables')} onClick={spaClick(() => switchView('tables'))} className={`nav-tab ${view === 'tables' ? 'active' : ''}`}>
-            <Table2 size={15} /> 付表
-          </a>
-          <a href={sitePath('randomquiz')} onClick={spaClick(startRandomQuiz)} className={`nav-tab ${view === 'randomquiz' ? 'active' : ''}`}>
-            <Shuffle size={15} /> 全範囲クイズ
-          </a>
-          <a href={sitePath('guide')} onClick={spaClick(() => switchView('guide'))} className={`nav-tab ${view === 'guide' ? 'active' : ''}`}>
-            <Target size={15} /> 試験ガイド
-          </a>
-          <a href={sitePath('usecase')} onClick={spaClick(() => switchView('usecase'))} className={`nav-tab ${view === 'usecase' ? 'active' : ''}`}>
-            <Lightbulb size={15} /> 使い分けガイド
-          </a>
-          <button onClick={toggleTheme} className="nav-tab" title={theme === 'light' ? 'ダークモードに切替' : 'ライトモードに切替'} aria-label="テーマ切替">
-            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+          <button onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen} aria-controls="nav-more"
+            className={`nav-tab ${moreOpen || SECONDARY_VIEWS.includes(view) ? 'active' : ''}`}>
+            <MoreHorizontal size={18} /> <span>その他</span>
           </button>
+          </div>
+          <div id="nav-more" className="nav-more" hidden={!moreOpen}>
+            <a href={sitePath('glossary')} onClick={spaClick(() => { setMoreOpen(false); switchView('glossary'); })}><Book size={16} /> 用語集</a>
+            <a href={sitePath('cheatsheet')} onClick={spaClick(() => { setMoreOpen(false); switchView('cheatsheet'); })}><FileText size={16} /> 公式集</a>
+            <a href={sitePath('tables')} onClick={spaClick(() => { setMoreOpen(false); switchView('tables'); })}><Table2 size={16} /> 付表</a>
+            <a href={sitePath('randomquiz')} onClick={spaClick(() => { setMoreOpen(false); startRandomQuiz(); })}><Shuffle size={16} /> 全範囲クイズ</a>
+            <a href={sitePath('guide')} onClick={spaClick(() => { setMoreOpen(false); switchView('guide'); })}><Target size={16} /> 試験ガイド</a>
+            <a href={sitePath('usecase')} onClick={spaClick(() => { setMoreOpen(false); switchView('usecase'); })}><Lightbulb size={16} /> 使い分けガイド</a>
           </div>
         </nav>
       )}
@@ -1250,16 +1249,7 @@ function App() {
                     </span>
                     <ArrowRight size={18} />
                   </a>
-                ) : (
-                  <a className="today-row" href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))}>
-                    <CalendarDays size={22} className="today-icon" />
-                    <span className="today-text">
-                      <span className="today-label">試験日から逆算する</span>
-                      <span className="today-main">学習計画を作る</span>
-                    </span>
-                    <ArrowRight size={18} />
-                  </a>
-                )}
+                ) : null}
                 {!planToday && nextToStudy && (
                   <a className="today-row" href={sitePath(nextToStudy.id)} onClick={spaClick(() => updateModuleId(nextToStudy.id))}>
                     <PlayCircle size={22} className="today-icon" />
@@ -1270,54 +1260,25 @@ function App() {
                     <ArrowRight size={18} />
                   </a>
                 )}
+                {dueCount + dueTypeIds.length > 0 && (
                 <a className="today-row" href={sitePath('review')} onClick={spaClick(startReview)}>
                   <RotateCcw size={22} className="today-icon" />
                   <span className="today-text">
                     <span className="today-label">今日の復習</span>
-                    <span className="today-main">{dueCount + dueTypeIds.length > 0 ? `${dueCount + dueTypeIds.length}件が復習の時期です（問題、公式カード、間違えた計算の型）` : '今日の分はありません'}</span>
+                    <span className="today-main">{dueCount + dueTypeIds.length}件が復習の時期です</span>
                   </span>
                   <ArrowRight size={18} />
                 </a>
-                <a className="today-row" href={sitePath('practice')} onClick={spaClick(() => openPractice())}>
-                  <Timer size={22} className="today-icon" />
-                  <span className="today-text">
-                    <span className="today-label">本番形式の演習・模試</span>
-                    <span className="today-main">数値入力の計算問題を1問、または90分の模試</span>
-                  </span>
-                  <ArrowRight size={18} />
-                </a>
-                <p className="today-stats">
-                  合格したモジュール {modules.filter(m => passed(progress[m.id])).length} / {totalModules}
-                  、覚えた問題 {solidCount} / {modules.length * 10}
-                  <span className="today-note">（理解度チェックで8割以上を合格、1週間以上あけて正解し続けた問題を「覚えた」と数えます。記録はこの端末だけに残ります）</span>
+                )}
+                {!planToday && (
+                  <a className="today-sub" href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))}>
+                    <CalendarDays size={16} /> 試験日から逆算して、学習計画を作る
+                  </a>
+                )}
+                <p className="today-stats" title="理解度チェックで8割以上を合格、1週間以上あけて正解し続けた問題を「覚えた」と数えます。記録はこの端末だけに残ります">
+                  合格 {modules.filter(m => passed(progress[m.id])).length}/{totalModules}モジュール、覚えた問題 {solidCount}/{modules.length * 10}
                 </p>
               </section>
-              <section className="card chmap" aria-label="全体の地図">
-                <h2 className="today-title">全体の地図</h2>
-                <p className="chmap-lead">17章を4つの段階に分けました。上の段階が、下の段階の土台です。</p>
-                {CH_STAGES.map(st => (
-                  <div key={st.name} className="chmap-stage">
-                    <div className="chmap-stage-name">{st.name}<span>{st.note}</span></div>
-                    <div className="chmap-tiles">
-                      {st.chapters.map(ch => {
-                        const ms = modules.filter(x => x.chapter === ch);
-                        const ok = ms.filter(x => passed(progress[x.id])).length;
-                        const cc = chapterColors[ch];
-                        return (
-                          <a key={ch} className="chmap-tile" href={`#chapter-${ch}`} style={{ '--ch-accent': cc.accent, '--ch-bg': cc.light } as React.CSSProperties}
-                            onClick={(e) => { e.preventDefault(); document.getElementById(`chapter-${ch}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
-                            <span className="chmap-no">第{ch}章</span>
-                            <span className="chmap-name">{chapterNames[ch]}</span>
-                            <span className="chmap-bar"><span style={{ width: `${(ok / ms.length) * 100}%` }} /></span>
-                            <span className="chmap-count">{ok}/{ms.length}</span>
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </section>
-              <DistributionSelector onSelect={updateModuleId} />
               <div className="search-container">
                 <div className="search-input-wrapper">
                   <SearchIcon size={18} className="search-icon" />
@@ -1330,11 +1291,18 @@ function App() {
                   const prev = filteredModules[idx - 1];
                   const cc = chapterColors[m.chapter] ?? chapterColors[1];
                   if (!prev || prev.chapter !== m.chapter) {
-                    if (prev) acc.push(<div key={`ch-end-${prev.chapter}`} style={{ marginBottom: '1.5rem' }} />);
+                    if (prev && chapterOpen(prev.chapter)) acc.push(<div key={`ch-end-${prev.chapter}`} style={{ marginBottom: '1.5rem' }} />);
                     const chMods = modules.filter(x => x.chapter === m.chapter);
-                    const chDone = chMods.filter(x => progress[x.id]).length;
+                    const chDone = chMods.filter(x => passed(progress[x.id])).length;
+                    const stage = !searchQuery && CH_STAGES.find(st => st.chapters[0] === m.chapter);
+                    if (stage) acc.push(
+                      <div key={`st-${stage.name}`} className="stage-label">{stage.name}<span>{stage.note}</span></div>
+                    );
                     acc.push(
-                      <div key={`ch-${m.chapter}`} id={`chapter-${m.chapter}`} className="chapter-header"
+                      <div key={`ch-${m.chapter}`} id={`chapter-${m.chapter}`} className={`chapter-header chapter-toggle ${chapterOpen(m.chapter) ? 'open' : ''}`}
+                        role="button" tabIndex={0} aria-expanded={chapterOpen(m.chapter)}
+                        onClick={() => setChapter(m.chapter, !chapterOpen(m.chapter))}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setChapter(m.chapter, !chapterOpen(m.chapter)); } }}
                         style={{
                           '--ch-accent': cc.accent,
                           '--ch-bg': cc.bg,
@@ -1346,16 +1314,18 @@ function App() {
                             padding: '2px 8px', borderRadius: '9999px', letterSpacing: '0.05em',
                           }}>Chapter {m.chapter}</span>
                           <span style={{ fontSize: '0.7rem', color: cc.text, fontWeight: 600 }}>
-                            {chDone}/{chMods.length}モジュール
+                            合格 {chDone}/{chMods.length}
                           </span>
                         </div>
                         <h3 style={{
                           margin: '0.35rem 0 0', fontSize: '1.05rem', fontWeight: 800,
                           color: cc.text, letterSpacing: '-0.2px',
                         }}>{chapterNames[m.chapter]}</h3>
+                        <ChevronDown size={18} className="chapter-chevron" style={{ color: cc.text }} />
                       </div>
                     );
                   }
+                  if (!chapterOpen(m.chapter)) return acc;
                   const p = progress[m.id];
                   const hasGraph = m.content.includes('[[interactive:');
                   // 文字数から学習時間を概算（日本語600文字/分）
@@ -1418,6 +1388,7 @@ function App() {
                   return acc;
                 }, [])}
               </div>
+              <DistributionSelector onSelect={updateModuleId} />
             </motion.div>
           ) : view === 'about' ? (
             <motion.div key="about" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>

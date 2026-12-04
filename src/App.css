@@ -1473,30 +1473,38 @@ a.brand { color: inherit; }
 .plan-items { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
 .plan-mod { background: none; border: none; padding: 0; text-align: left; color: var(--primary); cursor: pointer; font-size: 0.83rem; }
 
-/* ナビ：学ぶ流れの4つを大きく、調べものを小さく（12-04） */
-.site-nav { margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
-.nav-primary { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0.25rem 0.5rem; }
-.nav-secondary { display: flex; flex-wrap: wrap; gap: 0 0.1rem; margin-top: 0.25rem; }
-.nav-secondary .nav-tab { font-size: 0.8rem; padding: 0.35rem 0.5rem; font-weight: 500; }
+/* ナビ：1行に5つ。調べものは「その他」の中（12-04） */
+.site-nav { margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.nav-primary { display: flex; gap: 0.25rem; }
+.nav-primary .nav-tab { position: relative; }
+.nav-more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; padding: 0.5rem 0; border-top: 1px solid var(--border); }
+.nav-more[hidden] { display: none; }
+.nav-more a { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text); text-decoration: none; }
+.nav-more a:hover { background: var(--bg-hover); }
 @media (max-width: 520px) {
-  .nav-primary { grid-template-columns: repeat(2, 1fr); }
-  .nav-primary .nav-tab { padding: 0.5rem 0.4rem; }
+  /* スマホ：アイコンの下に短い名前。5つで横幅いっぱい */
+  .nav-primary { gap: 0; }
+  .nav-primary .nav-tab { flex: 1 1 0; flex-direction: column; gap: 0.15rem; padding: 0.4rem 0.1rem 0.35rem; font-size: 0.7rem; white-space: nowrap; min-width: 0; }
+  .nav-primary .nav-tab .nav-progress-badge { position: absolute; top: 0.15rem; left: calc(50% + 6px); }
+  .nav-more { grid-template-columns: repeat(2, 1fr); }
 }
+/* ヘッダー：1行（題名とテーマ切替） */
+.header { display: flex; align-items: center; justify-content: space-between; text-align: left; margin-bottom: 0.5rem; padding: 0.5rem 0; border-bottom: none; }
+.theme-toggle { background: none; border: none; padding: 0.5rem; color: var(--text-muted); cursor: pointer; border-radius: var(--radius-sm); display: flex; }
+.theme-toggle:hover { background: var(--bg-hover); color: var(--text); }
+@media (max-width: 520px) {
+  .header .title { font-size: 1.2rem; }
+  .header .brand-icon { width: 22px; height: 22px; }
+}
+/* 今日やること：控えめな計画への案内 */
+.today-sub { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0 0.2rem; font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+/* 章ごとの一覧の開閉 */
+.chapter-toggle { cursor: pointer; position: relative; padding-right: 2.25rem; }
+.chapter-chevron { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); transition: transform 0.15s; }
+.chapter-toggle.open .chapter-chevron { transform: translateY(-50%) rotate(180deg); }
+.chapter-toggle:not(.open) { margin-top: 0.5rem; border-radius: var(--radius-card); border-bottom: none; padding: 0.7rem 2.25rem 0.6rem 1rem; }
+.chapter-toggle:not(.open):first-child { margin-top: 0; }
 
-/* 全体の地図（12-04） */
-.chmap { padding: 1rem; margin-bottom: 1.25rem; }
-.chmap-lead { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 0.75rem; }
-.chmap-stage { margin-bottom: 0.75rem; }
-.chmap-stage-name { font-size: 0.82rem; font-weight: 800; margin-bottom: 0.35rem; }
-.chmap-stage-name span { font-weight: 400; color: var(--text-muted); margin-left: 0.5rem; font-size: 0.75rem; }
-.chmap-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.3rem; }
-.chmap-tile { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.35rem 0.4rem; border-radius: 8px; background: var(--ch-bg); border-left: 3px solid var(--ch-accent); text-decoration: none; color: var(--text); min-width: 0; }
-.chmap-no { font-size: 0.65rem; font-weight: 700; color: var(--ch-accent); }
-.chmap-name { font-size: 0.7rem; font-weight: 600; line-height: 1.3; }
-.chmap-bar { height: 4px; border-radius: 2px; background: rgba(0,0,0,0.08); overflow: hidden; margin-top: 0.2rem; }
-.chmap-bar span { display: block; height: 100%; background: var(--ch-accent); }
-.chmap-count { font-size: 0.65rem; color: var(--text-muted); }
-:root[data-theme='dark'] .chmap-tile { background: var(--bg-warm); }
 
 /* 理解度チェックの結果（12-04） */
 .quiz-wrong-list { margin-top: 0.75rem; font-size: 0.85rem; line-height: 1.7; }
@@ -1524,3 +1532,8 @@ a.brand { color: inherit; }
 .fc-label { font-size: 1.02rem; font-weight: 700; margin: 0.25rem 0 0.9rem; line-height: 1.6; }
 .fc-formula { padding: 0.6rem; background: var(--bg-warm); border-radius: 8px; margin-bottom: 0.8rem; overflow-x: auto; }
 .module-updated { font-size: 0.75rem; color: var(--text-muted); text-align: right; margin: 0.5rem 0 0; }
+
+/* 章一覧を4つの段階に分ける見出し（地図の代わり、12-04） */
+.stage-label { font-size: 0.85rem; font-weight: 800; margin: 1.5rem 0 0.25rem; }
+.stage-label:first-child { margin-top: 0; }
+.stage-label span { font-weight: 400; color: var(--text-muted); margin-left: 0.5rem; font-size: 0.75rem; }
