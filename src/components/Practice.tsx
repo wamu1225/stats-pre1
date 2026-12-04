@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, XCircle, Timer, Table2, RotateCcw } from 'lucide-react';
 import { GENERATORS, GENERATOR_BY_ID, AREAS, TABLE_NAMES, drawMock, fmt, type Area, type Problem } from '../data/practice/generators';
 import { TableFor } from './StatTables';
+import { recordTypeDue } from '../utils/practiceDue';
 
 interface Props {
   renderContent: (text: string) => React.ReactNode;
@@ -17,6 +18,14 @@ interface Props {
 type Mode = 'number' | 'choice';
 const STAT_KEY = 'stats-pre1-practice-v1';
 const MOCK_KEY = 'stats-pre1-mock-v1';
+const RUN_KEY = 'stats-pre1-mock-run-v1'; // 途中の模試（再読み込みしても続きから）
+interface MockRun { size: 'full' | 'short'; start: number; items: { gid: string; seed: number }[]; answers: string[]; }
+const runMinutes = (size: 'full' | 'short') => (size === 'full' ? 90 : 30);
+function loadRun(): MockRun | null {
+  const r = load<MockRun | null>(RUN_KEY, null);
+  if (!r || !r.items || Date.now() - r.start > runMinutes(r.size) * 60000 + 6 * 3600000) return null; // 時間切れから6時間を過ぎたものは捨てる
+  return r;
+}
 type Stats = Record<string, [number, number]>; // 型ごとの [解いた数, 正解数]
 interface MockRec { date: string; score: number; total: number; minutes: number; size: 'full' | 'short'; }
 const load = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) || '') as T; } catch { return d; } };
@@ -39,6 +48,7 @@ function recordStat(gid: string, ok: boolean) {
   const [n, k] = s[gid] ?? [0, 0];
   s[gid] = [n + 1, k + (ok ? 1 : 0)];
   save(STAT_KEY, s);
+  recordTypeDue(gid, ok);
 }
 
 // 1問の表示（練習と模試で共用）
@@ -53,7 +63,7 @@ const ProblemBody: React.FC<{
         <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{digitNote(p.digits)}</label>
         <input className="pr-input" inputMode="decimal" value={value} disabled={locked}
           onChange={e => onValue(e.target.value)} placeholder="数値を入力" aria-label="答えの数値" />
-        {showAnswer && <div className="pr-reveal">正解：<strong>{fmt(p.answer, p.digits)}</strong></div>}
+        {showAnswer && <div className="pr-reveal">あなたの答え：{value || '（未回答）'}、正解：<strong>{fmt(p.answer, p.digits)}</strong></div>}
       </div>
     ) : (
       <div className="quiz-options">
@@ -94,6 +104,7 @@ const Steps: React.FC<{ p: Problem; renderContent: Props['renderContent']; onOpe
 const TablesToggle: React.FC<{ p: Problem }> = ({ p }) => (p.tables && p.tables.length > 0 ? (
   <details className="pr-tables">
     <summary><Table2 size={14} /> 付表を開く（{p.tables.map(t => TABLE_NAMES[t]).join('、')}）</summary>
+    <p className="pr-note" style={{ marginTop: '0.4rem' }}>表はどれも上側の確率（右の裾の面積）で引きます。両側5%の検定や95%の区間では、片側に2.5%ずつなので α = 0.025 の列を使います。</p>
     {p.tables.map(t => <TableFor key={t} kind={t} />)}
   </details>
 ) : null);
@@ -139,8 +150,8 @@ const PracticeOne: React.FC<Props> = (props) => {
           {pool.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
         </select>
         <div className="pr-mode" role="group" aria-label="答え方">
-          <button className={mode === 'number' ? 'on' : ''} onClick={() => setMode('number')}>数値で入力</button>
-          <button className={mode === 'choice' ? 'on' : ''} onClick={() => setMode('choice')}>5つから選ぶ</button>
+          <button className={mode === 'number' ? 'on' : ''} onClick={() => { setMode('number'); if (checked) next(); else setValue(''); }}>数値で入力</button>
+          <button className={mode === 'choice' ? 'on' : ''} onClick={() => { setMode('choice'); if (checked) next(); else setValue(''); }}>5つから選ぶ</button>
         </div>
       </div>
       <div className="card pr-card">
@@ -152,7 +163,10 @@ const PracticeOne: React.FC<Props> = (props) => {
         <ProblemBody p={p} mode={effMode} value={value} onValue={setValue} locked={checked} showAnswer={checked} renderContent={renderContent} />
         <TablesToggle p={p} />
         {!checked ? (
-          <button className="btn" style={{ marginTop: '1rem' }} disabled={value === '' || (effMode === 'number' && parseNum(value) === null)} onClick={check}>答え合わせ</button>
+          <>
+            {effMode === 'number' && value !== '' && parseNum(value) === null && <p className="pr-note" style={{ color: '#b45309', marginTop: '0.5rem' }}>数値だけを入力してください（％や単位は付けず、例：0.514）。</p>}
+            <button className="btn" style={{ marginTop: '1rem' }} disabled={value === '' || (effMode === 'number' && parseNum(value) === null)} onClick={check}>答え合わせ</button>
+          </>
         ) : (
           <>
             <p className="pr-verdict" style={{ color: ok ? '#166534' : '#b91c1c' }}>
@@ -173,16 +187,18 @@ const PracticeOne: React.FC<Props> = (props) => {
 };
 
 // ── 模試 ─────────────────────────────
-const Mock: React.FC<Props & { size: 'full' | 'short'; onExit: () => void }> = (props) => {
-  const { size, renderContent, onExit } = props;
-  const minutes = size === 'full' ? 90 : 30;
-  const [probs] = useState<Problem[]>(() => drawMock(newSeed(), size === 'full' ? 1 : 0.32));
+const Mock: React.FC<Props & { size: 'full' | 'short'; onExit: () => void; resume?: MockRun | null }> = (props) => {
+  const { size, renderContent, onExit, resume } = props;
+  const minutes = runMinutes(size);
+  const [probs] = useState<Problem[]>(() => resume ? resume.items.map(it => GENERATOR_BY_ID[it.gid].gen(it.seed)) : drawMock(newSeed(), size === 'full' ? 1 : 0.32));
   const modes = useMemo<Mode[]>(() => probs.map((p, i) => (p.choiceOnly || i % 2 === 1 ? 'choice' : 'number')), [probs]);
-  const [answers, setAnswers] = useState<string[]>(() => probs.map(() => ''));
+  const [answers, setAnswers] = useState<string[]>(() => resume ? resume.answers : probs.map(() => ''));
   const [idx, setIdx] = useState(0);
-  const [start] = useState(() => Date.now());
+  const [start] = useState(() => resume ? resume.start : Date.now());
   const [now, setNow] = useState(() => Date.now());
   const [done, setDone] = useState(false);
+  // 答えるたびに端末へ残す（再読み込みや中断から続けられるように）
+  useEffect(() => { if (!done) save(RUN_KEY, { size, start, items: probs.map(p => ({ gid: p.gid, seed: p.seed })), answers }); }, [answers, done, probs, size, start]);
   useEffect(() => { if (done) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [done]);
   const left = Math.max(0, minutes * 60 - Math.floor((now - start) / 1000));
   const correctOf = (i: number) => {
@@ -194,6 +210,7 @@ const Mock: React.FC<Props & { size: 'full' | 'short'; onExit: () => void }> = (
   const finish = () => {
     if (done) return;
     setDone(true);
+    try { localStorage.removeItem(RUN_KEY); } catch { /* noop */ }
     probs.forEach((p, i) => recordStat(p.gid, correctOf(i)));
     const score = probs.filter((_, i) => correctOf(i)).length;
     const hist = load<MockRec[]>(MOCK_KEY, []);
@@ -259,7 +276,7 @@ const Mock: React.FC<Props & { size: 'full' | 'short'; onExit: () => void }> = (
       </div>
       <div className="pr-grid">
         {probs.map((_, i) => (
-          <button key={i} className={`${i === idx ? 'cur' : ''} ${answers[i] !== '' ? 'ans' : ''}`} onClick={() => setIdx(i)} aria-label={`問${i + 1}`}>{i + 1}</button>
+          <button key={i} className={`${i === idx ? 'cur' : ''} ${answers[i] !== '' ? 'ans' : ''}`} onClick={() => setIdx(i)} aria-label={`問${i + 1}${answers[i] !== '' ? '（回答済み）' : ''}`}>{answers[i] !== '' ? '✓' : ''}{i + 1}</button>
         ))}
       </div>
       <div className="card pr-card">
@@ -278,9 +295,11 @@ const Mock: React.FC<Props & { size: 'full' | 'short'; onExit: () => void }> = (
 
 export const Practice: React.FC<Props> = (props) => {
   const [tab, setTab] = useState<'one' | 'mock'>('one');
+  const [run] = useState<MockRun | null>(loadRun);
+  const [resume, setResume] = useState<MockRun | null>(null);
   const [mock, setMock] = useState<'full' | 'short' | null>(null);
   const [mockKey, setMockKey] = useState(0);
-  if (mock) return <Mock key={mockKey} {...props} size={mock} onExit={() => setMock(null)} />;
+  if (mock) return <Mock key={mockKey} {...props} size={mock} resume={resume} onExit={() => { setMock(null); setResume(null); }} />;
   const hist = load<MockRec[]>(MOCK_KEY, []);
   return (
     <div>
@@ -288,6 +307,13 @@ export const Practice: React.FC<Props> = (props) => {
         本番は CBT で、5肢選択と数値入力の問題を90分で25〜30問解きます。電卓は普通電卓（√まで）、数表は付表1〜4が配られます。
         ここでは、その形で計算問題を練習できます。数値は出すたびに変わり、答えは付表の値から計算してあります。
       </p>
+      {run && (
+        <div className="card pr-resume">
+          <p style={{ margin: 0, fontWeight: 700 }}>途中の模試があります（{run.size === 'full' ? '90分・25問' : '30分・8問'}、回答 {run.answers.filter(a => a !== '').length}/{run.items.length}）</p>
+          <p style={{ margin: '0.2rem 0 0.6rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>時間は始めたときから進んでいます。時間が過ぎていれば、続きを開くとすぐ採点します。</p>
+          <button className="btn" style={{ width: 'auto' }} onClick={() => { setResume(run); setMockKey(k => k + 1); setMock(run.size); }}><Timer size={16} /> 模試の続きから</button>
+        </div>
+      )}
       <div className="pr-tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'one'} className={tab === 'one' ? 'on' : ''} onClick={() => setTab('one')}>1問ずつ練習</button>
         <button role="tab" aria-selected={tab === 'mock'} className={tab === 'mock' ? 'on' : ''} onClick={() => setTab('mock')}>模試</button>

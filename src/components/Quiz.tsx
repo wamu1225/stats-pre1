@@ -19,9 +19,11 @@ interface Props {
   prereqs?: { id: string; title: string }[];
   onOpenModule?: (id: string) => void;
   renderInline?: (text: string) => React.ReactNode;
+  // これまでの最高点（再読み込みしても前回の結果が分かるように）
+  best?: { score: number; total: number } | null;
 }
 
-export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, showModuleLabel, onAnswer, prereqs, onOpenModule, renderInline }) => {
+export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, showModuleLabel, onAnswer, prereqs, onOpenModule, renderInline, best }) => {
   // set：いま解いている問題の並び（最初は全問、やり直しでは間違えた問題だけ）
   const [set, setSet] = useState<QuizQuestion[]>(questions);
   const [round, setRound] = useState(1);
@@ -30,6 +32,7 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
   const [wrong, setWrong] = useState<QuizQuestion[]>([]);
   const [done, setDone] = useState(false);
   const [firstScore, setFirstScore] = useState<number | null>(null);
+  const [firstWrong, setFirstWrong] = useState<QuizQuestion[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const question = set[currentIdx];
@@ -60,6 +63,7 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
     const wrongNow = wrong.length;
     if (round === 1) {
       setFirstScore(set.length - wrongNow);
+      setFirstWrong(wrong);
       onComplete(set.length - wrongNow, set.length); // 点は最初の1周で数える
     }
     setDone(true);
@@ -105,7 +109,20 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
         {round > 1 && (
           <p style={{ margin: '0.4rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             {roundWrong === 0 ? 'やり直した問題はすべて正解しました。' : `やり直しで、まだ ${roundWrong} 問を間違えています。`}
+            {!passed && ' やり直しの正解は合格の判定に入りません。合格を記録するには「最初から解き直す」で8割以上を正解してください。'}
           </p>
+        )}
+        {firstWrong.length > 0 && round === 1 && (
+          <details className="quiz-wrong-list">
+            <summary>間違えた {firstWrong.length} 問と解説を見る</summary>
+            {firstWrong.map(q => (
+              <div key={q.id} className="quiz-wrong-item">
+                <div style={{ fontWeight: 600 }}>{renderContent(q.question)}</div>
+                <div style={{ color: '#166534', fontWeight: 700, margin: '0.3rem 0' }}>正解：{renderContent(q.options[q.correctAnswer])}</div>
+                <div>{renderContent(q.explanation)}</div>
+              </div>
+            ))}
+          </details>
         )}
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
           {roundWrong > 0 && (
@@ -134,6 +151,7 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
         <div>
           <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{round > 1 ? '間違えた問題をもう一度' : '理解度チェック'}</h3>
           {showModuleLabel && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{showModuleLabel}</span>}
+          {best && round === 1 && currentIdx === 0 && <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>これまでの最高：{best.score}/{best.total}{best.score >= Math.ceil(best.total * PASS_RATE) ? '（合格）' : ''}</span>}
         </div>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
           質問 {currentIdx + 1} / {set.length}

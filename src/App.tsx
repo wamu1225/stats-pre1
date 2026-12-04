@@ -20,6 +20,7 @@ import { Practice } from './components/Practice';
 import { Plan } from './components/Plan';
 import { loadPlan, buildPlan, costsFor, type PlanModule } from './utils/plan';
 import { GENERATORS } from './data/practice/generators';
+import { dueTypes } from './utils/practiceDue';
 import { NormalTable, TTable, Chi2Table, FTable } from './components/StatTables';
 import { MixedQuiz, type MixedItem } from './components/MixedQuiz';
 import { shuffle } from './utils/shuffle';
@@ -155,6 +156,7 @@ function App() {
   const [logTick, setLogTick] = useState(0);
   const answerMixed = useCallback((qid: string, moduleId: string, ok: boolean) => { recordAnswer(qid, moduleId, ok); setLogTick(t => t + 1); }, []);
   const dueCount = useMemo(() => { void logTick; void view; void activeModuleId; return dueIds().length; }, [logTick, view, activeModuleId]);
+  const dueTypeIds = useMemo(() => { void view; return dueTypes().filter(g => GENERATORS.some(x => x.id === g)); }, [view]);
   const solidCount = useMemo(() => { void logTick; void view; return Object.values(loadLog()).filter(r => r.box >= 3).length; }, [logTick, view]);
   const [planTick, setPlanTick] = useState(0);
   // 計画があれば、今日の分と遅れ（予定日を過ぎて合格していないモジュール）
@@ -933,7 +935,7 @@ function App() {
           </a>
           <a href={sitePath('review')} onClick={spaClick(startReview)} className={`nav-tab ${view === 'review' ? 'active' : ''}`}>
             <RotateCcw size={18} /> 今日の復習
-            {dueCount > 0 && <span className="nav-progress-badge">{dueCount}</span>}
+            {dueCount + dueTypeIds.length > 0 && <span className="nav-progress-badge">{dueCount + dueTypeIds.length}</span>}
           </a>
           <a href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))} className={`nav-tab ${view === 'plan' ? 'active' : ''}`}>
             <CalendarDays size={18} /> 学習計画
@@ -1041,7 +1043,7 @@ function App() {
                   questions={activeModule?.quiz || []}
                   onComplete={(score, total) => handleQuizComplete(activeModuleId, score, total)}
                   onAnswer={(qid, ok) => { recordAnswer(qid, activeModuleId, ok); setLogTick(t => t + 1); }}
-                  prereqs={PREREQS[activeModuleId]} onOpenModule={updateModuleId} renderInline={parseInlineContent}
+                  prereqs={PREREQS[activeModuleId]} onOpenModule={updateModuleId} renderInline={parseInlineContent} best={progress[activeModuleId] ?? null}
                   renderContent={parseContent}
                 />
               </div>
@@ -1074,6 +1076,9 @@ function App() {
                     >
                       モジュール一覧へ
                     </a>
+                    {planToday && (
+                      <a className="btn-back-to-list" href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))}>学習計画へ</a>
+                    )}
                     {lastInChapter && activeModule && (
                       <button
                         className="btn-next-module btn-chapter-test"
@@ -1084,7 +1089,7 @@ function App() {
                     )}
                     {nextModule && (
                       <a
-                        className="btn-next-module"
+                        className={`btn-next-module ${passed(progress[activeModuleId]) ? '' : 'muted'}`}
                         href={sitePath(nextModule.id)}
                         onClick={spaClick(() => updateModuleId(nextModule.id))}
                       >
@@ -1098,8 +1103,18 @@ function App() {
             <motion.div key="rv" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <a className="btn-back" href={sitePath(null)} onClick={spaClick(() => switchView('dashboard'))}><ChevronLeft size={18} /> 一覧に戻る</a>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 1rem', lineHeight: 1.7 }}>
-                これまでに解いた問題のうち、今日もう一度解くとよい問題です。正解するたびに、次に出るまでの間が 3日、1週間、2週間、1か月と延びます。間違えた問題は翌日にまた出ます。
+                これまでに解いた問題のうち、今日もう一度解くとよい問題です。正解するたびに、次に出るまでの間が延びます（初めて正解した問題は3日後、続けて正解すると1週間、2週間、1か月後）。間違えた問題は翌日に出て、また短い間から始まります。
               </p>
+              {dueTypeIds.length > 0 && (
+                <div className="card practice-entry" style={{ marginTop: 0, marginBottom: '1rem' }}>
+                  <h3 style={{ margin: '0 0 0.4rem', fontSize: '1rem' }}><Timer size={16} /> 本番形式で間違えた型（数値を変えてもう一度）</h3>
+                  <div className="links-row">
+                    {dueTypeIds.map(g => (
+                      <a key={g} className="btn-link" href={`${sitePath('practice')}?type=${g}`} onClick={spaClick(() => openPractice(g))}>{GENERATORS.find(x => x.id === g)!.title} <ArrowRight size={12} /></a>
+                    ))}
+                  </div>
+                </div>
+              )}
               <MixedQuiz key={`rv-${quizNonce}`} title="今日の復習" draw={drawReview}
                 renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
                 onAnswer={answerMixed} retryLabel="残りの復習を続ける"
@@ -1138,6 +1153,11 @@ function App() {
               <p style={{ fontSize: '0.85rem', lineHeight: 1.7 }}>
                 統計検定準1級の CBT では、正規分布、t 分布、χ² 分布、F 分布の数表（付表1〜4）が配られます。ここに同じ種類の表をまとめました。値は計算で求め、小数第3位まで（正規分布は第4位まで）です。表が横に長いときは、表の中を横に動かせます。
               </p>
+              <nav className="tables-toc" aria-label="付表の目次">
+                {[['tb-z', '付表1 正規分布'], ['tb-t', '付表2 t 分布'], ['tb-chi2', '付表3 χ² 分布'], ['tb-f-0.05', '付表4 F（5%）'], ['tb-f-0.025', 'F（2.5%）'], ['tb-f-0.01', 'F（1%）']].map(([id, label]) => (
+                  <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }}>{label}</a>
+                ))}
+              </nav>
               <NormalTable /><TTable /><Chi2Table /><FTable alpha={0.05} /><FTable alpha={0.025} /><FTable alpha={0.01} />
               <a className="btn" style={{ width: 'auto', display: 'inline-flex', marginTop: '0.5rem' }} href={sitePath('practice')} onClick={spaClick(() => switchView('practice'))}>この表を使って計算問題を解く <ArrowRight size={16} /></a>
             </motion.div>
@@ -1209,7 +1229,7 @@ function App() {
                   <a className="today-row" href={sitePath(planToday.first ?? 'plan')} onClick={spaClick(() => planToday.first ? updateModuleId(planToday.first) : switchView('plan'))}>
                     <CalendarDays size={22} className="today-icon" />
                     <span className="today-text">
-                      <span className="today-label">計画の今日の分{planToday.behind > 0 ? `（予定より${planToday.behind}モジュール遅れ）` : ''}</span>
+                      <span className="today-label">計画の今日の分{planToday.todays + planToday.behind > 1 ? `（残り${planToday.todays + planToday.behind}モジュール）` : ''}{planToday.behind > 0 ? `、予定より${planToday.behind}遅れ` : ''}</span>
                       <span className="today-main">{planToday.first ? parseInlineContent(modules.find(m => m.id === planToday.first)?.title ?? '') : '今日の分は済みました'}</span>
                     </span>
                     <ArrowRight size={18} />

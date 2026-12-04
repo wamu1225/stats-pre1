@@ -14,12 +14,16 @@ interface Props {
   onChange: () => void;
 }
 
-const CHECK_CHAPTERS = [1, 2, 3, 4, 5, 6]; // 2級と重なる章（確率・分布・標本分布）を確かめる
+const CHECK_CHAPTERS = [1, 2, 3, 4, 5]; // 2級と重なる章（確率、分布、標本分布）を確かめる
+const DRAFT_KEY = 'stats-pre1-plan-draft-v1'; // 計画を始める前の入力（再読み込みで消えないように）
+interface Draft { exam?: string; mins?: number; known?: number[]; detail?: Record<number, number>; }
+const loadDraft = (): Draft => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch { return {}; } };
+const saveDraft = (d: Draft) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* noop */ } };
 const fmtDate = (s: string) => { const [, m, d] = s.split('-').map(Number); const w = '日月火水木金土'[new Date(s + 'T00:00:00').getDay()]; return `${m}/${d}（${w}）`; };
 
 
 // 入口の確認テスト：章ごとに2問。2問とも正解の章は「分かっている」とする
-const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderContent']; chapterNames: Props['chapterNames']; onDone: (known: number[]) => void }> = ({ mods, renderContent, chapterNames, onDone }) => {
+const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderContent']; chapterNames: Props['chapterNames']; onDone: (known: number[], detail: Record<number, number>) => void }> = ({ mods, renderContent, chapterNames, onDone }) => {
   const items = useMemo(() => CHECK_CHAPTERS.flatMap(ch => {
     const ms = mods.filter(m => m.chapter === ch);
     const pick = [...ms].sort(() => Math.random() - 0.5).slice(0, 2);
@@ -35,7 +39,7 @@ const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderCont
     const nok = { ...ok, [cur.ch]: (ok[cur.ch] ?? 0) + (good ? 1 : 0) };
     setOk(nok); setSel(null);
     if (i + 1 < items.length) setI(i + 1);
-    else onDone(CHECK_CHAPTERS.filter(ch => (nok[ch] ?? 0) >= 2));
+    else onDone(CHECK_CHAPTERS.filter(ch => (nok[ch] ?? 0) >= 2), nok);
   };
   return (
     <div className="card" style={{ border: '1px solid var(--border)' }}>
@@ -61,16 +65,20 @@ export const Plan: React.FC<Props> = (props) => {
   const { modules: mods, chapterNames, isPassed, onOpenModule, renderInline, onChange } = props;
   const [plan, setPlan] = useState<PlanSettings | null>(loadPlan);
   const today = todayStr();
-  const [exam, setExam] = useState(addDays(today, 90));
-  const [mins, setMins] = useState(60);
-  const [known, setKnown] = useState<number[] | null>(null);
+  const [draft] = useState<Draft>(loadDraft);
+  const [exam, setExamS] = useState(draft.exam ?? addDays(today, 90));
+  const [mins, setMinsS] = useState(draft.mins ?? 60);
+  const [known, setKnown] = useState<number[] | null>(draft.known ?? null);
+  const [detail, setDetail] = useState<Record<number, number>>(draft.detail ?? {});
+  const setExam = (v: string) => { setExamS(v); saveDraft({ ...loadDraft(), exam: v }); };
+  const setMins = (v: number) => { setMinsS(v); saveDraft({ ...loadDraft(), mins: v }); };
   const [checking, setChecking] = useState(false);
 
   const built = useMemo(() => plan ? buildPlan(plan, costsFor(mods, plan.known)) : null, [plan, mods]);
   const title = (id: string) => mods.find(m => m.id === id)?.title ?? id;
 
   if (!plan || !built) {
-    if (checking) return <Placement mods={mods} renderContent={props.renderContent} chapterNames={chapterNames} onDone={(k) => { setKnown(k); setChecking(false); }} />;
+    if (checking) return <Placement mods={mods} renderContent={props.renderContent} chapterNames={chapterNames} onDone={(k, d) => { setKnown(k); setDetail(d); setChecking(false); saveDraft({ ...loadDraft(), known: k, detail: d }); }} />;
     const preview = buildPlan({ exam, start: today, minutesPerDay: mins, known: known ?? [] }, costsFor(mods, known ?? []));
     const valid = daysBetween(today, exam) >= 7;
     return (
@@ -85,23 +93,27 @@ export const Plan: React.FC<Props> = (props) => {
         <div className="plan-check">
           {known === null ? (
             <>
-              <p>2級で学んだ内容（第1〜6章：確率、分布、標本分布）に自信があれば、12問の確認テストで、分かっている章を短くできます（任意）。</p>
+              <p>2級で学んだ内容（第1〜5章：確率、分布、標本分布）に自信があれば、10問の確認テストで、分かっている章を短くできます（任意。章ごとに2問とも正解した章だけを短くします）。</p>
               <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（約10分）</button>
             </>
           ) : (
-            <p>確認テストの結果：{known.length ? `第${known.join('、第')}章は、読む時間を省いて理解度チェックだけにします。` : 'どの章も最初から読む計画にします。'}</p>
+            <>
+              <p>確認テストの結果（章ごとの正解数）：{CHECK_CHAPTERS.map(ch => `第${ch}章 ${detail[ch] ?? 0}/2`).join('、')}</p>
+              <p>{known.length ? `第${known.join('、第')}章は、読む時間を省いて理解度チェックだけにします（チェックで8割に届かなければ、そのモジュールを読んでください）。` : 'どの章も最初から読む計画にします。'}</p>
+              <button className="btn-link" onClick={() => setChecking(true)}>もう一度受ける</button>
+            </>
           )}
         </div>
         {valid && (
           <p className="plan-preview">
-            見積もり：全{mods.length}モジュールで約{Math.round(preview.totalMinutes / 60)}時間。学ぶ期間は{preview.studyDays}日で、最後の{Math.min(14, daysBetween(today, exam) - preview.studyDays)}日は模試と復習にします。
-            {preview.tight ? ` 1日${mins}分では足りません。1日約${preview.needPerDay}分の計画になります。` : ` 1日${mins}分で間に合います。`}
+            ひととおり学ぶ時間の見積もりは約{Math.round(preview.totalMinutes / 60)}時間です（本文を2回読む、理解度チェック、計算の練習）。学ぶ期間は{preview.studyDays}日で、最後の{Math.min(14, daysBetween(today, exam) - preview.studyDays)}日は模試と復習にします。
+            {preview.tight ? ` 1日${mins}分では、ひととおり学ぶのに足りません。1日約${preview.needPerDay}分の計画になります。` : ` 1日${mins}分で、ひととおり学び終えます。`}
           </p>
         )}
-        <button className="btn" disabled={!valid} onClick={() => { const p = { exam, start: today, minutesPerDay: mins, known: known ?? [] }; savePlan(p); setPlan(p); onChange(); }}>
+        <button className="btn" disabled={!valid} onClick={() => { const p = { exam, start: today, minutesPerDay: mins, known: known ?? [] }; savePlan(p); setPlan(p); saveDraft({}); onChange(); }}>
           この計画で始める <ArrowRight size={16} />
         </button>
-        <p className="plan-note">この見積もりは、本文を2回読む時間、理解度チェック、本番形式の計算練習を足したものです。合格者の体験記では、全体で200〜400時間をかけた人が多く、ここに含まれない復習と模試の時間も見込んでください。</p>
+        <p className="plan-note">これは「ひととおり学ぶ」時間です。合格者の体験記では全体で200〜400時間をかけた人が多く、差の多くは、復習、計算の練習、模試の時間です。計画で余った日は、今日の復習と本番形式の演習に使ってください。</p>
       </div>
     );
   }

@@ -598,7 +598,7 @@ def({ id: 'density-moment', title: '密度関数からの期待値・分散・�
   const c = makeChoices(r, ans, wr, d, 'prob');
   const ask = which === 'mean' ? '期待値 $E[X]$' : which === 'var' ? '分散 $V[X]$' : `確率 $P(X \\le ${a})$`;
   return { gid: 'density-moment', seed, digits: d, answer: roundTo(ans, d), ...c,
-    stem: String.raw`確率変数 $X$ の密度関数が $f(x) = ${k + 1}x^{${k}}\ (0 < x < 1)$、それ以外で 0 です。${ask}を求めてください。`,
+    stem: String.raw`確率変数 $X$ の密度関数が $f(x) = ${k + 1}${k === 1 ? 'x' : `x^{${k}}`}\ (0 < x < 1)$、それ以外で 0 です。${ask}を求めてください。`,
     steps: which === 'prob'
       ? [String.raw`$P(X \le ${a}) = \int_0^{${a}} ${k + 1}x^{${k}}\,dx = ${a}^{${k + 1}} = ${num(ans, 4)}$`]
       : [String.raw`$E[X] = \int_0^1 x \cdot ${k + 1}x^{${k}}\,dx = ${k + 1}/${k + 2}$`,
@@ -807,7 +807,7 @@ def({ id: 'aic', title: 'AIC によるモデルの比較', moduleId: '1.23-model
     label(best === 'モデル1' ? 'モデル2' : 'モデル1', a1, a2),
     label(-2 * l1 + k1 <= -2 * l2 + k2 ? 'モデル1' : 'モデル2', -2 * l1 + k1, -2 * l2 + k2),
     label(-l1 + k1 <= -l2 + k2 ? 'モデル1' : 'モデル2', -l1 + k1, -l2 + k2),
-    label(a1 >= a2 ? 'モデル1' : 'モデル2', a1, a2).replace('を選ぶ', 'を選ぶ（大きい方を選んだ）'),
+    `パラメータの多い${k2 > k1 ? 'モデル2' : 'モデル1'}の方が、データによく当てはまるので選ぶ`,
     `最大対数尤度が大きいので、${l1 >= l2 ? 'モデル1' : 'モデル2'}を選ぶ`,
   ]);
   return { gid: 'aic', seed, digits: 1, answer: roundTo(Math.min(a1, a2), 1), ...c, choiceOnly: true,

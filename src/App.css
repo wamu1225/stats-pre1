@@ -1497,3 +1497,16 @@ a.brand { color: inherit; }
 .chmap-bar span { display: block; height: 100%; background: var(--ch-accent); }
 .chmap-count { font-size: 0.65rem; color: var(--text-muted); }
 :root[data-theme='dark'] .chmap-tile { background: var(--bg-warm); }
+
+/* 理解度チェックの結果（12-04） */
+.quiz-wrong-list { margin-top: 0.75rem; font-size: 0.85rem; line-height: 1.7; }
+.quiz-wrong-list summary { cursor: pointer; color: var(--primary); font-weight: 700; }
+.quiz-wrong-item { padding: 0.6rem 0; border-top: 1px solid var(--border); }
+.btn-next-module.muted { background: var(--bg-warm) !important; color: var(--text) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+.pr-resume { border: 2px solid var(--primary); }
+.pr-grid button.ans { background: var(--primary); color: #fff; font-weight: 700; border-color: var(--primary); }
+
+.tables-toc { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0.5rem 0 1rem; font-size: 0.82rem; }
+.tables-toc a { color: var(--primary); font-weight: 600; }
+.stat-table thead th { z-index: 2; }
+.stat-table thead th:first-child { left: 0; z-index: 3; }
