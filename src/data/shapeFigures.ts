@@ -218,30 +218,35 @@ function sameMomentsDifferentShape(): string {
     <text x="${f1(PX(b, 0) + 4)}" y="${b.y + 10}" font-size="12.4" fill="${SLATE}">平均 0</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">どちらも 平均 0・分散 1（1次と2次のモーメントが同じ）</text>
   </svg>`;
-  const cap = `青は平均0・分散1の正規分布、橙は指数分布（本文の節2で使った待ち時間の分布）を1だけ左にずらしたもの（X − 1）です。どちらも<strong>平均 0・分散 1</strong>で、期待値と分散だけでは区別できません。違いが出るのは3次と4次の中心モーメントで、歪度は 0 と 2、尖度は 3 と 9 です。「次数を上げるほど形を細かく区別できる」とはこのことです。`;
+  const cap = `青は平均0・分散1の正規分布、橙は待ち時間などに使う指数分布を、1だけ左にずらしたもの（X − 1）です。どちらも<strong>平均 0・分散 1</strong>ですが、橙は右に長く裾を引き、形が違います。`;
   return fig(svg, cap);
 }
 
-// ============ 1.4 節4：aX+b ============
+// ============ 1.4b 節4：aX+b（くじBをずらす場合と2倍の場合。12-04 くじの例にそろえた） ============
 function linearTransform(): string {
-  const W = 340, H = 220;
-  const b: Box = { x: 20, y: 30, w: 304, h: 140, xMin: 0, xMax: 16, yMax: 0.45 };
-  const X = (x: number) => normPdf(x, 5, 1);
-  const Xb = (x: number) => normPdf(x, 8, 1);
-  const aX = (x: number) => normPdf(x, 10, 2);
-  const svg = `${svgOpen(W, H, '定数を足すと分布は形を変えずに平行移動し、定数倍すると横に伸びて低くなる')}
-    ${axes(b, [0, 2, 4, 6, 8, 10, 12, 14, 16])}
-    ${curve(b, X, INDIGO)}
-    ${curve(b, Xb, TEAL, b.xMin, b.xMax, 2, '5 3')}
-    ${curve(b, aX, AMBER)}
-    <text x="${f1(PX(b, 4.3))}" y="${f1(PY(b, X(5)) + 4)}" text-anchor="end" font-size="13.2" font-weight="700" fill="${INDIGO}">X</text>
-    <text x="${f1(PX(b, 4.3))}" y="${f1(PY(b, X(5)) + 18)}" text-anchor="end" font-size="12.4" fill="${INDIGO}">平均5・SD1</text>
-    <text x="${f1(PX(b, 8.7))}" y="${f1(PY(b, Xb(8)) + 4)}" font-size="13.2" font-weight="700" fill="${TEAL}">X + 3</text>
-    <text x="${f1(PX(b, 8.7))}" y="${f1(PY(b, Xb(8)) + 18)}" font-size="12.4" fill="${TEAL}">平均8・SD1</text>
-    <text x="${f1(PX(b, 13))}" y="${f1(PY(b, aX(12)) - 4)}" text-anchor="middle" font-size="13.2" font-weight="700" fill="#b45309">2X</text>
-    <text x="${f1(PX(b, 13.6))}" y="${f1(PY(b, aX(12)) + 11)}" text-anchor="middle" font-size="12.4" fill="#b45309">平均10・SD2</text>
+  const W = 340, H = 300;
+  const ticks = [0, 500, 1000, 1500, 2000];
+  const sd = Math.sqrt(lotVar(LOT_B));
+  const rows = [
+    { xs: [0, 1000], name: `くじB X（標準偏差 ${yen(sd)}円）`, color: AMBER, gap: '間隔 1000' },
+    { xs: [-100, 900], name: `X − 100（標準偏差 ${yen(sd)}円）`, color: TEAL, gap: '間隔 1000（同じ）' },
+    { xs: [0, 2000], name: `2X（標準偏差 ${yen(2 * sd)}円）`, color: ROSE, gap: '間隔 2000（2倍）' },
+  ];
+  const parts = rows.map((r, k) => {
+    const bx: Box = { x: 24, y: 30 + k * 84, w: 300, h: 40, xMin: -200, xMax: 2100, yMax: 1 };
+    const w = PX(bx, 60) - PX(bx, 0), base = bx.y + bx.h;
+    const bars = r.xs.map((x, i) => { const y = PY(bx, [0.9, 0.1][i]); return `<rect x="${f1(PX(bx, x) - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(base - y)}" fill="${r.color}" fill-opacity="0.8" />`; }).join('');
+    const ay = base - 22;
+    return `${axes(bx, ticks)}${bars}
+      <line x1="${f1(PX(bx, r.xs[0]) + w / 2 + 3)}" y1="${ay}" x2="${f1(PX(bx, r.xs[1]) - w / 2 - 3)}" y2="${ay}" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="4 3" />
+      ${halo((PX(bx, r.xs[0]) + PX(bx, r.xs[1])) / 2, ay - 5, r.gap, SLATE, { anchor: 'middle' })}
+      <text x="${bx.x}" y="${bx.y - 8}" font-size="13.2" font-weight="700" fill="${r.color}">${r.name}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, 'くじBの賞金から100円を引くと棒がずれるだけ、2倍すると間隔も2倍になる')}
+    ${parts}
+    ${footLines(W, H, [{ s: '横軸 ＝ 金額（円）　棒の高さ ＝ 確率（9/10 と 1/10）' }])}
   </svg>`;
-  const cap = `X（平均5・標準偏差1）に<strong>3を足す</strong>と、山はそのまま右へ3ずれるだけで幅は変わりません（分散は1のまま）。<strong>2倍する</strong>と平均は10になり、幅は2倍、そのぶん山は半分の高さになります。分散は 2² = 4 倍です。Var(aX + b) = a²Var(X) の b が消えて a が2乗で効くのは、この「ずらしても幅は変わらない・伸ばすと幅が a 倍」の言い換えです。`;
+  const cap = `くじBの賞金から100円を引くと、2本の棒は左へ100ずれるだけで、間隔は変わりません。分散も標準偏差もそのままです。2倍すると0円と2000円の間隔が2倍になり、標準偏差は ${yen(sd)}円から ${yen(2 * sd)}円、分散は 2² = 4 倍になります。`;
   return fig(svg, cap);
 }
 
@@ -6034,6 +6039,104 @@ function totalVariance(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.4b：2つのくじ（12-04 書き直し。設計書 specs/1.4b-mean-variance.spec.md） ============
+// くじA：0円と200円が半々。くじB：0円が9割、1000円が1割。どちらも期待値100円
+const LOT_A = { xs: [0, 200], ps: [0.5, 0.5] };
+const LOT_B = { xs: [0, 1000], ps: [0.9, 0.1] };
+const lotMean = (l: { xs: number[]; ps: number[] }) => l.xs.reduce((a, x, i) => a + x * l.ps[i], 0);
+const lotVar = (l: { xs: number[]; ps: number[] }) => { const m = lotMean(l); return l.xs.reduce((a, x, i) => a + (x - m) ** 2 * l.ps[i], 0); };
+const yen = (x: number) => Math.round(x).toLocaleString('en-US');
+
+// 1枚の棒グラフ（金額の棒を確率の高さで立て、支点の三角を期待値に置く）
+function lotPanel(b: Box, l: { xs: number[]; ps: number[] }, color: string, name: string, ticks: number[], barW = 0.04) {
+  const m = lotMean(l);
+  const w = (PX(b, b.xMin + (b.xMax - b.xMin) * barW) - PX(b, b.xMin));
+  const base = b.y + b.h;
+  const rects = l.xs.map((x, i) => {
+    const y = PY(b, l.ps[i]);
+    return `<rect x="${f1(PX(b, x) - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(base - y)}" fill="${color}" fill-opacity="0.8" />
+      <text x="${f1(PX(b, x) + (PX(b, x) > b.x + b.w - 40 ? -w / 2 - 4 : w / 2 + 4))}" y="${f1(Math.min(y + 12, base - 4))}" text-anchor="${PX(b, x) > b.x + b.w - 40 ? 'end' : 'start'}" font-size="12.4" fill="${color}">${l.ps[i] === 0.5 ? '1/2' : l.ps[i] === 0.9 ? '9/10' : l.ps[i] === 0.1 ? '1/10' : l.ps[i]}</text>`;
+  }).join('');
+  const tx = PX(b, m);
+  return `${axes(b, ticks)}
+    <line x1="${b.x}" y1="${base}" x2="${b.x + b.w}" y2="${base}" stroke="${INK}" stroke-width="3" />
+    ${rects}
+    <polygon points="${f1(tx)},${base + 2} ${f1(tx - 9)},${base + 16} ${f1(tx + 9)},${base + 16}" fill="${ROSE}" />
+    <text x="${b.x}" y="${b.y - 6}" font-size="13.2" font-weight="700" fill="${color}">${name}</text>`;
+}
+
+function evBalance(): string {
+  const W = 340, H = 300;
+  const ticks = [0, 200, 400, 600, 800, 1000];
+  const bA: Box = { x: 24, y: 28, w: 300, h: 70, xMin: 0, xMax: 1000, yMax: 1 };
+  const bB: Box = { x: 24, y: 160, w: 300, h: 70, xMin: 0, xMax: 1000, yMax: 1 };
+  const svg = `${svgOpen(W, H, 'くじAとくじBの賞金の分布。どちらも100円の位置で釣り合う')}
+    ${lotPanel(bA, LOT_A, INDIGO, 'くじA', ticks)}
+    ${lotPanel(bB, LOT_B, AMBER, 'くじB', ticks)}
+    ${halo(PX(bA, 100) + 12, bA.y + bA.h + 34, `支点 ＝ 期待値 ${yen(lotMean(LOT_A))}円`, ROSE, { bold: true })}
+    ${halo(PX(bB, 100) + 12, bB.y + bB.h + 34, `支点 ＝ 期待値 ${yen(lotMean(LOT_B))}円`, ROSE, { bold: true })}
+    ${footLines(W, H, [{ s: '横軸 ＝ 賞金（円）　棒の高さ ＝ 確率' }])}
+  </svg>`;
+  const cap = `棒の高さ（確率）をおもりの重さとみて、横軸の板に載せました。期待値は、この板が釣り合う支点の位置です。くじBは1000円のおもりが軽くても支点から遠いので、0円の重いおもりと100円の所で釣り合います。2つのくじは同じ所で釣り合いますが、おもりの広がり方がまったく違います。`;
+  return fig(svg, cap);
+}
+
+function varSquares(): string {
+  const W = 340, H = 220;
+  const m = lotMean(LOT_B);
+  const parts = LOT_B.xs.map((x, i) => (x - m) ** 2 * LOT_B.ps[i]);
+  const total = parts.reduce((a, b) => a + b, 0);
+  // 上：数直線上のずれ
+  const b: Box = { x: 24, y: 40, w: 300, h: 10, xMin: 0, xMax: 1000, yMax: 1 };
+  const base = b.y + b.h;
+  const arrow = (x: number, color: string, label: string, up: number) => `
+    <line x1="${f1(PX(b, m))}" y1="${base - up}" x2="${f1(PX(b, x))}" y2="${base - up}" stroke="${color}" stroke-width="2.5" />
+    <polygon points="${f1(PX(b, x))},${base - up} ${f1(PX(b, x) + (x > m ? -7 : 7))},${base - up - 4} ${f1(PX(b, x) + (x > m ? -7 : 7))},${base - up + 4}" fill="${color}" />
+    ${halo((PX(b, m) + PX(b, x)) / 2, base - up - 7, label, color, { anchor: 'middle', bold: true })}`;
+  // 下：寄与の帯（合計が分散）
+  const y0 = 126, bh = 34, x0 = 24, bw = 300;
+  const w0 = (parts[0] / total) * bw, w1 = (parts[1] / total) * bw;
+  const svg = `${svgOpen(W, H, 'くじBのずれの二乗の平均。1000円が出たときのずれが分散の9割を占める')}
+    ${axes(b, [0, 200, 400, 600, 800, 1000])}
+    <circle cx="${f1(PX(b, m))}" cy="${base}" r="4" fill="${ROSE}" />
+    ${arrow(0, INDIGO, '−100', 8)}
+    ${arrow(1000, AMBER, `+${yen(1000 - m)}`, 8)}
+    ${halo(b.x, base + 32, '赤い点 ＝ 期待値 100円。矢印 ＝ そこからのずれ', ROSE)}
+    <text x="${x0}" y="${y0 - 10}" font-size="12.4" fill="${INK}">ずれの二乗 × 確率（足すと分散）</text>
+    <rect x="${x0}" y="${y0}" width="${f1(w0)}" height="${bh}" fill="${INDIGO}" fill-opacity="0.8" />
+    <rect x="${f1(x0 + w0)}" y="${y0}" width="${f1(w1)}" height="${bh}" fill="${AMBER}" fill-opacity="0.8" />
+    ${halo(x0 + w0 + w1 / 2, y0 + 22, `900² × 1/10 ＝ ${yen(parts[1])}`, INK, { anchor: 'middle', bold: true })}
+    ${halo(x0, y0 + bh + 18, `(−100)² × 9/10 ＝ ${yen(parts[0])}`, INDIGO)}
+    ${footLines(W, H, [{ s: `分散 ＝ ${yen(parts[0])} ＋ ${yen(parts[1])} ＝ ${yen(total)}`, color: INK }])}
+  </svg>`;
+  const cap = `くじBで、期待値100円からのずれを矢印で示しました。ずれは9割の確率で −100、1割の確率で +900 です。二乗すると大きなずれほど強く効くので、1割しか出ない1000円が、分散 ${yen(total)} のうち ${yen(parts[1])}（${Math.round((parts[1] / total) * 100)}%）を作ります。`;
+  return fig(svg, cap);
+}
+
+function sumVsDouble(): string {
+  const W = 340, H = 310;
+  const ticks = [0, 500, 1000, 1500, 2000];
+  const two = { xs: [0, 1000, 2000], ps: [0.81, 0.18, 0.01] };
+  const dbl = { xs: [0, 2000], ps: [0.9, 0.1] };
+  const bT: Box = { x: 24, y: 30, w: 300, h: 70, xMin: 0, xMax: 2000, yMax: 1 };
+  const bD: Box = { x: 24, y: 168, w: 300, h: 70, xMin: 0, xMax: 2000, yMax: 1 };
+  const panel = (bx: Box, l: { xs: number[]; ps: number[] }, color: string, name: string) => {
+    const w = PX(bx, 70) - PX(bx, 0), base = bx.y + bx.h;
+    return `${axes(bx, ticks)}
+      ${l.xs.map((x, i) => { const y = PY(bx, Math.max(l.ps[i], 0.03)); return `<rect x="${f1(PX(bx, x) - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(base - y)}" fill="${color}" fill-opacity="0.8" />
+        <text x="${f1(PX(bx, x) + (x === 2000 ? -w / 2 - 4 : w / 2 + 4))}" y="${f1(Math.min(y + 12, base - 4))}" text-anchor="${x === 2000 ? 'end' : 'start'}" font-size="12.4" fill="${color}">${Math.round(l.ps[i] * 100)}%</text>`; }).join('')}
+      <text x="${bx.x}" y="${bx.y - 8}" font-size="13.2" font-weight="700" fill="${color}">${name}</text>`;
+  };
+  const sdT = Math.sqrt(2 * lotVar(LOT_B)), sdD = Math.sqrt(4 * lotVar(LOT_B));
+  const svg = `${svgOpen(W, H, 'くじBを2枚買う場合と、1枚の賞金を2倍にする場合の分布')}
+    ${panel(bT, two, TEAL, `2枚買う X₁＋X₂（標準偏差 ${yen(sdT)}円）`)}
+    ${panel(bD, dbl, AMBER, `賞金を2倍 2X（標準偏差 ${yen(sdD)}円）`)}
+    ${footLines(W, H, [{ s: '横軸 ＝ 受け取る賞金（円）　どちらも期待値 200円' }])}
+  </svg>`;
+  const cap = `上はくじBを2枚（当たりは1枚ずつ独立に決まる）、下は1枚の賞金を2倍にしたものです。どちらも期待値は200円です。2倍は結果をそのまま2倍に引き伸ばすので、0円か2000円かの両極端しかありません。2枚では、1枚だけ当たる真ん中の1000円が18%で出て、両方当たる2000円は1%に減ります。真ん中の値が出るぶん、両端に振れにくくなります。`;
+  return fig(svg, cap);
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-pmf': pmfDice,
   'f-pdf': pdfHeight,
@@ -6044,6 +6147,9 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-zero-corr': zeroCorr,
   'f-total-var': totalVariance,
   'f-linear-transform': linearTransform,
+  'f-ev-balance': evBalance,
+  'f-var-squares': varSquares,
+  'f-two-vs-double': sumVsDouble,
   'f-binomial': binomialShapes,
   'f-uniform': uniformDice,
   'f-bernoulli': bernoulli,
