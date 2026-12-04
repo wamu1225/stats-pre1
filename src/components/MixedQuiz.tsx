@@ -18,9 +18,15 @@ interface Props {
   onFinish?: (score: number, total: number) => void;
   best?: { score: number; total: number } | null;
   accent?: string;
+  // 1問ごとの正誤（utils/memory の復習へ回す）
+  onAnswer?: (qid: string, moduleId: string, correct: boolean) => void;
+  // 結果画面の「もう一度」の文言（復習では「次の復習」にする）
+  retryLabel?: string;
+  // 問題が0のときの表示
+  empty?: React.ReactNode;
 }
 
-export const MixedQuiz: React.FC<Props> = ({ title, draw, renderContent, renderInline, onOpenModule, onFinish, best, accent }) => {
+export const MixedQuiz: React.FC<Props> = ({ title, draw, renderContent, renderInline, onOpenModule, onFinish, best, accent, onAnswer, retryLabel, empty }) => {
   const [items, setItems] = useState<MixedItem[]>(draw);
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -104,14 +110,14 @@ export const MixedQuiz: React.FC<Props> = ({ title, draw, renderContent, renderI
           )}
         </div>
         <button className="btn" onClick={retry} style={{ marginTop: '0.5rem' }}>
-          <Shuffle size={16} /> 別の問題でもう一度
+          <Shuffle size={16} /> {retryLabel ?? '別の問題でもう一度'}
         </button>
       </div>
     );
   }
 
   const cur = items[idx];
-  if (!cur) return null;
+  if (!cur) return <>{empty ?? null}</>;
   const isCorrect = selected !== null && selected === cur.q.correctAnswer;
   return (
     <div ref={rootRef} className="card" style={{ border: '1px solid var(--border)' }}>
@@ -134,17 +140,18 @@ export const MixedQuiz: React.FC<Props> = ({ title, draw, renderContent, renderI
               background: selected === i ? (i === cur.q.correctAnswer ? '#166534' : '#b91c1c') : 'var(--card-bg)',
               color: selected === i ? 'white' : 'var(--text)',
               justifyContent: 'space-between',
-              border: selected === i ? 'none' : '1px solid var(--border)',
+              border: selected === i ? 'none' : (selected !== null && i === cur.q.correctAnswer) ? '2px solid #166534' : '1px solid var(--border)',
               textAlign: 'left',
               padding: '0.75rem 1rem',
               boxShadow: 'none',
               fontWeight: 500,
               fontSize: '0.9rem',
             }}
-            onClick={() => { if (selected === null) setSelected(i); }}
+            onClick={() => { if (selected === null) { setSelected(i); onAnswer?.(cur.q.id, cur.moduleId, i === cur.q.correctAnswer); } }}
           >
             <div style={{ flex: 1 }}>{renderContent(opt)}</div>
             {selected === i && (i === cur.q.correctAnswer ? <CheckCircle2 size={18} /> : <XCircle size={18} />)}
+            {selected !== null && selected !== i && i === cur.q.correctAnswer && <span style={{ color: '#166534', fontSize: '0.75rem', fontWeight: 700, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 2 }}><CheckCircle2 size={16} />正解</span>}
           </button>
         ))}
       </div>
@@ -153,7 +160,7 @@ export const MixedQuiz: React.FC<Props> = ({ title, draw, renderContent, renderI
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             style={{ marginTop: '1.5rem', padding: '1rem', background: 'var(--bg-warm)', borderRadius: '0.5rem', border: '1px solid var(--border)' }}>
             <div style={{ margin: 0, fontSize: '0.85rem', lineHeight: 1.6 }}>
-              <strong style={{ color: isCorrect ? '#166534' : '#b91c1c' }}>{isCorrect ? '正解！' : '不正解...'}</strong><br />
+              <strong style={{ color: isCorrect ? '#166534' : '#b91c1c' }}>{isCorrect ? '正解！' : '不正解。緑の枠が正解です。'}</strong><br />
               {renderContent(cur.q.explanation)}
             </div>
             <button className="btn" style={{ marginTop: '1rem', width: 'auto', padding: '0.5rem 1rem' }} onClick={next}>

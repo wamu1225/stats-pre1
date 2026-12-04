@@ -1,57 +1,128 @@
 // stats-app/src/components/Quiz.tsx
-import React, { useState } from 'react';
+// モジュール末尾の理解度チェック。12-04：間違えたら正解の選択肢も示す、1問ごとに記録して復習へ回す（utils/memory）、
+// 終わったら結果と「間違えた問題だけもう一度」を出す。8割以上を「合格」として、届かなければやり直しを先に勧める。
+import React, { useRef, useState } from 'react';
 import { type QuizQuestion } from '../data/modules';
-import { CheckCircle2, XCircle, ChevronRight } from 'lucide-react';
+import { CheckCircle2, XCircle, ChevronRight, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
+
+export const PASS_RATE = 0.8;
 
 interface Props {
   questions: QuizQuestion[];
   onComplete: (score: number, total: number) => void;
   renderContent: (text: string) => React.ReactNode;
   showModuleLabel?: string;
+  onAnswer?: (qid: string, correct: boolean) => void;
 }
 
-export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, showModuleLabel }) => {
+export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, showModuleLabel, onAnswer }) => {
+  // set：いま解いている問題の並び（最初は全問、やり直しでは間違えた問題だけ）
+  const [set, setSet] = useState<QuizQuestion[]>(questions);
+  const [round, setRound] = useState(1);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [wrong, setWrong] = useState<QuizQuestion[]>([]);
+  const [done, setDone] = useState(false);
+  const [firstScore, setFirstScore] = useState<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  const question = questions[currentIdx];
+  const question = set[currentIdx];
 
   const handleSelect = (idx: number) => {
-    if (selected !== null) return;
+    if (selected !== null || !question) return;
     setSelected(idx);
     const correct = idx === question.correctAnswer;
-    setIsCorrect(correct);
-    if (correct) setCorrectCount(c => c + 1);
+    if (!correct) setWrong(w => [...w, question]);
+    onAnswer?.(question.id, correct);
+  };
+
+  const scrollTop = () => {
+    const el = rootRef.current;
+    if (!el) return;
+    const y = el.getBoundingClientRect().top;
+    if (y < 0) window.scrollTo({ top: window.scrollY + y - 12, behavior: 'instant' });
   };
 
   const next = () => {
-    if (currentIdx + 1 < questions.length) {
+    if (currentIdx + 1 < set.length) {
       setCurrentIdx(currentIdx + 1);
       setSelected(null);
-      setIsCorrect(null);
-    } else {
-      onComplete(correctCount, questions.length);
+      scrollTop();
+      return;
     }
+    // 1周終わり
+    const wrongNow = wrong.length;
+    if (round === 1) {
+      setFirstScore(set.length - wrongNow);
+      onComplete(set.length - wrongNow, set.length); // 点は最初の1周で数える
+    }
+    setDone(true);
+    scrollTop();
   };
+
+  const restart = (qs: QuizQuestion[]) => {
+    setSet(qs);
+    setRound(r => r + 1);
+    setCurrentIdx(0);
+    setSelected(null);
+    setWrong([]);
+    setDone(false);
+    scrollTop();
+  };
+
+  if (done) {
+    const total = questions.length;
+    const score = firstScore ?? 0;
+    const passed = score >= Math.ceil(total * PASS_RATE);
+    const roundWrong = wrong.length;
+    return (
+      <div ref={rootRef} className="card quiz-result" style={{ border: '1px solid var(--border)' }}>
+        <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.1rem' }}>理解度チェックの結果</h3>
+        <p style={{ margin: 0, fontSize: '1.6rem', fontWeight: 800, color: passed ? '#166534' : '#b45309' }}>
+          {score} / {total} 問正解
+        </p>
+        <p style={{ margin: '0.4rem 0 0', fontSize: '0.88rem', lineHeight: 1.7 }}>
+          {passed
+            ? 'このモジュールは合格です（8割以上）。解いた問題は、忘れかけたころに「今日の復習」に出てきます。'
+            : `合格は${Math.ceil(total * PASS_RATE)}問以上です。間違えた問題の解説を読み直してから、もう一度解いてみましょう。`}
+        </p>
+        {round > 1 && (
+          <p style={{ margin: '0.4rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            {roundWrong === 0 ? 'やり直した問題はすべて正解しました。' : `やり直しで、まだ ${roundWrong} 問を間違えています。`}
+          </p>
+        )}
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+          {roundWrong > 0 && (
+            <button className="btn" style={{ width: 'auto' }} onClick={() => restart(wrong)}>
+              <RotateCcw size={16} /> 間違えた {roundWrong} 問だけもう一度
+            </button>
+          )}
+          <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }}
+            onClick={() => { setFirstScore(null); setRound(0); restart(questions); }}>
+            最初から解き直す
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!question) return null;
 
+  const isCorrect = selected !== null && selected === question.correctAnswer;
   // Decide if we should use 2-column layout based on option length
   const isCompact = question.options.every(opt => opt.length < 15);
 
   return (
-    <div className="card" style={{ border: '1px solid var(--border)' }}>
+    <div ref={rootRef} className="card" style={{ border: '1px solid var(--border)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.1rem' }}>理解度チェック</h3>
+          <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{round > 1 ? '間違えた問題をもう一度' : '理解度チェック'}</h3>
           {showModuleLabel && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>{showModuleLabel}</span>}
         </div>
         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-          質問 {currentIdx + 1} / {questions.length}
+          質問 {currentIdx + 1} / {set.length}
         </span>
       </div>
 
@@ -60,31 +131,34 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
       </div>
 
       <div className={clsx("quiz-options", isCompact && "compact")}>
-        {question.options.map((opt, i) => (
-          <button
-            key={`${currentIdx}-${i}`}
-            className="btn"
-            style={{
-              background: selected === i
-                ? (i === question.correctAnswer ? '#166534' : '#b91c1c')
-                : 'var(--card-bg)',
-              color: selected === i ? 'white' : 'var(--text)',
-              justifyContent: 'space-between',
-              border: selected === i ? 'none' : '1px solid var(--border)',
-              textAlign: 'left',
-              padding: '0.75rem 1rem',
-              boxShadow: 'none',
-              fontWeight: 500,
-              fontSize: '0.9rem'
-            }}
-            onClick={() => handleSelect(i)}
-          >
-            <div style={{ flex: 1 }}>{renderContent(opt)}</div>
-            {selected === i && (
-              i === question.correctAnswer ? <CheckCircle2 size={18} /> : <XCircle size={18} />
-            )}
-          </button>
-        ))}
+        {question.options.map((opt, i) => {
+          const isAns = i === question.correctAnswer;
+          const showAns = selected !== null && isAns && selected !== i; // 間違えたときに正解を示す
+          return (
+            <button
+              key={`${round}-${currentIdx}-${i}`}
+              className="btn"
+              style={{
+                background: selected === i
+                  ? (isAns ? '#166534' : '#b91c1c')
+                  : 'var(--card-bg)',
+                color: selected === i ? 'white' : 'var(--text)',
+                justifyContent: 'space-between',
+                border: selected === i ? 'none' : showAns ? '2px solid #166534' : '1px solid var(--border)',
+                textAlign: 'left',
+                padding: '0.75rem 1rem',
+                boxShadow: 'none',
+                fontWeight: 500,
+                fontSize: '0.9rem'
+              }}
+              onClick={() => handleSelect(i)}
+            >
+              <div style={{ flex: 1 }}>{renderContent(opt)}</div>
+              {selected === i && (isAns ? <CheckCircle2 size={18} /> : <XCircle size={18} />)}
+              {showAns && <span style={{ color: '#166534', fontSize: '0.75rem', fontWeight: 700, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 2 }}><CheckCircle2 size={16} />正解</span>}
+            </button>
+          );
+        })}
       </div>
 
       <AnimatePresence>
@@ -96,16 +170,16 @@ export const Quiz: React.FC<Props> = ({ questions, onComplete, renderContent, sh
           >
             <p style={{ margin: 0, fontSize: '0.85rem', lineHeight: 1.6 }}>
               <strong style={{ color: isCorrect ? '#166534' : '#b91c1c' }}>
-                {isCorrect ? '正解！' : '不正解...'}
+                {isCorrect ? '正解！' : '不正解。緑の枠が正解です。'}
               </strong><br />
               {renderContent(question.explanation)}
             </p>
-            <button 
-              className="btn" 
-              style={{ marginTop: '1rem', width: 'auto', padding: '0.5rem 1rem' }} 
+            <button
+              className="btn"
+              style={{ marginTop: '1rem', width: 'auto', padding: '0.5rem 1rem' }}
               onClick={next}
             >
-              {currentIdx + 1 < questions.length ? '次の問題へ' : 'セクションを完了する'}
+              {currentIdx + 1 < set.length ? '次の問題へ' : '結果を見る'}
               <ChevronRight size={18} />
             </button>
           </motion.div>

@@ -615,6 +615,28 @@ for (const ch of [...new Set(modules.map(m => m.chapter))]) {
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }
 
+// ── 今日の復習（/review/・12-04） ──────────
+// 中身は端末に残した記録から作るので、検索結果には出さない（noindex・sitemap に入れない）。直接アクセスで開けるようにページだけ置く
+{
+  const page = 'review';
+  const pageDir = path.join(DIST_DIR, page);
+  fs.mkdirSync(pageDir, { recursive: true });
+  const title = '今日の復習 | 統計検定 準1級 学習リファレンス';
+  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
+  <h1 style="font-size:1.4rem;font-weight:700">今日の復習</h1>
+  <p style="color:#555">これまでに解いた問題のうち、忘れかけたころの問題をもう一度出します。記録はこの端末だけに残ります。始めるには、JavaScriptを有効にしてください。</p>
+</article>`;
+  const html = subDirTemplateHtml
+    .replace(robotsMeta, '<meta name="robots" content="noindex, follow" />')
+    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
+    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
+    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
+    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  if (!html.includes('noindex')) throw new Error('review: noindex not applied');
+  fs.writeFileSync(path.join(pageDir, 'index.html'), html);
+}
+
 // ── sitemap.xml ──────────────────────────────────
 // lastmod はページ単位の実更新日（O-2-27）。モジュールは既存の m.updatedAt をそのまま使う。
 const today = new Date().toISOString().split('T')[0];

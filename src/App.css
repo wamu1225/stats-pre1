@@ -1391,3 +1391,17 @@ a.brand { color: inherit; }
 
 /* 同じシリーズの ほかの級への入口（2026-11-07） */
 .footer-series { margin-top: 8px; font-size: 0.8rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; align-items: center; }
+
+/* 今日やること（12-04） */
+.today-card { padding: 1rem 1rem 0.75rem; margin-bottom: 1.25rem; }
+.today-title { margin: 0 0 0.5rem; font-size: 1.05rem; font-weight: 800; }
+.today-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.25rem; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.today-row:hover { background: var(--bg-warm); }
+.today-icon { color: var(--primary); flex: none; }
+.today-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.today-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+.today-main { font-size: 0.95rem; font-weight: 700; line-height: 1.5; }
+.today-stats { margin: 0.5rem 0 0; padding-top: 0.6rem; border-top: 1px solid var(--border); font-size: 0.82rem; font-weight: 600; }
+.today-note { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.74rem; margin-top: 0.2rem; line-height: 1.6; }
+.progress-badge.retry { background: #fef3c7; color: #92400e; }
+[data-theme="dark"] .progress-badge.retry { background: #451a03; color: #fcd34d; }

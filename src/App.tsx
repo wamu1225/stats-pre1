@@ -10,7 +10,8 @@ import { glossary } from './data/glossary';
 import { InteractiveGraph } from './components/InteractiveGraph';
 import { CoverageSim, SdCoverageSim } from './components/CoverageSim';
 import { MathDisplay } from './components/MathDisplay';
-import { Quiz } from './components/Quiz';
+import { Quiz, PASS_RATE } from './components/Quiz';
+import { recordAnswer, loadLog, dueIds } from './utils/memory';
 import { TermText } from './components/TermGlossary';
 import { DistributionSelector } from './components/DistributionSelector';
 import { ModuleSidebar } from './components/ModuleSidebar';
@@ -19,7 +20,7 @@ import { MixedQuiz, type MixedItem } from './components/MixedQuiz';
 import { shuffle } from './utils/shuffle';
 import { sitePath, spaClick } from './utils/spaLink';
 import { buildUsecaseHtml } from './data/usecaseGuide';
-import { ChevronLeft, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, Sigma, ChevronUp, ListOrdered, Sun, Moon } from 'lucide-react';
+import { ChevronLeft, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, Sigma, ChevronUp, ListOrdered, Sun, Moon, RotateCcw, PlayCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -75,6 +76,15 @@ function drawRandomQuiz(): MixedItem[] {
     .map(m => ({ q: m.quiz[Math.floor(Math.random() * m.quiz.length)], moduleId: m.id, moduleTitle: m.title }));
 }
 
+// 問題IDから問題とモジュールを引く（今日の復習で使う）
+const QUESTION_INDEX: Record<string, MixedItem> = {};
+for (const m of modules) for (const q of m.quiz) QUESTION_INDEX[q.id] = { q, moduleId: m.id, moduleTitle: m.title };
+const REVIEW_SIZE = 20;
+function drawReview(): MixedItem[] {
+  return dueIds().map(id => QUESTION_INDEX[id]).filter(Boolean).slice(0, REVIEW_SIZE);
+}
+const passed = (p?: { score: number; total: number }) => !!p && p.score >= Math.ceil(p.total * PASS_RATE);
+
 // 「🔍 **見出し**」の行から「🔍/」の行までを「参考」ブロックに分ける（scripts/prerender.ts の splitAsides と同じ規則）。
 // 読まなくても先へ進める補足（導出の計算など）を、本文と見た目で区別して折りたたむ
 type ContentSeg = { aside: false; body: string } | { aside: true; title: string; body: string };
@@ -100,13 +110,13 @@ function splitAsides(text: string): ContentSeg[] {
 }
 
 
-type View = 'dashboard' | 'glossary' | 'cheatsheet' | 'randomquiz' | 'chaptertest' | 'privacy' | 'about' | 'guide' | 'usecase';
+type View = 'dashboard' | 'glossary' | 'cheatsheet' | 'randomquiz' | 'chaptertest' | 'privacy' | 'about' | 'guide' | 'usecase' | 'review';
 
 function App() {
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [view, setView] = useState<View>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
-  const [quizCompleted, setQuizCompleted] = useState(false);
+  const [, setQuizCompleted] = useState(false);
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [theme, setTheme] = useState<'light' | 'dark'>(loadTheme);
 
@@ -121,6 +131,12 @@ function App() {
   const [quizNonce, setQuizNonce] = useState(0);
   const [testChapter, setTestChapter] = useState<number | null>(null);
   const [chapterBest, setChapterBest] = useState<ChapterBest>(loadChapterBest);
+  // 問題ごとの記録（utils/memory）が変わったら数え直すための目印
+  const [logTick, setLogTick] = useState(0);
+  const answerMixed = useCallback((qid: string, moduleId: string, ok: boolean) => { recordAnswer(qid, moduleId, ok); setLogTick(t => t + 1); }, []);
+  const dueCount = useMemo(() => { void logTick; void view; void activeModuleId; return dueIds().length; }, [logTick, view, activeModuleId]);
+  const solidCount = useMemo(() => { void logTick; void view; return Object.values(loadLog()).filter(r => r.box >= 3).length; }, [logTick, view]);
+  const nextToStudy = useMemo(() => modules.find(m => !passed(progress[m.id])) ?? null, [progress]);
 
   const finishChapterTest = useCallback((ch: number, score: number, total: number) => {
     const cur = loadChapterBest();
@@ -162,6 +178,11 @@ function App() {
     switchView('randomquiz');
   }, [switchView]);
 
+  const startReview = useCallback(() => {
+    setQuizNonce(n => n + 1);
+    switchView('review');
+  }, [switchView]);
+
   const openChapterTest = useCallback((ch: number) => {
     setActiveModuleId(null);
     setTestChapter(ch);
@@ -175,8 +196,12 @@ function App() {
 
   const handleQuizComplete = useCallback((moduleId: string, score: number, total: number) => {
     setQuizCompleted(true);
+    const cur = loadProgress();
+    const prev = cur[moduleId];
+    // 点は最高点を残す（12-04。前は最新で上書きしていた）
+    if (prev && prev.score / prev.total >= score / total) { setProgress(cur); return; }
     const entry: ProgressEntry = { score, total, completedAt: new Date().toLocaleDateString('ja-JP') };
-    const next = { ...loadProgress(), [moduleId]: entry };
+    const next = { ...cur, [moduleId]: entry };
     saveProgress(next);
     setProgress(next);
   }, []);
@@ -186,7 +211,7 @@ function App() {
       const segments = window.location.pathname.split('/').filter(Boolean);
       const lastSegment = segments[segments.length - 1];
       
-      const isCustomView = ['glossary', 'cheatsheet', 'privacy', 'about', 'guide', 'usecase', 'randomquiz'].includes(lastSegment || '');
+      const isCustomView = ['glossary', 'cheatsheet', 'privacy', 'about', 'guide', 'usecase', 'randomquiz', 'review'].includes(lastSegment || '');
       const testMatch = (lastSegment || '').match(/^chapter-(\d+)-test$/);
 
       if (testMatch && chapterNames[Number(testMatch[1])]) {
@@ -203,6 +228,7 @@ function App() {
         else if (lastSegment === 'guide') document.title = '試験ガイド | 統計検定 準1級 学習リファレンス';
         else if (lastSegment === 'usecase') document.title = '検定・分布の使い分けガイド | 統計検定 準1級 学習リファレンス';
         else if (lastSegment === 'randomquiz') document.title = '全範囲クイズ | 統計検定 準1級 学習リファレンス';
+        else if (lastSegment === 'review') document.title = '今日の復習 | 統計検定 準1級 学習リファレンス';
       } else if (lastSegment && lastSegment !== 'stats-pre1') {
         const found = modules.find(m => m.id === lastSegment);
         if (found) {
@@ -833,7 +859,7 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [activeModuleId]);
 
-  const completedCount = modules.filter(m => progress[m.id]).length;
+  const completedCount = modules.filter(m => passed(progress[m.id])).length;
   const totalModules = modules.length;
 
   return (
@@ -851,6 +877,10 @@ function App() {
           <a href={sitePath(null)} onClick={spaClick(() => switchView('dashboard'))} className={`nav-tab ${view === 'dashboard' ? 'active' : ''}`}>
             <LayoutDashboard size={18} /> ロードマップ
             {completedCount > 0 && <span className="nav-progress-badge">{completedCount}/{totalModules}</span>}
+          </a>
+          <a href={sitePath('review')} onClick={spaClick(startReview)} className={`nav-tab ${view === 'review' ? 'active' : ''}`}>
+            <RotateCcw size={18} /> 今日の復習
+            {dueCount > 0 && <span className="nav-progress-badge">{dueCount}</span>}
           </a>
           <a href={sitePath('glossary')} onClick={spaClick(() => switchView('glossary'))} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
             <Book size={18} /> 用語集
@@ -931,41 +961,6 @@ function App() {
                     ))}
                   </div>
                 )}
-                <div className="module-bottom-nav">
-                  {prevModule && (
-                    <a
-                      className="btn-back-to-list"
-                      href={sitePath(prevModule.id)}
-                      onClick={spaClick(() => updateModuleId(prevModule.id))}
-                    >
-                      <ChevronLeft size={16} /> 前のモジュール：{prevModule.title}
-                    </a>
-                  )}
-                  <a
-                    className="btn-back-to-list"
-                    href={sitePath(null)}
-                    onClick={spaClick(() => updateModuleId(null))}
-                  >
-                    モジュール一覧へ
-                  </a>
-                  {lastInChapter && activeModule && (
-                    <button
-                      className="btn-next-module btn-chapter-test"
-                      onClick={() => openChapterTest(activeModule.chapter)}
-                    >
-                      この章のまとめテストへ（10問） <ArrowRight size={16} />
-                    </button>
-                  )}
-                  {nextModule && (
-                    <a
-                      className="btn-next-module"
-                      href={sitePath(nextModule.id)}
-                      onClick={spaClick(() => updateModuleId(nextModule.id))}
-                    >
-                      次のモジュール：{nextModule.title} <ArrowRight size={16} />
-                    </a>
-                  )}
-                </div>
               </div>
               <button
                 className={`back-to-top ${showBackToTop ? 'visible' : ''}`}
@@ -980,34 +975,70 @@ function App() {
                   key={activeModuleId}
                   questions={activeModule?.quiz || []}
                   onComplete={(score, total) => handleQuizComplete(activeModuleId, score, total)}
+                  onAnswer={(qid, ok) => { recordAnswer(qid, activeModuleId, ok); setLogTick(t => t + 1); }}
                   renderContent={parseContent}
                 />
               </div>
-              {quizCompleted && (
-                <div style={{ marginTop: '1rem' }}>
-                  {activeModuleId && progress[activeModuleId] && (
-                    <div className="score-banner">
-                      {progress[activeModuleId].score} / {progress[activeModuleId].total} 問正解
-                      {progress[activeModuleId].score === progress[activeModuleId].total && ' 🎉 パーフェクト！'}
-                    </div>
-                  )}
-                  <div style={{ display: 'flex', gap: '1rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
-                    <a className="btn" href={sitePath(null)} onClick={spaClick(() => updateModuleId(null))} style={{ flex: 1, background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }}>
-                      <ChevronLeft size={16} /> 一覧に戻る
+              <div style={{ marginTop: '1rem' }}>
+                  <div className="module-bottom-nav">
+                    {prevModule && (
+                      <a
+                        className="btn-back-to-list"
+                        href={sitePath(prevModule.id)}
+                        onClick={spaClick(() => updateModuleId(prevModule.id))}
+                      >
+                        <ChevronLeft size={16} /> 前のモジュール：{prevModule.title}
+                      </a>
+                    )}
+                    <a
+                      className="btn-back-to-list"
+                      href={sitePath(null)}
+                      onClick={spaClick(() => updateModuleId(null))}
+                    >
+                      モジュール一覧へ
                     </a>
                     {lastInChapter && activeModule && (
-                      <button className="btn" onClick={() => openChapterTest(activeModule.chapter)} style={{ flex: 2 }}>
-                        第{activeModule.chapter}章のまとめテストへ（10問） <ArrowRight size={16} />
+                      <button
+                        className="btn-next-module btn-chapter-test"
+                        onClick={() => openChapterTest(activeModule.chapter)}
+                      >
+                        この章のまとめテストへ（10問） <ArrowRight size={16} />
                       </button>
                     )}
                     {nextModule && (
-                      <a className="btn" href={sitePath(nextModule.id)} onClick={spaClick(() => updateModuleId(nextModule.id))} style={{ flex: 2 }}>
-                        次のモジュールへ：{nextModule.title} <ArrowRight size={16} />
+                      <a
+                        className="btn-next-module"
+                        href={sitePath(nextModule.id)}
+                        onClick={spaClick(() => updateModuleId(nextModule.id))}
+                      >
+                        次のモジュール：{nextModule.title} <ArrowRight size={16} />
                       </a>
                     )}
                   </div>
-                </div>
-              )}
+              </div>
+            </motion.div>
+          ) : view === 'review' ? (
+            <motion.div key="rv" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <a className="btn-back" href={sitePath(null)} onClick={spaClick(() => switchView('dashboard'))}><ChevronLeft size={18} /> 一覧に戻る</a>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 1rem', lineHeight: 1.7 }}>
+                これまでに解いた問題のうち、今日もう一度解くとよい問題です。正解するたびに、次に出るまでの間が 3日、1週間、2週間、1か月と延びます。間違えた問題は翌日にまた出ます。
+              </p>
+              <MixedQuiz key={`rv-${quizNonce}`} title="今日の復習" draw={drawReview}
+                renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
+                onAnswer={answerMixed} retryLabel="残りの復習を続ける"
+                empty={
+                  <div className="card" style={{ lineHeight: 1.8 }}>
+                    <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.05rem' }}>今日の復習はありません</h3>
+                    <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                      モジュールの理解度チェックを解くと、その問題が忘れかけたころにここへ戻ってきます。
+                    </p>
+                    {nextToStudy && (
+                      <a className="btn" style={{ marginTop: '1rem' }} href={sitePath(nextToStudy.id)} onClick={spaClick(() => updateModuleId(nextToStudy.id))}>
+                        次に学ぶモジュール：{parseInlineContent(nextToStudy.title)} <ArrowRight size={16} />
+                      </a>
+                    )}
+                  </div>
+                } />
             </motion.div>
           ) : view === 'randomquiz' ? (
             <motion.div key="rq" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -1016,7 +1047,7 @@ function App() {
                 全{modules.length}モジュールのうち{RANDOM_QUIZ_SIZE}モジュールから、1問ずつ出題します。
               </p>
               <MixedQuiz key={`rq-${quizNonce}`} title="全範囲クイズ" draw={drawRandomQuiz}
-                renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId} />
+                renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId} onAnswer={answerMixed} />
             </motion.div>
           ) : view === 'chaptertest' && testChapter ? (
             <motion.div key={`ct-${testChapter}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -1031,7 +1062,7 @@ function App() {
               </div>
               <MixedQuiz key={`ct-${testChapter}-${quizNonce}`} title={`第${testChapter}章のまとめテスト`}
                 draw={() => drawChapterTest(testChapter)} renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
-                onFinish={(score, total) => finishChapterTest(testChapter, score, total)}
+                onFinish={(score, total) => finishChapterTest(testChapter, score, total)} onAnswer={answerMixed}
                 best={chapterBest[testChapter] ?? null} accent={chapterColors[testChapter].accent} />
             </motion.div>
           ) : view === 'cheatsheet' ? (
@@ -1071,6 +1102,32 @@ function App() {
             </motion.div>
           ) : view === 'dashboard' ? (
             <motion.div key="dash" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <section className="card today-card" aria-label="今日やること">
+                <h2 className="today-title">今日やること</h2>
+                {nextToStudy && (
+                  <a className="today-row" href={sitePath(nextToStudy.id)} onClick={spaClick(() => updateModuleId(nextToStudy.id))}>
+                    <PlayCircle size={22} className="today-icon" />
+                    <span className="today-text">
+                      <span className="today-label">{Object.keys(progress).length === 0 ? '最初のモジュールから始める' : '続きから学ぶ'}</span>
+                      <span className="today-main">{parseInlineContent(nextToStudy.title)}</span>
+                    </span>
+                    <ArrowRight size={18} />
+                  </a>
+                )}
+                <a className="today-row" href={sitePath('review')} onClick={spaClick(startReview)}>
+                  <RotateCcw size={22} className="today-icon" />
+                  <span className="today-text">
+                    <span className="today-label">今日の復習</span>
+                    <span className="today-main">{dueCount > 0 ? `${dueCount}問が復習の時期です` : '今日の分はありません'}</span>
+                  </span>
+                  <ArrowRight size={18} />
+                </a>
+                <p className="today-stats">
+                  合格したモジュール {modules.filter(m => passed(progress[m.id])).length} / {totalModules}
+                  、覚えた問題 {solidCount} / {modules.length * 10}
+                  <span className="today-note">（理解度チェックで8割以上を合格、1週間以上あけて正解し続けた問題を「覚えた」と数えます。記録はこの端末だけに残ります）</span>
+                </p>
+              </section>
               <DistributionSelector onSelect={updateModuleId} />
               <div className="search-container">
                 <div className="search-input-wrapper">
@@ -1141,8 +1198,8 @@ function App() {
                           )}
                         </div>
                         {p && (
-                          <span className={`progress-badge ${p.score === p.total ? 'perfect' : ''}`}>
-                            {p.score === p.total ? '✓ ' : ''}{p.score}/{p.total}点
+                          <span className={`progress-badge ${passed(p) ? 'perfect' : 'retry'}`}>
+                            {passed(p) ? '✓ 合格 ' : 'もう一度 '}{p.score}/{p.total}
                           </span>
                         )}
                       </div>
