@@ -820,6 +820,157 @@ def({ id: 'aic', title: 'AIC によるモデルの比較', moduleId: '1.23-model
     params: { l1, k1, l2, k2 } };
 } });
 
+// ── 12-04 追加：多変量・ベイズ・時系列・漸近・生存時間 ──
+def({ id: 'km-survival', title: 'カプラン・マイヤー推定量', moduleId: '3.5-survival', area: '多変量・ベイズ・時系列', gen: (seed) => {
+  const r = mulberry32(seed);
+  // 8人の時間（月）。打ち切りを2〜3人含む。同じ時間は作らない
+  const times = [...new Set(Array.from({ length: 14 }, () => randint(r, 1, 24)))].slice(0, 8).sort((a, b) => a - b);
+  while (times.length < 8) times.push(times[times.length - 1] + 1);
+  const cens = times.map(() => r() < 0.3);
+  cens[0] = false; // 最初は必ず死亡（事象）にして、答えが1にならないように
+  const t0 = times[Math.min(7, 4 + randint(r, 0, 2))];
+  let S = 1; const facs: string[] = [];
+  times.forEach((t, i) => { if (t <= t0 && !cens[i]) { const n = 8 - i; S *= (n - 1) / n; facs.push(`${n - 1}/${n}`); } });
+  const ans = S;
+  const d = 3;
+  const evN = times.filter((t, i) => t <= t0 && !cens[i]).length;
+  const c = makeChoices(r, ans, [1 - evN / 8, 1 - times.filter(t => t <= t0).length / 8, Math.pow(1 - 1 / 8, evN), S * 0.875], d, 'prob');
+  const list = times.map((t, i) => cens[i] ? `${t}+` : `${t}`).join(',\\ ');
+  return { gid: 'km-survival', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`8人の生存時間（月）は $${list}$ でした（$+$ は、その時点で追跡が終わった打ち切り）。カプラン・マイヤー法で、$${t0}$ か月の時点の生存率 $\hat{S}(${t0})$ を求めてください。`,
+    steps: [
+      String.raw`事象（死亡）が起きた時点ごとに、その直前に残っていた人数 $n$ で $(n-1)/n$ を掛けます。打ち切りは掛けずに、残っている人数から外すだけです`,
+      String.raw`$\hat{S}(${t0}) = ${facs.join(' \\times ')} = ${num(ans, 4)}$`,
+    ],
+    params: { times: times.join(','), cens: cens.map(x => (x ? 1 : 0)).join(','), t0 } };
+} });
+
+def({ id: 'mahalanobis', title: 'マハラノビス距離', moduleId: '2.3-discriminant', area: '多変量・ベイズ・時系列', gen: (seed) => {
+  const r = mulberry32(seed);
+  const a = pick(r, [4, 9, 16]), b = pick(r, [1, 4, 9]);
+  const rho = pick(r, [0.5, -0.5, 0.25]);
+  const c = roundTo(rho * Math.sqrt(a * b), 2);
+  const u = pick(r, [2, 3, 4, -2]), v = pick(r, [1, 2, -1]);
+  const det = a * b - c * c;
+  const D2 = (b * u * u - 2 * c * u * v + a * v * v) / det;
+  const d = 3;
+  const ch = makeChoices(r, D2, [u * u / a + v * v / b, u * u + v * v, (b * u * u + 2 * c * u * v + a * v * v) / det, Math.sqrt(D2)], d, 'pos');
+  return { gid: 'mahalanobis', seed, digits: d, answer: roundTo(D2, d), ...ch,
+    stem: String.raw`2変数の母集団の平均が $(\mu_1, \mu_2)$、分散共分散行列が $\Sigma = \begin{pmatrix} ${a} & ${c} \\ ${c} & ${b} \end{pmatrix}$ です。平均からのずれが $(x_1 - \mu_1,\ x_2 - \mu_2) = (${u},\ ${v})$ の点の、マハラノビス距離の2乗 $D^2$ を求めてください。`,
+    steps: [
+      String.raw`$D^2 = (x - \mu)^{\top}\Sigma^{-1}(x - \mu)$。2×2 の逆行列は $\Sigma^{-1} = \dfrac{1}{${a} \times ${b} - ${c}^2}\begin{pmatrix} ${b} & ${-c} \\ ${-c} & ${a} \end{pmatrix}$（行列式 $${num(det, 4)}$）`,
+      String.raw`$D^2 = (${b} \times ${u}^2 - 2 \times ${c} \times ${u} \times ${v} + ${a} \times ${v}^2) / ${num(det, 4)} = ${num(D2, 4)}$`,
+    ],
+    params: { a, b, c, u, v } };
+} });
+
+def({ id: 'delta-logodds', title: 'デルタ法による標準誤差（対数オッズ）', moduleId: '1.22-asymptotic', area: '推定', gen: (seed) => {
+  const r = mulberry32(seed);
+  const n = pick(r, [100, 200, 400, 500]), ph = pick(r, [0.2, 0.25, 0.4, 0.5]);
+  const x = n * ph;
+  const se = 1 / Math.sqrt(n * ph * (1 - ph));
+  const d = 4;
+  const c = makeChoices(r, se, [Math.sqrt(ph * (1 - ph) / n), se * se, 1 / Math.sqrt(n * ph), Math.sqrt(ph * (1 - ph) / n) / (ph * (1 - ph)) / Math.sqrt(2)], d, 'pos');
+  return { gid: 'delta-logodds', seed, digits: d, answer: roundTo(se, d), ...c,
+    stem: String.raw`$${n}$ 回の独立な試行で $${x}$ 回成功しました。成功確率の推定値 $\hat{p}$ の対数オッズ $\log\{\hat{p}/(1-\hat{p})\}$ の標準誤差を、デルタ法で求めてください。`,
+    steps: [
+      String.raw`$g(p) = \log\{p/(1-p)\}$ の微分は $g'(p) = 1/\{p(1-p)\}$`,
+      String.raw`デルタ法：$V[g(\hat{p})] \approx g'(p)^2 \, p(1-p)/n = 1/\{n\,p(1-p)\}$`,
+      String.raw`標準誤差 $= 1/\sqrt{${n} \times ${ph} \times ${num(1 - ph, 2)}} = ${num(se, 4)}$`,
+    ],
+    params: { n, x } };
+} });
+
+def({ id: 'cr-bound', title: 'クラーメル・ラオの下限', moduleId: '1.15b-efficiency-cramer-rao', area: '推定', gen: (seed) => {
+  const r = mulberry32(seed);
+  const which = pick(r, ['bern', 'pois'] as const);
+  const n = pick(r, [20, 25, 40, 50, 100]);
+  const th = which === 'bern' ? pick(r, [0.2, 0.3, 0.4, 0.5]) : pick(r, [2, 3, 4, 5]);
+  const info = which === 'bern' ? 1 / (th * (1 - th)) : 1 / th;
+  const ans = 1 / (n * info);
+  const d = 4;
+  const c = makeChoices(r, ans, [1 / info, n * info, 1 / (n * n * info), Math.sqrt(1 / (n * info))], d, 'pos');
+  return { gid: 'cr-bound', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: which === 'bern'
+      ? String.raw`成功確率 $p = ${th}$ のベルヌーイ分布から大きさ $${n}$ の標本を取ります。$p$ の不偏推定量の分散のクラーメル・ラオの下限を求めてください。`
+      : String.raw`平均 $\lambda = ${th}$ のポアソン分布から大きさ $${n}$ の標本を取ります。$\lambda$ の不偏推定量の分散のクラーメル・ラオの下限を求めてください。`,
+    steps: which === 'bern'
+      ? [String.raw`1個あたりのフィッシャー情報量は $I(p) = 1/\{p(1-p)\}$`, String.raw`下限 $= 1/\{n I(p)\} = p(1-p)/n = ${th} \times ${num(1 - th, 1)} / ${n} = ${num(ans, 4)}$`]
+      : [String.raw`1個あたりのフィッシャー情報量は $I(\lambda) = 1/\lambda$`, String.raw`下限 $= 1/\{n I(\lambda)\} = \lambda/n = ${th}/${n} = ${num(ans, 4)}$`],
+    params: { which, n, th } };
+} });
+
+def({ id: 'normal-posterior', title: '正規分布の事後平均（共役事前分布）', moduleId: '3.1-bayes', area: '多変量・ベイズ・時系列', gen: (seed) => {
+  const r = mulberry32(seed);
+  const mu0 = pick(r, [50, 60, 100]), tau2 = pick(r, [4, 9, 16, 25]);
+  const s2 = pick(r, [16, 25, 36, 100]), n = pick(r, [4, 9, 16, 25]);
+  const xbar = mu0 + pick(r, [-6, -4, 3, 5, 8]);
+  const w0 = 1 / tau2, w1 = n / s2;
+  const ans = (w0 * mu0 + w1 * xbar) / (w0 + w1);
+  const d = 2;
+  const c = makeChoices(r, ans, [(mu0 + xbar) / 2, (tau2 * mu0 + (s2 / n) * xbar) / (tau2 + s2 / n), (w0 * mu0 + (1 / s2) * xbar) / (w0 + 1 / s2), xbar], d, 'pos');
+  return { gid: 'normal-posterior', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`データは $N(\mu,\ ${s2})$（分散は既知）に従い、$\mu$ の事前分布を $N(${mu0},\ ${tau2})$ とします。$${n}$ 個のデータの平均が $${xbar}$ でした。$\mu$ の事後平均を求めてください。`,
+    steps: [
+      String.raw`事後平均は、事前の平均とデータの平均を「分散の逆数（精度）」で重みづけした平均です`,
+      String.raw`重み：事前 $1/${tau2} = ${num(w0, 4)}$、データ $n/\sigma^2 = ${n}/${s2} = ${num(w1, 4)}$`,
+      String.raw`$(${num(w0, 4)} \times ${mu0} + ${num(w1, 4)} \times ${xbar}) / (${num(w0, 4)} + ${num(w1, 4)}) = ${num(ans, 3)}$`,
+    ],
+    params: { mu0, tau2, s2, n, xbar } };
+} });
+
+def({ id: 'ma1-acf', title: 'MA(1) の自己相関', moduleId: '3.2-timeseries', area: '多変量・ベイズ・時系列', gen: (seed) => {
+  const r = mulberry32(seed);
+  const th = pick(r, [0.3, 0.5, 0.6, 0.8, -0.4, -0.7]);
+  const ans = th / (1 + th * th);
+  const d = 3;
+  const c = makeChoices(r, ans, [th, th * th, th / (1 - th * th), 1 / (1 + th * th)], d, 'any');
+  return { gid: 'ma1-acf', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`MA(1) モデル $X_t = \varepsilon_t + ${th < 0 ? '(' + th + ')' : th}\,\varepsilon_{t-1}$（$\varepsilon_t$ はホワイトノイズ）のラグ1の自己相関係数を求めてください。`,
+    steps: [
+      String.raw`$\gamma_0 = (1 + \theta^2)\sigma^2$、$\gamma_1 = \theta\sigma^2$（ラグ2以上は0）`,
+      String.raw`$\rho_1 = \theta/(1 + \theta^2) = ${th}/(1 + ${num(th * th, 2)}) = ${num(ans, 4)}$`,
+    ],
+    params: { th } };
+} });
+
+def({ id: 'total-variance', title: '全分散の公式', moduleId: '1.5b-correlation', area: '確率と分布', gen: (seed) => {
+  const r = mulberry32(seed);
+  const p = pick(r, [0.3, 0.4, 0.5, 0.6]);
+  const m1 = pick(r, [10, 20, 30]), m2 = m1 + pick(r, [5, 10, 20]);
+  const v1 = pick(r, [4, 9, 16]), v2 = pick(r, [9, 16, 25]);
+  const ev = p * v1 + (1 - p) * v2;
+  const mean = p * m1 + (1 - p) * m2;
+  const vm = p * (m1 - mean) ** 2 + (1 - p) * (m2 - mean) ** 2;
+  const ans = ev + vm;
+  const d = 2;
+  const c = makeChoices(r, ans, [ev, vm, p * p * v1 + (1 - p) * (1 - p) * v2, (v1 + v2) / 2 + vm], d, 'pos');
+  return { gid: 'total-variance', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`ある店の客は、確率 $${p}$ で常連、確率 $${num(1 - p, 1)}$ で一見さんです。1回の購入額は、常連なら平均 $${m1}$・分散 $${v1}$、一見さんなら平均 $${m2}$・分散 $${v2}$ です。無作為に選んだ1人の購入額の分散を求めてください。`,
+    steps: [
+      String.raw`全分散の公式 $V[Y] = E[V[Y \mid X]] + V[E[Y \mid X]]$`,
+      String.raw`グループ内の分散の平均：$${p} \times ${v1} + ${num(1 - p, 1)} \times ${v2} = ${num(ev, 2)}$`,
+      String.raw`グループの平均のばらつき：全体の平均 $${num(mean, 2)}$ のまわりで $${p}(${m1} - ${num(mean, 2)})^2 + ${num(1 - p, 1)}(${m2} - ${num(mean, 2)})^2 = ${num(vm, 2)}$`,
+      String.raw`合計 $${num(ans, 2)}$`,
+    ],
+    params: { p, m1, m2, v1, v2 } };
+} });
+
+def({ id: 'geometric', title: '幾何分布の期待値と分散', moduleId: '1.7b-geometric-multinomial', area: '確率と分布', gen: (seed) => {
+  const r = mulberry32(seed);
+  const p = pick(r, [0.1, 0.2, 0.25, 0.4, 0.5]);
+  const which = pick(r, ['mean', 'var'] as const);
+  const ans = which === 'mean' ? 1 / p : (1 - p) / (p * p);
+  const d = 2;
+  const c = makeChoices(r, ans, which === 'mean' ? [(1 - p) / p, 1 / (1 - p), 1 / (p * p), p] : [1 / (p * p), (1 - p) / p, 1 / p, p * (1 - p)], d, 'pos');
+  return { gid: 'geometric', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`当たる確率が $${p}$ のくじを、当たるまで独立に引き続けます。当たりを引いた回も含めた、引く回数の${which === 'mean' ? '期待値' : '分散'}を求めてください。`,
+    steps: which === 'mean'
+      ? [String.raw`初めて当たるまでの回数（当たった回を含む）は幾何分布に従い、期待値は $1/p$`, String.raw`$1/${p} = ${num(ans, 2)}$`]
+      : [String.raw`幾何分布（当たった回を含む）の分散は $(1-p)/p^2$`, String.raw`$${num(1 - p, 2)}/${p}^2 = ${num(ans, 2)}$`],
+    params: { p, which } };
+} });
+
 export const GENERATOR_BY_ID: Record<string, Generator> = Object.fromEntries(GENERATORS.map(g => [g.id, g]));
 
 // 模試：分野ごとの問題数（25問。出題範囲表の大項目の重みをもとに、推測と検定を厚く）
