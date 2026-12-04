@@ -531,6 +531,82 @@ def({ id: 'power-z', title: '片側 z 検定の検出力', moduleId: '1.18b-powe
     params: { sd, n, delta } };
 } });
 
+def({ id: 'paired-t', title: '対応のある t 検定', moduleId: '1.18c-t-tests', area: '検定', gen: (seed) => {
+  const r = mulberry32(seed);
+  const n = pick(r, [9, 16, 25]), sd = pick(r, [3, 4, 5, 6, 8]);
+  const dbar = roundTo(randint(r, 10, 50) / 10, 1);
+  const tval = dbar / (sd / Math.sqrt(n));
+  const d = 2;
+  const c = makeChoices(r, tval, [dbar / sd, dbar / (sd / n), dbar / Math.sqrt(2 * sd * sd / n), dbar / (sd / Math.sqrt(n - 1))], d, 'pos');
+  return { gid: 'paired-t', seed, digits: d, answer: roundTo(tval, d), ...c, tables: ['t'],
+    stem: String.raw`$${n}$ 人に新しい練習法を試してもらい、前後の得点の差（後 − 前）を求めたところ、差の平均は $${num(dbar, 1)}$、差の不偏分散の平方根は $${sd}$ でした。差は正規分布に従うとします。「差の母平均は 0」を調べる対応のある $t$ 検定の統計量の値を求めてください。`,
+    steps: [
+      String.raw`1人ごとの差を1つのデータとみて、1標本の $t$ 検定をします（自由度 $${n - 1}$）`,
+      String.raw`$t = \bar{d}/(s_d/\sqrt{n}) = ${num(dbar, 1)} / (${sd}/\sqrt{${n}}) = ${num(tval, 3)}$`,
+      String.raw`両側 5% なら付表2の $t_{0.025}(${n - 1}) = ${num(tPoint(n - 1, 0.025), 3)}$ と比べます`,
+    ],
+    params: { n, sd, dbar } };
+} });
+
+def({ id: 'welch-t', title: 'ウェルチの t 検定の統計量', moduleId: '1.18c-t-tests', area: '検定', gen: (seed) => {
+  const r = mulberry32(seed);
+  const n1 = pick(r, [5, 8, 10, 12]), n2 = pick(r, [15, 20, 25]);
+  const s1 = pick(r, [8, 10, 12]), s2 = pick(r, [3, 4, 5]);
+  const diff = roundTo(randint(r, 30, 90) / 10, 1);
+  const se = Math.sqrt(s1 * s1 / n1 + s2 * s2 / n2);
+  const tval = diff / se;
+  const sp2 = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2);
+  const d = 2;
+  const c = makeChoices(r, tval, [diff / Math.sqrt(sp2 * (1 / n1 + 1 / n2)), diff / Math.sqrt(s1 / n1 + s2 / n2), diff / (s1 / Math.sqrt(n1) + s2 / Math.sqrt(n2)), diff / Math.sqrt((s1 * s1 + s2 * s2) / (n1 + n2))], d, 'pos');
+  return { gid: 'welch-t', seed, digits: d, answer: roundTo(tval, d), ...c, tables: ['t'],
+    stem: String.raw`正規分布に従う2つの独立な群で、群1は $n_1 = ${n1}$、$s_1 = ${s1}$、群2は $n_2 = ${n2}$、$s_2 = ${s2}$、標本平均の差は $${num(diff, 1)}$ でした（$s$ は不偏分散の平方根）。母分散が等しいとは限らないので、ウェルチの $t$ 検定を使います。検定統計量の値を求めてください。`,
+    steps: [
+      String.raw`分散を別々に使った標準誤差 $\sqrt{s_1^2/n_1 + s_2^2/n_2} = \sqrt{${s1 * s1}/${n1} + ${s2 * s2}/${n2}} = ${num(se, 3)}$`,
+      String.raw`$t = ${num(diff, 1)} / ${num(se, 3)} = ${num(tval, 3)}$`,
+      String.raw`自由度はウェルチ・サタースウェイトの式で求めます（整数でなければ、付表では小さい方の自由度を使うと控えめな判断になります）`,
+    ],
+    params: { n1, n2, s1, s2, diff } };
+} });
+
+def({ id: 'two-prop', title: '2つの母比率の差の検定', moduleId: '1.20d-proportion-poisson', area: '検定', gen: (seed) => {
+  const r = mulberry32(seed);
+  const n1 = pick(r, [100, 200, 250]), n2 = pick(r, [100, 200, 250]);
+  const x1 = Math.round(n1 * pick(r, [0.3, 0.35, 0.4, 0.45])), x2 = Math.round(n2 * pick(r, [0.15, 0.2, 0.25]));
+  const p1 = x1 / n1, p2 = x2 / n2, pp = (x1 + x2) / (n1 + n2);
+  const z = (p1 - p2) / Math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n2));
+  const d = 2;
+  const c = makeChoices(r, z, [(p1 - p2) / Math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2), (p1 - p2) / Math.sqrt(pp * (1 - pp) / (n1 + n2)), (p1 - p2) / Math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n2)) / 2, (p1 - p2) / Math.sqrt(pp * (1 - pp))], d, 'any');
+  return { gid: 'two-prop', seed, digits: d, answer: roundTo(z, d), ...c, tables: ['z'],
+    stem: String.raw`広告Aを見た $${n1}$ 人のうち $${x1}$ 人、広告Bを見た $${n2}$ 人のうち $${x2}$ 人が商品を買いました。「2つの購入率は等しい」を調べる検定で、2つの群を合わせた比率を使った検定統計量 $z$ の値を求めてください。`,
+    steps: [
+      String.raw`$\hat{p}_1 = ${num(p1, 4)}$、$\hat{p}_2 = ${num(p2, 4)}$、合わせた比率 $\hat{p} = (${x1} + ${x2})/(${n1} + ${n2}) = ${num(pp, 4)}$`,
+      String.raw`標準誤差 $\sqrt{\hat{p}(1-\hat{p})(1/${n1} + 1/${n2})} = ${num(Math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n2)), 4)}$`,
+      String.raw`$z = (${num(p1, 4)} - ${num(p2, 4)}) / ${num(Math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n2)), 4)} = ${num(z, 3)}$`,
+    ],
+    params: { n1, n2, x1, x2 } };
+} });
+
+def({ id: 'density-moment', title: '密度関数からの期待値・分散・確率', moduleId: '1.4b-mean-variance', area: '確率と分布', gen: (seed) => {
+  const r = mulberry32(seed);
+  const k = pick(r, [1, 2, 3, 4]);
+  const which = pick(r, ['mean', 'var', 'prob'] as const);
+  const a = pick(r, [0.5, 0.6, 0.8]);
+  const mean = (k + 1) / (k + 2), ex2 = (k + 1) / (k + 3), v = ex2 - mean * mean;
+  const ans = which === 'mean' ? mean : which === 'var' ? v : a ** (k + 1);
+  const d = 4;
+  const wr = which === 'mean' ? [1 / 2, k / (k + 1), (k + 1) / (k + 3), 1 / (k + 2)] : which === 'var' ? [ex2, 1 / 12, ex2 - mean, mean * (1 - mean)] : [a ** k, 1 - a ** (k + 1), (k + 1) * a ** k, a];
+  const c = makeChoices(r, ans, wr, d, 'prob');
+  const ask = which === 'mean' ? '期待値 $E[X]$' : which === 'var' ? '分散 $V[X]$' : `確率 $P(X \\le ${a})$`;
+  return { gid: 'density-moment', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`確率変数 $X$ の密度関数が $f(x) = ${k + 1}x^{${k}}\ (0 < x < 1)$、それ以外で 0 です。${ask}を求めてください。`,
+    steps: which === 'prob'
+      ? [String.raw`$P(X \le ${a}) = \int_0^{${a}} ${k + 1}x^{${k}}\,dx = ${a}^{${k + 1}} = ${num(ans, 4)}$`]
+      : [String.raw`$E[X] = \int_0^1 x \cdot ${k + 1}x^{${k}}\,dx = ${k + 1}/${k + 2}$`,
+         String.raw`$E[X^2] = \int_0^1 x^2 \cdot ${k + 1}x^{${k}}\,dx = ${k + 1}/${k + 3}$`,
+         ...(which === 'var' ? [String.raw`$V[X] = E[X^2] - (E[X])^2 = ${k + 1}/${k + 3} - (${k + 1}/${k + 2})^2 = ${num(v, 4)}$`] : [String.raw`$E[X] = ${num(mean, 4)}$`])],
+    params: { k, which, a } };
+} });
+
 // 回帰と分散分析
 def({ id: 'simple-reg', title: '単回帰の傾きと予測値', moduleId: '2.1-regression', area: '回帰と分散分析', gen: (seed) => {
   const r = mulberry32(seed);
@@ -607,6 +683,46 @@ def({ id: 'coef-ci', title: '回帰係数の信頼区間', moduleId: '2.1e-regre
       String.raw`下限 $= ${num(b, 1)} - ${num(tp, 3)} \times ${num(se, 2)} = ${num(ans, 3)}$`,
     ],
     params: { n, p, b, se } };
+} });
+
+def({ id: 'two-way-anova', title: '二元配置分散分析（交互作用の F 値）', moduleId: '1.21c-two-way-anova', area: '回帰と分散分析', gen: (seed) => {
+  const r = mulberry32(seed);
+  // 誤差の自由度が付表4にある範囲（30以下）の組だけを使う
+  const [a, b, rep] = pick(r, [[2, 2, 3], [2, 2, 4], [2, 2, 5], [2, 3, 3], [2, 3, 4], [2, 3, 5], [2, 4, 3], [2, 4, 4], [3, 3, 3], [3, 3, 4], [3, 4, 3]] as const);
+  const dfAB = (a - 1) * (b - 1), dfE = a * b * (rep - 1);
+  const ssAB = pick(r, [12, 18, 24, 30, 36]), ssE = pick(r, [60, 72, 90, 108, 120]);
+  const F = (ssAB / dfAB) / (ssE / dfE);
+  const d = 2;
+  const c = makeChoices(r, F, [ssAB / ssE, (ssAB / (a * b - 1)) / (ssE / dfE), (ssAB / dfAB) / (ssE / (a * b * rep - 1)), (ssAB / dfAB) / (ssE / (a * b * rep - a * b + 1))], d, 'pos');
+  return { gid: 'two-way-anova', seed, digits: d, answer: roundTo(F, d), ...c, tables: ['F'],
+    stem: String.raw`因子A（$${a}$ 水準）と因子B（$${b}$ 水準）のすべての組で $${rep}$ 回ずつ実験し、二元配置分散分析をしました。交互作用の平方和は $${ssAB}$、誤差（残差）の平方和は $${ssE}$ です。交互作用の $F$ 値を求めてください。`,
+    steps: [
+      String.raw`交互作用の自由度 $(${a} - 1)(${b} - 1) = ${dfAB}$、誤差の自由度 $${a} \times ${b} \times (${rep} - 1) = ${dfE}$`,
+      String.raw`$F = (${ssAB}/${dfAB}) / (${ssE}/${dfE}) = ${num(ssAB / dfAB, 3)} / ${num(ssE / dfE, 3)} = ${num(F, 3)}$`,
+      String.raw`付表4：$F_{0.05}(${dfAB}, ${dfE}) = ${num(F05[`${dfAB},${dfE}`], 3)}$ と比べます`,
+    ],
+    params: { a, b, rep, ssAB, ssE } };
+} });
+
+def({ id: 'logit-odds', title: 'ロジスティック回帰のオッズ比と確率', moduleId: '2.6-glm', area: '回帰と分散分析', gen: (seed) => {
+  const r = mulberry32(seed);
+  const beta = pick(r, [0.2, 0.3, 0.4, 0.5, 0.7]), k = pick(r, [2, 3]);
+  const which = pick(r, ['or', 'prob'] as const);
+  const e1 = roundTo(Math.exp(beta), 4), ek = roundTo(Math.exp(beta * k), 4);
+  const eta = pick(r, [-1, -0.5, 0.5, 1]);
+  const eeta = roundTo(Math.exp(eta), 4);
+  const ans = which === 'or' ? ek : eeta / (1 + eeta);
+  const d = which === 'or' ? 3 : 4;
+  const wr = which === 'or' ? [e1 * k, e1, beta * k, roundTo(Math.exp(beta), 4) + k - 1] : [eeta, 1 / (1 + eeta), eta, eeta / (2 + eeta)];
+  const c = makeChoices(r, ans, wr, d, which === 'or' ? 'pos' : 'prob');
+  return { gid: 'logit-odds', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: which === 'or'
+      ? String.raw`ロジスティック回帰 $\log\{p/(1-p)\} = \beta_0 + \beta_1 x$ で $\hat{\beta}_1 = ${beta}$ でした。$x$ が $${k}$ 増えると、オッズは何倍になりますか。必要なら $e^{${beta}} = ${num(e1, 4)}$、$e^{${num(beta * k, 1)}} = ${num(ek, 4)}$ を使ってください。`
+      : String.raw`ロジスティック回帰で、ある人の線形予測子が $\hat{\beta}_0 + \hat{\beta}_1 x = ${eta}$ でした。この人の $p$（事象が起きる確率）の推定値を求めてください。必要なら $e^{${eta}} = ${num(eeta, 4)}$ を使ってください。`,
+    steps: which === 'or'
+      ? [String.raw`$x$ が1増えるとオッズは $e^{\beta_1}$ 倍、$${k}$ 増えると $e^{${k}\beta_1}$ 倍`, String.raw`$e^{${k} \times ${beta}} = e^{${num(beta * k, 1)}} = ${num(ek, 4)}$`]
+      : [String.raw`$p = e^{\eta}/(1 + e^{\eta})$`, String.raw`$= ${num(eeta, 4)}/(1 + ${num(eeta, 4)}) = ${num(ans, 4)}$`],
+    params: { beta, k, which, eta } };
 } });
 
 // 多変量・ベイズ・時系列

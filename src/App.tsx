@@ -903,7 +903,9 @@ function App() {
       </header>
 
       {!activeModuleId && (
-        <nav style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem', flexWrap: 'wrap' }}>
+        <nav className="site-nav">
+          {/* 学ぶ流れ（毎日使う4つ）と、調べもの（ときどき使うもの）を分ける（12-04） */}
+          <div className="nav-primary">
           <a href={sitePath(null)} onClick={spaClick(() => switchView('dashboard'))} className={`nav-tab ${view === 'dashboard' ? 'active' : ''}`}>
             <LayoutDashboard size={18} /> ロードマップ
             {completedCount > 0 && <span className="nav-progress-badge">{completedCount}/{totalModules}</span>}
@@ -918,24 +920,30 @@ function App() {
           <a href={sitePath('practice')} onClick={spaClick(() => openPractice())} className={`nav-tab ${view === 'practice' ? 'active' : ''}`}>
             <Timer size={18} /> 演習・模試
           </a>
+          </div>
+          <div className="nav-secondary">
           <a href={sitePath('glossary')} onClick={spaClick(() => switchView('glossary'))} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
-            <Book size={18} /> 用語集
+            <Book size={15} /> 用語集
           </a>
           <a href={sitePath('cheatsheet')} onClick={spaClick(() => switchView('cheatsheet'))} className={`nav-tab ${view === 'cheatsheet' ? 'active' : ''}`}>
-            <FileText size={18} /> 公式集
+            <FileText size={15} /> 公式集
+          </a>
+          <a href={sitePath('tables')} onClick={spaClick(() => switchView('tables'))} className={`nav-tab ${view === 'tables' ? 'active' : ''}`}>
+            <Table2 size={15} /> 付表
           </a>
           <a href={sitePath('randomquiz')} onClick={spaClick(startRandomQuiz)} className={`nav-tab ${view === 'randomquiz' ? 'active' : ''}`}>
-            <Shuffle size={18} /> 全範囲クイズ
+            <Shuffle size={15} /> 全範囲クイズ
           </a>
           <a href={sitePath('guide')} onClick={spaClick(() => switchView('guide'))} className={`nav-tab ${view === 'guide' ? 'active' : ''}`}>
-            <Target size={18} /> 試験ガイド
+            <Target size={15} /> 試験ガイド
           </a>
           <a href={sitePath('usecase')} onClick={spaClick(() => switchView('usecase'))} className={`nav-tab ${view === 'usecase' ? 'active' : ''}`}>
-            <Lightbulb size={18} /> 使い分けガイド
+            <Lightbulb size={15} /> 使い分けガイド
           </a>
           <button onClick={toggleTheme} className="nav-tab" title={theme === 'light' ? 'ダークモードに切替' : 'ライトモードに切替'} aria-label="テーマ切替">
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
           </button>
+          </div>
         </nav>
       )}
 
