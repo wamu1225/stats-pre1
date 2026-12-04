@@ -1510,3 +1510,10 @@ a.brand { color: inherit; }
 .tables-toc a { color: var(--primary); font-weight: 600; }
 .stat-table thead th { z-index: 2; }
 .stat-table thead th:first-child { left: 0; z-index: 3; }
+
+.plan-areas { margin-top: 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.plan-area { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; }
+.plan-area > span:first-child { flex: none; width: 8.5rem; }
+.plan-area-n { flex: none; width: 6.8rem; text-align: right; color: var(--text-muted); font-size: 0.72rem; }
+.plan-mock { color: #b45309; font-weight: 600; }
+.plan-backup { margin-top: 1rem; }

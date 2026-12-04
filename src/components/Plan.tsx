@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, CheckCircle2, Circle } from 'lucide-react';
 import { buildPlan, loadPlan, savePlan, costsFor, addDays, daysBetween, type PlanSettings, type PlanModule } from '../utils/plan';
 import { todayStr } from '../utils/memory';
+import { readiness, exportRecords, importRecords } from '../utils/readiness';
 
 interface Props {
   modules: PlanModule[];
@@ -61,6 +62,28 @@ const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderCont
   );
 };
 
+// 記録の書き出しと読み込み（計画を作る前の画面でも使えるように部品にする）
+const Backup: React.FC<{ today: string }> = ({ today }) => (
+  <div className="card plan-backup">
+    <h3 style={{ margin: '0 0 0.4rem', fontSize: '0.95rem' }}>記録の書き出しと読み込み</h3>
+    <p style={{ margin: '0 0 0.6rem', fontSize: '0.82rem', lineHeight: 1.7 }}>記録（合格、復習、計画、演習と模試の結果）は、この端末のブラウザだけに残ります。別の端末で続けるときや、ブラウザの記録を消す前に、ファイルに書き出してください。</p>
+    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <button className="btn" style={{ width: 'auto' }} onClick={() => {
+        const blob = new Blob([exportRecords()], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `stats-pre1-records-${today}.json`; a.click(); URL.revokeObjectURL(a.href);
+      }}>書き出す</button>
+      <label className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)', cursor: 'pointer' }}>
+        読み込む
+        <input type="file" accept="application/json,.json" style={{ display: 'none' }} onChange={async e => {
+          const f = e.target.files?.[0]; if (!f) return;
+          try { const n = importRecords(await f.text()); window.alert(`${n}件の記録を読み込みました。画面を読み込み直します。`); window.location.reload(); }
+          catch (err) { window.alert(`読み込めませんでした：${(err as Error).message}`); }
+        }} />
+      </label>
+    </div>
+  </div>
+);
+
 export const Plan: React.FC<Props> = (props) => {
   const { modules: mods, chapterNames, isPassed, onOpenModule, renderInline, onChange } = props;
   const [plan, setPlan] = useState<PlanSettings | null>(loadPlan);
@@ -82,6 +105,7 @@ export const Plan: React.FC<Props> = (props) => {
     const preview = buildPlan({ exam, start: today, minutesPerDay: mins, known: known ?? [] }, costsFor(mods, known ?? []));
     const valid = daysBetween(today, exam) >= 7;
     return (
+      <>
       <div className="card plan-form">
         <h3><CalendarDays size={18} /> 試験日から逆算して、毎日やることを決めます</h3>
         <label>試験日（CBT の予約日）<input type="date" value={exam} min={addDays(today, 7)} onChange={e => setExam(e.target.value)} /></label>
@@ -115,6 +139,8 @@ export const Plan: React.FC<Props> = (props) => {
         </button>
         <p className="plan-note">これは「ひととおり学ぶ」時間です。合格者の体験記では全体で200〜400時間をかけた人が多く、差の多くは、復習、計算の練習、模試の時間です。計画で余った日は、今日の復習と本番形式の演習に使ってください。</p>
       </div>
+      <Backup today={today} />
+      </>
     );
   }
 
@@ -130,6 +156,7 @@ export const Plan: React.FC<Props> = (props) => {
     weeks[w].days.push(d);
   }
   const curWeek = Math.floor(daysBetween(plan.start, today) / 7);
+  const rd = readiness();
   return (
     <div>
       <div className="card plan-summary">
@@ -137,6 +164,25 @@ export const Plan: React.FC<Props> = (props) => {
         <p>試験日 {fmtDate(plan.exam)}、1日 {Math.max(plan.minutesPerDay, built.needPerDay)}分の計画。合格したモジュール {doneCount} / {mods.length}</p>
         {built.tight && <p className="plan-warn">1日{plan.minutesPerDay}分では足りないため、1日約{built.needPerDay}分で割り当てています。</p>}
         {behind.length > 0 ? <p className="plan-warn">予定より {behind.length} モジュール遅れています。今日の分の前に、遅れている分から進めましょう。</p> : <p className="plan-ok">予定どおりです。</p>}
+      </div>
+      <div className="card plan-ready">
+        <h3 style={{ margin: '0 0 0.4rem', fontSize: '1rem' }}>本番の力の見込み</h3>
+        {rd.score !== null ? (
+          <p className="plan-big" style={{ margin: 0 }}>いまの力で <strong style={{ color: rd.score >= 60 ? '#166534' : '#b45309' }}>約{rd.score}</strong> 点 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>（合格の目安は60点）</span></p>
+        ) : (
+          <p style={{ margin: 0, fontSize: '0.85rem' }}>本番形式の演習や模試で、3つ以上の分野をそれぞれ5問以上解くと、ここに見込みの点が出ます。</p>
+        )}
+        <div className="plan-areas">
+          {rd.byArea.map(a => (
+            <div key={a.area} className="plan-area">
+              <span>{a.area}</span>
+              <span className="chmap-bar" style={{ flex: 1 }}><span style={{ width: `${(a.rate ?? 0) * 100}%`, background: a.rate === null ? 'transparent' : (a.rate >= 0.6 ? '#16a34a' : '#d97706') }} /></span>
+              <span className="plan-area-n">{a.rate === null ? `${a.n}問・未測定` : `${Math.round(a.rate * 100)}%（${a.n}問）`}</span>
+            </div>
+          ))}
+        </div>
+        {rd.weakest && <p style={{ margin: '0.5rem 0 0', fontSize: '0.82rem' }}>いちばん弱い分野は「{rd.weakest}」です。演習・模試の画面で分野を選んで練習しましょう。</p>}
+        <p className="plan-note">見込みは、本番形式の演習と模試で型ごとに正解した割合を、模試の分野の配分で重みづけしたものです。理解度チェック（4択）の点は入れていません。</p>
       </div>
       <div className="card">
         <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>今日の分（{fmtDate(today)}）</h3>
@@ -158,6 +204,7 @@ export const Plan: React.FC<Props> = (props) => {
             <div key={d.date} className={`plan-day ${d.date === today ? 'today' : ''}`}>
               <span className="plan-date">{fmtDate(d.date)}</span>
               <span className="plan-items">
+                {d.kind === 'study' && d.note && <span className="plan-mock">{d.note}</span>}
                 {d.kind === 'final' ? <span>{d.note}</span> : d.modules.map(id => (
                   <button key={id} className="plan-mod" onClick={() => onOpenModule(id)}>
                     {isPassed(id) ? '✓ ' : ''}{renderInline(title(id))}
@@ -172,6 +219,7 @@ export const Plan: React.FC<Props> = (props) => {
         onClick={() => { if (window.confirm('計画を消して作り直しますか？（合格の記録と復習の記録は残ります）')) { savePlan(null); setPlan(null); setKnown(null); onChange(); } }}>
         計画を作り直す
       </button>
+      <Backup today={today} />
     </div>
   );
 };

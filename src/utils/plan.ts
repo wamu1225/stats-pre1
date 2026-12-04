@@ -53,6 +53,8 @@ export function buildPlan(s: PlanSettings, costs: ModuleCost[]): BuiltPlan {
     day.modules.push(c.id); used += c.minutes;
   }
   if (day.modules.length) days.push(day);
+  // 学ぶ期間の7日ごとに、30分の模試でここまでの力を確かめる
+  days.forEach((d, k) => { if ((k + 1) % 7 === 0) d.note = '30分の模試（8問）で、ここまでの力を確かめる'; });
   // 最後の期間：模試と復習
   const finalStart = studyDays; // 最後の期間は試験日の前日で終わるように置く
   for (let k = 0; k < finalDays; k++) {
