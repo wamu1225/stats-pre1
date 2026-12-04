@@ -96,6 +96,13 @@ const PREREQS: Record<string, { id: string; title: string }[]> = Object.fromEntr
   const prev = modules.slice(0, k).filter(p => seen.has(p.id)).reverse().map(p => ({ id: p.id, title: p.title }));
   return [m.id, prev];
 }));
+// 全体の地図の4つの段階（上の段階が下の段階の土台）
+const CH_STAGES: { name: string; note: string; chapters: number[] }[] = [
+  { name: '1. 確率と分布', note: '2級の内容を深める土台', chapters: [1, 2, 3, 4, 5] },
+  { name: '2. 推定と検定', note: 'データから母集団を推し量る', chapters: [6, 7, 8, 9, 10] },
+  { name: '3. モデル', note: '回帰で関係を表し、モデルを選ぶ', chapters: [11, 12] },
+  { name: '4. 多変量と応用', note: '試験の後半に出る発展的な手法', chapters: [13, 14, 15, 16, 17] },
+];
 const PLAN_MODULES: PlanModule[] = modules.map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
 
 // 「🔍 **見出し**」の行から「🔍/」の行までを「参考」ブロックに分ける（scripts/prerender.ts の splitAsides と同じ規則）。
@@ -1249,6 +1256,31 @@ function App() {
                   <span className="today-note">（理解度チェックで8割以上を合格、1週間以上あけて正解し続けた問題を「覚えた」と数えます。記録はこの端末だけに残ります）</span>
                 </p>
               </section>
+              <section className="card chmap" aria-label="全体の地図">
+                <h2 className="today-title">全体の地図</h2>
+                <p className="chmap-lead">17章を4つの段階に分けました。上の段階が、下の段階の土台です。</p>
+                {CH_STAGES.map(st => (
+                  <div key={st.name} className="chmap-stage">
+                    <div className="chmap-stage-name">{st.name}<span>{st.note}</span></div>
+                    <div className="chmap-tiles">
+                      {st.chapters.map(ch => {
+                        const ms = modules.filter(x => x.chapter === ch);
+                        const ok = ms.filter(x => passed(progress[x.id])).length;
+                        const cc = chapterColors[ch];
+                        return (
+                          <a key={ch} className="chmap-tile" href={`#chapter-${ch}`} style={{ '--ch-accent': cc.accent, '--ch-bg': cc.light } as React.CSSProperties}
+                            onClick={(e) => { e.preventDefault(); document.getElementById(`chapter-${ch}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+                            <span className="chmap-no">第{ch}章</span>
+                            <span className="chmap-name">{chapterNames[ch]}</span>
+                            <span className="chmap-bar"><span style={{ width: `${(ok / ms.length) * 100}%` }} /></span>
+                            <span className="chmap-count">{ok}/{ms.length}</span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </section>
               <DistributionSelector onSelect={updateModuleId} />
               <div className="search-container">
                 <div className="search-input-wrapper">
@@ -1266,7 +1298,7 @@ function App() {
                     const chMods = modules.filter(x => x.chapter === m.chapter);
                     const chDone = chMods.filter(x => progress[x.id]).length;
                     acc.push(
-                      <div key={`ch-${m.chapter}`} className="chapter-header"
+                      <div key={`ch-${m.chapter}`} id={`chapter-${m.chapter}`} className="chapter-header"
                         style={{
                           '--ch-accent': cc.accent,
                           '--ch-bg': cc.bg,
