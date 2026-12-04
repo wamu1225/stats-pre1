@@ -1028,6 +1028,7 @@ function App() {
                   </details>
                 )}
                 <div className="content-body">{activeModule && parseContent(activeModule.content)}</div>
+                {activeModule && <p className="module-updated">最終更新：{activeModule.updatedAt.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}</p>}
                 {activeModule?.keyFormulas && activeModule.keyFormulas.length > 0 && (
                   <div className="module-key-formulas">
                     <h3 className="module-key-formulas-title">
