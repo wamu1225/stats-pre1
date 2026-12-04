@@ -11,16 +11,21 @@ import { InteractiveGraph } from './components/InteractiveGraph';
 import { CoverageSim, SdCoverageSim } from './components/CoverageSim';
 import { MathDisplay } from './components/MathDisplay';
 import { Quiz, PASS_RATE } from './components/Quiz';
-import { recordAnswer, loadLog, dueIds } from './utils/memory';
+import { recordAnswer, loadLog, dueIds, todayStr } from './utils/memory';
 import { TermText } from './components/TermGlossary';
 import { DistributionSelector } from './components/DistributionSelector';
 import { ModuleSidebar } from './components/ModuleSidebar';
 import { ExamGuide } from './components/ExamGuide';
+import { Practice } from './components/Practice';
+import { Plan } from './components/Plan';
+import { loadPlan, buildPlan, costsFor, type PlanModule } from './utils/plan';
+import { GENERATORS } from './data/practice/generators';
+import { NormalTable, TTable, Chi2Table, FTable } from './components/StatTables';
 import { MixedQuiz, type MixedItem } from './components/MixedQuiz';
 import { shuffle } from './utils/shuffle';
 import { sitePath, spaClick } from './utils/spaLink';
 import { buildUsecaseHtml } from './data/usecaseGuide';
-import { ChevronLeft, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, Sigma, ChevronUp, ListOrdered, Sun, Moon, RotateCcw, PlayCircle } from 'lucide-react';
+import { ChevronLeft, Book, LayoutDashboard, ArrowRight, Search as SearchIcon, X, Lightbulb, Target, ArrowDown, Dumbbell, Trash2, FileText, Shuffle, Sigma, ChevronUp, ListOrdered, Sun, Moon, RotateCcw, PlayCircle, Timer, Table2, CalendarDays } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -84,6 +89,7 @@ function drawReview(): MixedItem[] {
   return dueIds().map(id => QUESTION_INDEX[id]).filter(Boolean).slice(0, REVIEW_SIZE);
 }
 const passed = (p?: { score: number; total: number }) => !!p && p.score >= Math.ceil(p.total * PASS_RATE);
+const PLAN_MODULES: PlanModule[] = modules.map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
 
 // 「🔍 **見出し**」の行から「🔍/」の行までを「参考」ブロックに分ける（scripts/prerender.ts の splitAsides と同じ規則）。
 // 読まなくても先へ進める補足（導出の計算など）を、本文と見た目で区別して折りたたむ
@@ -110,7 +116,7 @@ function splitAsides(text: string): ContentSeg[] {
 }
 
 
-type View = 'dashboard' | 'glossary' | 'cheatsheet' | 'randomquiz' | 'chaptertest' | 'privacy' | 'about' | 'guide' | 'usecase' | 'review';
+type View = 'dashboard' | 'glossary' | 'cheatsheet' | 'randomquiz' | 'chaptertest' | 'privacy' | 'about' | 'guide' | 'usecase' | 'review' | 'practice' | 'tables' | 'plan';
 
 function App() {
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
@@ -136,6 +142,19 @@ function App() {
   const answerMixed = useCallback((qid: string, moduleId: string, ok: boolean) => { recordAnswer(qid, moduleId, ok); setLogTick(t => t + 1); }, []);
   const dueCount = useMemo(() => { void logTick; void view; void activeModuleId; return dueIds().length; }, [logTick, view, activeModuleId]);
   const solidCount = useMemo(() => { void logTick; void view; return Object.values(loadLog()).filter(r => r.box >= 3).length; }, [logTick, view]);
+  const [planTick, setPlanTick] = useState(0);
+  // 計画があれば、今日の分と遅れ（予定日を過ぎて合格していないモジュール）
+  const planToday = useMemo(() => {
+    void planTick;
+    const pl = loadPlan();
+    if (!pl) return null;
+    const built = buildPlan(pl, costsFor(PLAN_MODULES, pl.known));
+    const t = todayStr();
+    const behind = built.days.filter(d => d.date < t && d.kind === 'study').flatMap(d => d.modules).filter(id => !passed(progress[id]));
+    const todays = (built.days.find(d => d.date === t)?.modules ?? []).filter(id => !passed(progress[id]));
+    const first = behind[0] ?? todays[0] ?? null;
+    return { first, behind: behind.length, todays: todays.length };
+  }, [planTick, progress]);
   const nextToStudy = useMemo(() => modules.find(m => !passed(progress[m.id])) ?? null, [progress]);
 
   const finishChapterTest = useCallback((ch: number, score: number, total: number) => {
@@ -178,6 +197,14 @@ function App() {
     switchView('randomquiz');
   }, [switchView]);
 
+  // 演習場をある型から開く（モジュールの末尾から）。URL に ?type= を残し、再読み込みでも同じ型から始める
+  const [practiceType, setPracticeType] = useState<string | undefined>(() => new URLSearchParams(window.location.search).get('type') ?? undefined);
+  const openPractice = useCallback((gid?: string) => {
+    setPracticeType(gid);
+    switchView('practice');
+    if (gid) window.history.replaceState(null, '', `${window.location.pathname}?type=${gid}`);
+  }, [switchView]);
+
   const startReview = useCallback(() => {
     setQuizNonce(n => n + 1);
     switchView('review');
@@ -211,7 +238,7 @@ function App() {
       const segments = window.location.pathname.split('/').filter(Boolean);
       const lastSegment = segments[segments.length - 1];
       
-      const isCustomView = ['glossary', 'cheatsheet', 'privacy', 'about', 'guide', 'usecase', 'randomquiz', 'review'].includes(lastSegment || '');
+      const isCustomView = ['glossary', 'cheatsheet', 'privacy', 'about', 'guide', 'usecase', 'randomquiz', 'review', 'practice', 'tables', 'plan'].includes(lastSegment || '');
       const testMatch = (lastSegment || '').match(/^chapter-(\d+)-test$/);
 
       if (testMatch && chapterNames[Number(testMatch[1])]) {
@@ -229,6 +256,9 @@ function App() {
         else if (lastSegment === 'usecase') document.title = '検定・分布の使い分けガイド | 統計検定 準1級 学習リファレンス';
         else if (lastSegment === 'randomquiz') document.title = '全範囲クイズ | 統計検定 準1級 学習リファレンス';
         else if (lastSegment === 'review') document.title = '今日の復習 | 統計検定 準1級 学習リファレンス';
+        else if (lastSegment === 'plan') document.title = '学習計画 | 統計検定 準1級 学習リファレンス';
+        else if (lastSegment === 'practice') document.title = '本番形式の演習・模試 | 統計検定 準1級 学習リファレンス';
+        else if (lastSegment === 'tables') document.title = '統計数値表（正規・t・χ²・F 分布表） | 統計検定 準1級 学習リファレンス';
       } else if (lastSegment && lastSegment !== 'stats-pre1') {
         const found = modules.find(m => m.id === lastSegment);
         if (found) {
@@ -882,6 +912,12 @@ function App() {
             <RotateCcw size={18} /> 今日の復習
             {dueCount > 0 && <span className="nav-progress-badge">{dueCount}</span>}
           </a>
+          <a href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))} className={`nav-tab ${view === 'plan' ? 'active' : ''}`}>
+            <CalendarDays size={18} /> 学習計画
+          </a>
+          <a href={sitePath('practice')} onClick={spaClick(() => openPractice())} className={`nav-tab ${view === 'practice' ? 'active' : ''}`}>
+            <Timer size={18} /> 演習・模試
+          </a>
           <a href={sitePath('glossary')} onClick={spaClick(() => switchView('glossary'))} className={`nav-tab ${view === 'glossary' ? 'active' : ''}`}>
             <Book size={18} /> 用語集
           </a>
@@ -979,6 +1015,17 @@ function App() {
                   renderContent={parseContent}
                 />
               </div>
+              {activeModuleId && GENERATORS.some(g => g.moduleId === activeModuleId) && (
+                <div className="card practice-entry">
+                  <h3 style={{ margin: '0 0 0.4rem', fontSize: '1rem' }}><Timer size={16} /> 本番形式で計算を練習する</h3>
+                  <p style={{ margin: '0 0 0.6rem', fontSize: '0.85rem', lineHeight: 1.7 }}>本番の CBT と同じ数値入力の問題です。数値は出すたびに変わり、付表を引いて解きます。</p>
+                  <div className="links-row">
+                    {GENERATORS.filter(g => g.moduleId === activeModuleId).map(g => (
+                      <a key={g.id} className="btn-link" href={`${sitePath('practice')}?type=${g.id}`} onClick={spaClick(() => openPractice(g.id))}>{g.title} <ArrowRight size={12} /></a>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div style={{ marginTop: '1rem' }}>
                   <div className="module-bottom-nav">
                     {prevModule && (
@@ -1033,12 +1080,36 @@ function App() {
                       モジュールの理解度チェックを解くと、その問題が忘れかけたころにここへ戻ってきます。
                     </p>
                     {nextToStudy && (
-                      <a className="btn" style={{ marginTop: '1rem' }} href={sitePath(nextToStudy.id)} onClick={spaClick(() => updateModuleId(nextToStudy.id))}>
+                      <a className="btn" style={{ marginTop: '1rem', width: 'auto', display: 'inline-flex' }} href={sitePath(nextToStudy.id)} onClick={spaClick(() => updateModuleId(nextToStudy.id))}>
                         次に学ぶモジュール：{parseInlineContent(nextToStudy.title)} <ArrowRight size={16} />
                       </a>
                     )}
                   </div>
                 } />
+            </motion.div>
+          ) : view === 'plan' ? (
+            <motion.div key="pl" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <h2 style={{ margin: '0 0 0.75rem', fontSize: '1.25rem', fontWeight: 800 }}>学習計画</h2>
+              <Plan modules={PLAN_MODULES} chapterNames={chapterNames} isPassed={(id) => passed(progress[id])} onOpenModule={updateModuleId}
+                renderInline={parseInlineContent} renderContent={parseContent} onChange={() => setPlanTick(t => t + 1)} />
+            </motion.div>
+          ) : view === 'practice' ? (
+            <motion.div key="pr" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>本番形式の演習・模試</h2>
+              <Practice key={practiceType ?? 'all'} initialType={practiceType} renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
+                moduleTitle={(id) => modules.find(m => m.id === id)?.title ?? id} />
+              <p style={{ fontSize: '0.82rem', marginTop: '1.5rem' }}>
+                <a href={sitePath('tables')} onClick={spaClick(() => switchView('tables'))}><Table2 size={14} /> 付表1〜4（統計数値表）だけを開く</a>
+              </p>
+            </motion.div>
+          ) : view === 'tables' ? (
+            <motion.div key="tb" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>統計数値表（付表1〜4）</h2>
+              <p style={{ fontSize: '0.85rem', lineHeight: 1.7 }}>
+                統計検定準1級の CBT では、正規分布、t 分布、χ² 分布、F 分布の数表（付表1〜4）が配られます。ここに同じ種類の表をまとめました。値は計算で求め、小数第3位まで（正規分布は第4位まで）です。表が横に長いときは、表の中を横に動かせます。
+              </p>
+              <NormalTable /><TTable /><Chi2Table /><FTable alpha={0.05} /><FTable alpha={0.025} /><FTable alpha={0.01} />
+              <a className="btn" style={{ width: 'auto', display: 'inline-flex', marginTop: '0.5rem' }} href={sitePath('practice')} onClick={spaClick(() => switchView('practice'))}>この表を使って計算問題を解く <ArrowRight size={16} /></a>
             </motion.div>
           ) : view === 'randomquiz' ? (
             <motion.div key="rq" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
@@ -1104,7 +1175,26 @@ function App() {
             <motion.div key="dash" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <section className="card today-card" aria-label="今日やること">
                 <h2 className="today-title">今日やること</h2>
-                {nextToStudy && (
+                {planToday ? (
+                  <a className="today-row" href={sitePath(planToday.first ?? 'plan')} onClick={spaClick(() => planToday.first ? updateModuleId(planToday.first) : switchView('plan'))}>
+                    <CalendarDays size={22} className="today-icon" />
+                    <span className="today-text">
+                      <span className="today-label">計画の今日の分{planToday.behind > 0 ? `（予定より${planToday.behind}モジュール遅れ）` : ''}</span>
+                      <span className="today-main">{planToday.first ? parseInlineContent(modules.find(m => m.id === planToday.first)?.title ?? '') : '今日の分は済みました'}</span>
+                    </span>
+                    <ArrowRight size={18} />
+                  </a>
+                ) : (
+                  <a className="today-row" href={sitePath('plan')} onClick={spaClick(() => switchView('plan'))}>
+                    <CalendarDays size={22} className="today-icon" />
+                    <span className="today-text">
+                      <span className="today-label">試験日から逆算する</span>
+                      <span className="today-main">学習計画を作る</span>
+                    </span>
+                    <ArrowRight size={18} />
+                  </a>
+                )}
+                {!planToday && nextToStudy && (
                   <a className="today-row" href={sitePath(nextToStudy.id)} onClick={spaClick(() => updateModuleId(nextToStudy.id))}>
                     <PlayCircle size={22} className="today-icon" />
                     <span className="today-text">
@@ -1119,6 +1209,14 @@ function App() {
                   <span className="today-text">
                     <span className="today-label">今日の復習</span>
                     <span className="today-main">{dueCount > 0 ? `${dueCount}問が復習の時期です` : '今日の分はありません'}</span>
+                  </span>
+                  <ArrowRight size={18} />
+                </a>
+                <a className="today-row" href={sitePath('practice')} onClick={spaClick(() => openPractice())}>
+                  <Timer size={22} className="today-icon" />
+                  <span className="today-text">
+                    <span className="today-label">本番形式の演習・模試</span>
+                    <span className="today-main">数値入力の計算問題を1問、または90分の模試</span>
                   </span>
                   <ArrowRight size={18} />
                 </a>

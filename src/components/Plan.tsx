@@ -1,0 +1,165 @@
+// 学習計画の画面（/plan/・12-04）。試験日と1日の時間から日割りの計画を作り、進み具合を合格したモジュールで見せる
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, CalendarDays, CheckCircle2, Circle } from 'lucide-react';
+import { buildPlan, loadPlan, savePlan, costsFor, addDays, daysBetween, type PlanSettings, type PlanModule } from '../utils/plan';
+import { todayStr } from '../utils/memory';
+
+interface Props {
+  modules: PlanModule[];
+  chapterNames: Record<number, string>;
+  isPassed: (id: string) => boolean;
+  onOpenModule: (id: string) => void;
+  renderInline: (s: string) => React.ReactNode;
+  renderContent: (s: string) => React.ReactNode;
+  onChange: () => void;
+}
+
+const CHECK_CHAPTERS = [1, 2, 3, 4, 5, 6]; // 2級と重なる章（確率・分布・標本分布）を確かめる
+const fmtDate = (s: string) => { const [, m, d] = s.split('-').map(Number); const w = '日月火水木金土'[new Date(s + 'T00:00:00').getDay()]; return `${m}/${d}（${w}）`; };
+
+
+// 入口の確認テスト：章ごとに2問。2問とも正解の章は「分かっている」とする
+const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderContent']; chapterNames: Props['chapterNames']; onDone: (known: number[]) => void }> = ({ mods, renderContent, chapterNames, onDone }) => {
+  const items = useMemo(() => CHECK_CHAPTERS.flatMap(ch => {
+    const ms = mods.filter(m => m.chapter === ch);
+    const pick = [...ms].sort(() => Math.random() - 0.5).slice(0, 2);
+    return pick.map(m => ({ ch, q: m.quiz[Math.floor(Math.random() * m.quiz.length)] }));
+  }), [mods]);
+  const [i, setI] = useState(0);
+  const [sel, setSel] = useState<number | null>(null);
+  const [ok, setOk] = useState<Record<number, number>>({});
+  const cur = items[i];
+  if (!cur) return null;
+  const next = () => {
+    const good = sel === cur.q.correctAnswer;
+    const nok = { ...ok, [cur.ch]: (ok[cur.ch] ?? 0) + (good ? 1 : 0) };
+    setOk(nok); setSel(null);
+    if (i + 1 < items.length) setI(i + 1);
+    else onDone(CHECK_CHAPTERS.filter(ch => (nok[ch] ?? 0) >= 2));
+  };
+  return (
+    <div className="card" style={{ border: '1px solid var(--border)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+        <span>確認テスト：第{cur.ch}章 {chapterNames[cur.ch]}</span><span>{i + 1} / {items.length}</span>
+      </div>
+      <div style={{ fontWeight: 600, lineHeight: 1.7, marginBottom: '1rem' }}>{renderContent(cur.q.question)}</div>
+      <div className="quiz-options">
+        {cur.q.options.map((o, k) => (
+          <button key={k} className="btn" onClick={() => sel === null && setSel(k)}
+            style={{ background: sel === k ? 'var(--bg-warm)' : 'var(--card-bg)', color: 'var(--text)', border: sel === k ? '2px solid var(--primary)' : '1px solid var(--border)', textAlign: 'left', justifyContent: 'flex-start', boxShadow: 'none', fontWeight: 500, fontSize: '0.9rem', padding: '0.7rem 1rem' }}>
+            {renderContent(o)}
+          </button>
+        ))}
+      </div>
+      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.75rem 0 0' }}>答え合わせは最後にまとめて計画に反映します（ここでは正誤を出しません）。分からなければ、いちばん近いと思うものを選んでください。</p>
+      <button className="btn" style={{ marginTop: '0.75rem', width: 'auto' }} disabled={sel === null} onClick={next}>{i + 1 < items.length ? '次へ' : '結果を計画に入れる'} <ArrowRight size={16} /></button>
+    </div>
+  );
+};
+
+export const Plan: React.FC<Props> = (props) => {
+  const { modules: mods, chapterNames, isPassed, onOpenModule, renderInline, onChange } = props;
+  const [plan, setPlan] = useState<PlanSettings | null>(loadPlan);
+  const today = todayStr();
+  const [exam, setExam] = useState(addDays(today, 90));
+  const [mins, setMins] = useState(60);
+  const [known, setKnown] = useState<number[] | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const built = useMemo(() => plan ? buildPlan(plan, costsFor(mods, plan.known)) : null, [plan, mods]);
+  const title = (id: string) => mods.find(m => m.id === id)?.title ?? id;
+
+  if (!plan || !built) {
+    if (checking) return <Placement mods={mods} renderContent={props.renderContent} chapterNames={chapterNames} onDone={(k) => { setKnown(k); setChecking(false); }} />;
+    const preview = buildPlan({ exam, start: today, minutesPerDay: mins, known: known ?? [] }, costsFor(mods, known ?? []));
+    const valid = daysBetween(today, exam) >= 7;
+    return (
+      <div className="card plan-form">
+        <h3><CalendarDays size={18} /> 試験日から逆算して、毎日やることを決めます</h3>
+        <label>試験日（CBT の予約日）<input type="date" value={exam} min={addDays(today, 7)} onChange={e => setExam(e.target.value)} /></label>
+        <label>1日に使える時間
+          <select value={mins} onChange={e => setMins(Number(e.target.value))}>
+            {[30, 45, 60, 90, 120, 180].map(m => <option key={m} value={m}>{m}分</option>)}
+          </select>
+        </label>
+        <div className="plan-check">
+          {known === null ? (
+            <>
+              <p>2級で学んだ内容（第1〜6章：確率、分布、標本分布）に自信があれば、12問の確認テストで、分かっている章を短くできます（任意）。</p>
+              <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（約10分）</button>
+            </>
+          ) : (
+            <p>確認テストの結果：{known.length ? `第${known.join('、第')}章は、読む時間を省いて理解度チェックだけにします。` : 'どの章も最初から読む計画にします。'}</p>
+          )}
+        </div>
+        {valid && (
+          <p className="plan-preview">
+            見積もり：全{mods.length}モジュールで約{Math.round(preview.totalMinutes / 60)}時間。学ぶ期間は{preview.studyDays}日で、最後の{Math.min(14, daysBetween(today, exam) - preview.studyDays)}日は模試と復習にします。
+            {preview.tight ? ` 1日${mins}分では足りません。1日約${preview.needPerDay}分の計画になります。` : ` 1日${mins}分で間に合います。`}
+          </p>
+        )}
+        <button className="btn" disabled={!valid} onClick={() => { const p = { exam, start: today, minutesPerDay: mins, known: known ?? [] }; savePlan(p); setPlan(p); onChange(); }}>
+          この計画で始める <ArrowRight size={16} />
+        </button>
+        <p className="plan-note">この見積もりは、本文を2回読む時間、理解度チェック、本番形式の計算練習を足したものです。合格者の体験記では、全体で200〜400時間をかけた人が多く、ここに含まれない復習と模試の時間も見込んでください。</p>
+      </div>
+    );
+  }
+
+  const daysLeft = daysBetween(today, plan.exam);
+  const behind = built.days.filter(d => d.date < today && d.kind === 'study').flatMap(d => d.modules).filter(id => !isPassed(id));
+  const todayDay = built.days.find(d => d.date === today);
+  const doneCount = mods.filter(m => isPassed(m.id)).length;
+  // 週ごとにまとめる
+  const weeks: { start: string; days: typeof built.days }[] = [];
+  for (const d of built.days) {
+    const w = Math.floor(daysBetween(plan.start, d.date) / 7);
+    if (!weeks[w]) weeks[w] = { start: addDays(plan.start, w * 7), days: [] };
+    weeks[w].days.push(d);
+  }
+  const curWeek = Math.floor(daysBetween(plan.start, today) / 7);
+  return (
+    <div>
+      <div className="card plan-summary">
+        <p className="plan-big">試験まで あと <strong>{daysLeft}</strong> 日</p>
+        <p>試験日 {fmtDate(plan.exam)}、1日 {Math.max(plan.minutesPerDay, built.needPerDay)}分の計画。合格したモジュール {doneCount} / {mods.length}</p>
+        {built.tight && <p className="plan-warn">1日{plan.minutesPerDay}分では足りないため、1日約{built.needPerDay}分で割り当てています。</p>}
+        {behind.length > 0 ? <p className="plan-warn">予定より {behind.length} モジュール遅れています。今日の分の前に、遅れている分から進めましょう。</p> : <p className="plan-ok">予定どおりです。</p>}
+      </div>
+      <div className="card">
+        <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>今日の分（{fmtDate(today)}）</h3>
+        {[...behind.slice(0, 3), ...(todayDay?.modules ?? [])].length === 0 && todayDay?.kind !== 'final' && <p style={{ fontSize: '0.88rem' }}>今日の予定はありません。「今日の復習」を進めましょう。</p>}
+        {todayDay?.kind === 'final' && <p style={{ fontSize: '0.88rem' }}>{todayDay.note}</p>}
+        {[...new Set([...behind.slice(0, 3), ...(todayDay?.modules ?? [])])].map(id => (
+          <button key={id} className="plan-row" onClick={() => onOpenModule(id)}>
+            {isPassed(id) ? <CheckCircle2 size={18} color="#16a34a" /> : <Circle size={18} />}
+            <span>{renderInline(title(id))}{behind.includes(id) && <span className="plan-late">遅れ</span>}</span>
+            <ArrowRight size={14} />
+          </button>
+        ))}
+      </div>
+      <h3 style={{ fontSize: '1rem', margin: '1.25rem 0 0.5rem' }}>全体の予定</h3>
+      {weeks.map((w, wi) => w && (
+        <details key={wi} className="card plan-week" open={wi === curWeek}>
+          <summary>第{wi + 1}週（{fmtDate(w.start)}〜）{w.days.every(d => d.kind === 'final') ? '模試と復習' : `${w.days.flatMap(d => d.modules).filter(isPassed).length}/${w.days.flatMap(d => d.modules).length} 合格`}</summary>
+          {w.days.map(d => (
+            <div key={d.date} className={`plan-day ${d.date === today ? 'today' : ''}`}>
+              <span className="plan-date">{fmtDate(d.date)}</span>
+              <span className="plan-items">
+                {d.kind === 'final' ? <span>{d.note}</span> : d.modules.map(id => (
+                  <button key={id} className="plan-mod" onClick={() => onOpenModule(id)}>
+                    {isPassed(id) ? '✓ ' : ''}{renderInline(title(id))}
+                  </button>
+                ))}
+              </span>
+            </div>
+          ))}
+        </details>
+      ))}
+      <button className="btn" style={{ width: 'auto', marginTop: '1rem', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }}
+        onClick={() => { if (window.confirm('計画を消して作り直しますか？（合格の記録と復習の記録は残ります）')) { savePlan(null); setPlan(null); setKnown(null); onChange(); } }}>
+        計画を作り直す
+      </button>
+    </div>
+  );
+};

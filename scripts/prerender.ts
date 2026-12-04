@@ -9,6 +9,8 @@ import { covQuadrantsFigure, partialCorrFigure } from '../src/data/corrFigures';
 import { cdfPdfFigure } from '../src/data/distFigures';
 import { SHAPE_FIGS } from '../src/data/shapeFigures';
 import { buildUsecaseHtml } from '../src/data/usecaseGuide';
+import { GENERATORS, fmt as pfmt } from '../src/data/practice/generators';
+import { NORMAL_UPPER, T_TABLE, T_ALPHAS, CHI2_TABLE, CHI2_ALPHAS, F05, F025, F01, F_DF1, F_DF2 } from '../src/data/practice/tables';
 import {
   buildCheatsheetHtml,
   buildGuideHtml,
@@ -461,7 +463,44 @@ const randomQuizSampleHtml = `<div style="background:#eff6ff;border-bottom:1px s
   <p style="margin-top:24px"><a href="${BASE}/" style="color:#2563eb">← ホームへ戻る</a></p>
 </article>`;
 
+
+// ── 演習場と付表（12-04）。演習場は生成器から固定の種で作った例題を、付表は表の全体を静的HTMLに置く ──
+const tableBox = (caption: string, head: string[], rows: (string | number)[][]) =>
+  `<div style="overflow-x:auto;margin:12px 0;border:1px solid #e5e7eb;border-radius:8px"><table style="border-collapse:collapse;font-size:13px;white-space:nowrap"><caption style="text-align:left;font-weight:700;padding:6px 8px">${caption}</caption><thead><tr>${head.map(h => `<th style="padding:2px 8px;background:#f8fafc">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th style="padding:2px 8px;background:#f8fafc;text-align:right">${c}</th>` : `<td style="padding:2px 8px;text-align:right;border-top:1px solid #eee">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const tablesHtml = [
+  tableBox('付表1 標準正規分布の上側確率 P(Z > z)', ['z', ...Array.from({ length: 10 }, (_, j) => `.0${j}`)], Array.from({ length: 40 }, (_, i) => [(i / 10).toFixed(1), ...Array.from({ length: 10 }, (_, j) => NORMAL_UPPER[i * 10 + j].toFixed(4))])),
+  tableBox('付表2 t 分布の上側 α 点', ['ν＼α', ...T_ALPHAS.map(String)], Object.entries(T_TABLE).map(([df, v]) => [df, ...v.map(x => x.toFixed(3))])),
+  tableBox('付表3 χ² 分布の上側 α 点', ['ν＼α', ...CHI2_ALPHAS.map(String)], Object.entries(CHI2_TABLE).map(([df, v]) => [df, ...v.map(x => x.toFixed(3))])),
+  ...([[0.05, F05], [0.025, F025], [0.01, F01]] as const).map(([a, T]) => tableBox(`付表4 F 分布の上側 ${a} 点（列が分子の自由度 ν₁、行が分母の自由度 ν₂）`, ['ν₂＼ν₁', ...F_DF1.map(String)], F_DF2.map(n => [n, ...F_DF1.map(m => (T as Record<string, number>)[`${m},${n}`].toFixed(3))]))),
+].join('');
+const practiceSamples = GENERATORS.filter((_, i) => i % 3 === 0).map(g => {
+  const p = g.gen(20261204);
+  return `<section style="margin:20px 0;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px"><h3 style="font-size:1rem;margin:0 0 6px">${escHtml(g.title)}</h3><p>${renderInline(p.stem)}</p><details><summary>答えと解き方</summary><p>答え：${pfmt(p.answer, p.digits)}</p><ol>${p.steps.map(st => `<li>${renderInline(st)}</li>`).join('')}</ol><p><a href="${BASE}/${g.moduleId}/">解説のモジュールへ</a></p></details></section>`;
+}).join('');
+
 const staticPageContents: Record<string, { title: string; description: string; bodyHtml: string; jsonLd?: object }> = {
+  practice: {
+    title: '本番形式の演習・模試（CBT・数値入力・付表つき）',
+    description: `統計検定準1級の CBT と同じ5肢選択と数値入力の計算問題を、数値を変えながら何度でも練習できます。${GENERATORS.length}の型、90分25問の模試、付表1〜4つき。`,
+    bodyHtml: `<article id="static-fallback" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
+  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
+  <h1 style="font-size:1.5rem;font-weight:700">本番形式の演習・模試</h1>
+  <p>統計検定準1級は CBT で、5肢選択と数値入力の問題を90分で25〜30問解きます。電卓は普通電卓、数表は付表1〜4が配られます。このページでは、その形で計算問題を練習できます。数値は出すたびに変わり、答えは付表の値から計算してあります（${GENERATORS.length}の型。下は例題です）。</p>
+  ${practiceSamples}
+  <p><a href="${BASE}/tables/">付表1〜4（統計数値表）</a></p>
+</article>`
+  },
+  tables: {
+    title: '統計数値表（正規分布表・t 分布表・χ² 分布表・F 分布表）',
+    description: '統計検定準1級の付表1〜4に相当する数表。標準正規分布の上側確率、t 分布・χ² 分布・F 分布のパーセント点（小数第3位）。',
+    bodyHtml: `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:960px;margin:0 auto;padding:24px 16px">
+  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
+  <h1 style="font-size:1.5rem;font-weight:700">統計数値表（付表1〜4）</h1>
+  <p>統計検定準1級の CBT で配られる付表1〜4と同じ種類の数表です。値は計算で求め、小数第3位まで（正規分布は第4位まで）です。</p>
+  ${tablesHtml}
+  <p><a href="${BASE}/practice/">この表を使って計算問題を解く</a></p>
+</article>`
+  },
   glossary: {
     title: '用語集',
     description: '統計検定準1級の用語を一覧で解説。確率分布・推測統計・多変量解析・ベイズ統計・時系列分析など試験に出る統計用語を網羅。',
@@ -634,6 +673,28 @@ for (const ch of [...new Set(modules.map(m => m.chapter))]) {
     .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
   if (!html.includes('noindex')) throw new Error('review: noindex not applied');
+  fs.writeFileSync(path.join(pageDir, 'index.html'), html);
+}
+
+// ── 学習計画（/plan/・12-04） ──────────
+// 中身は端末に残した記録から作るので、検索結果には出さない（noindex・sitemap に入れない）。直接アクセスで開けるようにページだけ置く
+{
+  const page = 'plan';
+  const pageDir = path.join(DIST_DIR, page);
+  fs.mkdirSync(pageDir, { recursive: true });
+  const title = '学習計画 | 統計検定 準1級 学習リファレンス';
+  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
+  <h1 style="font-size:1.4rem;font-weight:700">学習計画</h1>
+  <p style="color:#555">試験日と1日に使える時間から、毎日学ぶモジュールを決めます。記録はこの端末だけに残ります。使うには、JavaScriptを有効にしてください。</p>
+</article>`;
+  const html = subDirTemplateHtml
+    .replace(robotsMeta, '<meta name="robots" content="noindex, follow" />')
+    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
+    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
+    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
+    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  if (!html.includes('noindex')) throw new Error('plan: noindex not applied');
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }
 

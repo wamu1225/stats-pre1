@@ -1405,3 +1405,70 @@ a.brand { color: inherit; }
 .today-note { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.74rem; margin-top: 0.2rem; line-height: 1.6; }
 .progress-badge.retry { background: #fef3c7; color: #92400e; }
 [data-theme="dark"] .progress-badge.retry { background: #451a03; color: #fcd34d; }
+
+/* 本番形式の演習・模試（12-04） */
+.pr-intro { font-size: 0.88rem; line-height: 1.8; margin: 0 0 1rem; }
+.pr-tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.pr-tabs button, .pr-mode button { background: none; border: none; padding: 0.5rem 0.9rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.pr-tabs button.on { color: var(--primary); border-bottom-color: var(--primary); }
+.pr-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; align-items: center; }
+.pr-filters select { font-size: 0.85rem; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); color: var(--text); max-width: 100%; }
+.pr-mode { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.pr-mode button { border-bottom: none; padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+.pr-mode button.on { background: var(--primary); color: #fff; }
+.pr-card { border: 1px solid var(--border); }
+.pr-head { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.pr-type { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.pr-stat { font-size: 0.75rem; color: var(--text-muted); }
+.pr-note { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 0.5rem; }
+.pr-stem { font-size: 0.98rem; line-height: 1.8; margin-bottom: 1rem; }
+.pr-num { display: flex; flex-direction: column; gap: 0.35rem; }
+.pr-input { font-size: 1.1rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; max-width: 14rem; background: var(--card-bg); color: var(--text); }
+.pr-reveal { font-size: 0.9rem; }
+.pr-opt-no { display: inline-block; min-width: 1.4em; font-weight: 700; color: var(--text-muted); }
+.pr-verdict { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; font-weight: 700; margin: 1rem 0 0; }
+.pr-sub { font-weight: 400; font-size: 0.78rem; color: var(--text-muted); }
+.pr-steps { margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--bg-warm); border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; line-height: 1.8; }
+.pr-steps h4 { margin: 0 0 0.25rem; font-size: 0.9rem; }
+.pr-steps ol { margin: 0 0 0.5rem; padding-left: 1.2rem; }
+.pr-tables { margin-top: 0.75rem; font-size: 0.85rem; }
+.pr-tables summary { cursor: pointer; color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+.pr-mockbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.88rem; font-weight: 700; }
+.pr-mockbar span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.2rem, 1fr)); gap: 0.3rem; margin-bottom: 0.75rem; }
+.pr-grid button { padding: 0.35rem 0; font-size: 0.8rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); color: var(--text); cursor: pointer; }
+.pr-grid button.ans { background: var(--bg-warm); font-weight: 700; }
+.pr-grid button.cur { outline: 2px solid var(--primary); }
+.pr-review summary { cursor: pointer; display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.5rem; }
+.stat-table { border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-table caption { caption-side: top; text-align: left; font-size: 0.82rem; font-weight: 700; padding: 0.5rem 0.6rem; white-space: normal; }
+.stat-table th, .stat-table td { padding: 0.2rem 0.45rem; border-top: 1px solid var(--border); text-align: right; }
+.stat-table thead th { background: var(--bg-warm); position: sticky; top: 0; }
+.stat-table tbody th { background: var(--bg-warm); position: sticky; left: 0; }
+.stat-cap { font-size: 0.82rem; font-weight: 700; margin: 1rem 0 0.25rem; line-height: 1.6; }
+.pr-steps .btn-link { white-space: normal; text-align: left; display: inline; }
+.practice-entry { margin-top: 1rem; border: 1px solid var(--border); }
+.practice-entry h3 { display: flex; align-items: center; gap: 0.35rem; }
+
+/* 学習計画（12-04） */
+.plan-form h3 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.75rem; font-size: 1.02rem; }
+.plan-form label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem; }
+.plan-form input, .plan-form select { font-size: 1rem; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); color: var(--text); max-width: 14rem; }
+.plan-check { padding: 0.75rem; background: var(--bg-warm); border-radius: 8px; margin-bottom: 0.75rem; font-size: 0.85rem; line-height: 1.7; }
+.plan-check p { margin: 0 0 0.5rem; }
+.plan-preview { font-size: 0.85rem; line-height: 1.7; }
+.plan-note { font-size: 0.75rem; color: var(--text-muted); line-height: 1.7; margin: 0.75rem 0 0; }
+.plan-summary p { margin: 0.2rem 0; font-size: 0.88rem; }
+.plan-big { font-size: 1.1rem !important; }
+.plan-big strong { font-size: 1.8rem; color: var(--primary); }
+.plan-warn { color: #b45309; font-weight: 600; }
+.plan-ok { color: #166534; font-weight: 600; }
+.plan-row { display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid var(--border); padding: 0.6rem 0.2rem; color: var(--text); font-size: 0.9rem; cursor: pointer; }
+.plan-row span { flex: 1; }
+.plan-late { display: inline-block; margin-left: 0.4rem; font-size: 0.7rem; color: #b45309; border: 1px solid #f59e0b; border-radius: 9999px; padding: 0 6px; }
+.plan-week summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.plan-day { display: flex; gap: 0.6rem; padding: 0.45rem 0; border-top: 1px solid var(--border); font-size: 0.83rem; }
+.plan-day.today { background: var(--bg-warm); }
+.plan-date { flex: none; width: 5.2rem; color: var(--text-muted); }
+.plan-items { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.plan-mod { background: none; border: none; padding: 0; text-align: left; color: var(--primary); cursor: pointer; font-size: 0.83rem; }
