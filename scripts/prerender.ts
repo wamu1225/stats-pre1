@@ -698,6 +698,41 @@ for (const ch of [...new Set(modules.map(m => m.chapter))]) {
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }
 
+// ── 演習の型ごとの例題ページ（/practice/<型>/・12-04） ──────────
+// 型ごとに固定の種で3問を作り、問題・答え・解き方を静的HTMLに置く。画面では演習場がその型で開く
+const typePageIds: string[] = [];
+// 2階層下のページなので、資産への相対パスを ../../ にする
+const deepTemplateHtml = subDirTemplateHtml.replace(/(href|src)="\.\.\/(assets\/|favicon\.svg|icons\.svg)/g, '$1="../../$2');
+for (const g of GENERATORS) {
+  const page = `practice/${g.id}`;
+  const pageDir = path.join(DIST_DIR, page);
+  fs.mkdirSync(pageDir, { recursive: true });
+  const mod = modules.find(m => m.id === g.moduleId);
+  const title = `${g.title}の例題と解き方 | 統計検定 準1級 学習リファレンス`;
+  const desc = `統計検定準1級の「${g.title}」を、本番の CBT と同じ数値入力の形で練習する例題3問と、付表を使った解き方。数値を変えて何度でも解けます。`;
+  const ex = [1, 2, 3].map(k => {
+    const p = g.gen(20261204 + k * 7919);
+    return `<section style="margin:18px 0;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px"><h2 style="font-size:1.05rem;margin:0 0 6px">例題${k}</h2><p>${renderInline(p.stem)}</p><details><summary>答えと解き方</summary><p>答え：${pfmt(p.answer, p.digits)}</p><ol>${p.steps.map(st => `<li>${renderInline(st)}</li>`).join('')}</ol></details></section>`;
+  }).join('');
+  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
+  <nav style="margin-bottom:16px"><a href="${BASE}/practice/" style="color:#2563eb;text-decoration:none">← 本番形式の演習・模試</a></nav>
+  <h1 style="font-size:1.4rem;font-weight:700">${escHtml(g.title)}の例題と解き方</h1>
+  <p>統計検定準1級の CBT と同じ、数値入力の計算問題です。分野は「${g.area}」で、考え方は<a href="${BASE}/${g.moduleId}/">${escHtml(mod ? mod.title : g.moduleId)}</a>で扱っています。演習場では数値を変えて何度でも解けます。</p>
+  ${ex}
+  <p><a href="${BASE}/tables/">付表1〜4（統計数値表）</a></p>
+</article>`;
+  const html = deepTemplateHtml
+    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
+    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説。" />', `<meta name="description" content="${desc}" />`)
+    .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${title}" />`)
+    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
+    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
+    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  if (!html.includes(`<title>${title}</title>`) || !html.includes(`${BASE_URL}/${page}/`)) throw new Error('practice type page: head not replaced');
+  fs.writeFileSync(path.join(pageDir, 'index.html'), html);
+  typePageIds.push(page);
+}
+
 // ── sitemap.xml ──────────────────────────────────
 // lastmod はページ単位の実更新日（O-2-27）。モジュールは既存の m.updatedAt をそのまま使う。
 const today = new Date().toISOString().split('T')[0];
@@ -710,6 +745,10 @@ const staticUrls = staticPageNames.map(p =>
   `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p === 'faq' || p === 'cheatsheet' || p === 'guide' || p === 'usecase' ? '0.7' : '0.6'}</priority>\n  </url>`
 ).join('\n');
 
+const typeUrls = typePageIds.map(p =>
+  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`
+).join('\n');
+
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -720,12 +759,13 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
   </url>
 ${moduleUrls}
 ${staticUrls}
+${typeUrls}
 </urlset>`;
 
 fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml);
 
 console.log(`✅ Generated ${generatedCount} static HTML files successfully!`);
-console.log(`✅ Generated sitemap.xml with ${modules.length + staticPageNames.length + 1} URLs.`);
+console.log(`✅ Generated sitemap.xml with ${(sitemapXml.match(/<loc>/g) || []).length} URLs.`);
 
 // ── OGP Image Generation ─────────────────────────
 const ogpSvg = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">

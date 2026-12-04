@@ -240,8 +240,15 @@ function App() {
       
       const isCustomView = ['glossary', 'cheatsheet', 'privacy', 'about', 'guide', 'usecase', 'randomquiz', 'review', 'practice', 'tables', 'plan'].includes(lastSegment || '');
       const testMatch = (lastSegment || '').match(/^chapter-(\d+)-test$/);
+      // 演習の型ごとのページ（/practice/<型>/）は、演習場をその型で開く
+      const practiceType = segments[segments.length - 2] === 'practice' && GENERATORS.some(g => g.id === lastSegment) ? lastSegment : null;
 
-      if (testMatch && chapterNames[Number(testMatch[1])]) {
+      if (practiceType) {
+        setActiveModuleId(null);
+        setPracticeType(practiceType);
+        setView('practice');
+        document.title = `${GENERATORS.find(g => g.id === practiceType)!.title}の例題と解き方 | 統計検定 準1級`;
+      } else if (testMatch && chapterNames[Number(testMatch[1])]) {
         const ch = Number(testMatch[1]);
         setActiveModuleId(null);
         setTestChapter(ch);
