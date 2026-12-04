@@ -4008,6 +4008,40 @@ function hypergeo(): string {
   return fig(svg, cap);
 }
 
+// ============ 3.2 節6：ペリオドグラム（48か月の系列と、周期ごとの強さ） ============
+function periodogram(): string {
+  const n = 48, W = 350, H = 330;
+  const y = (t: number) => 3 * Math.cos((2 * Math.PI * t) / 12) + 1.5 * Math.cos((2 * Math.PI * t) / 6);
+  const I = (k: number) => {
+    let c = 0, sn = 0;
+    for (let t = 1; t <= n; t++) { c += y(t) * Math.cos((2 * Math.PI * k * t) / n); sn += y(t) * Math.sin((2 * Math.PI * k * t) / n); }
+    return (c * c + sn * sn) / n;
+  };
+  const top: Box = { x: 30, y: 30, w: 300, h: 90, xMin: 0, xMax: 49, yMax: 1 };
+  const ty = (v: number) => top.y + top.h / 2 - (v / 5) * (top.h / 2);
+  const pts = Array.from({ length: n }, (_, i) => `${f1(PX(top, i + 1))},${f1(ty(y(i + 1)))}`).join(' ');
+  const bot: Box = { x: 30, y: 180, w: 300, h: 100, xMin: 0, xMax: 25, yMax: 120 };
+  const bw = (PX(bot, 1) - PX(bot, 0)) * 0.6;
+  const bars = Array.from({ length: 24 }, (_, i) => {
+    const k = i + 1, v = I(k), yy = PY(bot, v);
+    return `<rect x="${f1(PX(bot, k) - bw / 2)}" y="${f1(yy)}" width="${f1(bw)}" height="${f1(Math.max(0.8, bot.y + bot.h - yy))}" fill="${k === 4 || k === 8 ? INDIGO : SLATE}" />`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '上は48か月の系列で、12か月と6か月の波を足したもの。下はそのペリオドグラムで、k=4（周期12か月）に高さ108、k=8（周期6か月）に高さ27の棒が立ち、ほかは0')}
+    <text x="${top.x}" y="${top.y - 10}" font-size="12.4" fill="${INK}">系列（48か月）</text>
+    <line x1="${top.x}" y1="${f1(ty(0))}" x2="${top.x + top.w}" y2="${f1(ty(0))}" stroke="${SLATE}" stroke-width="0.8" stroke-dasharray="3 3" />
+    <polyline points="${pts}" fill="none" stroke="${TEAL}" stroke-width="1.8" />
+    ${[12, 24, 36, 48].map((t) => `<text x="${f1(PX(top, t))}" y="${top.y + top.h + 14}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${bot.x}" y="${bot.y - 12}" font-size="12.4" fill="${INK}">ペリオドグラム I(f) （k = 1, …, 24）</text>
+    ${axes(bot, [1, 4, 8, 12, 16, 20, 24])}
+    ${bars}
+    <text x="${f1(PX(bot, 4) + 8)}" y="${f1(PY(bot, 108) + 10)}" font-size="12.4" fill="${INDIGO}">k=4：周期12か月（108）</text>
+    <text x="${f1(PX(bot, 8) + 8)}" y="${f1(PY(bot, 27) - 4)}" font-size="12.4" fill="${INDIGO}">k=8：周期6か月（27）</text>
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k ＝ 48か月に入る波の数（周期は 48/k か月）</text>
+  </svg>`;
+  const cap = `上の系列は、振幅3の12か月の波と、振幅1.5の6か月の波を足したもの（説明のための系列）。下のペリオドグラムは、その2つの周期だけに棒が立ちます。振幅が半分の6か月の波は、高さが4分の1です。`;
+  return fig(svg, cap);
+}
+
 // ============ 1.22：対数尤度の曲がり具合（フィッシャー情報量） ============
 // ============ 1.22 節1：1回分の対数尤度を 7:3 で平均すると山になる ============
 function logLikMix(): string {
@@ -6050,6 +6084,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-elbow': elbowSilhouette,
   'f-timeseries': timeSeries, 'f-ts-diff': tsDiff, 'f-ts-acf': tsAcfPacf, 'f-state-space': stateSpace,
   'f-markov-converge': markovConverge, 'f-markov-fail': markovFail, 'f-random-walk': randomWalkPaths,
+  'f-periodogram': periodogram,
   'f-km': kaplanMeier, 'f-hazard-shapes': hazardShapes, 'f-cox-ph': coxPH, 'f-fisher-exact': fisherExact, 'f-cond-indep': condIndep,
   'f-montecarlo': monteCarloPi,
   'f-loglik': logLikCurvature, 'f-loglik-mix': logLikMix, 'f-mle-sampling': mleSampling, 'f-sqrtn': sqrtNScale, 'f-logit-interval': logitInterval, 'f-delta-slope': deltaSlope,

@@ -85,6 +85,18 @@ function checkFile(filePath) {
     });
   }
 
+  // 2f. Quiz ids must be unique across modules.ts, and content must not contain "${" (a JS interpolation:
+  //     "${}_{10}C_3" broke the build on 2026-12-04; duplicate ids tst1-61 etc. were found the same day).
+  if (filePath.includes('modules.ts')) {
+    const seenQ = new Map();
+    for (const q of raw.matchAll(/\{id:`([^`]+)`,question:/g)) {
+      if (seenQ.has(q[1])) errors.push(`[Error] Duplicate quiz id ${q[1]} in ${filePath}.`);
+      seenQ.set(q[1], true);
+    }
+    const interp = (raw.match(/\$\{/g) || []).length;
+    if (interp) errors.push(`[Error] "\${" found ${interp} time(s) in ${filePath}: write "$\\,{}_{n}" instead (template literal interpolation).`);
+  }
+
   // 3. Quiz count check
   if (filePath.includes('modules.ts')) {
     const moduleMatches = raw.match(/\{\s*id:[\s\S]*?quiz:\s*\[([\s\S]*?)\]\s*\}/g);
