@@ -211,14 +211,14 @@ function sameMomentsDifferentShape(): string {
     ${curve(b, norm, INDIGO)}
     ${curve(b, sexp, AMBER, -1, 4)}
     <line x1="${f1(PX(b, -1))}" y1="${f1(PY(b, 0))}" x2="${f1(PX(b, -1))}" y2="${f1(PY(b, 1))}" stroke="${AMBER}" stroke-width="2" />
-    <text x="${f1(PX(b, -1.12))}" y="${f1(PY(b, 0.62))}" text-anchor="end" font-size="13.2" font-weight="700" fill="${INDIGO}">正規分布</text>
-    <text x="${f1(PX(b, -1.12))}" y="${f1(PY(b, 0.62) + 15)}" text-anchor="end" font-size="13.2" fill="${INDIGO}">歪度 0・尖度 3</text>
+    <text x="${f1(PX(b, -2.25))}" y="${f1(PY(b, 0.5))}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INDIGO}">正規分布</text>
+    <text x="${f1(PX(b, -2.25))}" y="${f1(PY(b, 0.5) + 15)}" text-anchor="middle" font-size="13.2" fill="${INDIGO}">歪度 0・尖度 3</text>
     <text x="${f1(PX(b, 1.3))}" y="${f1(PY(b, 0.42))}" font-size="13.2" font-weight="700" fill="#b45309">右に裾が長い分布</text>
     <text x="${f1(PX(b, 1.3))}" y="${f1(PY(b, 0.42) + 15)}" font-size="13.2" fill="#b45309">歪度 2・尖度 9</text>
     <text x="${f1(PX(b, 0) + 4)}" y="${b.y + 10}" font-size="12.4" fill="${SLATE}">平均 0</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">どちらも 平均 0・分散 1（1次と2次のモーメントが同じ）</text>
   </svg>`;
-  const cap = `青は平均0・分散1の正規分布、橙は待ち時間などに使う指数分布を、1だけ左にずらしたもの（X − 1）です。どちらも<strong>平均 0・分散 1</strong>ですが、橙は右に長く裾を引き、形が違います。`;
+  const cap = `青は正規分布、橙は指数分布を1だけ左にずらしたものです（どちらも後で学びます）。どちらも<strong>平均 0・分散 1</strong>ですが、橙は右に長く裾を引き、形が違います。`;
   return fig(svg, cap);
 }
 
@@ -6143,7 +6143,7 @@ function momentContrib(): string {
   const m = lotMean(LOT_B), sd = Math.sqrt(lotVar(LOT_B));
   const zs = LOT_B.xs.map((x) => (x - m) / sd);
   const x0 = 46, unit = 30; // 0 の位置と、1 あたりの幅
-  const fmt = (v: number) => (Math.abs(v) < 0.05 ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) : (v < 0 ? '−' : '') + Math.abs(v).toFixed(1));
+  const fmt = (v: number) => (Math.abs(v) < 0.05 ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(3) : (v < 0 ? '−' : '') + Math.abs(v).toFixed(1));
   const rows = [
     { k: 2, title: '2乗 z² × 確率', sum: '足すと 1（分散を σ² で割った値）' },
     { k: 3, title: '3乗 z³ × 確率', sum: '' },
@@ -6174,7 +6174,7 @@ function momentContrib(): string {
     ])}
   </svg>`;
   const v3 = zs.map((z, i) => z ** 3 * LOT_B.ps[i]), v4 = zs.map((z, i) => z ** 4 * LOT_B.ps[i]);
-  const cap = `くじBのずれを標準偏差 ${yen(sd)}円で割った z は、0円で −1/3、1000円で 3 です。2乗では1000円の寄与が9割ですが、3乗では0円の ${fmt(v3[0])} に対して1000円が ${fmt(v3[1])} で、ほぼ全部を作ります。4乗では ${fmt(v4[1])} まで膨らみます。次数を上げるほど、遠くに外れた値が結果を決めます。`;
+  const cap = `2乗では1000円の寄与が9割ですが、3乗では0円の ${fmt(v3[0])} に対して1000円が ${fmt(v3[1])} で、ほぼ全部を作ります。4乗では ${fmt(v4[1])} まで膨らみます。次数を上げるほど、遠くに外れた値が結果を決めます。`;
   return fig(svg, cap);
 }
 

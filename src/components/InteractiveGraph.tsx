@@ -450,7 +450,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       const { kurtData, kurtTail } = chartData as { kurtData: { x: string; normal: number; fat: number }[], kurtTail: { x: string; normal: number; fat: number }[] };
       const kurtRows: { key: 'normal' | 'fat'; label: string; example: string; color: string }[] = [
         { key: 'normal', label: '正規分布（尖度3・基準）',      example: '身長・測定誤差など',   color: '#94a3b8' },
-        { key: 'fat',    label: 'ラプラス分布（尖度6・高尖度）', example: '株価の日次変動など', color: 'var(--primary)' },
+        { key: 'fat',    label: 'ラプラス分布（尖度6・裾が重い）', example: '株価の日次変動など', color: 'var(--primary)' },
       ];
       return (
         <div>
@@ -478,9 +478,9 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               ))}
             </ComposedChart>
           </ResponsiveContainer>
-          <div style={{ fontSize: '0.64rem', color: '#64748b', margin: '0 0 8px', lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.72rem', color: '#64748b', margin: '0 0 8px', lineHeight: 1.5 }}>
             中心（|x|&lt;0.5）はラプラスが<strong>約1.8倍高い</strong>＝山が尖る。肩（0.5〜2.3）では<strong>正規の方が上</strong>。
-            そして外側で<strong>再び逆転</strong>する。この<strong>2回の交差</strong>が高尖度の形です。
+            そして外側で<strong>再び逆転</strong>する。山と肩の違いは分散をそろえた結果で、尖度の差を作るのは<strong>下の裾</strong>です。
           </div>
 
           {/* 裾は全体図では潰れる（x=3 で 0.7px 対 1.6px）。縦軸を約13倍に拡大した副図を必ず添える。 */}
