@@ -6137,6 +6137,47 @@ function sumVsDouble(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.5 節2・3：くじBのずれを2乗・3乗・4乗した寄与（12-05 設計書 specs/1.5-dist-features.spec.md） ============
+function momentContrib(): string {
+  const W = 340, H = 330;
+  const m = lotMean(LOT_B), sd = Math.sqrt(lotVar(LOT_B));
+  const zs = LOT_B.xs.map((x) => (x - m) / sd);
+  const x0 = 46, unit = 30; // 0 の位置と、1 あたりの幅
+  const fmt = (v: number) => (Math.abs(v) < 0.05 ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) : (v < 0 ? '−' : '') + Math.abs(v).toFixed(1));
+  const rows = [
+    { k: 2, title: '2乗 z² × 確率', sum: '足すと 1（分散を σ² で割った値）' },
+    { k: 3, title: '3乗 z³ × 確率', sum: '' },
+    { k: 4, title: '4乗 z⁴ × 確率', sum: '' },
+  ];
+  const parts = rows.map((r, j) => {
+    const y0 = 30 + j * 92;
+    const v = zs.map((z, i) => z ** r.k * LOT_B.ps[i]);
+    const tot = v[0] + v[1];
+    const label = r.k === 2 ? r.sum : r.k === 3 ? `足すと 歪度 ${f2(tot)}` : `足すと 尖度 ${f2(tot)}`;
+    const bar = (val: number, y: number, color: string) => {
+      const w = Math.max(Math.abs(val) * unit, 1.5);
+      const x = val < 0 ? x0 - w : x0;
+      return `<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="16" fill="${color}" fill-opacity="0.85" />
+        ${halo(val < 0 ? x0 + 6 : x0 + w + 5, y + 13, fmt(val), color, { bold: true })}`;
+    };
+    return `<text x="8" y="${y0}" font-size="13.2" font-weight="700" fill="${INK}">${r.title}</text>
+      <text x="${x0}" y="${y0 + 64}" font-size="12.4" fill="${ROSE}" font-weight="700">→ ${label}</text>
+      <line x1="${x0}" y1="${y0 + 6}" x2="${x0}" y2="${y0 + 50}" stroke="${SLATE}" stroke-width="1" />
+      ${bar(v[0], y0 + 10, INDIGO)}
+      ${bar(v[1], y0 + 30, AMBER)}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, 'くじBのずれ z を2乗、3乗、4乗して確率を掛けた値。次数を上げるほど1000円の寄与が大きくなる')}
+    ${parts}
+    ${footLines(W, H, [
+      { s: '青 ＝ 0円（z ＝ −1/3、確率 9/10）', color: INDIGO },
+      { s: '橙 ＝ 1000円（z ＝ 3、確率 1/10）', color: '#b45309' },
+    ])}
+  </svg>`;
+  const v3 = zs.map((z, i) => z ** 3 * LOT_B.ps[i]), v4 = zs.map((z, i) => z ** 4 * LOT_B.ps[i]);
+  const cap = `くじBのずれを標準偏差 ${yen(sd)}円で割った z は、0円で −1/3、1000円で 3 です。2乗では1000円の寄与が9割ですが、3乗では0円の ${fmt(v3[0])} に対して1000円が ${fmt(v3[1])} で、ほぼ全部を作ります。4乗では ${fmt(v4[1])} まで膨らみます。次数を上げるほど、遠くに外れた値が結果を決めます。`;
+  return fig(svg, cap);
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-pmf': pmfDice,
   'f-pdf': pdfHeight,
@@ -6144,6 +6185,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-survival': survival,
   'f-same-moments': sameMomentsDifferentShape,
   'f-skew-mean-median': skewMeanMedian,
+  'f-moment-contrib': momentContrib,
   'f-zero-corr': zeroCorr,
   'f-total-var': totalVariance,
   'f-linear-transform': linearTransform,
