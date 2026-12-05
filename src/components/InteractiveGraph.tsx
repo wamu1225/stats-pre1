@@ -479,8 +479,8 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             </ComposedChart>
           </ResponsiveContainer>
           <div style={{ fontSize: '0.72rem', color: '#64748b', margin: '0 0 8px', lineHeight: 1.5 }}>
-            中心（|x|&lt;0.5）はラプラスが<strong>約1.8倍高い</strong>＝山が尖る。肩（0.5〜2.3）では<strong>正規の方が上</strong>。
-            そして外側で<strong>再び逆転</strong>する。山と肩の違いは分散をそろえた結果で、尖度の差を作るのは<strong>下の裾</strong>です。
+            中心（x=0）ではラプラスが<strong>約1.8倍高く</strong>、少し離れた肩では<strong>正規の方が上</strong>、
+            さらに外側で<strong>再び逆転</strong>する。標準偏差をそろえたので山と肩は形が変わっただけで、尖度の差は<strong>下の裾</strong>が作ります。
           </div>
 
           {/* 裾は全体図では潰れる（x=3 で 0.7px 対 1.6px）。縦軸を約13倍に拡大した副図を必ず添える。 */}
