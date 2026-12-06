@@ -22,17 +22,17 @@ export interface Module {
   updatedAt: string;
 }
 
-export const modules: Module[] = [{id:`0.1-calculus`,updatedAt:`2026-12-07`,title:`微分と積分：最尤法と期待値で使う計算`,chapter:0,description:`対数尤度を微分して0とおく計算と、指数分布の期待値を求める部分積分・置換積分・ガンマ関数を、最尤推定法と待ち時間のページと同じ式で取り戻します。`,content:`💡 **このモジュールで学ぶこと**
+export const modules: Module[] = [{id:`0.1-calculus`,updatedAt:`2026-12-07`,title:`微分と積分：最尤推定法と期待値で使う計算`,chapter:0,description:`対数尤度を微分して0とおく計算と、指数分布の期待値を求める部分積分・置換積分・ガンマ関数を、最尤推定法と待ち時間のページと同じ式で取り戻します。`,content:`💡 **このモジュールで学ぶこと**
 
 [推定法：最尤推定法とモーメント法](/stats-pre1/1.14-estimation/)では、10回中7回表のデータから、対数尤度 $\\ell(p) = 7\\log p + 3\\log(1-p)$ を微分して $\\dfrac{7}{p} - \\dfrac{3}{1-p} = 0$ とおきました。[指数分布とガンマ分布](/stats-pre1/1.8-continuous/)では、待ち時間の期待値を積分 $\\int_0^\\infty t\\,\\lambda e^{-\\lambda t}\\,dt$ で求めました。
 
-この2つの式変形で止まったときのために、使っている微分と積分だけを、同じ式のまま取り戻すのがこのモジュールです。第1章から順に読む章ではないので、式で止まったときに戻ってきてください。
+この2つの式変形で止まったときのために、使っている微分と積分だけを、同じ式のまま確かめ直すのがこのモジュールです。第1章から順に読む章ではないので、式で止まったときに戻ってきてください。
 
 読み終えると、次の3つができるようになります。
 
-1. 対数尤度を微分して0とおき、頂上になる母数を求められる
+1. 対数尤度を微分（母数が2つなら偏微分）して0とおき、頂上になる母数を求められる
 2. 部分積分と置換積分で、指数分布の期待値を計算できる
-3. ガンマ関数の値を使って、$\\int_0^\\infty t^{k} e^{-t}\\,dt$ の形の積分を1行で片づけられる
+3. $\\int_0^\\infty t^{k} e^{-t}\\,dt$ の形の積分を、ガンマ関数の値 $\\Gamma(k+1)$ で1行で片づけられる
 
 ---
 
@@ -69,7 +69,7 @@ $n$ は負でもよく、$1/x = x^{-1}$ の微分は $-x^{-2} = -1/x^2$ です�
 
 尤度 $L(p) = p^7(1-p)^3$ は掛け算の形です。このまま微分すると、積の微分 $(fg)' = f'g + fg'$ が要り、式が長くなります。
 
-対数をとると、$\\log ab = \\log a + \\log b$ と $\\log a^k = k\\log a$ で、掛け算が足し算に変わります。足し算なら項ごとに微分できます。$\\log$ は増える関数なので、頂上の位置は変わりません。
+対数をとると、$\\log ab = \\log a + \\log b$ と $\\log a^k = k\\log a$ で、掛け算が足し算に変わります。足し算なら項ごとに微分できます。$\\log$ は増える関数なので、頂上の位置は変わりません（[推定法](/stats-pre1/1.14-estimation/)の図で確かめられます）。
 
 $$\\ell(p) = \\log L(p) = 7\\log p + 3\\log(1-p)$$
 
@@ -87,7 +87,7 @@ $$\\ell'(p) = \\frac{7}{p} - \\frac{3}{1-p}$$
 
 $\\ell'(p) = 0$ は $\\dfrac{7}{p} = \\dfrac{3}{1-p}$ です。両辺に $p(1-p)$ を掛けると $7(1-p) = 3p$、つまり $7 = 10p$ なので $\\hat{p} = 0.7$ です。
 
-頂上か谷底かは、**2階微分**（傾きをもう一度微分したもの）の符号で分かります。頂上では傾きが正から負へ減っていくので、2階微分は負です。
+頂上か谷底かは、**2階微分**（傾きをもう一度微分したもの）の符号で分かります。第1節の図で接線の傾きが +8、0、約 −22 と減っていくように、頂上では傾きが正から負へ減るので、2階微分は負です。
 
 $$\\ell''(p) = -\\frac{7}{p^2} - \\frac{3}{(1-p)^2} < 0$$
 
@@ -115,7 +115,7 @@ $$\\frac{\\partial \\ell}{\\partial \\mu} = \\frac{1}{\\sigma^2}\\sum_{i=1}^{n}(
 
 #### $\\sigma^2$ で偏微分する
 
-$\\sigma^2$ を1つの文字 $v$ とみなすと、$\\log v$ の微分 $1/v$ と、$1/v$ の微分 $-1/v^2$ だけで済みます。
+$\\sigma^2$ を1つの文字 $v$ とみなします。$\\log(2\\pi v) = \\log 2\\pi + \\log v$ なので、$\\log v$ の微分 $1/v$ と、$1/v$ の微分 $-1/v^2$ だけで済みます。
 
 $$\\frac{\\partial \\ell}{\\partial v} = -\\frac{n}{2v} + \\frac{1}{2v^2}\\sum_{i=1}^{n}(x_i - \\mu)^2$$
 
@@ -127,7 +127,7 @@ $$\\frac{\\partial \\ell}{\\partial v} = -\\frac{n}{2v} + \\frac{1}{2v^2}\\sum_{
 
 #### 掛け算の形は、そのままでは積分できない
 
-窓口の待ち時間が平均20分の指数分布（$\\lambda = 0.05$）に従うとき、期待値は $t$ に密度を掛けた $t\\,\\lambda e^{-\\lambda t}$ の下の面積です。$e^{-\\lambda t}$ だけなら、微分すると $-\\lambda e^{-\\lambda t}$ になることを逆にたどって積分できます。$t$ との掛け算になると、そうはいきません。
+窓口の待ち時間が平均20分の指数分布（$\\lambda = 0.05$）に従うとき、期待値は $t$ に密度を掛けた $t\\,\\lambda e^{-\\lambda t}$ の下の面積です。$e^{-\\lambda t}$ だけなら簡単に積分できます（この節の最後で計算します）。$t$ との掛け算になると、そうはいきません。
 
 そこで**部分積分**を使います。積の微分 $(fg)' = f'g + fg'$ を積分して並べ替えた式です。
 
@@ -143,11 +143,13 @@ $$\\begin{aligned} E[X] &= \\int_0^\\infty t\\,\\lambda e^{-\\lambda t}\\,dt \\\
 
 [[f-calc-area]]
 
-#### 置換積分：文字を置き換えて形をそろえる
+#### 置換積分：$u = \\lambda t$ で $e^{-u}$ の形にする
 
-全体の面積 $\\int_0^\\infty \\lambda e^{-\\lambda t}\\,dt$ が1になることは、$u = \\lambda t$ と置き換えると分かります。$t$ が $dt$ 進むと $u$ は $\\lambda\\,dt$ 進むので、$\\lambda\\,dt = du$ です。
+上の計算で残った $\\int_0^\\infty e^{-\\lambda t}\\,dt$ は、$u = \\lambda t$ と置き換えると、どの $\\lambda$ でも同じ $e^{-u}$ の形にそろいます。$t = u/\\lambda$ なので $dt = du/\\lambda$ です。
 
-$$\\int_0^\\infty \\lambda e^{-\\lambda t}\\,dt = \\int_0^\\infty e^{-u}\\,du = 1$$
+[[f-calc-subst]]
+
+$$\\begin{aligned} \\int_0^\\infty e^{-\\lambda t}\\,dt &= \\frac{1}{\\lambda}\\int_0^\\infty e^{-u}\\,du \\\\ &= \\frac{1}{\\lambda}\\Big[-e^{-u}\\Big]_0^\\infty = \\frac{1}{\\lambda} = 20 \\end{aligned}$$
 
 このように変数を置き換える積分は、[変数変換](/stats-pre1/1.9b-transform/)で分布の密度を求めるときの土台になります。
 
@@ -157,7 +159,7 @@ $$\\int_0^\\infty \\lambda e^{-\\lambda t}\\,dt = \\int_0^\\infty e^{-u}\\,du = 
 
 #### 同じ形の積分に名前を付ける
 
-指数分布やガンマ分布の計算では、$\\int_0^\\infty t^{k} e^{-t}\\,dt$ の形が何度も出ます。これを毎回部分積分する代わりに、値に名前を付けたものが**ガンマ関数**です。
+指数分布やガンマ分布の計算では、$\\int_0^\\infty t^{k} e^{-t}\\,dt$ の形が何度も出ます。これを毎回部分積分する代わりに、その値に $\\Gamma(k+1)$ と名前を付けたものが**ガンマ関数**です（$\\alpha = k+1$）。
 
 $$\\Gamma(\\alpha) = \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt$$
 
@@ -167,15 +169,15 @@ $$\\Gamma(\\alpha) = \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt$$
 |---|---|---|---|---|---|
 | $\\Gamma(\\alpha)$ | 1 | 1 | 2 | 6 | $\\sqrt{\\pi}$ |
 
-整数では $\\Gamma(n) = (n-1)!$ です。$\\Gamma(1/2) = \\sqrt{\\pi}$ は、自由度1のカイ二乗分布の密度に出てきます。
+整数では $\\Gamma(n) = (n-1)!$ なので、$\\int_0^\\infty t^k e^{-t}\\,dt = \\Gamma(k+1) = k!$ です。$\\Gamma(1/2) = \\sqrt{\\pi}$ は、[変数変換](/stats-pre1/1.9b-transform/)で求める自由度1のカイ二乗分布の密度に出てきます。
 
 #### 期待値を1行で
 
-指数分布の期待値は、$u = \\lambda t$ と置き換えると $\\Gamma(2)$ の形になります。
+指数分布の期待値は、$t = u/\\lambda$、$dt = du/\\lambda$ を入れると $\\Gamma(2)$ の形になります。
 
 $$E[X] = \\frac{1}{\\lambda}\\int_0^\\infty u\\,e^{-u}\\,du = \\frac{\\Gamma(2)}{\\lambda} = \\frac{1}{\\lambda}$$
 
-同じように $E[X^2] = \\Gamma(3)/\\lambda^2 = 2/\\lambda^2$ です。第4節の部分積分を、表の値を引くだけで済ませられます。`,keyFormulas:[{label:`合成関数の微分（対数の場合）`,formula:`\\frac{d}{dp}\\log g(p) = \\frac{g'(p)}{g(p)}`},{label:`部分積分`,formula:`\\begin{aligned} &\\int_a^b f\\,g'\\,dt \\\\ &= \\Big[f\\,g\\Big]_a^b - \\int_a^b f'\\,g\\,dt \\end{aligned}`},{label:`ガンマ関数`,formula:`\\begin{aligned} \\Gamma(\\alpha) &= \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt \\\\ \\Gamma(n) &= (n-1)!,\\ \\Gamma(1/2) = \\sqrt{\\pi} \\end{aligned}`}],quiz:[{id:`m0a-1`,question:`10回中4回表のとき、対数尤度は $\\ell(p) = 4\\log p + 6\\log(1-p)$ です。$\\ell'(p) = 0$ を解いた $\\hat{p}$ はいくらか？`,options:[`$0.4$`,`$0.6$`,`$0.25$`,`$0.67$`],correctAnswer:0,explanation:`$\\ell'(p) = \\dfrac{4}{p} - \\dfrac{6}{1-p}$ です。0とおいて両辺に $p(1-p)$ を掛けると $4(1-p) = 6p$、$4 = 10p$ なので $\\hat{p} = 0.4$ です。表の割合 $4/10$ と同じになります。`},{id:`m0a-2`,question:`$\\log(1-p)$ を $p$ で微分したものはどれか？`,options:[`$\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{p}$`,`$\\dfrac{1}{p} - 1$`],correctAnswer:1,explanation:`合成関数の微分で、外側の $\\log$ の微分 $\\dfrac{1}{1-p}$ に、中身 $1-p$ の微分 $-1$ を掛けます。$p$ が増えると $1-p$ は減るので、マイナスが付きます。`},{id:`m0a-3`,question:`ポアソン分布から5個のデータを得て合計が12でした。対数尤度は $\\ell(\\lambda) = 12\\log\\lambda - 5\\lambda + (\\lambda\\text{ を含まない項})$ です。最尤推定値 $\\hat{\\lambda}$ はいくらか？`,options:[`$5$`,`$12$`,`$0.42$`,`$2.4$`],correctAnswer:3,explanation:`$\\ell'(\\lambda) = \\dfrac{12}{\\lambda} - 5$ です（$\\lambda$ を含まない項の微分は0）。0とおくと $\\hat{\\lambda} = 12/5 = 2.4$ で、データの平均と同じです。`},{id:`m0a-4`,question:`$\\ell'(\\hat{p}) = 0$ を満たす $\\hat{p}$ で、2階微分 $\\ell''(\\hat{p})$ が負でした。このことから言えるのはどれか？`,options:[`$\\hat{p}$ は谷底で、尤度が最も小さい`,`$\\hat{p}$ の前後で傾きが負から正に変わる`,`$\\hat{p}$ は頂上で、尤度が最も大きい`,`$\\hat{p}$ の前後で傾きが0のまま変わらない`],correctAnswer:2,explanation:`2階微分は傾きの変わり方です。負なら、傾きが正（登り）から負（下り）へ減っていくので、$\\hat{p}$ は頂上です。谷底なら2階微分は正になります。`},{id:`m0a-5`,question:`尤度 $L(p) = p^7(1-p)^3$ を最大にする $p$ を求めるとき、対数をとってから微分する理由として正しいものはどれか？`,options:[`掛け算が足し算に変わって微分しやすく、頂上の位置も変わらないから`,`対数をとると尤度が小さくなり、頂上の位置が左へずれて求めやすいから`,`対数をとると頂上が2つに分かれ、大きい方を選べば済むから`,`対数をとると2階微分が正になり、頂上だと確かめなくて済むから`],correctAnswer:0,explanation:`$\\log ab = \\log a + \\log b$ と $\\log a^k = k\\log a$ で、積が $7\\log p + 3\\log(1-p)$ の和に変わり、項ごとに微分できます。$\\log$ は増える関数なので、頂上の位置（$p = 0.7$）は変わりません。`},{id:`m0a-6`,question:`正規分布の対数尤度の第2項 $-\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$ を、$\\sigma^2$ を定数とみなして $\\mu$ で偏微分したものはどれか？`,options:[`$-\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`,`$-\\dfrac{1}{2\\sigma^4}\\sum(x_i - \\mu)^2$`,`$\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)$`,`$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`],correctAnswer:3,explanation:`$(x_i - \\mu)^2$ を合成関数として微分すると、外側の2乗から $2(x_i - \\mu)$、中身から $-1$ が出ます。$-\\dfrac{1}{2\\sigma^2} \\times 2 \\times (-1) = \\dfrac{1}{\\sigma^2}$ なので、$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$ です。`},{id:`m0a-7`,question:`平均10分の指数分布（$\\lambda = 0.1$）について、$\\displaystyle\\int_0^\\infty e^{-0.1t}\\,dt$ はいくらか？`,options:[`$0.1$`,`$1$`,`$10$`,`$100$`],correctAnswer:2,explanation:`$e^{-0.1t}$ の積分は $-10\\,e^{-0.1t}$ なので、$\\Big[-10\\,e^{-0.1t}\\Big]_0^\\infty = 0 - (-10) = 10$ です。部分積分で期待値を求めたときに残る積分で、答えの10分が期待値 $1/\\lambda$ です。`},{id:`m0a-8`,question:`$\\lambda = 0.5$ の指数分布で、$E[X^2] = \\displaystyle\\int_0^\\infty t^2\\,\\lambda e^{-\\lambda t}\\,dt$ はいくらか？（$u = \\lambda t$ と置き換え、ガンマ関数を使う）`,options:[`$4$`,`$8$`,`$2$`,`$16$`],correctAnswer:1,explanation:`$u = \\lambda t$ と置き換えると $E[X^2] = \\dfrac{1}{\\lambda^2}\\displaystyle\\int_0^\\infty u^2 e^{-u}\\,du = \\dfrac{\\Gamma(3)}{\\lambda^2} = \\dfrac{2}{0.25} = 8$ です。分散は $8 - 2^2 = 4 = 1/\\lambda^2$ になります。`},{id:`m0a-9`,question:`ガンマ関数の値 $\\Gamma(5)$ はいくらか？`,options:[`$5$`,`$120$`,`$24$`,`$20$`],correctAnswer:2,explanation:`整数では $\\Gamma(n) = (n-1)!$ なので、$\\Gamma(5) = 4! = 24$ です。$\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ を $\\Gamma(1) = 1$ からたどっても $1, 1, 2, 6, 24$ となります。`},{id:`m0a-10`,question:`$\\Gamma(1/2) = \\sqrt{\\pi}$ と $\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ から、$\\Gamma(3/2)$ を求めるとどれか？`,options:[`$\\dfrac{3}{2}\\sqrt{\\pi}$`,`$2\\sqrt{\\pi}$`,`$\\dfrac{\\pi}{2}$`,`$\\dfrac{\\sqrt{\\pi}}{2}$`],correctAnswer:3,explanation:`$\\alpha = 1/2$ とおくと $\\Gamma(3/2) = \\dfrac{1}{2}\\,\\Gamma(1/2) = \\dfrac{\\sqrt{\\pi}}{2} \\approx 0.886$ です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
+分散を求めるときに使う $E[X^2]$ も、同じように $\\Gamma(3)/\\lambda^2 = 2/\\lambda^2$ です。第4節の部分積分を、表の値を見るだけで済ませられます。`,keyFormulas:[{label:`合成関数の微分（対数の場合）`,formula:`\\frac{d}{dp}\\log(1-p) = -\\frac{1}{1-p}`},{label:`部分積分`,formula:`\\begin{aligned} &\\int_a^b f\\,g'\\,dt \\\\ &= \\Big[f\\,g\\Big]_a^b - \\int_a^b f'\\,g\\,dt \\end{aligned}`},{label:`ガンマ関数`,formula:`\\begin{aligned} \\Gamma(\\alpha) &= \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt \\\\ \\Gamma(n) &= (n-1)!,\\ \\Gamma(1/2) = \\sqrt{\\pi} \\end{aligned}`}],quiz:[{id:`m0a-1`,question:`10回中4回表のとき、対数尤度は $\\ell(p) = 4\\log p + 6\\log(1-p)$ です。$\\ell'(p) = 0$ を解いた $\\hat{p}$ はいくらか？`,options:[`$0.4$`,`$0.6$`,`$0.25$`,`$0.67$`],correctAnswer:0,explanation:`$\\ell'(p) = \\dfrac{4}{p} - \\dfrac{6}{1-p}$ です。0とおいて両辺に $p(1-p)$ を掛けると $4(1-p) = 6p$、$4 = 10p$ なので $\\hat{p} = 0.4$ です。表の割合 $4/10$ と同じになります。`},{id:`m0a-2`,question:`$\\log(1-p)$ を $p$ で微分したものはどれか？`,options:[`$\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{p}$`,`$\\dfrac{1}{p} - 1$`],correctAnswer:1,explanation:`合成関数の微分で、外側の $\\log$ の微分 $\\dfrac{1}{1-p}$ に、中身 $1-p$ の微分 $-1$ を掛けます。$p$ が増えると $1-p$ は減るので、マイナスが付きます。`},{id:`m0a-3`,question:`ポアソン分布から5個のデータを得て合計が12でした。対数尤度は $\\ell(\\lambda) = 12\\log\\lambda - 5\\lambda + (\\lambda\\text{ を含まない項})$ です。最尤推定値 $\\hat{\\lambda}$ はいくらか？`,options:[`$5$`,`$12$`,`$0.42$`,`$2.4$`],correctAnswer:3,explanation:`$\\ell'(\\lambda) = \\dfrac{12}{\\lambda} - 5$ です（$\\lambda$ を含まない項の微分は0）。0とおくと $\\hat{\\lambda} = 12/5 = 2.4$ で、データの平均と同じです。`},{id:`m0a-4`,question:`$\\ell'(\\hat{p}) = 0$ を満たす $\\hat{p}$ で、2階微分 $\\ell''(\\hat{p})$ が負でした。このことから言えるのはどれか？`,options:[`$\\hat{p}$ は谷底で、その近くでは尤度が最も小さい`,`$\\hat{p}$ の前後で傾きが負から正に変わる`,`$\\hat{p}$ は山の頂上で、その近くでは尤度が最も大きい`,`$\\hat{p}$ の前後で傾きが0のまま変わらない`],correctAnswer:2,explanation:`2階微分は傾きの変わり方です。負なら、傾きが正（登り）から負（下り）へ減っていくので、$\\hat{p}$ は山の頂上です。谷底なら2階微分は正になります。山が2つある尤度では、ほかの山の頂上とも比べます。`},{id:`m0a-5`,question:`指数分布の期待値 $\\displaystyle\\int_0^\\infty t\\,\\lambda e^{-\\lambda t}\\,dt$ を部分積分 $\\int f g' = [fg] - \\int f' g$ で求めるとき、$f$ と $g'$ の選び方として計算が進むのはどれか？`,options:[`$f = t$、$g' = \\lambda e^{-\\lambda t}$（$f' = 1$、$g = -e^{-\\lambda t}$）`,`$f = \\lambda e^{-\\lambda t}$、$g' = t$（$f' = -\\lambda^2 e^{-\\lambda t}$、$g = t^2/2$）`,`$f = t\\,\\lambda e^{-\\lambda t}$、$g' = 1$（$g = t$）`,`$f = e^{-\\lambda t}$、$g' = \\lambda t$（$g = \\lambda t^2/2$）`],correctAnswer:0,explanation:`$f = t$ を微分すると1になり、残る積分 $\\int_0^\\infty e^{-\\lambda t}\\,dt$ が簡単になります。逆に $g' = t$ とすると $g = t^2/2$ と次数が上がり、残る積分の方が難しくなります。`},{id:`m0a-6`,question:`正規分布の対数尤度の第2項 $-\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$ を、$\\sigma^2$ を定数とみなして $\\mu$ で偏微分したものはどれか？`,options:[`$-\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`,`$-\\dfrac{1}{2\\sigma^4}\\sum(x_i - \\mu)^2$`,`$\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)$`,`$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`],correctAnswer:3,explanation:`$(x_i - \\mu)^2$ を合成関数として微分すると、外側の2乗から $2(x_i - \\mu)$、中身から $-1$ が出ます。$-\\dfrac{1}{2\\sigma^2} \\times 2 \\times (-1) = \\dfrac{1}{\\sigma^2}$ なので、$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$ です。`},{id:`m0a-7`,question:`平均10分の指数分布（$\\lambda = 0.1$）について、$\\displaystyle\\int_0^\\infty e^{-0.1t}\\,dt$ はいくらか？`,options:[`$0.1$`,`$1$`,`$10$`,`$100$`],correctAnswer:2,explanation:`$e^{-0.1t}$ の積分は $-10\\,e^{-0.1t}$ なので、$\\Big[-10\\,e^{-0.1t}\\Big]_0^\\infty = 0 - (-10) = 10$ です。部分積分で期待値を求めたときに残る積分で、答えの10分が期待値 $1/\\lambda$ です。`},{id:`m0a-8`,question:`$\\lambda = 0.5$ の指数分布で、$E[X^2] = \\displaystyle\\int_0^\\infty t^2\\,\\lambda e^{-\\lambda t}\\,dt$ はいくらか？（$u = \\lambda t$ と置き換え、ガンマ関数を使う）`,options:[`$4$`,`$8$`,`$2$`,`$16$`],correctAnswer:1,explanation:`$u = \\lambda t$ と置き換えると $E[X^2] = \\dfrac{1}{\\lambda^2}\\displaystyle\\int_0^\\infty u^2 e^{-u}\\,du = \\dfrac{\\Gamma(3)}{\\lambda^2} = \\dfrac{2}{0.25} = 8$ です。$\\Gamma(3) = 2! = 2$ です。`},{id:`m0a-9`,question:`ガンマ関数の値 $\\Gamma(5)$ はいくらか？`,options:[`$5$`,`$120$`,`$24$`,`$20$`],correctAnswer:2,explanation:`整数では $\\Gamma(n) = (n-1)!$ なので、$\\Gamma(5) = 4! = 24$ です。$\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ を $\\Gamma(1) = 1$ からたどっても $1, 1, 2, 6, 24$ となります。`},{id:`m0a-10`,question:`$\\Gamma(1/2) = \\sqrt{\\pi}$ と $\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ から、$\\Gamma(3/2)$ を求めるとどれか？`,options:[`$\\dfrac{3}{2}\\sqrt{\\pi}$`,`$2\\sqrt{\\pi}$`,`$\\dfrac{\\pi}{2}$`,`$\\dfrac{\\sqrt{\\pi}}{2}$`],correctAnswer:3,explanation:`$\\alpha = 1/2$ とおくと $\\Gamma(3/2) = \\dfrac{1}{2}\\,\\Gamma(1/2) = \\dfrac{\\sqrt{\\pi}}{2} \\approx 0.886$ です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 「サイコロで偶数か3の倍数が出る確率は？」を正確に解くための土台として、確率が守るルール（**コルモゴロフの公理**）と、重なりのある事象を足すときのルール（**包除原理**）を学びます。
 

@@ -883,6 +883,8 @@ function App() {
   const activeModule = useMemo(() => modules.find(m => m.id === activeModuleId), [activeModuleId]);
   const lastInChapter = useMemo(() => {
     if (!activeModule) return false;
+    // 1モジュールだけの章（第0章の新設中）は、まとめテストがこのページのクイズの並べ替えになるので出さない
+    if (modules.filter(m => m.chapter === activeModule.chapter).length < 2) return false;
     return !modules.some((m, i) => m.chapter === activeModule.chapter && i > modules.indexOf(activeModule));
   }, [activeModule]);
   const nextModule = useMemo(() => {

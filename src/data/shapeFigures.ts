@@ -124,7 +124,7 @@ function calcSlope(): string {
   const pts = [
     { p: 0.5, c: TEAL, t: '傾き +8（登り）', dx: 0.02, dy: 22, anchor: 'start' as const },
     { p: 0.7, c: ROSE, t: '傾き 0（頂上）', dx: 0, dy: -16, anchor: 'middle' as const },
-    { p: 0.9, c: AMBER, t: '傾き −22（下り）', dx: -0.03, dy: 26, anchor: 'end' as const },
+    { p: 0.9, c: AMBER, t: '傾き 約−22（下り）', dx: -0.03, dy: 26, anchor: 'end' as const },
   ];
   const tan = (p: number, c: string) => {
     const s = d(p), h = Math.min(0.09, 0.9 / Math.abs(s || 1e-9));
@@ -139,7 +139,7 @@ function calcSlope(): string {
     ${halo(P.X(0.33), P.Y(-7.2), 'ℓ(p)', INDIGO, { bold: true })}
     ${footLines(W, H, [{ s: '横軸＝表の確率 p の候補／縦軸＝ℓ(p)' }])}
   </svg>`;
-  const cap = `10回中7回表の対数尤度に、3つの点で接線（その点での坂の向き）を引きました。p = 0.5 では右上がりの +8、p = 0.9 では右下がりの約 −22 で、ちょうど頂上の p = 0.7 で傾きが0になります。`;
+  const cap = `10回中7回表の対数尤度に、3つの点で接線（その点での坂の傾き）を引きました。p = 0.5 では右上がりの +8、p = 0.9 では右下がりの約 −22 で、ちょうど頂上の p = 0.7 で傾きが0になります。`;
   return fig(svg, cap);
 }
 
@@ -155,7 +155,7 @@ function calcPartial(): string {
     ${vs.map(({ v, c }) => P.line(l(v), c, 2.2)).join('')}
     <line x1="${f1(P.X(170))}" y1="30" x2="${f1(P.X(170))}" y2="${30 + 170}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="4 3" />
     ${vs.map(({ c, lab }, i) => `<line x1="${44 + i * 100}" y1="14" x2="${62 + i * 100}" y2="14" stroke="${c}" stroke-width="3" />${halo(66 + i * 100, 18.5, lab, c === AMBER ? '#b45309' : c, { bold: true })}`).join('')}
-    ${halo(P.X(170) + 4, P.Y(-30.5), 'μ̂ ＝ 170（平均）', ROSE, { bold: true })}
+    ${halo(P.X(170) + 4, P.Y(-30.5), '頂上 μ ＝ 170（平均）', ROSE, { bold: true })}
     ${P.xAxis([160, 165, 170, 175, 180], 170)}
     ${footLines(W, H, [{ s: '横軸＝μ の候補（cm）／縦軸＝対数尤度' }])}
   </svg>`;
@@ -180,12 +180,40 @@ function calcArea(): string {
     ${P.yTicks([0, 0.5, 1])}
     ${fill(sv, INDIGO, 0.1)}${fill(tf, TEAL, 0.3)}
     ${P.line(sv, INDIGO, 2, 0, 100, '5 3')}${P.line(tf, TEAL, 2.2)}
-    ${halo(P.X(9), P.Y(0.86), 'e^(−0.05t)：面積 20', INDIGO, { bold: true })}
+    <text x="${f1(P.X(9))}" y="${f1(P.Y(0.86))}" font-size="12.4" font-weight="700" fill="${INDIGO}" stroke="#fff" stroke-width="3" paint-order="stroke">e<tspan dy="-6" font-size="11">−0.05t</tspan><tspan dy="6">：面積 20</tspan></text>
     ${halo(P.X(28), P.Y(0.42), 't × 密度：面積 20 ＝ E[X]', TEAL, { bold: true })}
-    ${P.xAxis([0, 20, 40, 60, 80, 100], 20)}
+    <circle cx="${f1(P.X(20))}" cy="${f1(P.Y(sv(20)))}" r="3.4" fill="${INK}" />
+    ${halo(P.X(22), P.Y(sv(20)) - 34, `P(X > 20) ＝ ${f2(sv(20))}`, INK, { bold: true })}
+    ${P.xAxis([0, 20, 40, 60, 80, 100])}
     ${footLines(W, H, [{ s: '横軸＝待ち時間 t（分）。λ ＝ 0.05' }])}
   </svg>`;
-  const cap = `緑の山（t に密度を掛けた曲線）の下の面積が期待値で、20分です。部分積分は、この面積を、紫の点線 e<sup>−0.05t</sup> の下の面積に置き換える計算です。紫の方はそのまま積分でき、同じ20になります。`;
+  const cap = `緑の山（t に密度を掛けた曲線）の下の面積が期待値で、20分です。部分積分は、この面積を、紫の点線 e<sup>−0.05t</sup> の下の面積に置き換える計算です。紫の点線は「t 分より長く待つ確率」P(X &gt; t) で、t = 20 では 0.37 です。紫の方はそのまま積分でき、同じ20になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.1 節4：置換積分 u = λt（横に1/20に縮めると同じ形） ============
+function calcSubst(): string {
+  const W = 344, H = 312;
+  const T = plane({ x0: 40, y0: 34, w: 290, h: 80, xMin: 0, xMax: 100, yMin: 0, yMax: 1.05 });
+  const U = plane({ x0: 40, y0: 184, w: 290, h: 80, xMin: 0, xMax: 100 / 20, yMin: 0, yMax: 1.05 });
+  const band = (pl: typeof T, fn: (x: number) => number, a: number, z: number, c: string) => {
+    const pts: string[] = [`${f1(pl.X(a))},${f1(pl.Y(0))}`];
+    for (let i = 0; i <= 20; i++) { const x = a + ((z - a) * i) / 20; pts.push(`${f1(pl.X(x))},${f1(pl.Y(fn(x)))}`); }
+    pts.push(`${f1(pl.X(z))},${f1(pl.Y(0))}`);
+    return `<polygon points="${pts.join(' ')}" fill="${c}" fill-opacity="0.45" />`;
+  };
+  const ft = (t: number) => Math.exp(-0.05 * t), fu = (u: number) => Math.exp(-u);
+  const aT = (Math.exp(-1) - Math.exp(-1.5)) * 20, aU = Math.exp(-1) - Math.exp(-1.5);
+  const svg = `${svgOpen(W, H, '上は t の目盛りで e^(−0.05t)、下は u=0.05t の目盛りで e^(−u)。同じ形で、横幅が1/20になるので面積も1/20')}
+    <text x="40" y="20" font-size="13" font-weight="700" fill="${INDIGO}">t の目盛り：e<tspan dy="-6" font-size="11">−0.05t</tspan><tspan dy="6">（全体の面積 20）</tspan></text>
+    ${band(T, ft, 20, 30, AMBER)}${T.line(ft, INDIGO, 2)}${T.yTicks([0, 1], false)}${T.xAxis([0, 20, 30, 50, 100])}
+    ${halo(T.X(33), T.Y(0.5), `帯の面積 ${f2(aT)}`, '#b45309', { bold: true })}
+    <text x="40" y="170" font-size="13" font-weight="700" fill="${TEAL}">u ＝ 0.05t の目盛り：e<tspan dy="-6" font-size="11">−u</tspan><tspan dy="6">（全体の面積 1）</tspan></text>
+    ${band(U, fu, 1, 1.5, AMBER)}${U.line(fu, TEAL, 2)}${U.yTicks([0, 1], false)}${U.xAxis([0, 1, 1.5, 2.5, 5])}
+    ${halo(U.X(1.65), U.Y(0.5), `帯の面積 ${f2(aU)}`, '#b45309', { bold: true })}
+    ${footLines(W, H, [{ s: '同じ形で横幅が 1/20 → 面積も 1/20（dt ＝ du/λ）' }])}
+  </svg>`;
+  const cap = `上の t = 20〜30 の帯は、u = λt で目盛りを付け直すと下の u = 1〜1.5 の帯になります。高さは同じで横幅が 1/20 なので、面積も 1/20 です。全体でも、上の面積 20 は下の面積 1 の 20 倍（1/λ 倍）です。`;
   return fig(svg, cap);
 }
 
@@ -6602,7 +6630,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-memoryless-cont': memorylessExp,
   'f-em': emResponsibility,
   'f-inverse-cdf': inverseCdf, 'f-rejection': rejectionSampling, 'f-bootstrap': bootstrap,
-  'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea,
+  'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea, 'f-calc-subst': calcSubst,
 };
 
 // 390px の画面（図の描画幅 約316px）で、どの文字も実効 11px 以上にする（O-3-47・11-17 監督）。
