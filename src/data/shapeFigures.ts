@@ -3587,7 +3587,7 @@ function jointDensityGrid(): string {
     <text x="${x0 - 30}" y="${y0 + 8}" font-size="13.2" font-weight="700" fill="${INK}">y</text>
     ${halo(x0 + 4, y0 + s - 6, '密度 0', SLATE, { size: 12 })}
     ${halo(x0 + s - 4, y0 + 14, '密度 2', INK, { anchor: 'end', size: 12 })}
-    ${footLines(W, H, [{ s: '色が濃いほど密度 f(x, y) = x + y が高い' }, { s: '区画の数＝その上の体積＝確率（合計 1）' }])}
+    ${footLines(W, H, [{ s: '色が濃いほど密度 f(x, y) = x + y が高い' }, { s: '区画の中の数字＝その上の体積＝確率（合計 1）' }])}
   </svg>`;
   const cap = `左下（赤い枠）は面積が全体の1/4でも、密度が低いので確率は1/8です。`;
   return fig(svg, cap);
