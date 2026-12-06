@@ -606,7 +606,7 @@ function cauchyIntegral(): string {
     <text x="${f1(PX(b, 2.4))}" y="${f1(PY(b, Nn(1000)) + 18)}" font-size="12.4" font-weight="700" fill="${INDIGO}">標準正規 → 0.80</text>
     <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
     ${[[0, '1'], [1, '10'], [2, '100'], [3, '1000'], [4, '1万']].map(([v, t]) => `<text x="${f1(PX(b, v as number))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝積分の範囲 −M〜M の M（10倍ごと）／縦軸＝積分の値</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝範囲 −M〜M の M／縦軸＝積分の値</text>
   </svg>`;
   const cap = `期待値の積分を −M から M までで止めて、M を広げていきました。正規分布は約0.80で止まりますが、コーシー分布は M を10倍にするたびに約1.47ずつ増え、どこまでも止まりません。`;
   return fig(svg, cap);
