@@ -111,7 +111,7 @@ $$\\begin{aligned}\\ell(\\mu, \\sigma^2) = &-\\frac{n}{2}\\log(2\\pi\\sigma^2) \
 
 $$\\frac{\\partial \\ell}{\\partial \\mu} = \\frac{1}{\\sigma^2}\\sum_{i=1}^{n}(x_i - \\mu)$$
 
-0とおくと $\\sum x_i = n\\mu$ なので、$\\hat{\\mu} = \\bar{x}$（データの平均）です。
+0とおくと $\\sum x_i = n\\mu$ なので、$\\hat{\\mu} = \\bar{x}$（データの平均。図の5人なら 850/5 = 170）です。
 
 #### $\\sigma^2$ で偏微分する
 
@@ -119,13 +119,13 @@ $\\sigma^2$ を1つの文字 $v$ とみなします。$\\log(2\\pi v) = \\log 2\
 
 $$\\frac{\\partial \\ell}{\\partial v} = -\\frac{n}{2v} + \\frac{1}{2v^2}\\sum_{i=1}^{n}(x_i - \\mu)^2$$
 
-0とおいて $\\mu$ に $\\bar{x}$ を入れると、$\\hat{\\sigma}^2 = \\frac{1}{n}\\sum(x_i - \\bar{x})^2$ です。
+0とおいて両辺に $2v^2$ を掛けると $nv = \\sum(x_i - \\mu)^2$ なので、$\\mu$ に $\\bar{x}$ を入れると $\\hat{\\sigma}^2 = \\frac{1}{n}\\sum(x_i - \\bar{x})^2$ です。
 
 ---
 
 ### 4. 積分は面積：期待値を部分積分で求める
 
-#### 掛け算の形は、そのままでは積分できない
+#### 掛け算の形は、表の公式だけでは積分できない
 
 窓口の待ち時間が平均20分の指数分布（$\\lambda = 0.05$）に従うとき、期待値は $t$ に密度を掛けた $t\\,\\lambda e^{-\\lambda t}$ の下の面積です。$e^{-\\lambda t}$ だけなら簡単に積分できます（この節の最後で計算します）。$t$ との掛け算になると、そうはいきません。
 
@@ -135,7 +135,7 @@ $$\\int_a^b f\\,g'\\,dt = \\Big[f\\,g\\Big]_a^b - \\int_a^b f'\\,g\\,dt$$
 
 #### 指数分布の期待値
 
-$f = t$、$g' = \\lambda e^{-\\lambda t}$ とおくと、$f' = 1$、$g = -e^{-\\lambda t}$ です。
+$f = t$、$g' = \\lambda e^{-\\lambda t}$ とおくと、$f' = 1$、$g = -e^{-\\lambda t}$ です。引く項は $-\\int 1 \\cdot (-e^{-\\lambda t})\\,dt$ なので、足し算に変わります。
 
 $$\\begin{aligned} E[X] &= \\int_0^\\infty t\\,\\lambda e^{-\\lambda t}\\,dt \\\\ &= \\Big[-t\\,e^{-\\lambda t}\\Big]_0^\\infty + \\int_0^\\infty e^{-\\lambda t}\\,dt \\\\ &= 0 + \\frac{1}{\\lambda} = 20 \\end{aligned}$$
 
@@ -159,7 +159,7 @@ $$\\begin{aligned} \\int_0^\\infty e^{-\\lambda t}\\,dt &= \\frac{1}{\\lambda}\\
 
 #### 同じ形の積分に名前を付ける
 
-指数分布やガンマ分布の計算では、$\\int_0^\\infty t^{k} e^{-t}\\,dt$ の形が何度も出ます。これを毎回部分積分する代わりに、その値に $\\Gamma(k+1)$ と名前を付けたものが**ガンマ関数**です（$\\alpha = k+1$）。
+指数分布やガンマ分布の計算では、$\\int_0^\\infty t^{k} e^{-t}\\,dt$ の形が何度も出ます。これを毎回部分積分する代わりに、その値を、$t$ の指数 $k$ より1大きい $\\alpha = k+1$ を使って $\\Gamma(\\alpha)$ と名前を付けたものが**ガンマ関数**です。
 
 $$\\Gamma(\\alpha) = \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt$$
 
