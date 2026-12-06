@@ -5,7 +5,7 @@ import { SHAPE_FIGS } from './data/shapeFigures';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 import { modules } from './data/modules';
-import { chapterNames, chapterColors } from './data/chapters';
+import { chapterNames, chapterColors, isRefresherChapter, sameTrack } from './data/chapters';
 import { glossary } from './data/glossary';
 import { InteractiveGraph } from './components/InteractiveGraph';
 import { CoverageSim, SdCoverageSim } from './components/CoverageSim';
@@ -111,12 +111,13 @@ const PREREQS: Record<string, { id: string; title: string }[]> = Object.fromEntr
 // 全体の地図の4つの段階（上の段階が下の段階の土台）
 const SECONDARY_VIEWS: string[] = ['glossary', 'cheatsheet', 'tables', 'randomquiz', 'guide', 'usecase'];
 const CH_STAGES: { name: string; note: string; chapters: number[] }[] = [
+  { name: '0. 数学の補習', note: '式変形で止まったときに戻る章', chapters: [0] },
   { name: '1. 確率と分布', note: '2級の内容を深める土台', chapters: [1, 2, 3, 4, 5] },
   { name: '2. 推定と検定', note: 'データから母集団を推し量る', chapters: [6, 7, 8, 9, 10] },
   { name: '3. モデル', note: '回帰で関係を表し、モデルを選ぶ', chapters: [11, 12] },
   { name: '4. 多変量と応用', note: '試験の後半に出る発展的な手法', chapters: [13, 14, 15, 16, 17] },
 ];
-const PLAN_MODULES: PlanModule[] = modules.map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
+const PLAN_MODULES: PlanModule[] = modules.filter(m => !isRefresherChapter(m.chapter)).map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
 
 // 「🔍 **見出し**」の行から「🔍/」の行までを「参考」ブロックに分ける（scripts/prerender.ts の splitAsides と同じ規則）。
 // 読まなくても先へ進める補足（導出の計算など）を、本文と見た目で区別して折りたたむ
@@ -189,7 +190,7 @@ function App() {
     const first = behind[0] ?? todays[0] ?? null;
     return { first, behind: behind.length, todays: todays.length };
   }, [planTick, progress]);
-  const nextToStudy = useMemo(() => modules.find(m => !passed(progress[m.id])) ?? null, [progress]);
+  const nextToStudy = useMemo(() => modules.find(m => !isRefresherChapter(m.chapter) && !passed(progress[m.id])) ?? null, [progress]);
   const chapterOpen = (ch: number) => !!searchQuery || (openChapters ? openChapters.has(ch) : ch === (nextToStudy?.chapter ?? 1));
   const setChapter = (ch: number, open: boolean) => setOpenChapters(prev => {
     const next = new Set(prev ?? [nextToStudy?.chapter ?? 1]);
@@ -887,12 +888,12 @@ function App() {
   const nextModule = useMemo(() => {
     if (!activeModuleId) return null;
     const idx = modules.findIndex(m => m.id === activeModuleId);
-    return idx >= 0 && idx < modules.length - 1 ? modules[idx + 1] : null;
+    return idx >= 0 && idx < modules.length - 1 && sameTrack(modules[idx].chapter, modules[idx + 1].chapter) ? modules[idx + 1] : null;
   }, [activeModuleId]);
   const prevModule = useMemo(() => {
     if (!activeModuleId) return null;
     const idx = modules.findIndex(m => m.id === activeModuleId);
-    return idx > 0 ? modules[idx - 1] : null;
+    return idx > 0 && sameTrack(modules[idx].chapter, modules[idx - 1].chapter) ? modules[idx - 1] : null;
   }, [activeModuleId]);
   const findModulesByTerm = useCallback((termId: string) => modules.filter(m => m.content.includes(`[[term:${termId}]]`)), []);
 

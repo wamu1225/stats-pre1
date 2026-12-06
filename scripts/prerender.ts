@@ -3,7 +3,7 @@ import * as path from 'path';
 import sharp from 'sharp';
 import katex from 'katex';
 import { modules } from '../src/data/modules';
-import { chapterNames } from '../src/data/chapters';
+import { chapterNames, sameTrack } from '../src/data/chapters';
 import { glossary } from '../src/data/glossary';
 import { covQuadrantsFigure, partialCorrFigure } from '../src/data/corrFigures';
 import { cdfPdfFigure } from '../src/data/distFigures';
@@ -347,8 +347,8 @@ for (let i = 0; i < modules.length; i++) {
 </section>`;
 
   // 前後モジュールリンク
-  const prevMod = i > 0 ? modules[i - 1] : null;
-  const nextMod = i < modules.length - 1 ? modules[i + 1] : null;
+  const prevMod = i > 0 && sameTrack(mod.chapter, modules[i - 1].chapter) ? modules[i - 1] : null;
+  const nextMod = i < modules.length - 1 && sameTrack(mod.chapter, modules[i + 1].chapter) ? modules[i + 1] : null;
   const prevLink = prevMod
     ? `<a href="${BASE}/${prevMod.id}/" style="color:#2563eb;text-decoration:none">← ${prevMod.title}</a>`
     : '';

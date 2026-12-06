@@ -5,6 +5,7 @@
 export interface ChapterColor { bg: string; text: string; accent: string; light: string; }
 
 export const chapterNames: Record<number, string> = {
+  0: '統計で使う数学の補習',
   1: '確率論の基礎',
   2: '確率分布と特性値',
   3: 'いろいろな確率分布',
@@ -25,6 +26,7 @@ export const chapterNames: Record<number, string> = {
 };
 
 export const chapterColors: Record<number, ChapterColor> = {
+  0: { bg: '#f1f5f9', text: '#334155', accent: '#475569', light: '#f8fafc' },  // スレート（補習の章）
   1: { bg: '#e0e7ff', text: '#3730a3', accent: '#4338ca', light: '#eef2ff' },  // インディゴ
   2: { bg: '#dbeafe', text: '#1e40af', accent: '#2563eb', light: '#eff6ff' },  // 青
   3: { bg: '#cffafe', text: '#155e75', accent: '#0891b2', light: '#ecfeff' },  // シアン
@@ -43,3 +45,8 @@ export const chapterColors: Record<number, ChapterColor> = {
   16: { bg: '#ccfbf1', text: '#115e59', accent: '#0f766e', light: '#f0fdfa' },  // 青緑
   17: { bg: '#dcfce7', text: '#166534', accent: '#16a34a', light: '#f0fdf4' },  // 緑
 };
+
+// 第0章は「式で止まったときに戻る章」（2026-12-07・設計書 specs/chapter0-math.spec.md）。最初から順に読ませないので、
+// 前後のモジュールの案内は章0の中だけでつなぎ、「次に学ぶモジュール」と学習計画からは外す
+export const isRefresherChapter = (ch: number) => ch === 0;
+export const sameTrack = (a: number, b: number) => isRefresherChapter(a) === isRefresherChapter(b);

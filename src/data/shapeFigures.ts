@@ -115,6 +115,80 @@ function footLines(W: number, H: number, lines: { s: string; color?: string }[])
   return lines.map((l, i) => `<text x="${W / 2}" y="${H - 6 - (lines.length - 1 - i) * 16}" text-anchor="middle" font-size="12.4" fill="${l.color || SLATE}">${l.s}</text>`).join('');
 }
 
+// ============ 0.1 節1：微分は傾き（対数尤度の3点の接線） ============
+function calcSlope(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 40, y0: 30, w: 290, h: 170, xMin: 0.3, xMax: 1, yMin: -10.5, yMax: -5.3 });
+  const l = (p: number) => 7 * Math.log(p) + 3 * Math.log(1 - p);
+  const d = (p: number) => 7 / p - 3 / (1 - p);
+  const pts = [
+    { p: 0.5, c: TEAL, t: '傾き +8（登り）', dx: 0.02, dy: 22, anchor: 'start' as const },
+    { p: 0.7, c: ROSE, t: '傾き 0（頂上）', dx: 0, dy: -16, anchor: 'middle' as const },
+    { p: 0.9, c: AMBER, t: '傾き −22（下り）', dx: -0.03, dy: 26, anchor: 'end' as const },
+  ];
+  const tan = (p: number, c: string) => {
+    const s = d(p), h = Math.min(0.09, 0.9 / Math.abs(s || 1e-9));
+    return `<line x1="${f1(P.X(p - h))}" y1="${f1(P.Y(l(p) - s * h))}" x2="${f1(P.X(p + h))}" y2="${f1(P.Y(l(p) + s * h))}" stroke="${c}" stroke-width="2.4" />`;
+  };
+  const svg = `${svgOpen(W, H, '対数尤度 ℓ(p)=7log p+3log(1−p) の曲線と、p=0.5・0.7・0.9 での接線。傾きは +8、0、約−22')}
+    ${P.yTicks([-10, -8, -6])}
+    ${P.line(l, INDIGO, 2, 0.3, 0.965)}
+    ${pts.map(({ p, c }) => `${tan(p, c)}<circle cx="${f1(P.X(p))}" cy="${f1(P.Y(l(p)))}" r="3.6" fill="${c}" />`).join('')}
+    ${pts.map(({ p, c, t, dx, dy, anchor }) => halo(P.X(p + dx), P.Y(l(p)) + dy, t, c === AMBER ? '#b45309' : c, { anchor, bold: true })).join('')}
+    ${P.xAxis([0.3, 0.5, 0.7, 0.9], 0.7)}
+    ${halo(P.X(0.33), P.Y(-7.2), 'ℓ(p)', INDIGO, { bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝表の確率 p の候補／縦軸＝ℓ(p)' }])}
+  </svg>`;
+  const cap = `10回中7回表の対数尤度に、3つの点で接線（その点での坂の向き）を引きました。p = 0.5 では右上がりの +8、p = 0.9 では右下がりの約 −22 で、ちょうど頂上の p = 0.7 で傾きが0になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.1 節3：偏微分＝片方を止めた切り口（正規分布の μ） ============
+function calcPartial(): string {
+  const W = 344, H = 262;
+  const xs = [162, 168, 170, 173, 177];
+  const P = plane({ x0: 40, y0: 30, w: 290, h: 170, xMin: 160, xMax: 180, yMin: -32, yMax: -13 });
+  const l = (v: number) => (mu: number) => -2.5 * Math.log(2 * Math.PI * v) - xs.reduce((s, x) => s + (x - mu) ** 2, 0) / (2 * v);
+  const vs = [{ v: 16, c: AMBER, lab: 'σ² ＝ 16' }, { v: 36, c: INDIGO, lab: 'σ² ＝ 36' }, { v: 64, c: TEAL, lab: 'σ² ＝ 64' }];
+  const svg = `${svgOpen(W, H, '5人の身長の正規分布の対数尤度を、σ²を16・36・64に止めてμの関数として描いた3本の曲線。どれもμ=170で頂上')}
+    ${P.yTicks([-30, -25, -20, -15])}
+    ${vs.map(({ v, c }) => P.line(l(v), c, 2.2)).join('')}
+    <line x1="${f1(P.X(170))}" y1="30" x2="${f1(P.X(170))}" y2="${30 + 170}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="4 3" />
+    ${vs.map(({ c, lab }, i) => `<line x1="${44 + i * 100}" y1="14" x2="${62 + i * 100}" y2="14" stroke="${c}" stroke-width="3" />${halo(66 + i * 100, 18.5, lab, c === AMBER ? '#b45309' : c, { bold: true })}`).join('')}
+    ${halo(P.X(170) + 4, P.Y(-30.5), 'μ̂ ＝ 170（平均）', ROSE, { bold: true })}
+    ${P.xAxis([160, 165, 170, 175, 180], 170)}
+    ${footLines(W, H, [{ s: '横軸＝μ の候補（cm）／縦軸＝対数尤度' }])}
+  </svg>`;
+  const cap = `5人の身長（162・168・170・173・177cm）で、σ² を3つの値に止め、対数尤度を μ だけの関数として描きました。σ² をどの値に止めても、頂上は平均の μ = 170 です。偏微分は、この1本ずつの切り口で傾きを見る計算です。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.1 節4：積分は面積（部分積分で E[X] = 20） ============
+function calcArea(): string {
+  const W = 344, H = 262;
+  const lam = 0.05;
+  const P = plane({ x0: 40, y0: 30, w: 290, h: 160, xMin: 0, xMax: 100, yMin: 0, yMax: 1.05 });
+  const tf = (t: number) => t * lam * Math.exp(-lam * t);
+  const sv = (t: number) => Math.exp(-lam * t);
+  const fill = (fn: (t: number) => number, c: string, o: number) => {
+    const pts: string[] = [`${f1(P.X(0))},${f1(P.Y(0))}`];
+    for (let i = 0; i <= 120; i++) { const t = (100 * i) / 120; pts.push(`${f1(P.X(t))},${f1(P.Y(fn(t)))}`); }
+    pts.push(`${f1(P.X(100))},${f1(P.Y(0))}`);
+    return `<polygon points="${pts.join(' ')}" fill="${c}" fill-opacity="${o}" stroke="none" />`;
+  };
+  const svg = `${svgOpen(W, H, '待ち時間が平均20分の指数分布で、t×密度 の曲線の下の面積と、e^(−0.05t) の曲線の下の面積は、どちらも20')}
+    ${P.yTicks([0, 0.5, 1])}
+    ${fill(sv, INDIGO, 0.1)}${fill(tf, TEAL, 0.3)}
+    ${P.line(sv, INDIGO, 2, 0, 100, '5 3')}${P.line(tf, TEAL, 2.2)}
+    ${halo(P.X(9), P.Y(0.86), 'e^(−0.05t)：面積 20', INDIGO, { bold: true })}
+    ${halo(P.X(28), P.Y(0.42), 't × 密度：面積 20 ＝ E[X]', TEAL, { bold: true })}
+    ${P.xAxis([0, 20, 40, 60, 80, 100], 20)}
+    ${footLines(W, H, [{ s: '横軸＝待ち時間 t（分）。λ ＝ 0.05' }])}
+  </svg>`;
+  const cap = `緑の山（t に密度を掛けた曲線）の下の面積が期待値で、20分です。部分積分は、この面積を、紫の点線 e<sup>−0.05t</sup> の下の面積に置き換える計算です。紫の方はそのまま積分でき、同じ20になります。`;
+  return fig(svg, cap);
+}
+
 // ============ 1.4 節1：PMF（サイコロ） ============
 function pmfDice(): string {
   const W = 340, H = 190;
@@ -6528,6 +6602,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-memoryless-cont': memorylessExp,
   'f-em': emResponsibility,
   'f-inverse-cdf': inverseCdf, 'f-rejection': rejectionSampling, 'f-bootstrap': bootstrap,
+  'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea,
 };
 
 // 390px の画面（図の描画幅 約316px）で、どの文字も実効 11px 以上にする（O-3-47・11-17 監督）。
