@@ -385,12 +385,63 @@ function poissonSum(): string {
     ${bars(b, ks, conv, TEAL, 0.25)}${rings}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（1時間の件数）／高さ ＝ P(件数 = k)</text>
   </svg>`;
-  const cap = `上の2つは交差点Aと交差点Bの1時間の件数の分布です。下の棒は、Aが i 件・Bが k−i 件となる組み合わせの確率（積）を足し上げた、合計 k 件の確率です。例えば合計0件は両方0件のときだけで ${pois(2, 0).toFixed(3)} × ${pois(3, 0).toFixed(3)} ＝ ${pois(5, 0).toFixed(4)} です。○ の平均5件のポアソン分布の値と、どの k でも一致します。`;
+  const cap = `上の2つは交差点Aと交差点Bの1時間の件数の分布です。下の棒は、Aが i 件・Bが k−i 件となる組み合わせの確率（積）を足し上げた、合計 k 件の確率です。例えば合計0件は両方0件のときだけで ${pois(2, 0).toFixed(3)} × ${pois(3, 0).toFixed(3)} ≈ ${pois(5, 0).toFixed(4)}（＝ e⁻⁵）です。○ の平均5件のポアソン分布の値と、どの k でも一致します。`;
   if (maxDiff > 1e-6) throw new Error('poissonSum: 畳み込みと Po(5) が一致しない');
   return fig(svg, cap);
 }
 
-// ============ 1.7：連続修正（ポアソン分布 λ=16 を正規分布で近似） ============
+// ============ 1.7c：確率母関数の積＝組み合わせの足し上げ（A Po(2) の係数 × B Po(3) の係数） ============
+function pgfGrid(): string {
+  const W = 340, H = 300;
+  const n = 4, x0 = 74, y0 = 62, cw = 64, ch = 34;
+  const pa = range(0, n - 1).map((k) => pois(2, k)), pb = range(0, n - 1).map((k) => pois(3, k));
+  const f4 = (v: number) => v.toFixed(4);
+  const DIAG = [SLATE, INDIGO, ROSE, TEAL];
+  const cells = range(0, n - 1).map((i) => range(0, n - 1).map((j) => {
+    const d = i + j, on = d === 2;
+    const c = d < n ? DIAG[d] : SLATE;
+    return `<rect x="${x0 + j * cw}" y="${y0 + i * ch}" width="${cw}" height="${ch}" fill="${c}" fill-opacity="${d < n ? (on ? 0.32 : 0.12) : 0.04}" stroke="${on ? ROSE : '#ffffff'}" stroke-width="${on ? 2 : 1}" />
+    <text x="${x0 + j * cw + cw / 2}" y="${y0 + i * ch + 21}" text-anchor="middle" font-size="12.4" fill="${INK}"${on ? ' font-weight="700"' : ''}>${f4(pa[i] * pb[j])}</text>`;
+  }).join('')).join('');
+  const colHead = range(0, n - 1).map((j) => `<text x="${x0 + j * cw + cw / 2}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" fill="#b45309">${f4(pb[j])}${j ? `s${j > 1 ? '²³'[j - 2] : ''}` : ''}</text>`).join('');
+  const rowHead = range(0, n - 1).map((i) => `<text x="${x0 - 6}" y="${y0 + i * ch + 21}" text-anchor="end" font-size="12.4" fill="${INDIGO}">${f4(pa[i])}${i ? `s${i > 1 ? '²³'[i - 2] : ''}` : ''}</text>`).join('');
+  const d2 = [[0, 2], [1, 1], [2, 0]].map(([i, j]) => pa[i] * pb[j]);
+  const sum2 = d2.reduce((a, b) => a + b, 0);
+  if (Math.abs(sum2 - pois(5, 2)) > 1e-9) throw new Error('pgfGrid: s² の係数が Po(5) の P(2) と一致しない');
+  const svg = `${svgOpen(W, H, '交差点Aの確率母関数の係数を行に、Bの係数を列に並べ、掛けたマスを s の同じべきごとに色分けした格子。s² の3マスの和 0.0842 が Po(5) の P(2) に一致する')}
+    <text x="${x0 + 2 * cw}" y="20" text-anchor="middle" font-size="12.4" font-weight="700" fill="#b45309">B：平均3件の係数（0件, 1件, 2件, 3件）</text>
+    ${colHead}${rowHead}
+    <text x="8" y="40" font-size="12.4" font-weight="700" fill="${INDIGO}">A：平均2件</text>
+    ${cells}
+    <text x="8" y="${y0 + n * ch + 26}" font-size="12.4" fill="${INK}">同じ色 ＝ 合計の件数が同じマス（s のべきが同じ）</text>
+    <text x="8" y="${y0 + n * ch + 48}" font-size="12.4" font-weight="700" fill="${ROSE}">合計2件（s² の係数）：</text>
+    <text x="8" y="${y0 + n * ch + 68}" font-size="12.4" font-weight="700" fill="${ROSE}">${d2.map(f4).join(' ＋ ')} ＝ ${f4(sum2)}</text>
+    <text x="8" y="${y0 + n * ch + 88}" font-size="12.4" fill="${INK}">＝ 平均5件のポアソン分布の P(2)</text>
+  </svg>`;
+  const cap = `Aの確率母関数（行）とBの確率母関数（列）を掛け算すると、各マスはAが i 件・Bが j 件となる確率の積で、s の i＋j 乗の係数になります。同じ色のマスを足すことは、上の図で合計の件数ごとに組み合わせを足し上げたことと同じです。合計2件の3マスの和 ${f4(sum2)} は、上の図の合計2件の棒の高さです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.11：Po(1) を足していくと正規分布に近づく（再生性＋中心極限定理） ============
+function poissonToNormal(): string {
+  const W = 340, H = 330;
+  const rows = [{ l: 1, c: INDIGO, t: 'Po(1)：平均1件の1時間分' }, { l: 4, c: AMBER, t: 'Po(4)：Po(1) を4個足したもの' }, { l: 16, c: TEAL, t: 'Po(16)：16個足したもの' }];
+  const parts = rows.map(({ l, c, t }, r) => {
+    const b: Box = { x: 14, y: 22 + r * 100, w: 316, h: 64, xMin: -0.5, xMax: 30.5, yMax: l === 1 ? 0.4 : l === 4 ? 0.21 : 0.105 };
+    const ks = range(0, 30);
+    return `${axes(b, r === 2 ? [0, 5, 10, 15, 20, 25, 30] : [])}${bars(b, ks, ks.map((k) => pois(l, k)), c, 0.2)}
+    <text x="${l === 16 ? 14 : 120}" y="${b.y + (l === 16 ? 0 : 14)}" font-size="12.4" font-weight="700" fill="${c === AMBER ? '#b45309' : c}">${t}</text>
+    ${l === 16 ? curve(b, (x) => normPdf(x, 16, 4), ROSE, 0, 30.5, 2) + `<text x="${f1(PX(b, 22.5))}" y="${f1(PY(b, normPdf(21, 16, 4)))}" font-size="12.4" font-weight="700" fill="${ROSE}">N(16, 16)</text>` : ''}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '平均1件のポアソン分布を4個、16個と足すと、山が右へ移って左右対称に近づき、16個の和は平均16・分散16の正規分布の曲線とほぼ重なる')}
+    ${parts}
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（件数）／縦の目盛りは段ごとに違う</text>
+  </svg>`;
+  const cap = `平均1件の Po(1) は0件と1件が高く、右に裾を引く形です。再生性から、4個足すと Po(4)、16個足すと Po(16) になり、足すほど左右対称の釣鐘形に近づきます。16個の和は、平均16・分散16の正規分布の曲線（赤）とほぼ重なります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.11（元は1.7）：連続修正（ポアソン分布 λ=16 を正規分布で近似） ============
 function continuityCorrection(): string {
   const W = 340, H = 236;
   const lam = 16, sd = 4, cut = 20;
@@ -6337,7 +6388,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-uniform': uniformDice,
   'f-bernoulli': bernoulli,
   'f-hypergeo': hypergeo,
-  'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-geometric': geometricShape,
+  'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-pgf-grid': pgfGrid, 'f-poisson-to-normal': poissonToNormal, 'f-geometric': geometricShape,
   'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape,
   'f-normal-areas': normalAreas,
   'f-normal-params': normalParams,
