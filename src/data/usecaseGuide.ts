@@ -20,7 +20,7 @@ const sections: { title: string; lead: string; head: [string, string]; rows: Row
       ['出来事が起きるまでの待ち時間', '指数分布', '1.8-continuous'],
       ['待ち時間をいくつか足したもの', 'ガンマ分布', '1.8-continuous'],
       ['0から1の間の割合（成功確率の事前分布など）', 'ベータ分布', '1.8b-ratio-lognormal-cauchy'],
-      ['正の値で、右に裾が長い量（所得など）', '対数正規分布', '1.8b-ratio-lognormal-cauchy'],
+      ['正の値で、右に裾が長い量（所得など）', '対数正規分布', '1.9b-transform'],
       ['多数の独立な要因が足し合わさった量', '正規分布', '1.10-normal-dist'],
     ],
   },

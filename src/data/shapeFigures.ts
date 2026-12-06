@@ -1533,6 +1533,45 @@ function lln(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.11：コーシー分布の平均は落ち着かない（標準正規と比べる） ============
+function cauchyMean(): string {
+  const W = 350, H = 280;
+  const N = 10000;
+  // 標準コーシー＝tan(π(U − 0.5))、標準正規＝ボックス・ミュラー法。どちらも期待値（コーシーは中央値）0
+  const rc = mulberry32(202), rn = mulberry32(4242);
+  let sc = 0, sn = 0, jump = 0, jumpX = 0, before = 0, after = 0;
+  const mc: number[] = [], mn: number[] = [];
+  for (let i = 1; i <= N; i++) {
+    const x = Math.tan(Math.PI * (rc() - 0.5));
+    const prev = i > 1 ? sc / (i - 1) : 0;
+    sc += x; mc.push(sc / i);
+    if (Math.abs(sc / i - prev) > Math.abs(after - before)) { jump = i; jumpX = x; before = prev; after = sc / i; }
+    const u1 = rn(), u2 = rn();
+    sn += Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); mn.push(sn / i);
+  }
+  // 縦軸は実際の値の範囲を5刻みで含む（端で止めて描かない）
+  const lo = Math.floor(Math.min(...mc, ...mn) / 5) * 5, hi = Math.ceil(Math.max(...mc, ...mn) / 5) * 5;
+  const b: Box = { x: 40, y: 34, w: 294, h: 186, xMin: 0, xMax: 4, yMax: 1 };
+  const py = (y: number) => b.y + b.h - ((y - lo) / (hi - lo)) * b.h;
+  const step = (m: number[]) => m.map((v, i) => (i < 200 || i % 10 === 0 || i === N - 1 ? `${f1(PX(b, Math.log10(i + 1)))},${f1(py(v))}` : '')).filter(Boolean).join(' ');
+  const ticks: number[] = []; for (let v = lo; v <= hi; v += 5) ticks.push(v);
+  const svg = `${svgOpen(W, H, `コーシー分布と標準正規分布から1万個まで取った平均の動き。正規分布の平均は0に落ち着くが、コーシー分布の平均は${jump}個目の1つの値で${f2(before)}から${f2(after)}へ飛ぶ`)}
+    ${ticks.map((v) => `<text x="${b.x - 6}" y="${f1(py(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>
+      <line x1="${b.x}" y1="${f1(py(v))}" x2="${b.x + b.w}" y2="${f1(py(v))}" stroke="#eef2f7" />`).join('')}
+    <line x1="${b.x}" y1="${f1(py(0))}" x2="${b.x + b.w}" y2="${f1(py(0))}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="4 3" />
+    <polyline points="${step(mn)}" fill="none" stroke="${INDIGO}" stroke-width="1.8" />
+    <polyline points="${step(mc)}" fill="none" stroke="${ROSE}" stroke-width="1.8" />
+    <text x="${f1(PX(b, 0.15))}" y="${b.y - 10}" font-size="12.4" font-weight="700" fill="${ROSE}">赤＝コーシー分布の平均</text>
+    <text x="${f1(PX(b, 0.15))}" y="${f1(py(0) - 8)}" font-size="12.4" font-weight="700" fill="${INDIGO}">藍＝標準正規分布の平均</text>
+    <text x="${f1(PX(b, Math.log10(jump)) - 4)}" y="${f1(py(after) + 4)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">${jump}個目で ${f1(after)}</text>
+    <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+    ${[[0, '1'], [1, '10'], [2, '100'], [3, '1000'], [4, '1万']].map(([v, t]) => `<text x="${f1(PX(b, v as number))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${b.x + b.w / 2}" y="${H - 6}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝取った個数（10倍ごと）／縦軸＝それまでの平均</text>
+  </svg>`;
+  const cap = `どちらも0を中心に左右対称な分布から、乱数で1万個まで取ったシミュレーションです。正規分布の平均（藍）は0に落ち着きます。コーシー分布の平均（赤）は ${jump} 個目に出た約 ${Math.round(jumpX / 10000)}万という1つの値で、${f2(before)} から ${f2(after)} へ飛びました。`;
+  return fig(svg, cap);
+}
+
 // ============ 1.11：指数分布から n 個とった平均の分布（幅が縮む＝大数の法則／形が釣鐘になる＝中心極限定理） ============
 function meanNarrow(): string {
   const W = 344, H = 250;
@@ -6404,6 +6443,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-overfit': overfit,
   'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-return-level': returnLevel, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts,
   'f-lln': lln,
+  'f-cauchy-mean': cauchyMean,
   'f-mean-narrow': meanNarrow,
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
