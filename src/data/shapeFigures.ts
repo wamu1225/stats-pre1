@@ -360,6 +360,36 @@ function poissonShapes(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.7c：再生性（交差点A 平均2件＋交差点B 平均3件＝平均5件） ============
+function poissonSum(): string {
+  const W = 340, H = 330;
+  const small = (x: number, lam: number, c: string, name: string) => {
+    const b: Box = { x, y: 34, w: 146, h: 90, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
+    const ks = range(0, 10);
+    return `${axes(b, [0, 5, 10])}${bars(b, ks, ks.map((k) => pois(lam, k)), c, 0.25)}
+    <text x="${x}" y="20" font-size="12.4" font-weight="700" fill="${c === AMBER ? '#b45309' : c}">${name}</text>
+    <text x="${f1(PX(b, 0) + 6)}" y="${f1(PY(b, pois(lam, 0)) - 4)}" font-size="12" fill="${SLATE}">0件 ${pois(lam, 0).toFixed(3)}</text>`;
+  };
+  const b: Box = { x: 14, y: 196, w: 316, h: 100, xMin: -0.5, xMax: 14.5, yMax: 0.2 };
+  const ks = range(0, 14);
+  const conv = ks.map((k) => range(0, k).reduce((s, i) => s + pois(2, i) * pois(3, k - i), 0));
+  const rings = ks.map((k) => `<circle cx="${f1(PX(b, k))}" cy="${f1(PY(b, pois(5, k)))}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />`).join('');
+  const maxDiff = Math.max(...ks.map((k, i) => Math.abs(conv[i] - pois(5, k))));
+  const svg = `${svgOpen(W, H, '交差点Aの件数 Po(2) と交差点Bの件数 Po(3) を組み合わせて合計の件数の確率を出すと、平均5件のポアソン分布 Po(5) の確率と一致する')}
+    ${small(14, 2, INDIGO, 'A：平均2件')}${small(184, 3, AMBER, 'B：平均3件')}
+    <text x="170" y="172" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">↓ 組み合わせを足し上げる</text>
+    <text x="14" y="${b.y - 8}" font-size="12.4" font-weight="700" fill="${TEAL}">A＋B の合計（棒）</text>
+    <circle cx="150" cy="${b.y - 12}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />
+    <text x="158" y="${b.y - 8}" font-size="12.4" fill="${INK}">＝ Po(5) の式の値</text>
+    ${axes(b, [0, 2, 4, 6, 8, 10, 12, 14])}
+    ${bars(b, ks, conv, TEAL, 0.25)}${rings}
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（1時間の件数）／高さ ＝ P(件数 = k)</text>
+  </svg>`;
+  const cap = `上の2つは交差点Aと交差点Bの1時間の件数の分布です。下の棒は、Aが i 件・Bが k−i 件となる組み合わせの確率（積）を足し上げた、合計 k 件の確率です。例えば合計0件は両方0件のときだけで ${pois(2, 0).toFixed(3)} × ${pois(3, 0).toFixed(3)} ＝ ${pois(5, 0).toFixed(4)} です。○ の平均5件のポアソン分布の値と、どの k でも一致します。`;
+  if (maxDiff > 1e-6) throw new Error('poissonSum: 畳み込みと Po(5) が一致しない');
+  return fig(svg, cap);
+}
+
 // ============ 1.7：連続修正（ポアソン分布 λ=16 を正規分布で近似） ============
 function continuityCorrection(): string {
   const W = 340, H = 236;
@@ -6307,7 +6337,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-uniform': uniformDice,
   'f-bernoulli': bernoulli,
   'f-hypergeo': hypergeo,
-  'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-geometric': geometricShape,
+  'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-geometric': geometricShape,
   'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape,
   'f-normal-areas': normalAreas,
   'f-normal-params': normalParams,
