@@ -1562,13 +1562,13 @@ function cauchyMean(): string {
     <polyline points="${step(mn)}" fill="none" stroke="${INDIGO}" stroke-width="1.8" />
     <polyline points="${step(mc)}" fill="none" stroke="${ROSE}" stroke-width="1.8" />
     <text x="${f1(PX(b, 0.15))}" y="${b.y - 10}" font-size="12.4" font-weight="700" fill="${ROSE}">赤＝コーシー分布の平均</text>
-    <text x="${f1(PX(b, 0.15))}" y="${f1(py(0) - 8)}" font-size="12.4" font-weight="700" fill="${INDIGO}">藍＝標準正規分布の平均</text>
-    <text x="${f1(PX(b, Math.log10(jump)) - 4)}" y="${f1(py(after) + 4)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">${jump}個目で ${f1(after)}</text>
+    <text x="${f1(PX(b, 1.6))}" y="${f1(py(-4))}" font-size="12.4" font-weight="700" fill="${INDIGO}">藍＝標準正規分布の平均</text>
+    <text x="${f1(PX(b, Math.log10(jump)) - 4)}" y="${f1(py(after) + 4)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">${jump}個目で ${f1(after).replace('-', '−')}</text>
     <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
     ${[[0, '1'], [1, '10'], [2, '100'], [3, '1000'], [4, '1万']].map(([v, t]) => `<text x="${f1(PX(b, v as number))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
     <text x="${b.x + b.w / 2}" y="${H - 6}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝取った個数（10倍ごと）／縦軸＝それまでの平均</text>
   </svg>`;
-  const cap = `どちらも0を中心に左右対称な分布から、乱数で1万個まで取ったシミュレーションです。正規分布の平均（藍）は0に落ち着きます。コーシー分布の平均（赤）は ${jump} 個目に出た約 ${Math.round(jumpX / 10000)}万という1つの値で、${f2(before)} から ${f2(after)} へ飛びました。`;
+  const cap = `どちらも0を中心に左右対称な分布から、乱数で1万個まで取ったシミュレーションです。正規分布の平均（藍）は0に落ち着きます。コーシー分布の平均（赤）は ${jump} 個目に出た約 ${String(Math.round(jumpX / 10000)).replace('-', '−')}万という1つの値で、${f2(before)} から ${f2(after).replace('-', '−')} へ飛び、1万個目でも ${f1(mc[N - 1]).replace('-', '−')} です。`;
   return fig(svg, cap);
 }
 
