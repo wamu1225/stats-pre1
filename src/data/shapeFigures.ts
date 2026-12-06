@@ -362,22 +362,22 @@ function poissonShapes(): string {
 
 // ============ 1.7c：再生性（交差点A 平均2件＋交差点B 平均3件＝平均5件） ============
 function poissonSum(): string {
-  const W = 340, H = 330;
+  const W = 340, H = 346;
   const small = (x: number, lam: number, c: string, name: string) => {
-    const b: Box = { x, y: 34, w: 146, h: 90, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
+    const b: Box = { x, y: 46, w: 146, h: 90, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
     const ks = range(0, 10);
     return `${axes(b, [0, 5, 10])}${bars(b, ks, ks.map((k) => pois(lam, k)), c, 0.25)}
     <text x="${x}" y="20" font-size="12.4" font-weight="700" fill="${c === AMBER ? '#b45309' : c}">${name}</text>
-    <text x="${f1(PX(b, 0) + 6)}" y="${f1(PY(b, pois(lam, 0)) - 4)}" font-size="12" fill="${SLATE}">0件 ${pois(lam, 0).toFixed(3)}</text>`;
+    <text x="${x}" y="37" font-size="12.4" fill="${SLATE}">0件の確率 ${pois(lam, 0).toFixed(3)}</text>`;
   };
-  const b: Box = { x: 14, y: 196, w: 316, h: 100, xMin: -0.5, xMax: 14.5, yMax: 0.2 };
+  const b: Box = { x: 14, y: 214, w: 316, h: 100, xMin: -0.5, xMax: 14.5, yMax: 0.2 };
   const ks = range(0, 14);
   const conv = ks.map((k) => range(0, k).reduce((s, i) => s + pois(2, i) * pois(3, k - i), 0));
   const rings = ks.map((k) => `<circle cx="${f1(PX(b, k))}" cy="${f1(PY(b, pois(5, k)))}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />`).join('');
   const maxDiff = Math.max(...ks.map((k, i) => Math.abs(conv[i] - pois(5, k))));
   const svg = `${svgOpen(W, H, '交差点Aの件数 Po(2) と交差点Bの件数 Po(3) を組み合わせて合計の件数の確率を出すと、平均5件のポアソン分布 Po(5) の確率と一致する')}
     ${small(14, 2, INDIGO, 'A：平均2件')}${small(184, 3, AMBER, 'B：平均3件')}
-    <text x="170" y="172" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">↓ 組み合わせを足し上げる</text>
+    <text x="170" y="180" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">↓ 組み合わせを足し上げる</text>
     <text x="14" y="${b.y - 8}" font-size="12.4" font-weight="700" fill="${TEAL}">A＋B の合計（棒）</text>
     <circle cx="150" cy="${b.y - 12}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />
     <text x="158" y="${b.y - 8}" font-size="12.4" fill="${INK}">＝ Po(5) の式の値</text>
