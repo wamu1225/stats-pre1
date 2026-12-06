@@ -3534,6 +3534,117 @@ function jointMosaic(): string {
   return fig(svg, cap);
 }
 
+
+// ============ 1.4c 節4：独立ならこうなる（モザイク） ============
+function jointMosaicIndep(): string {
+  const W = 340, H = 236, x0 = 20, y0 = 34, w = 300, h = 160;
+  const pX = [0.7, 0.3], q = 0.2;
+  const names = ['晴れ', '雨'], cols = [INDIGO, ROSE];
+  let x = x0;
+  const parts = pX.map((px, i) => {
+    const ww = w * px - 3, hd = h * q;
+    const g = `<rect x="${f1(x)}" y="${y0}" width="${f1(ww)}" height="${f1(h - hd)}" fill="${cols[i]}" fill-opacity="0.18" stroke="${cols[i]}" />
+      <rect x="${f1(x)}" y="${f1(y0 + h - hd)}" width="${f1(ww)}" height="${f1(hd)}" fill="${cols[i]}" fill-opacity="0.6" stroke="${cols[i]}" />
+      <text x="${f1(x + ww / 2)}" y="${y0 - 8}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">${names[i]}（${px}）</text>
+      ${halo(x + ww / 2, y0 + (h - hd) / 2 + 4, `遅れなし ${f2(px * (1 - q))}`, INK, { anchor: 'middle' })}
+      ${halo(x + ww / 2, y0 + h - hd / 2 + 4, `遅れあり ${f2(px * q)}`, INK, { anchor: 'middle', bold: true })}
+      <text x="${f1(x + ww / 2)}" y="${y0 + h + 18}" text-anchor="middle" font-size="12.4" fill="${cols[i]}">高さ 0.2</text>`;
+    x += ww + 3;
+    return g;
+  }).join('');
+  const rx = x0 + w * 0.7, rw = w * 0.3 - 3, yAct = y0 + h - h * 0.4;
+  const svg = `${svgOpen(W, H, '天気と遅れが独立だった場合のモザイク図。晴れも雨も遅れありの高さが0.2でそろう。雨の列の点線は実際の高さ0.4')}
+    ${parts}
+    <line x1="${f1(rx)}" y1="${f1(yAct)}" x2="${f1(rx + rw)}" y2="${f1(yAct)}" stroke="${ROSE}" stroke-width="2" stroke-dasharray="4 3" />
+    ${halo(rx + rw / 2, yAct - 6, '実際は 0.4', ROSE, { anchor: 'middle', bold: true })}
+    ${footLines(W, H, [{ s: '独立なら、濃い部分の上の境目が1本の横線になる' }])}
+  </svg>`;
+  const cap = `独立なら、どちらの天気の列でも遅れありの高さが0.2でそろいます。雨の列の点線は、実際の高さ0.4です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4c 節5：同時密度 x+y と4つの区画の確率 ============
+function jointDensityGrid(): string {
+  const W = 340, H = 300, x0 = 70, y0 = 20, s = 220;
+  const cells = `<defs><linearGradient id="jd-xy" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${INDIGO}" stop-opacity="0" /><stop offset="1" stop-color="${INDIGO}" stop-opacity="0.62" /></linearGradient></defs>
+    <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="url(#jd-xy)" />`;
+  const m = x0 + s / 2, my = y0 + s / 2;
+  const q = [
+    { cx: x0 + s / 4, cy: y0 + (3 * s) / 4, v: '1/8' },
+    { cx: x0 + (3 * s) / 4, cy: y0 + (3 * s) / 4, v: '1/4' },
+    { cx: x0 + s / 4, cy: y0 + s / 4, v: '1/4' },
+    { cx: x0 + (3 * s) / 4, cy: y0 + s / 4, v: '3/8' },
+  ];
+  const svg = `${svgOpen(W, H, '0から1の正方形で同時密度 x+y を色の濃さで示した図。4つの区画の確率は左下1/8、右下1/4、左上1/4、右上3/8')}
+    ${cells}
+    <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="none" stroke="${SLATE}" />
+    <line x1="${m}" y1="${y0}" x2="${m}" y2="${y0 + s}" stroke="${INK}" stroke-width="1.2" />
+    <line x1="${x0}" y1="${my}" x2="${x0 + s}" y2="${my}" stroke="${INK}" stroke-width="1.2" />
+    <rect x="${x0 + 1.5}" y="${f1(my + 1.5)}" width="${s / 2 - 3}" height="${s / 2 - 3}" fill="none" stroke="${ROSE}" stroke-width="3" />
+    ${q.map((c, k) => halo(c.cx, c.cy + 6, c.v, k === 0 ? ROSE : INK, { anchor: 'middle', bold: true, size: 17 })).join('')}
+    ${[0, 0.5, 1].map((v) => `<text x="${f1(x0 + v * s)}" y="${y0 + s + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v === 0.5 ? '1/2' : v}</text><text x="${x0 - 6}" y="${f1(y0 + s - v * s + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v === 0.5 ? '1/2' : v}</text>`).join('')}
+    <text x="${x0 + s + 10}" y="${y0 + s + 4}" font-size="13.2" font-weight="700" fill="${INK}">x</text>
+    <text x="${x0 - 30}" y="${y0 + 8}" font-size="13.2" font-weight="700" fill="${INK}">y</text>
+    ${halo(x0 + 4, y0 + s - 6, '密度 0', SLATE, { size: 12 })}
+    ${halo(x0 + s - 4, y0 + 14, '密度 2', INK, { anchor: 'end', size: 12 })}
+    ${footLines(W, H, [{ s: '色が濃いほど密度 f(x, y) = x + y が高い' }, { s: '区画の数＝その上の体積＝確率（合計 1）' }])}
+  </svg>`;
+  const cap = `左下（赤い枠）は面積が全体の1/4でも、密度が低いので確率は1/8です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4c 節6：値の範囲が長方形か三角形か ============
+function jointRangeShape(): string {
+  const W = 340, H = 250, s = 120, y0 = 40;
+  const panel = (x0: number, tri: boolean, title: string, sub: string, col: string) => {
+    const X = (v: number) => x0 + v * s, Y = (v: number) => y0 + s - v * s;
+    const region = tri
+      ? `<polygon points="${X(0)},${Y(0)} ${X(0)},${Y(1)} ${X(1)},${Y(1)}" fill="${col}" fill-opacity="0.18" stroke="${col}" />`
+      : `<rect x="${X(0)}" y="${Y(1)}" width="${s}" height="${s}" fill="${col}" fill-opacity="0.18" stroke="${col}" />`;
+    const lo = tri ? 0.5 : 0;
+    return `${region}
+      <line x1="${X(0.5)}" y1="${Y(0) + 2}" x2="${X(0.5)}" y2="${Y(1) + 2}" stroke="${SLATE}" stroke-dasharray="3 3" />
+      <line x1="${X(0.5)}" y1="${Y(lo)}" x2="${X(0.5)}" y2="${Y(1)}" stroke="${col}" stroke-width="5" />
+      <text x="${x0 + s / 2}" y="${y0 - 22}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">${title}</text>
+      <text x="${x0 + s / 2}" y="${y0 - 6}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${sub}</text>
+      ${[0, 1].map((v) => `<text x="${X(v)}" y="${Y(0) + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text><text x="${x0 - 5}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+      <text x="${X(0.5)}" y="${Y(0) + 16}" text-anchor="middle" font-size="12" fill="${INK}">x=1/2</text>
+      <text x="${x0 + s / 2}" y="${Y(0) + 36}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${col}">y は ${tri ? '1/2〜1' : '0〜1'}</text>`;
+  };
+  const svg = `${svgOpen(W, H, '左は正方形の範囲で、x=1/2 のとき y は0から1。右は x が y より小さい三角形の範囲で、x=1/2 のとき y は1/2から1に狭まる')}
+    ${panel(30, false, '4xy（正方形）', '0&lt;x&lt;1、0&lt;y&lt;1', TEAL)}
+    ${panel(200, true, '8xy（三角形）', '0&lt;x&lt;y&lt;1', ROSE)}
+    ${footLines(W, H, [{ s: '太線＝x=1/2 と分かったときの y の範囲' }])}
+  </svg>`;
+  const cap = `正方形では、x が分かっても y の範囲は0〜1のままです。三角形では x=1/2 と分かると y は1/2〜1に狭まるので、x を知ると y の分布が変わり、独立ではありません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4c 節6：x=0 の切り口を周辺密度で割ると条件付き密度 ============
+function jointCondSlice(): string {
+  const W = 340, H = 236, s = 110, y0 = 50;
+  const panel = (x0: number, k: number, title: string, area: string, col: string) => {
+    const X = (v: number) => x0 + v * s, Y = (v: number) => y0 + s - (v / 2) * s;
+    return `<polygon points="${X(0)},${Y(0)} ${X(1)},${Y(k)} ${X(1)},${Y(0)}" fill="${col}" fill-opacity="0.25" />
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(k)}" stroke="${col}" stroke-width="2.4" />
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1) + 6}" y2="${Y(0)}" stroke="${SLATE}" />
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(2) - 4}" stroke="${SLATE}" />
+      ${[0, 1, 2].map((v) => `<text x="${X(0) - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+      ${[0, 1].map((v) => `<text x="${X(v)}" y="${Y(0) + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+      <text x="${X(1) + 10}" y="${Y(0) + 4}" font-size="12.4" fill="${INK}">y</text>
+      <text x="${x0 + s / 2}" y="${y0 - 26}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${col}">${title}</text>
+      ${halo(X(0.62), Y(0) - 8, area, INK, { anchor: 'middle', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, 'x=0 の切り口 f(0,y)=y は面積1/2。周辺密度1/2で割ると 2y になり面積1')}
+    ${panel(36, 1, '切り口 f(0, y) = y', '面積 1/2', INDIGO)}
+    ${panel(206, 2, '割ったもの 2y', '面積 1', ROSE)}
+    <text x="${172}" y="${y0 + s / 2}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">÷ 1/2</text>
+    <text x="${172}" y="${y0 + s / 2 + 14}" text-anchor="middle" font-size="16" fill="${INK}">→</text>
+    ${footLines(W, H, [{ s: '1/2 は周辺密度 f_X(0)＝切り口の面積' }])}
+  </svg>`;
+  const cap = `x=0 で正方形を切ると、切り口の高さは f(0, y) = y で、面積は周辺密度の1/2です。1/2で割ると 2y になり、面積が1の分布（条件付き密度）になります。`;
+  return fig(svg, cap);
+}
 function pValue(): string {
   const W = 350, H = 220;
   const b: Box = { x: 14, y: 30, w: 322, h: 140, xMin: -4, xMax: 4, yMax: 0.44 };
@@ -6224,6 +6335,10 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
+  'f-joint-mosaic-indep': jointMosaicIndep,
+  'f-joint-density-grid': jointDensityGrid,
+  'f-joint-range-shape': jointRangeShape,
+  'f-joint-cond-slice': jointCondSlice,
   'f-pvalue': pValue,
   'f-anova': anovaDots,
   'f-dendrogram': dendrogram,
