@@ -540,12 +540,13 @@ function betaShape(): string {
     ${axes(b, [0, 0.25, 0.5, 0.75, 1])}
     ${curve(b, () => 1, SLATE, 0, 1, 1.5, '4 3')}
     ${curve(b, betaPdf(2, 5), INDIGO, 0.001, 0.999, 2.2)}${curve(b, betaPdf(5, 2), AMBER, 0.001, 0.999, 2.2)}${curve(b, betaPdf(2, 2), TEAL, 0.001, 0.999, 2.2)}
+    ${[{ m: 2 / 7, c: INDIGO }, { m: 0.5, c: TEAL }, { m: 5 / 7, c: AMBER }].map(({ m, c }) => `<path d="M${f1(PX(b, m) - 5)},${b.y + b.h - 9} L${f1(PX(b, m) + 5)},${b.y + b.h - 9} L${f1(PX(b, m))},${b.y + b.h - 1} Z" fill="${c}" />`).join('')}
     <text x="${f1(PX(b, 0.1))}" y="${f1(PY(b, 2.55))}" font-size="12.4" font-weight="700" fill="${INDIGO}">(2, 5)</text>
     <text x="${f1(PX(b, 0.83))}" y="${f1(PY(b, 2.55))}" font-size="12.4" font-weight="700" fill="#b45309">(5, 2)</text>
     <text x="${f1(PX(b, 0.5))}" y="${f1(PY(b, 1.62))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">(2, 2)</text>
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x（割合）／点線 (1, 1) ＝ 一様分布</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">▼＝期待値（0.29・0.5・0.71）／点線 (1, 1) ＝ 一様分布</text>
   </svg>`;
-  const cap = `α が β より大きいと山は右寄り、小さいと左寄りになり、等しいと真ん中で左右対称になります。`;
+  const cap = `α が β より大きいと山は右寄り、小さいと左寄りになり、等しいと真ん中で左右対称になります。(2, 5) の期待値 2/7 ≈ 0.29 は、右に裾を引くぶん山の頂点 0.2 より右にあります。`;
   return fig(svg, cap);
 }
 
@@ -582,9 +583,32 @@ function cauchyShape(): string {
     <text x="${f1(PX(b, 1.2))}" y="${f1(PY(b, 0.2))}" font-size="12.4" font-weight="700" fill="${ROSE}">コーシー</text>
     <text x="${f1(PX(b, 4.5))}" y="${f1(PY(b, 0.13))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">3 より外</text>
     <text x="${f1(PX(b, 4.5))}" y="${f1(PY(b, 0.13) + 15)}" text-anchor="middle" font-size="12.4" fill="${ROSE}">（両側で ${pct(tailC)}）</text>
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">塗った面積 ＝ |X| が3を超える確率（正規は ${pct(tailN, 2)}）</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">塗った面積 ＝ |X| が3を超える部分（6より外へも続く）</text>
   </svg>`;
-  const cap = `コーシー分布は真ん中の山が低く、そのぶん裾がゆっくりとしか下がりません。|X| が3を超える確率は、標準正規分布では ${pct(tailN, 2)} ですが、コーシー分布では ${pct(tailC)} もあります。`;
+  const cap = `コーシー分布は真ん中の山が低く、そのぶん裾がゆっくりとしか下がりません。|X| が3を超える確率は、標準正規分布では ${pct(tailN, 2)} ですが、コーシー分布では図の外の部分も合わせて ${pct(tailC)} もあります。`;
+  return fig(svg, cap);
+}
+
+// コーシー分布の期待値の積分：∫_{-M}^{M} |x| f(x) dx を M を広げながら見る（正規は頭打ち、コーシーは増え続ける）
+function cauchyIntegral(): string {
+  const W = 340, H = 236;
+  const b: Box = { x: 40, y: 30, w: 290, h: 150, xMin: 0, xMax: 4, yMax: 6 };
+  const C = (M: number) => Math.log(1 + M * M) / Math.PI;
+  const Nn = (M: number) => (2 / Math.sqrt(2 * Math.PI)) * (1 - Math.exp(-M * M / 2));
+  const line = (fn: (M: number) => number, c: string) => `<polyline points="${Array.from({ length: 121 }, (_, i) => { const t = (i / 120) * 4; return `${f1(PX(b, t))},${f1(PY(b, fn(10 ** t)))}`; }).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" />`;
+  const pts = [10, 100, 1000];
+  const svg = `${svgOpen(W, H, '|x| f(x) を −M から M まで積分した値。標準正規分布は約0.80で頭打ちになるが、コーシー分布は M を10倍にするごとに約1.47ずつ増え続ける')}
+    ${[0, 2, 4, 6].map((v) => `<text x="${b.x - 6}" y="${f1(PY(b, v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>
+      <line x1="${b.x}" y1="${f1(PY(b, v))}" x2="${b.x + b.w}" y2="${f1(PY(b, v))}" stroke="#eef2f7" />`).join('')}
+    ${line(Nn, INDIGO)}${line(C, ROSE)}
+    ${pts.map((M) => `<circle cx="${f1(PX(b, Math.log10(M)))}" cy="${f1(PY(b, C(M)))}" r="3.2" fill="${ROSE}" /><text x="${f1(PX(b, Math.log10(M)) - 4)}" y="${f1(PY(b, C(M)) - 8)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">${f2(C(M))}</text>`).join('')}
+    <text x="${f1(PX(b, 2.6))}" y="${f1(PY(b, 5.3))}" font-size="12.4" font-weight="700" fill="${ROSE}">コーシー</text>
+    <text x="${f1(PX(b, 2.4))}" y="${f1(PY(b, Nn(1000)) + 18)}" font-size="12.4" font-weight="700" fill="${INDIGO}">標準正規 → 0.80</text>
+    <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+    ${[[0, '1'], [1, '10'], [2, '100'], [3, '1000'], [4, '1万']].map(([v, t]) => `<text x="${f1(PX(b, v as number))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝積分の範囲 −M〜M の M（10倍ごと）／縦軸＝積分の値</text>
+  </svg>`;
+  const cap = `期待値の積分を −M から M までで止めて、M を広げていきました。正規分布は約0.80で止まりますが、コーシー分布は M を10倍にするたびに約1.47ずつ増え、どこまでも止まりません。`;
   return fig(svg, cap);
 }
 
@@ -6428,7 +6452,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-bernoulli': bernoulli,
   'f-hypergeo': hypergeo,
   'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-pgf-grid': pgfGrid, 'f-poisson-to-normal': poissonToNormal, 'f-geometric': geometricShape,
-  'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape,
+  'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape, 'f-cauchy-integral': cauchyIntegral,
   'f-normal-areas': normalAreas,
   'f-normal-params': normalParams,
   'f-standardize': standardizeTail,
