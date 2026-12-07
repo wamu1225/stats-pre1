@@ -136,15 +136,15 @@ export const Plan: React.FC<Props> = (props) => {
         <div className="plan-check">
           {known === null ? (
             <>
-              <p>2級で学んだ内容（第1〜5章：確率、分布、標本分布）に自信があれば、確認テストで、分かっている章を短くできます（任意。章ごとに2問とも正解した章だけを短くします）。</p>
-              <p>テストの最後の{refreshers.length}問は、統計のページの式変形で使う数学（{refreshers.map(m => shortTitle(m.id)).join('、')}）です。間違えた分野は、付録の数学の補習のページを、その計算を初めて使う統計のページの直前に入れます。</p>
+              <p>2級で学んだ内容（第1〜5章：確率、分布、標本分布）に自信があれば、確認テストで、分かっている章の本文を読む時間を省けます（任意。章ごとに2問とも正解した章だけ）。</p>
+              <p>テストの最後の{refreshers.length}問は、統計のページの式変形で使う数学（{refreshers.map(m => shortTitle(m.id)).join('、')}）です。間違えた分野は、付録の数学の補習のページを、その計算を初めて使う統計のページの前に並べます。</p>
               <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（{CHECK_CHAPTERS.length * 2 + refreshers.length}問）</button>
             </>
           ) : (
             <>
               <p>確認テストの結果（章ごとの正解数）：{CHECK_CHAPTERS.map(ch => `第${ch}章 ${detail[ch] ?? 0}/2`).join('、')}</p>
               <p>{known.length ? `第${known.join('、第')}章は、読む時間を省いて理解度チェックだけにします（チェックで8割に届かなければ、そのモジュールを読んでください）。` : 'どの章も最初から読む計画にします。'}</p>
-              {math !== null && <p>{math.length ? `数学は「${math.map(shortTitle).join('」「')}」を、それを使う統計のページの直前に入れます。` : '数学の問題はすべて正解だったので、付録は計画に入れません（式変形で止まったら、そのページのリンクから戻れます）。'}</p>}
+              {math !== null && <p>{math.length ? `数学 ${refreshers.length - math.length}/${refreshers.length}：「${math.map(shortTitle).join('」「')}」を、それを使う統計のページの前に並べます（見積もりの時間に含めています）。` : `数学 ${refreshers.length}/${refreshers.length}：すべて正解だったので、付録は計画に入れません（式変形で止まったら、そのページのリンクから戻れます）。`}</p>}
               <button className="btn-link" onClick={() => setChecking(true)}>もう一度受ける</button>
             </>
           )}
