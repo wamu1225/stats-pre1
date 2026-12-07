@@ -1072,7 +1072,9 @@ function App() {
               {activeModuleId && GENERATORS.some(g => g.moduleId === activeModuleId) && (
                 <div className="card practice-entry">
                   <h3 style={{ margin: '0 0 0.4rem', fontSize: '1rem' }}><Timer size={16} /> 本番形式で計算を練習する</h3>
-                  <p style={{ margin: '0 0 0.6rem', fontSize: '0.85rem', lineHeight: 1.7 }}>本番の CBT と同じ数値入力の問題です。数値は出すたびに変わり、付表を引いて解きます。</p>
+                  <p style={{ margin: '0 0 0.6rem', fontSize: '0.85rem', lineHeight: 1.7 }}>{GENERATORS.some(g => g.moduleId === activeModuleId && g.area === '数学の補習')
+                    ? 'このページの計算を、本番の CBT と同じ数値入力の形で練習できます。数値は出すたびに変わります。'
+                    : '本番の CBT と同じ数値入力の問題です。数値は出すたびに変わり、付表を引いて解きます。'}</p>
                   <div className="links-row">
                     {GENERATORS.filter(g => g.moduleId === activeModuleId).map(g => (
                       <a key={g.id} className="btn-link" href={`${sitePath('practice')}?type=${g.id}`} onClick={spaClick(() => openPractice(g.id))}>{g.title} <ArrowRight size={12} /></a>

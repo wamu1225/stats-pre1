@@ -167,6 +167,7 @@ const PracticeOne: React.FC<Props> = (props) => {
           <span className="pr-type">{GENERATOR_BY_ID[p.gid]?.title}</span>
           {st && <span className="pr-stat">この型 {st[1]}/{st[0]} 正解</span>}
         </div>
+        {GENERATOR_BY_ID[p.gid]?.area === '数学の補習' && <p className="pr-note">付録「数学の補習」の計算の練習です。模試と、学習計画の本番の力の見込みには入れていません。</p>}
         {p.choiceOnly && mode === 'number' && <p className="pr-note">この型は判断を選ぶ問題なので、5つから選びます。</p>}
         <ProblemBody p={p} mode={effMode} value={value} onValue={setValue} locked={checked} showAnswer={checked} renderContent={renderContent} />
         <TablesToggle p={p} />

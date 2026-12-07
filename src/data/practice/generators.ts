@@ -26,9 +26,11 @@ export interface Generator {
   area: Area;
   gen: (seed: number) => Problem;
 }
-export type Area = '確率と分布' | '推定' | '検定' | '回帰と分散分析' | '多変量・ベイズ・時系列';
+export type Area = '確率と分布' | '推定' | '検定' | '回帰と分散分析' | '多変量・ベイズ・時系列' | '数学の補習';
 export const TABLE_NAMES: Record<TableKind, string> = { z: '付表1 正規分布', t: '付表2 t 分布', chi2: '付表3 χ² 分布', F: '付表4 F 分布' };
-export const AREAS: Area[] = ['確率と分布', '推定', '検定', '回帰と分散分析', '多変量・ベイズ・時系列'];
+export const AREAS: Area[] = ['確率と分布', '推定', '検定', '回帰と分散分析', '多変量・ベイズ・時系列', '数学の補習'];
+// 本番の分野（模試と力の見込みに使う）。「数学の補習」は付録の計算の練習で、本番では各分野の問題の中で使われるので入れない（12-08）
+export const EXAM_AREAS: Area[] = AREAS.filter(a => a !== '数学の補習');
 
 // ── 道具 ─────────────────────────────
 export function mulberry32(a: number) {
@@ -977,14 +979,86 @@ def({ id: 'geometric', title: '幾何分布の期待値と分散', moduleId: '1.
     params: { p, which } };
 } });
 
+// 数学の補習（付録の3ページに1つずつ。12-08。模試と力の見込みには入れない）
+def({ id: 'calc-gamma-moment', title: '置換積分とガンマ関数（指数分布）', moduleId: '0.1-calculus', area: '数学の補習', gen: (seed) => {
+  const r = mulberry32(seed);
+  const lam = pick(r, [0.1, 0.2, 0.25, 0.5, 2]);
+  const k = pick(r, [1, 2, 3]);
+  const fact = [1, 1, 2, 6][k];
+  const ans = fact / lam ** k;
+  const d = 2;
+  const c = makeChoices(r, ans, [1 / lam ** k, k / lam ** k, [1, 1, 2, 6, 24][k + 1] / lam ** k, fact / lam ** (k + 1), fact * lam ** k], d, 'pos');
+  const pw = k === 1 ? '' : `^{${k}}`; // 1乗は指数を書かない
+  const mean = lam === 2 ? '0.5' : String(1 / lam);
+  return { gid: 'calc-gamma-moment', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`平均 $${mean}$ 分の指数分布（密度 $\lambda e^{-\lambda t}$、$\lambda = ${lam}$）に従う待ち時間 $X$ について、$E[X${pw}] = \displaystyle\int_0^\infty t${pw}\,\lambda e^{-\lambda t}\,dt$ を求めてください。`,
+    steps: [
+      String.raw`$u = \lambda t$ と置き換えると $t = u/\lambda$、$dt = du/\lambda$ で、$E[X${pw}] = \dfrac{1}{\lambda${pw}}\displaystyle\int_0^\infty u${pw} e^{-u}\,du$`,
+      String.raw`残った積分はガンマ関数 $\Gamma(${k + 1}) = ${k}! = ${fact}$`,
+      String.raw`$${fact} / ${lam}${pw} = ${num(ans, 2)}$`,
+    ],
+    params: { lam, k } };
+} });
+
+def({ id: 'eigen-2x2', title: '2×2 の分散共分散行列の固有値', moduleId: '0.2-matrix', area: '数学の補習', gen: (seed) => {
+  const r = mulberry32(seed);
+  let a = 0, b = 0, cv = 0;
+  do { a = randint(r, 2, 9); b = randint(r, 1, 8); cv = pick(r, [1, 2, 3]); } while (a * b - cv * cv <= 0 || a === b);
+  const which = pick(r, ['large', 'small'] as const);
+  const h = (a + b) / 2, rt = Math.sqrt(((a - b) / 2) ** 2 + cv * cv);
+  const big = h + rt, small = h - rt;
+  const ans = which === 'large' ? big : small;
+  const det = a * b - cv * cv;
+  const d = 2;
+  const c = makeChoices(r, ans, which === 'large' ? [small, a + b, Math.max(a, b) + cv, h + cv, det] : [big, det, h - cv, det / (a + b), Math.min(a, b) - cv], d, 'pos');
+  return { gid: 'eigen-2x2', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: String.raw`2つの変数の分散共分散行列が $\Sigma = \begin{pmatrix} ${a} & ${cv} \\ ${cv} & ${b} \end{pmatrix}$ です。$\Sigma$ の2つの固有値のうち、${which === 'large' ? '大きい方（第1主成分の分散）' : '小さい方（第2主成分の分散）'}を求めてください。`,
+    steps: [
+      String.raw`$\det(\Sigma - \lambda I) = (${a} - \lambda)(${b} - \lambda) - ${cv}^2 = 0$`,
+      String.raw`展開すると $\lambda^2 - ${a + b}\lambda + ${det} = 0$（$${a + b}$ は対角の和、$${det}$ は行列式）`,
+      String.raw`解の公式で $\lambda = \dfrac{${a + b} \pm \sqrt{${a + b}^2 - 4 \times ${det}}}{2} = ${(a + b) % 2 ? num(h, 1) : String(h)} \pm ${num(rt, 3)}$`,
+      String.raw`${which === 'large' ? '大きい方' : '小さい方'}は $${num(ans, 2)}$（2つの和 $${a + b}$ が対角の和に等しいことで確かめられる）`,
+    ],
+    params: { a, b, c: cv, which } };
+} });
+
+def({ id: 'geo-series-prob', title: '等比級数で求める確率（幾何分布）', moduleId: '0.3-series', area: '数学の補習', gen: (seed) => {
+  const r = mulberry32(seed);
+  const p = pick(r, [0.1, 0.2, 0.25, 0.3, 0.4, 0.5]);
+  const q = 1 - p;
+  const which = pick(r, ['tail', 'even'] as const);
+  const k = randint(r, 3, 6);
+  const ans = which === 'tail' ? q ** (k - 1) : q / (1 + q);
+  const d = 3;
+  const wr = which === 'tail' ? [q ** k, q ** (k - 2), 1 - q ** (k - 1), p * q ** (k - 1), 1 - q ** k] : [1 / (1 + q), p * q, q * q, q / 2, p / (1 + q)];
+  const c = makeChoices(r, ans, wr, d, 'prob');
+  const qs = String(roundTo(q, 2));
+  return { gid: 'geo-series-prob', seed, digits: d, answer: roundTo(ans, d), ...c,
+    stem: which === 'tail'
+      ? String.raw`当たる確率が $${p}$ のくじを、当たるまで独立に引き続けます。初めて当たるのが ${k} 回目以降になる確率を求めてください。`
+      : String.raw`当たる確率が $${p}$ のくじを、当たるまで独立に引き続けます。初めて当たるのが偶数回目（2回目、4回目、…）になる確率を求めてください。`,
+    steps: which === 'tail'
+      ? [
+        String.raw`$j$ 回目に初めて当たる確率は $${p} \times ${qs}^{\,j-1}$。$j = ${k}, ${k + 1}, \ldots$ を足す`,
+        String.raw`初めの項 $${p} \times ${qs}^{${k - 1}}$、比 $${qs}$ の等比級数なので、和は $\dfrac{${p} \times ${qs}^{${k - 1}}}{1 - ${qs}} = ${qs}^{${k - 1}}$`,
+        String.raw`$${qs}^{${k - 1}} = ${num(ans, 3)}$（最初の ${k - 1} 回が全部外れる確率と同じ）`,
+      ]
+      : [
+        String.raw`2回目、4回目、… に初めて当たる確率は $${p} \times ${qs},\ ${p} \times ${qs}^3,\ \ldots$`,
+        String.raw`初めの項 $${p} \times ${qs}$、比 $${qs}^2$ の等比級数なので、和は $\dfrac{${p} \times ${qs}}{1 - ${qs}^2}$`,
+        String.raw`$1 - ${qs}^2 = (1 - ${qs})(1 + ${qs})$ で約分すると $\dfrac{${qs}}{1 + ${qs}} = ${num(ans, 3)}$`,
+      ],
+    params: { p, k, which } };
+} });
+
 export const GENERATOR_BY_ID: Record<string, Generator> = Object.fromEntries(GENERATORS.map(g => [g.id, g]));
 
 // 模試：分野ごとの問題数（25問。出題範囲表の大項目の重みをもとに、推測と検定を厚く）
-export const MOCK_PLAN: Record<Area, number> = { '確率と分布': 6, '推定': 5, '検定': 7, '回帰と分散分析': 4, '多変量・ベイズ・時系列': 3 };
+export const MOCK_PLAN: Record<Area, number> = { '確率と分布': 6, '推定': 5, '検定': 7, '回帰と分散分析': 4, '多変量・ベイズ・時系列': 3, '数学の補習': 0 };
 export function drawMock(seed: number, scale = 1): Problem[] {
   const r = mulberry32(seed);
   const out: Problem[] = [];
-  for (const area of AREAS) {
+  for (const area of EXAM_AREAS) {
     const gs = GENERATORS.filter(g => g.area === area);
     const k = Math.max(1, Math.round(MOCK_PLAN[area] * scale));
     // 同じ型が続かないよう、型を並べ替えて順に使う

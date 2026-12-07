@@ -203,7 +203,7 @@ export const Plan: React.FC<Props> = (props) => {
           ))}
         </div>
         {rd.weakest && <p style={{ margin: '0.5rem 0 0', fontSize: '0.82rem' }}>いちばん弱い分野は「{rd.weakest}」です。演習・模試の画面で分野を選んで練習しましょう。</p>}
-        <p className="plan-note">見込みは、本番形式の演習と模試で型ごとに正解した割合を、模試の分野の配分で重みづけしたものです。理解度チェック（4択）の点は入れていません。</p>
+        <p className="plan-note">見込みは、本番形式の演習と模試で型ごとに正解した割合を、模試の分野の配分で重みづけしたものです。理解度チェック（4択）と、付録の数学の型の点は入れていません。</p>
       </div>
       <div className="card">
         <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>今日の分（{fmtDate(today)}）</h3>

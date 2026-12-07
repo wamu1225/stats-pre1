@@ -1,7 +1,8 @@
 // 本番の力の見込みと、記録の書き出し・読み込み（12-04）
 // 見込み：本番形式の演習と模試の型ごとの正答から、分野ごとの正答率を出し、模試の分野配分で重みをつけて100点に直す。
+// 付録の「数学の補習」の型は本番の分野ではないので入れない。
 // 解いた数が少ない分野は、まだ測れていないとして別に示す（点に入れない）。
-import { GENERATORS, MOCK_PLAN, AREAS, type Area } from '../data/practice/generators';
+import { GENERATORS, MOCK_PLAN, EXAM_AREAS, type Area } from '../data/practice/generators';
 
 const STAT_KEY = 'stats-pre1-practice-v1';
 type Stats = Record<string, [number, number]>;
@@ -12,7 +13,7 @@ export interface Readiness { score: number | null; byArea: { area: Area; n: numb
 export function readiness(): Readiness {
   let st: Stats = {};
   try { st = JSON.parse(localStorage.getItem(STAT_KEY) || '{}'); } catch { /* noop */ }
-  const byArea = AREAS.map(area => {
+  const byArea = EXAM_AREAS.map(area => {
     let n = 0, ok = 0;
     for (const g of GENERATORS) if (g.area === area && st[g.id]) { n += st[g.id][0]; ok += st[g.id][1]; }
     return { area, n, rate: n >= MIN_PER_AREA ? ok / n : null };
