@@ -207,7 +207,7 @@ $$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix} \\begin{pmatrix} x \\\\ y \\
 
 第2節の $A\\Sigma$ のように右側も行列のときは、右の列ごとに同じ計算をします。答えの $i$ 行 $j$ 列には、左の $i$ 行目と右の $j$ 列目を掛けて足した値が入ります。$AB$ と $BA$ は答えが違います。
 
-行と列を入れ替えた行列を**転置**と呼び、$A^\\top$ と書きます。分散共分散行列 $\\Sigma$（対角に分散、右上と左下に共分散）は、右上と左下が同じ値なので転置しても変わりません。
+第2節で右から掛ける $A^\\top$ のように、行と列を入れ替えた行列を**転置**と呼びます。分散共分散行列 $\\Sigma$（対角に分散、右上と左下に共分散）は、右上と左下が同じ値なので転置しても変わりません。
 
 $$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{\\!\\top} = \\begin{pmatrix} a & c \\\\ b & d \\end{pmatrix}$$
 
@@ -219,7 +219,7 @@ $$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{\\!\\top} = \\begin{pmatrix}
 
 多変量正規分布のページで1つずつ求めた合計と差の分散を、1回の計算でそろって出します。1つの変数なら、$aX$ の分散は $a^2\\,\\mathrm{Var}(X)$ で、係数 $a$ が2回掛かります。2変数では、係数の行列 $A$ を左から、その転置 $A^\\top$ を右から掛けます。左右から1回ずつ掛けるのが、$a$ を2回掛けることに当たります。
 
-共分散は $0.7 \\times 1 \\times 1 = 0.7$ です。
+共分散は、相関×標準偏差×標準偏差で $0.7 \\times 1 \\times 1 = 0.7$ です。
 
 $$\\begin{aligned} \\Sigma &= \\begin{pmatrix} 1 & 0.7 \\\\ 0.7 & 1 \\end{pmatrix} \\\\ A\\Sigma &= \\begin{pmatrix} 1.7 & 1.7 \\\\ 0.3 & -0.3 \\end{pmatrix} \\\\ A\\Sigma A^\\top &= \\begin{pmatrix} 3.4 & 0 \\\\ 0 & 0.6 \\end{pmatrix} \\end{aligned}$$
 
@@ -227,9 +227,9 @@ $$\\begin{aligned} \\Sigma &= \\begin{pmatrix} 1 & 0.7 \\\\ 0.7 & 1 \\end{pmatri
 
 | マス | 値 | 1つずつ計算すると |
 |---|---|---|
-| 左上（合計の分散） | 3.4 | $1 + 1 + 2 \\times 0.7$ |
-| 右下（差の分散） | 0.6 | $1 + 1 - 2 \\times 0.7$ |
-| 右上・左下（合計と差の共分散） | 0 | $\\mathrm{Var}(X) - \\mathrm{Var}(Y) = 1 - 1$ |
+| 左上＝合計 | 3.4 | $1 + 1 + 2 \\times 0.7$ |
+| 右下＝差 | 0.6 | $1 + 1 - 2 \\times 0.7$ |
+| 右上・左下＝共分散 | 0 | $1 - 0.7 + 0.7 - 1$ |
 
 左上の3.4は、$A\\Sigma$ の1行目 $(1.7, 1.7)$ と $A^\\top$ の1列目 $(1, 1)$ を掛けて足した値です。
 
@@ -239,11 +239,11 @@ $$\\begin{aligned} \\Sigma &= \\begin{pmatrix} 1 & 0.7 \\\\ 0.7 & 1 \\end{pmatri
 
 #### 行列式は面積の倍率
 
-[変数変換](/stats-pre1/1.9b-transform/)では、2変数を変換したときの密度の補正に、ヤコビアンという行列式を使います。2行2列の**行列式**（$\\det A$。$|A|$ とも書きます）は次の式で、その行列で写すと面積が何倍になるかを表します。
+第2節の $A$ で写すと、図形の面積は何倍になるでしょうか。2行2列の**行列式**（$\\det A$。$|A|$ とも書きます）は次の式で、その行列で写すと面積が何倍になるかを表します。
 
 $$\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$$
 
-合計と差の行列 $A$ では $1 \\times (-1) - 1 \\times 1 = -2$ です。マイナスは図形が裏返ることを表し、面積の倍率は絶対値の2です。
+合計と差の行列 $A$ では $1 \\times (-1) - 1 \\times 1 = -2$ です。マイナスは図形が裏返ることを表し、面積の倍率は絶対値の2です。[変数変換](/stats-pre1/1.9b-transform/)で密度の補正に使うヤコビアンも、この行列式です。
 
 [[f-mat-det]]
 
@@ -313,13 +313,13 @@ $$\\begin{pmatrix} x & y \\end{pmatrix}\\begin{pmatrix} p & q \\\\ q & r \\end{p
 
 #### 合計と差で測ると、それぞれの分散で割るだけになる
 
-P(1.2, 1.2) と Q(1.2, −1.2) は、ふつうの距離がどちらも1.70です。それなのに $d$ が違う理由は、第2節の合計 $u = x + y$ と差 $v = x - y$ で測ると分かります。2つは共分散が0なので、それぞれの分散3.4と0.6で割って足すだけで済みます。
+P(1.2, 1.2) と Q(1.2, −1.2) は、ふつうの距離がどちらも1.70です。それなのに $d$ は1.30と3.10と違います。理由は、第2節の合計 $u = x + y$ と差 $v = x - y$ で測ると分かります。2つは共分散が0なので、それぞれの分散3.4と0.6で割って足すだけで済みます。
 
 $$d^2 = \\frac{u^2}{3.4} + \\frac{v^2}{0.6}$$
 
 [[f-mat-mahal]]
 
-P は $u = 2.4$、$v = 0$ で $d^2 = 5.76/3.4 = 1.69$、$d = 1.30$ です。Q は $u = 0$、$v = 2.4$ で $d^2 = 5.76/0.6 = 9.6$、$d = 3.10$ です。3.4 と 0.6 は固有値1.7と0.3の2倍で、$u$ と $v$ は楕円の長い軸と短い軸の向きの目盛りです。
+P は $u = 2.4$、$v = 0$ で $d^2 = 5.76/3.4 = 1.69$ です。Q は $u = 0$、$v = 2.4$ で $d^2 = 5.76/0.6 = 9.6$ です。3.4 と 0.6 は固有値1.7と0.3の2倍で、$u$ と $v$ は楕円の長い軸と短い軸の向きの目盛りです。
 
 マハラノビス距離は、楕円の軸ごとに、その向きの分散（固有値）で割って測る距離です。散らばりの大きい向きのずれは割り引き、小さい向きのずれは大きく数えます。`,keyFormulas:[{label:`行列式と逆行列（2行2列）`,formula:`\\begin{aligned} \\det A &= ad - bc \\\\ A^{-1} &= \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix} \\end{aligned}`},{label:`分散共分散行列の変換`,formula:`\\mathrm{Var}(A\\mathbf{X}) = A\\Sigma A^\\top`},{label:`固有値と固有ベクトル`,formula:`\\begin{aligned} \\Sigma\\mathbf{a} &= \\lambda\\mathbf{a} \\\\ \\det(\\Sigma - \\lambda I) &= 0 \\end{aligned}`},{label:`二次形式（2行2列）`,formula:`\\begin{aligned} &\\mathbf{x}^\\top \\begin{pmatrix} p & q \\\\ q & r \\end{pmatrix} \\mathbf{x} \\\\ &= p x^2 + 2q\\,xy + r y^2 \\end{aligned}`}],quiz:[{id:`m0b-1`,question:`$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}\\begin{pmatrix} 4 \\\\ 2 \\end{pmatrix}$ を計算するとどれか？`,options:[`$\\begin{pmatrix} 6 \\\\ 6 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 \\\\ -2 \\end{pmatrix}$`,`$\\begin{pmatrix} 6 \\\\ 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 8 \\\\ -2 \\end{pmatrix}$`],correctAnswer:2,explanation:`1行目は $1 \\times 4 + 1 \\times 2 = 6$（合計）、2行目は $1 \\times 4 + (-1) \\times 2 = 2$（差）です。左の行と右の列を、端から順に掛けて足します。`},{id:`m0b-2`,question:`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ の転置はどれか？`,options:[`$\\begin{pmatrix} 1 & 3 \\\\ 2 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 3 \\\\ 2 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 2 \\\\ 3 & 1 \\end{pmatrix}$`],correctAnswer:0,explanation:`転置は行と列を入れ替えます。1行目 $(1, 2)$ が1列目に、2行目 $(3, 4)$ が2列目になります。対角の1と4は動きません。`},{id:`m0b-3`,question:`2つの点数の分散共分散行列が $\\Sigma = \\begin{pmatrix} 4 & 1 \\\\ 1 & 9 \\end{pmatrix}$ のとき、合計 $X + Y$ の分散はいくらか？（$A = \\begin{pmatrix} 1 & 1 \\end{pmatrix}$ の1行だけの行列として $A\\Sigma A^\\top$ を計算する）`,options:[`$13$`,`$14$`,`$17$`,`$15$`],correctAnswer:3,explanation:`$A\\Sigma = (4 + 1,\\ 1 + 9) = (5, 10)$ で、$A^\\top$ の列 $(1, 1)$ と掛けて足すと $5 + 10 = 15$ です。1つずつ足すと $4 + 9 + 2 \\times 1 = 15$ で、共分散は2回入ります。`},{id:`m0b-4`,question:`行列 $\\begin{pmatrix} 3 & 1 \\\\ 2 & 2 \\end{pmatrix}$ で写すと、面積1の正方形は面積いくつの図形になるか？`,options:[`$8$`,`$4$`,`$6$`,`$2$`],correctAnswer:1,explanation:`行列式は $3 \\times 2 - 1 \\times 2 = 4$ で、これが面積の倍率です。正方形は、2本の列 $(3, 2)$ と $(1, 2)$ を辺とする面積4の平行四辺形になります。`},{id:`m0b-5`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$ の逆行列はどれか？`,options:[`$\\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 1/2 & 1 \\\\ 1 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$`],correctAnswer:2,explanation:`行列式は $2 \\times 1 - 1 \\times 1 = 1$ です。公式どおり、左上と右下を入れ替え、右上と左下の符号を変えて、行列式1で割ると $\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$ です。元の行列と掛けると単位行列になります。`},{id:`m0b-6`,question:`行列式が0の行列 $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ について正しいものはどれか？`,options:[`逆行列が無い。平面を1本の直線につぶすので、写した先から元の点が決まらない`,`逆行列がある。面積の倍率が0なので、写しても図形の大きさが変わらない`,`逆行列がある。公式で0で割る代わりに1で割れば、同じ形の行列が求まる`,`逆行列が無い。右上と左下が同じ値の行列には、どれも逆行列が無いから`],correctAnswer:0,explanation:`2本の列 $(1, 2)$ と $(2, 4)$ が同じ向きなので、平面は1本の直線につぶれ、面積は0になります。違う点が同じ点に写るので、元に戻せません。右上と左下が同じ行列でも、分散共分散行列のように逆行列があるものはあります。`},{id:`m0b-7`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の固有値の組はどれか？`,options:[`$2$ と $1$`,`$4$ と $0$`,`$3$ と $2$`,`$3$ と $1$`],correctAnswer:3,explanation:`$\\det\\begin{pmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{pmatrix} = (2 - \\lambda)^2 - 1 = 0$ より $2 - \\lambda = \\pm 1$、$\\lambda = 3, 1$ です。和 $3 + 1 = 4$ は対角の和に、積 $3$ は行列式 $4 - 1$ に等しくなります。`},{id:`m0b-8`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ にベクトル $(1, -1)$ を掛けました。このベクトルについて正しいものはどれか？`,options:[`固有ベクトルではない。掛けると向きが変わる`,`固有値1の固有ベクトルで、掛けても変わらない`,`固有値3の固有ベクトルで、長さが3倍になる`,`固有値−1の固有ベクトルで、向きが逆になる`],correctAnswer:1,explanation:`掛けると $(2 - 1,\\ 1 - 2) = (1, -1)$ で、元のベクトルのままです。向きが変わらず倍率が1なので、固有値1の固有ベクトルです。固有値3の固有ベクトルは $(1, 1)$ の向きです。`},{id:`m0b-9`,question:`分散共分散行列 $\\Sigma = \\begin{pmatrix} 4 & 2 \\\\ 2 & 3 \\end{pmatrix}$ の2つの固有値の、和と積の組はどれか？`,options:[`和 $7$、積 $12$`,`和 $6$、積 $8$`,`和 $7$、積 $8$`,`和 $5$、積 $8$`],correctAnswer:2,explanation:`固有値の和は対角の和 $4 + 3 = 7$（分散の合計）、積は行列式 $4 \\times 3 - 2 \\times 2 = 8$ です。固有値そのもの（約5.56と約1.44）を求めなくても分かります。`},{id:`m0b-10`,question:`平均0、分散共分散行列 $\\Sigma = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の分布で、点 $(1, 1)$ のマハラノビス距離 $d$ はいくらか？（問7と同じ行列で、固有値は3と1）`,options:[`$\\sqrt{2} \\approx 1.41$`,`$\\sqrt{2/3} \\approx 0.82$`,`$\\sqrt{6} \\approx 2.45$`,`$2/3 \\approx 0.67$`],correctAnswer:1,explanation:`合計 $u = x + y = 2$、差 $v = x - y = 0$ で、合計の分散は $2 + 2 + 2 \\times 1 = 6$ なので $d^2 = 2^2/6 = 2/3$、$d = \\sqrt{2/3} \\approx 0.82$ です。散らばりの大きい $(1, 1)$ の向き（固有値3）にずれた点なので、ふつうの距離 $\\sqrt{2}$ より小さくなります。$2/3$ は $d^2$ のままの値です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
 
