@@ -5,7 +5,7 @@ import { SHAPE_FIGS } from './data/shapeFigures';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 import { modules } from './data/modules';
-import { chapterNames, chapterColors, isRefresherChapter, sameTrack } from './data/chapters';
+import { chapterNames, chapterColors, isRefresherChapter, sameTrack, chapterOrder, chapterJa, chapterEn } from './data/chapters';
 import { glossary } from './data/glossary';
 import { InteractiveGraph } from './components/InteractiveGraph';
 import { CoverageSim, SdCoverageSim } from './components/CoverageSim';
@@ -111,11 +111,11 @@ const PREREQS: Record<string, { id: string; title: string }[]> = Object.fromEntr
 // 全体の地図の4つの段階（上の段階が下の段階の土台）
 const SECONDARY_VIEWS: string[] = ['glossary', 'cheatsheet', 'tables', 'randomquiz', 'guide', 'usecase'];
 const CH_STAGES: { name: string; note: string; chapters: number[] }[] = [
-  { name: '0. 数学の補習', note: '式変形で止まったときに戻る章', chapters: [0] },
-  { name: '1. 確率と分布', note: '2級の内容を深める土台', chapters: [1, 2, 3, 4, 5] },
+    { name: '1. 確率と分布', note: '2級の内容を深める土台', chapters: [1, 2, 3, 4, 5] },
   { name: '2. 推定と検定', note: 'データから母集団を推し量る', chapters: [6, 7, 8, 9, 10] },
   { name: '3. モデル', note: '回帰で関係を表し、モデルを選ぶ', chapters: [11, 12] },
   { name: '4. 多変量と応用', note: '試験の後半に出る発展的な手法', chapters: [13, 14, 15, 16, 17] },
+  { name: '付録. 数学の補習', note: '統計のページの式変形で止まったときに戻る章', chapters: [0] },
 ];
 const PLAN_MODULES: PlanModule[] = modules.filter(m => !isRefresherChapter(m.chapter)).map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
 
@@ -258,7 +258,7 @@ function App() {
     setQuizNonce(n => n + 1);
     const basePath = window.location.pathname.startsWith('/stats-pre1/') ? '/stats-pre1' : '';
     window.history.pushState(null, '', `${basePath}/chapter-${ch}-test/`);
-    document.title = `第${ch}章のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級`;
+    document.title = `${chapterJa(ch)}のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級`;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
@@ -294,7 +294,7 @@ function App() {
         setActiveModuleId(null);
         setTestChapter(ch);
         setView('chaptertest');
-        document.title = `第${ch}章のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級`;
+        document.title = `${chapterJa(ch)}のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級`;
       } else if (isCustomView) {
         setView(lastSegment as View);
         setActiveModuleId(null);
@@ -877,7 +877,7 @@ function App() {
       m.description.toLowerCase().includes(searchQuery.toLowerCase())
     );
     // 章順にソート（同一章内は配列の元順序を維持＝stable sort）
-    return [...base].sort((a, b) => a.chapter - b.chapter);
+    return [...base].sort((a, b) => chapterOrder.indexOf(a.chapter) - chapterOrder.indexOf(b.chapter));
   }, [searchQuery]);
 
   const activeModule = useMemo(() => modules.find(m => m.id === activeModuleId), [activeModuleId]);
@@ -1012,7 +1012,7 @@ function App() {
                   fontSize: '0.6875rem', fontWeight: 700,
                   padding: '3px 10px', borderRadius: '9999px',
                   display: 'inline-block', marginBottom: '0.5rem',
-                }}>Chapter {activeModule?.chapter}：{chapterNames[activeModule?.chapter ?? 1]}</span>
+                }}>{chapterEn(activeModule?.chapter ?? 1)}：{chapterNames[activeModule?.chapter ?? 1]}</span>
                 <h2 style={{ marginTop: '0.5rem' }}>{parseContent(activeModule?.title || '')}</h2>
                 {tocItems.length > 2 && (
                   <details className="module-toc" open>
@@ -1202,13 +1202,13 @@ function App() {
               <ModuleSidebar modules={modules} activeId={null} activeTest={testChapter} onSelect={updateModuleId} onSelectTest={openChapterTest} chapterNames={chapterNames} chapterColors={chapterColors} />
               <a className="btn-back" href={sitePath(null)} onClick={spaClick(() => updateModuleId(null))}><ChevronLeft size={18} /> 一覧に戻る</a>
               <div className="chapter-test-head" style={{ '--ch-accent': chapterColors[testChapter].accent, '--ch-bg': chapterColors[testChapter].bg, '--ch-text': chapterColors[testChapter].text } as React.CSSProperties}>
-                <span className="chapter-test-badge" style={{ background: chapterColors[testChapter].accent }}>第{testChapter}章のまとめテスト</span>
+                <span className="chapter-test-badge" style={{ background: chapterColors[testChapter].accent }}>{chapterJa(testChapter)}のまとめテスト</span>
                 <h2 className="chapter-test-title">{chapterNames[testChapter]}</h2>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                   この章の{modules.filter(m => m.chapter === testChapter).length}モジュールから、{CHAPTER_TEST_SIZE}問をランダムに出題します。どのモジュールからも最低1問は出ます。
                 </p>
               </div>
-              <MixedQuiz key={`ct-${testChapter}-${quizNonce}`} title={`第${testChapter}章のまとめテスト`}
+              <MixedQuiz key={`ct-${testChapter}-${quizNonce}`} title={`${chapterJa(testChapter)}のまとめテスト`}
                 draw={() => drawChapterTest(testChapter)} renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
                 onFinish={(score, total) => finishChapterTest(testChapter, score, total)} onAnswer={answerMixed}
                 best={chapterBest[testChapter] ?? null} accent={chapterColors[testChapter].accent} />
@@ -1219,10 +1219,10 @@ function App() {
                 <h2 style={{ margin: '0 0 0.25rem', fontSize: '1.25rem', fontWeight: 800 }}>公式集</h2>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>試験直前の確認用。各モジュールの重要公式をまとめました。</p>
               </div>
-              {Object.keys(chapterNames).map(Number).map(ch => (
+              {chapterOrder.map(ch => (
                 <div key={ch}>
                   <div className="chapter-header">
-                    <span className="badge-chapter" style={{ fontSize: '0.7rem' }}>Chapter {ch}</span>
+                    <span className="badge-chapter" style={{ fontSize: '0.7rem' }}>{chapterEn(ch)}</span>
                     <h3 className="content-h3" style={{ margin: '0.25rem 0 0' }}>{chapterNames[ch]}</h3>
                   </div>
                   {modules.filter(m => m.chapter === ch && m.keyFormulas && m.keyFormulas.length > 0).map(m => (
@@ -1324,7 +1324,7 @@ function App() {
                             background: cc.text, color: '#fff',
                             fontSize: '0.7rem', fontWeight: 700,
                             padding: '2px 8px', borderRadius: '9999px', letterSpacing: '0.05em',
-                          }}>Chapter {m.chapter}</span>
+                          }}>{chapterEn(m.chapter)}</span>
                           <span style={{ fontSize: '0.7rem', color: cc.text, fontWeight: 600 }}>
                             合格 {chDone}/{chMods.length}
                           </span>
@@ -1359,7 +1359,7 @@ function App() {
                             background: cc.bg, color: cc.text,
                             fontSize: '0.6875rem', fontWeight: 600,
                             padding: '2px 8px', borderRadius: '9999px',
-                          }}>Ch{m.chapter}</span>
+                          }}>{m.chapter === 0 ? "付録" : `Ch${m.chapter}`}</span>
                           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>約{readMin}分</span>
                           {hasGraph && (
                             <span title="インタラクティブグラフあり" style={{ fontSize: '0.7rem' }} aria-label="グラフ">📊</span>
@@ -1386,7 +1386,7 @@ function App() {
                         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') openChapterTest(m.chapter); }}
                         style={{ '--ch-accent': cc.accent, '--ch-light': cc.light, '--ch-bg': cc.bg, '--ch-text': cc.text } as React.CSSProperties}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                          <h4 style={{ margin: 0, fontSize: '0.95rem' }}>第{m.chapter}章のまとめテスト</h4>
+                          <h4 style={{ margin: 0, fontSize: '0.95rem' }}>{chapterJa(m.chapter)}のまとめテスト</h4>
                           {best && (
                             <span className={`progress-badge ${best.score === best.total ? 'perfect' : ''}`}>
                               最高 {best.score}/{best.total}

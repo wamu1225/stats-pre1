@@ -4,18 +4,18 @@
  * base: リンクのベースパス（stats-pre1側は'/stats-pre1', root側は''）
  */
 import { modules } from '../src/data/modules';
-import { chapterNames } from '../src/data/chapters';
+import { chapterNames, chapterOrder, chapterJa } from '../src/data/chapters';
 import * as guide from '../src/data/examGuide';
 
 // 章ごとのモジュール一覧（章の構成を変えても自動で追従する）
 function chapterListHtml(): string {
-  return Object.keys(chapterNames).map(Number).map((ch) => {
+  return chapterOrder.map((ch) => {
     const mods = modules.filter((m) => m.chapter === ch);
     // 「：」より前の短い名前を使う。数式の括弧書きは外し、短い名前が重なる（信頼区間×2）ときは全体を使う
     const short = (t: string) => t.split('：')[0].replace(/\s*\(\$[^)]*\$\)/, '');
     const names = mods.map((m) => short(m.title));
     const label = mods.map((m, i) => (names.indexOf(names[i]) !== names.lastIndexOf(names[i]) ? m.title : names[i]));
-    return `<li><strong>第${ch}章 ${chapterNames[ch]}（${mods.length}モジュール）</strong>：${label.join('、')}</li>`;
+    return `<li><strong>${chapterJa(ch)} ${chapterNames[ch]}（${mods.length}モジュール）</strong>：${label.join('、')}</li>`;
   }).join('\n      ');
 }
 

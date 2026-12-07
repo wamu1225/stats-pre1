@@ -50,3 +50,8 @@ export const chapterColors: Record<number, ChapterColor> = {
 // 前後のモジュールの案内は章0の中だけでつなぎ、「次に学ぶモジュール」と学習計画からは外す
 export const isRefresherChapter = (ch: number) => ch === 0;
 export const sameTrack = (a: number, b: number) => isRefresherChapter(a) === isRefresherChapter(b);
+// 12-07 ユーザー指摘「なんでchapter0にいきなりポアソン分布とか出てくるの？」：章0は一覧の先頭でなく最後（付録）に置く。
+// 章の並び順と、画面に出す章の呼び名はここから取る（章0は「付録」）
+export const chapterOrder: number[] = [...Object.keys(chapterNames).map(Number).filter((c) => !isRefresherChapter(c)), ...Object.keys(chapterNames).map(Number).filter(isRefresherChapter)];
+export const chapterJa = (ch: number) => (isRefresherChapter(ch) ? '付録' : `第${ch}章`);
+export const chapterEn = (ch: number) => (isRefresherChapter(ch) ? '付録' : `Chapter ${ch}`);

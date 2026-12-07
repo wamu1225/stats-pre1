@@ -16,7 +16,7 @@ interface Props {
 }
 
 export const ModuleSidebar: React.FC<Props> = ({ modules, activeId, activeTest, onSelect, onSelectTest, chapterNames, chapterColors }) => {
-  const chapters = [...new Set(modules.map((m) => m.chapter))].sort((a, b) => a - b);
+  const chapters = [...new Set(modules.map((m) => m.chapter))].sort((a, b) => (a === 0 ? 99 : a) - (b === 0 ? 99 : b));
   return (
     <nav className="module-nav-rail" aria-label="学習モジュール一覧">
       <div className="module-nav-rail-title">学習モジュール</div>
@@ -24,7 +24,7 @@ export const ModuleSidebar: React.FC<Props> = ({ modules, activeId, activeTest, 
         <div key={ch} className="module-nav-chapter">
           <div className="module-nav-chapter-head">
             <span className="module-nav-dot" style={{ background: chapterColors[ch]?.accent }} />
-            第{ch}章 {chapterNames[ch]}
+            {ch === 0 ? '付録' : `第${ch}章`} {chapterNames[ch]}
           </div>
           <ul>
             {modules

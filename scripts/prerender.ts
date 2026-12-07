@@ -3,7 +3,7 @@ import * as path from 'path';
 import sharp from 'sharp';
 import katex from 'katex';
 import { modules } from '../src/data/modules';
-import { chapterNames, sameTrack } from '../src/data/chapters';
+import { chapterNames, sameTrack, chapterJa } from '../src/data/chapters';
 import { glossary } from '../src/data/glossary';
 import { covQuadrantsFigure, partialCorrFigure } from '../src/data/corrFigures';
 import { cdfPdfFigure } from '../src/data/distFigures';
@@ -359,7 +359,7 @@ for (let i = 0; i < modules.length; i++) {
   // C1: 同章の他モジュールリンク
   const chapterMods = modules.filter(m => m.chapter === mod.chapter && m.id !== mod.id);
   const relatedHtml = chapterMods.length > 0 ? `<section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
-  <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第${mod.chapter}章の他のモジュール</h2>
+  <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">${chapterJa(mod.chapter)}の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
     ${chapterMods.map(m => `<li><a href="${BASE}/${m.id}/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">${m.title}</a></li>`).join('\n    ')}
   </ul>
@@ -395,7 +395,7 @@ for (let i = 0; i < modules.length; i++) {
       '@type': 'BreadcrumbList',
       'itemListElement': [
         { '@type': 'ListItem', 'position': 1, 'name': 'ホーム', 'item': `${BASE_URL}/` },
-        { '@type': 'ListItem', 'position': 2, 'name': `第${mod.chapter}章`, 'item': `${BASE_URL}/` },
+        { '@type': 'ListItem', 'position': 2, 'name': chapterJa(mod.chapter), 'item': `${BASE_URL}/` },
         { '@type': 'ListItem', 'position': 3, 'name': mod.title, 'item': pageUrl }
       ]
     },
@@ -637,10 +637,10 @@ for (const ch of [...new Set(modules.map(m => m.chapter))]) {
   const page = `chapter-${ch}-test`;
   const pageDir = path.join(DIST_DIR, page);
   fs.mkdirSync(pageDir, { recursive: true });
-  const title = `第${ch}章のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級 学習リファレンス`;
+  const title = `${chapterJa(ch)}のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級 学習リファレンス`;
   const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.4rem;font-weight:700">第${ch}章のまとめテスト：${chapterNames[ch]}</h1>
+  <h1 style="font-size:1.4rem;font-weight:700">${chapterJa(ch)}のまとめテスト：${chapterNames[ch]}</h1>
   <p style="color:#555">この章の${mods.length}モジュールから、10問をランダムに出題します。テストを始めるには、JavaScriptを有効にしてください。</p>
   <ul>${mods.map(m => `<li><a href="${BASE}/${m.id}/" style="color:#2563eb">${m.title}</a></li>`).join('')}</ul>
 </article>`;
