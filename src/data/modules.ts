@@ -177,7 +177,151 @@ $$\\Gamma(\\alpha) = \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt$$
 
 $$E[X] = \\frac{1}{\\lambda}\\int_0^\\infty u\\,e^{-u}\\,du = \\frac{\\Gamma(2)}{\\lambda} = \\frac{1}{\\lambda}$$
 
-分散を求めるときに使う $E[X^2]$ も、同じように $\\Gamma(3)/\\lambda^2 = 2/\\lambda^2$ です。第4節の部分積分を、表の値を見るだけで済ませられます。`,keyFormulas:[{label:`合成関数の微分（対数の場合）`,formula:`\\frac{d}{dp}\\log(1-p) = -\\frac{1}{1-p}`},{label:`部分積分`,formula:`\\begin{aligned} &\\int_a^b f\\,g'\\,dt \\\\ &= \\Big[f\\,g\\Big]_a^b - \\int_a^b f'\\,g\\,dt \\end{aligned}`},{label:`ガンマ関数`,formula:`\\begin{aligned} \\Gamma(\\alpha) &= \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt \\\\ \\Gamma(n) &= (n-1)!,\\ \\Gamma(1/2) = \\sqrt{\\pi} \\end{aligned}`}],quiz:[{id:`m0a-1`,question:`10回中4回表のとき、対数尤度は $\\ell(p) = 4\\log p + 6\\log(1-p)$ です。$\\ell'(p) = 0$ を解いた $\\hat{p}$ はいくらか？`,options:[`$0.4$`,`$0.6$`,`$0.25$`,`$0.67$`],correctAnswer:0,explanation:`$\\ell'(p) = \\dfrac{4}{p} - \\dfrac{6}{1-p}$ です。0とおいて両辺に $p(1-p)$ を掛けると $4(1-p) = 6p$、$4 = 10p$ なので $\\hat{p} = 0.4$ です。表の割合 $4/10$ と同じになります。`},{id:`m0a-2`,question:`$\\log(1-p)$ を $p$ で微分したものはどれか？`,options:[`$\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{p}$`,`$\\dfrac{1}{p} - 1$`],correctAnswer:1,explanation:`合成関数の微分で、外側の $\\log$ の微分 $\\dfrac{1}{1-p}$ に、中身 $1-p$ の微分 $-1$ を掛けます。$p$ が増えると $1-p$ は減るので、マイナスが付きます。`},{id:`m0a-3`,question:`ポアソン分布から5個のデータを得て合計が12でした。対数尤度は $\\ell(\\lambda) = 12\\log\\lambda - 5\\lambda + (\\lambda\\text{ を含まない項})$ です。最尤推定値 $\\hat{\\lambda}$ はいくらか？`,options:[`$5$`,`$12$`,`$0.42$`,`$2.4$`],correctAnswer:3,explanation:`$\\ell'(\\lambda) = \\dfrac{12}{\\lambda} - 5$ です（$\\lambda$ を含まない項の微分は0）。0とおくと $\\hat{\\lambda} = 12/5 = 2.4$ で、データの平均と同じです。`},{id:`m0a-4`,question:`$\\ell'(\\hat{p}) = 0$ を満たす $\\hat{p}$ で、2階微分 $\\ell''(\\hat{p})$ が負でした。このことから言えるのはどれか？`,options:[`$\\hat{p}$ は谷底で、その近くでは尤度が最も小さい`,`$\\hat{p}$ の前後で傾きが負から正に変わる`,`$\\hat{p}$ は山の頂上で、その近くでは尤度が最も大きい`,`$\\hat{p}$ の前後で傾きが0のまま変わらない`],correctAnswer:2,explanation:`2階微分は傾きの変わり方です。負なら、傾きが正（登り）から負（下り）へ減っていくので、$\\hat{p}$ は山の頂上です。谷底なら2階微分は正になります。山が2つある尤度では、ほかの山の頂上とも比べます。`},{id:`m0a-5`,question:`指数分布の期待値 $\\displaystyle\\int_0^\\infty t\\,\\lambda e^{-\\lambda t}\\,dt$ を部分積分 $\\int f g' = [fg] - \\int f' g$ で求めるとき、$f$ と $g'$ の選び方として計算が進むのはどれか？`,options:[`$f = t$、$g' = \\lambda e^{-\\lambda t}$（$f' = 1$、$g = -e^{-\\lambda t}$）`,`$f = \\lambda e^{-\\lambda t}$、$g' = t$（$f' = -\\lambda^2 e^{-\\lambda t}$、$g = t^2/2$）`,`$f = t\\,\\lambda e^{-\\lambda t}$、$g' = 1$（$g = t$）`,`$f = e^{-\\lambda t}$、$g' = \\lambda t$（$g = \\lambda t^2/2$）`],correctAnswer:0,explanation:`$f = t$ を微分すると1になり、残る積分 $\\int_0^\\infty e^{-\\lambda t}\\,dt$ が簡単になります。逆に $g' = t$ とすると $g = t^2/2$ と次数が上がり、残る積分の方が難しくなります。`},{id:`m0a-6`,question:`正規分布の対数尤度の第2項 $-\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$ を、$\\sigma^2$ を定数とみなして $\\mu$ で偏微分したものはどれか？`,options:[`$-\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`,`$-\\dfrac{1}{2\\sigma^4}\\sum(x_i - \\mu)^2$`,`$\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)$`,`$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`],correctAnswer:3,explanation:`$(x_i - \\mu)^2$ を合成関数として微分すると、外側の2乗から $2(x_i - \\mu)$、中身から $-1$ が出ます。$-\\dfrac{1}{2\\sigma^2} \\times 2 \\times (-1) = \\dfrac{1}{\\sigma^2}$ なので、$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$ です。`},{id:`m0a-7`,question:`平均10分の指数分布（$\\lambda = 0.1$）について、$\\displaystyle\\int_0^\\infty e^{-0.1t}\\,dt$ はいくらか？`,options:[`$0.1$`,`$1$`,`$10$`,`$100$`],correctAnswer:2,explanation:`$e^{-0.1t}$ の積分は $-10\\,e^{-0.1t}$ なので、$\\Big[-10\\,e^{-0.1t}\\Big]_0^\\infty = 0 - (-10) = 10$ です。部分積分で期待値を求めたときに残る積分で、答えの10分が期待値 $1/\\lambda$ です。`},{id:`m0a-8`,question:`$\\lambda = 0.5$ の指数分布で、$E[X^2] = \\displaystyle\\int_0^\\infty t^2\\,\\lambda e^{-\\lambda t}\\,dt$ はいくらか？（$u = \\lambda t$ と置き換え、ガンマ関数を使う）`,options:[`$4$`,`$8$`,`$2$`,`$16$`],correctAnswer:1,explanation:`$u = \\lambda t$ と置き換えると $E[X^2] = \\dfrac{1}{\\lambda^2}\\displaystyle\\int_0^\\infty u^2 e^{-u}\\,du = \\dfrac{\\Gamma(3)}{\\lambda^2} = \\dfrac{2}{0.25} = 8$ です。$\\Gamma(3) = 2! = 2$ です。`},{id:`m0a-9`,question:`ガンマ関数の値 $\\Gamma(5)$ はいくらか？`,options:[`$5$`,`$120$`,`$24$`,`$20$`],correctAnswer:2,explanation:`整数では $\\Gamma(n) = (n-1)!$ なので、$\\Gamma(5) = 4! = 24$ です。$\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ を $\\Gamma(1) = 1$ からたどっても $1, 1, 2, 6, 24$ となります。`},{id:`m0a-10`,question:`$\\Gamma(1/2) = \\sqrt{\\pi}$ と $\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ から、$\\Gamma(3/2)$ を求めるとどれか？`,options:[`$\\dfrac{3}{2}\\sqrt{\\pi}$`,`$2\\sqrt{\\pi}$`,`$\\dfrac{\\pi}{2}$`,`$\\dfrac{\\sqrt{\\pi}}{2}$`],correctAnswer:3,explanation:`$\\alpha = 1/2$ とおくと $\\Gamma(3/2) = \\dfrac{1}{2}\\,\\Gamma(1/2) = \\dfrac{\\sqrt{\\pi}}{2} \\approx 0.886$ です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
+分散を求めるときに使う $E[X^2]$ も、同じように $\\Gamma(3)/\\lambda^2 = 2/\\lambda^2$ です。第4節の部分積分を、表の値を見るだけで済ませられます。`,keyFormulas:[{label:`合成関数の微分（対数の場合）`,formula:`\\frac{d}{dp}\\log(1-p) = -\\frac{1}{1-p}`},{label:`部分積分`,formula:`\\begin{aligned} &\\int_a^b f\\,g'\\,dt \\\\ &= \\Big[f\\,g\\Big]_a^b - \\int_a^b f'\\,g\\,dt \\end{aligned}`},{label:`ガンマ関数`,formula:`\\begin{aligned} \\Gamma(\\alpha) &= \\int_0^\\infty t^{\\alpha-1} e^{-t}\\,dt \\\\ \\Gamma(n) &= (n-1)!,\\ \\Gamma(1/2) = \\sqrt{\\pi} \\end{aligned}`}],quiz:[{id:`m0a-1`,question:`10回中4回表のとき、対数尤度は $\\ell(p) = 4\\log p + 6\\log(1-p)$ です。$\\ell'(p) = 0$ を解いた $\\hat{p}$ はいくらか？`,options:[`$0.4$`,`$0.6$`,`$0.25$`,`$0.67$`],correctAnswer:0,explanation:`$\\ell'(p) = \\dfrac{4}{p} - \\dfrac{6}{1-p}$ です。0とおいて両辺に $p(1-p)$ を掛けると $4(1-p) = 6p$、$4 = 10p$ なので $\\hat{p} = 0.4$ です。表の割合 $4/10$ と同じになります。`},{id:`m0a-2`,question:`$\\log(1-p)$ を $p$ で微分したものはどれか？`,options:[`$\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{1-p}$`,`$-\\dfrac{1}{p}$`,`$\\dfrac{1}{p} - 1$`],correctAnswer:1,explanation:`合成関数の微分で、外側の $\\log$ の微分 $\\dfrac{1}{1-p}$ に、中身 $1-p$ の微分 $-1$ を掛けます。$p$ が増えると $1-p$ は減るので、マイナスが付きます。`},{id:`m0a-3`,question:`ポアソン分布から5個のデータを得て合計が12でした。対数尤度は $\\ell(\\lambda) = 12\\log\\lambda - 5\\lambda + (\\lambda\\text{ を含まない項})$ です。最尤推定値 $\\hat{\\lambda}$ はいくらか？`,options:[`$5$`,`$12$`,`$0.42$`,`$2.4$`],correctAnswer:3,explanation:`$\\ell'(\\lambda) = \\dfrac{12}{\\lambda} - 5$ です（$\\lambda$ を含まない項の微分は0）。0とおくと $\\hat{\\lambda} = 12/5 = 2.4$ で、データの平均と同じです。`},{id:`m0a-4`,question:`$\\ell'(\\hat{p}) = 0$ を満たす $\\hat{p}$ で、2階微分 $\\ell''(\\hat{p})$ が負でした。このことから言えるのはどれか？`,options:[`$\\hat{p}$ は谷底で、その近くでは尤度が最も小さい`,`$\\hat{p}$ の前後で傾きが負から正に変わる`,`$\\hat{p}$ は山の頂上で、その近くでは尤度が最も大きい`,`$\\hat{p}$ の前後で傾きが0のまま変わらない`],correctAnswer:2,explanation:`2階微分は傾きの変わり方です。負なら、傾きが正（登り）から負（下り）へ減っていくので、$\\hat{p}$ は山の頂上です。谷底なら2階微分は正になります。山が2つある尤度では、ほかの山の頂上とも比べます。`},{id:`m0a-5`,question:`指数分布の期待値 $\\displaystyle\\int_0^\\infty t\\,\\lambda e^{-\\lambda t}\\,dt$ を部分積分 $\\int f g' = [fg] - \\int f' g$ で求めるとき、$f$ と $g'$ の選び方として計算が進むのはどれか？`,options:[`$f = t$、$g' = \\lambda e^{-\\lambda t}$（$f' = 1$、$g = -e^{-\\lambda t}$）`,`$f = \\lambda e^{-\\lambda t}$、$g' = t$（$f' = -\\lambda^2 e^{-\\lambda t}$、$g = t^2/2$）`,`$f = t\\,\\lambda e^{-\\lambda t}$、$g' = 1$（$g = t$）`,`$f = e^{-\\lambda t}$、$g' = \\lambda t$（$g = \\lambda t^2/2$）`],correctAnswer:0,explanation:`$f = t$ を微分すると1になり、残る積分 $\\int_0^\\infty e^{-\\lambda t}\\,dt$ が簡単になります。逆に $g' = t$ とすると $g = t^2/2$ と次数が上がり、残る積分の方が難しくなります。`},{id:`m0a-6`,question:`正規分布の対数尤度の第2項 $-\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)^2$ を、$\\sigma^2$ を定数とみなして $\\mu$ で偏微分したものはどれか？`,options:[`$-\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`,`$-\\dfrac{1}{2\\sigma^4}\\sum(x_i - \\mu)^2$`,`$\\dfrac{1}{2\\sigma^2}\\sum(x_i - \\mu)$`,`$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$`],correctAnswer:3,explanation:`$(x_i - \\mu)^2$ を合成関数として微分すると、外側の2乗から $2(x_i - \\mu)$、中身から $-1$ が出ます。$-\\dfrac{1}{2\\sigma^2} \\times 2 \\times (-1) = \\dfrac{1}{\\sigma^2}$ なので、$\\dfrac{1}{\\sigma^2}\\sum(x_i - \\mu)$ です。`},{id:`m0a-7`,question:`平均10分の指数分布（$\\lambda = 0.1$）について、$\\displaystyle\\int_0^\\infty e^{-0.1t}\\,dt$ はいくらか？`,options:[`$0.1$`,`$1$`,`$10$`,`$100$`],correctAnswer:2,explanation:`$e^{-0.1t}$ の積分は $-10\\,e^{-0.1t}$ なので、$\\Big[-10\\,e^{-0.1t}\\Big]_0^\\infty = 0 - (-10) = 10$ です。部分積分で期待値を求めたときに残る積分で、答えの10分が期待値 $1/\\lambda$ です。`},{id:`m0a-8`,question:`$\\lambda = 0.5$ の指数分布で、$E[X^2] = \\displaystyle\\int_0^\\infty t^2\\,\\lambda e^{-\\lambda t}\\,dt$ はいくらか？（$u = \\lambda t$ と置き換え、ガンマ関数を使う）`,options:[`$4$`,`$8$`,`$2$`,`$16$`],correctAnswer:1,explanation:`$u = \\lambda t$ と置き換えると $E[X^2] = \\dfrac{1}{\\lambda^2}\\displaystyle\\int_0^\\infty u^2 e^{-u}\\,du = \\dfrac{\\Gamma(3)}{\\lambda^2} = \\dfrac{2}{0.25} = 8$ です。$\\Gamma(3) = 2! = 2$ です。`},{id:`m0a-9`,question:`ガンマ関数の値 $\\Gamma(5)$ はいくらか？`,options:[`$5$`,`$120$`,`$24$`,`$20$`],correctAnswer:2,explanation:`整数では $\\Gamma(n) = (n-1)!$ なので、$\\Gamma(5) = 4! = 24$ です。$\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ を $\\Gamma(1) = 1$ からたどっても $1, 1, 2, 6, 24$ となります。`},{id:`m0a-10`,question:`$\\Gamma(1/2) = \\sqrt{\\pi}$ と $\\Gamma(\\alpha+1) = \\alpha\\,\\Gamma(\\alpha)$ から、$\\Gamma(3/2)$ を求めるとどれか？`,options:[`$\\dfrac{3}{2}\\sqrt{\\pi}$`,`$2\\sqrt{\\pi}$`,`$\\dfrac{\\pi}{2}$`,`$\\dfrac{\\sqrt{\\pi}}{2}$`],correctAnswer:3,explanation:`$\\alpha = 1/2$ とおくと $\\Gamma(3/2) = \\dfrac{1}{2}\\,\\Gamma(1/2) = \\dfrac{\\sqrt{\\pi}}{2} \\approx 0.886$ です。`}]},{id:`0.2-matrix`,updatedAt:`2026-12-07`,title:`行列とベクトル：多変量正規分布と主成分分析で使う計算`,chapter:0,description:`合計と差の分散 AΣAᵀ、行列式と逆行列、固有値と固有ベクトル、マハラノビス距離の二次形式を、多変量正規分布のページと同じ例で取り戻します。`,content:`💡 **このモジュールで学ぶこと**
+
+[多変量正規分布](/stats-pre1/1.9-multivariate/)では、合計と差の分散を $A\\Sigma A^\\top$ でまとめて求め、マハラノビス距離を $(\\mathbf{x}-\\boldsymbol{\\mu})^\\top \\Sigma^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})$ と書きます。[主成分分析](/stats-pre1/2.2-pca/)では、相関行列 $R$ について $\\det(R - \\lambda I) = 0$ を解いて固有値を求めます。
+
+止まったときのために、使っている行列の計算だけを確かめ直すのがこのモジュールです。例はどの節も、多変量正規分布のページと同じ「分散1ずつ、相関0.7」の2つの標準化した点数を使います。
+
+読み終えると、次の3つができるようになります。
+
+1. 行列とベクトルの積と転置を計算し、合計と差の分散 $A\\Sigma A^\\top$ を求められる
+2. 2行2列の行列式と逆行列を求め、行列式を面積の倍率として読める
+3. 2行2列の固有値と固有ベクトルを求め、散布図の楕円の軸とマハラノビス距離に結びつけられる
+
+---
+
+### 1. 行列の積：行と列を掛けて足す
+
+#### 合計と差を同時に作る
+
+多変量正規分布のページの行列 $A$ は、2つの点数 $x$、$y$ から合計と差を一度に作る行列です。この操作は、係数を並べた表（**行列**）と、点数を縦に並べた組（**ベクトル**）の掛け算で書けます。
+
+$$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix} \\begin{pmatrix} x \\\\ y \\end{pmatrix} = \\begin{pmatrix} x + y \\\\ x - y \\end{pmatrix}$$
+
+掛け算の決まりは「左の行列の**行**と右の**列**を、端から順に掛けて足す」です。1行目から合計、2行目から差が出ます。
+
+[[f-mat-rowcol]]
+
+#### 行列どうしの積と転置
+
+第2節の $A\\Sigma$ のように右側も行列のときは、右の列ごとに同じ計算をします。答えの $i$ 行 $j$ 列には、左の $i$ 行目と右の $j$ 列目を掛けて足した値が入ります。$AB$ と $BA$ は答えが違います。
+
+行と列を入れ替えた行列を**転置**と呼び、$A^\\top$ と書きます。分散共分散行列 $\\Sigma$（対角に分散、右上と左下に共分散）は、右上と左下が同じ値なので転置しても変わりません。
+
+$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{\\!\\top} = \\begin{pmatrix} a & c \\\\ b & d \\end{pmatrix}$$
+
+---
+
+### 2. 分散を行列で求める：$A\\Sigma A^\\top$
+
+#### 係数を2回掛けるのは1変数と同じ
+
+多変量正規分布のページで1つずつ求めた合計と差の分散を、1回の計算でそろって出します。1つの変数なら、$aX$ の分散は $a^2\\,\\mathrm{Var}(X)$ で、係数 $a$ が2回掛かります。2変数では、係数の行列 $A$ を左から、その転置 $A^\\top$ を右から掛けます。左右から1回ずつ掛けるのが、$a$ を2回掛けることに当たります。
+
+共分散は $0.7 \\times 1 \\times 1 = 0.7$ です。
+
+$$\\begin{aligned} \\Sigma &= \\begin{pmatrix} 1 & 0.7 \\\\ 0.7 & 1 \\end{pmatrix} \\\\ A\\Sigma &= \\begin{pmatrix} 1.7 & 1.7 \\\\ 0.3 & -0.3 \\end{pmatrix} \\\\ A\\Sigma A^\\top &= \\begin{pmatrix} 3.4 & 0 \\\\ 0 & 0.6 \\end{pmatrix} \\end{aligned}$$
+
+#### 答えのマスを読む
+
+| マス | 値 | 1つずつ計算すると |
+|---|---|---|
+| 左上（合計の分散） | 3.4 | $1 + 1 + 2 \\times 0.7$ |
+| 右下（差の分散） | 0.6 | $1 + 1 - 2 \\times 0.7$ |
+| 右上・左下（合計と差の共分散） | 0 | $\\mathrm{Var}(X) - \\mathrm{Var}(Y) = 1 - 1$ |
+
+左上の3.4は、$A\\Sigma$ の1行目 $(1.7, 1.7)$ と $A^\\top$ の1列目 $(1, 1)$ を掛けて足した値です。
+
+---
+
+### 3. 行列式と逆行列：面積の倍率と、元に戻す計算
+
+#### 行列式は面積の倍率
+
+[変数変換](/stats-pre1/1.9b-transform/)では、2変数を変換したときの密度の補正に、ヤコビアンという行列式を使います。2行2列の**行列式**（$\\det A$。$|A|$ とも書きます）は次の式で、その行列で写すと面積が何倍になるかを表します。
+
+$$\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$$
+
+合計と差の行列 $A$ では $1 \\times (-1) - 1 \\times 1 = -2$ です。マイナスは図形が裏返ることを表し、面積の倍率は絶対値の2です。
+
+[[f-mat-det]]
+
+#### 逆行列は元に戻す行列
+
+合計 $u$ と差 $v$ から元の点数に戻すには、$x = (u + v)/2$、$y = (u - v)/2$ と解きます。この係数を並べた行列が**逆行列** $A^{-1}$ です。$A$ と掛けると、対角が1でほかが0の**単位行列** $I$（何も変えない行列）になります。2行2列では次の公式で求まります。
+
+$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$
+
+$A$ に当てはめると次のとおりです。
+
+$$A^{-1} = -\\frac{1}{2}\\begin{pmatrix} -1 & -1 \\\\ -1 & 1 \\end{pmatrix} = \\begin{pmatrix} 1/2 & 1/2 \\\\ 1/2 & -1/2 \\end{pmatrix}$$
+
+これは変数変換のページでヤコビアンを計算した行列そのもので、行列式は $-1/2$ です。面積を2倍にした変換を戻すので、倍率は逆数の $1/2$ です。
+
+逆行列の公式は $ad - bc$ で割るので、行列式が0の行列には逆行列がありません。面積が0、つまり平面が1本の直線につぶれ、写した先から元の点が決まらないからです。
+
+#### 回帰の式の形を読む
+
+[重回帰](/stats-pre1/2.1-regression/)の推定量（$X$ は説明変数の値を縦に並べた表） $\\hat{\\boldsymbol{\\beta}} = (X^\\top X)^{-1}X^\\top\\mathbf{y}$ は、割り算を行列で書いた形です。説明変数が1つで、$x$ と $y$ を平均からのずれで測ると、$X^\\top X = \\sum x_i^2$ と $X^\\top\\mathbf{y} = \\sum x_i y_i$ は1つの数になり、式は単回帰の傾き $\\sum x_i y_i / \\sum x_i^2$ です。
+
+説明変数どうしがほぼ同じ動きをすると $X^\\top X$ の行列式が0に近づき、係数が不安定になります（多重共線性）。
+
+---
+
+### 4. 固有値と固有ベクトル：散らばりの楕円の軸
+
+#### 向きが変わらないベクトルを探す
+
+散布図の楕円の長い軸は、[主成分分析](/stats-pre1/2.2-pca/)で探す「点が最も散らばる向き」です。その向きは、行列を掛けても向きが変わらないベクトルとして見つかります。$\\Sigma$ に3本のベクトルを掛けて比べます（分散1ずつなので、$\\Sigma$ は相関行列 $R$ と同じです）。
+
+[[f-mat-eigen]]
+
+$(1, 1)$ と $(1, -1)$ のように、向きが変わらないベクトルを**固有ベクトル**、その倍率を**固有値**と呼びます。
+
+$$\\Sigma\\mathbf{a} = \\lambda\\mathbf{a}$$
+
+#### 固有値を計算で求める
+
+$\\Sigma\\mathbf{a} = \\lambda\\mathbf{a}$ は $(\\Sigma - \\lambda I)\\mathbf{a} = \\mathbf{0}$ と書けます。$\\mathbf{0}$ でない $\\mathbf{a}$ が $\\mathbf{0}$ に写るなら、$\\Sigma - \\lambda I$ は平面を直線につぶしているので、行列式は0です（第3節）。$\\lambda = 1.7$ なら、図のように $(1, 1)$ が原点に写ります。
+
+[[f-mat-collapse]]
+
+$$\\begin{aligned} \\det(\\Sigma - \\lambda I) &= (1 - \\lambda)^2 - 0.7^2 = 0 \\\\ \\lambda &= 1 \\pm 0.7 = 1.7,\\ 0.3 \\end{aligned}$$
+
+$\\lambda = 1.7$ を代入すると、1行目は $-0.7a_1 + 0.7a_2 = 0$ で $a_1 = a_2$ です。固有ベクトルは $(1, 1)$ の向きで、長さを1にそろえて $(1/\\sqrt{2},\\ 1/\\sqrt{2})$ と書きます。
+
+#### 固有値はその向きの分散
+
+$(1/\\sqrt{2},\\ 1/\\sqrt{2})$ の向きに目盛りを当てた位置 $(X + Y)/\\sqrt{2}$ の分散は、第2節の合計の分散を2で割った $3.4/2 = 1.7$ で、固有値と一致します。目盛りの向きを回して分散を描くと、最大がこの1.7、最小が0.3です。
+
+[[f-mat-dirvar]]
+
+固有値の和はいつも対角の和（分散の合計）に、積は行列式に等しくなります。ここでは $1.7 + 0.3 = 2$、$1.7 \\times 0.3 = 0.51$ です。主成分分析の寄与率は和に対する割合で、$1.7/2 = 85\\%$ です。
+
+---
+
+### 5. 二次形式：マハラノビス距離を行列で書く
+
+#### 横のベクトル・行列・縦のベクトルで1つの数になる
+
+マハラノビス距離 $d^2 = \\mathbf{x}^\\top \\Sigma^{-1}\\mathbf{x}$（平均を0にした点 $\\mathbf{x}$）は、横に寝かせたベクトル、行列、縦のベクトルの順の積で、答えは1つの数です。この形を**二次形式**と呼びます。2行2列では次のように展開されます。
+
+$$\\begin{pmatrix} x & y \\end{pmatrix}\\begin{pmatrix} p & q \\\\ q & r \\end{pmatrix}\\begin{pmatrix} x \\\\ y \\end{pmatrix} = p x^2 + 2q\\,xy + r y^2$$
+
+第3節の公式で $\\Sigma^{-1} = \\dfrac{1}{0.51}\\begin{pmatrix} 1 & -0.7 \\\\ -0.7 & 1 \\end{pmatrix}$ です。展開すると $d^2 = (x^2 - 1.4xy + y^2)/0.51$ で、多変量正規分布のページの式で $\\rho = 0.7$ とおいたものと同じです。
+
+#### 合計と差で測ると、それぞれの分散で割るだけになる
+
+P(1.2, 1.2) と Q(1.2, −1.2) は、ふつうの距離がどちらも1.70です。それなのに $d$ が違う理由は、第2節の合計 $u = x + y$ と差 $v = x - y$ で測ると分かります。2つは共分散が0なので、それぞれの分散3.4と0.6で割って足すだけで済みます。
+
+$$d^2 = \\frac{u^2}{3.4} + \\frac{v^2}{0.6}$$
+
+[[f-mat-mahal]]
+
+P は $u = 2.4$、$v = 0$ で $d^2 = 5.76/3.4 = 1.69$、$d = 1.30$ です。Q は $u = 0$、$v = 2.4$ で $d^2 = 5.76/0.6 = 9.6$、$d = 3.10$ です。3.4 と 0.6 は固有値1.7と0.3の2倍で、$u$ と $v$ は楕円の長い軸と短い軸の向きの目盛りです。
+
+マハラノビス距離は、楕円の軸ごとに、その向きの分散（固有値）で割って測る距離です。散らばりの大きい向きのずれは割り引き、小さい向きのずれは大きく数えます。`,keyFormulas:[{label:`行列式と逆行列（2行2列）`,formula:`\\begin{aligned} \\det A &= ad - bc \\\\ A^{-1} &= \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix} \\end{aligned}`},{label:`分散共分散行列の変換`,formula:`\\mathrm{Var}(A\\mathbf{X}) = A\\Sigma A^\\top`},{label:`固有値と固有ベクトル`,formula:`\\begin{aligned} \\Sigma\\mathbf{a} &= \\lambda\\mathbf{a} \\\\ \\det(\\Sigma - \\lambda I) &= 0 \\end{aligned}`},{label:`二次形式（2行2列）`,formula:`\\begin{aligned} &\\mathbf{x}^\\top \\begin{pmatrix} p & q \\\\ q & r \\end{pmatrix} \\mathbf{x} \\\\ &= p x^2 + 2q\\,xy + r y^2 \\end{aligned}`}],quiz:[{id:`m0b-1`,question:`$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}\\begin{pmatrix} 4 \\\\ 2 \\end{pmatrix}$ を計算するとどれか？`,options:[`$\\begin{pmatrix} 6 \\\\ 6 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 \\\\ -2 \\end{pmatrix}$`,`$\\begin{pmatrix} 6 \\\\ 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 8 \\\\ -2 \\end{pmatrix}$`],correctAnswer:2,explanation:`1行目は $1 \\times 4 + 1 \\times 2 = 6$（合計）、2行目は $1 \\times 4 + (-1) \\times 2 = 2$（差）です。左の行と右の列を、端から順に掛けて足します。`},{id:`m0b-2`,question:`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ の転置はどれか？`,options:[`$\\begin{pmatrix} 1 & 3 \\\\ 2 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 3 \\\\ 2 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 2 \\\\ 3 & 1 \\end{pmatrix}$`],correctAnswer:0,explanation:`転置は行と列を入れ替えます。1行目 $(1, 2)$ が1列目に、2行目 $(3, 4)$ が2列目になります。対角の1と4は動きません。`},{id:`m0b-3`,question:`2つの点数の分散共分散行列が $\\Sigma = \\begin{pmatrix} 4 & 1 \\\\ 1 & 9 \\end{pmatrix}$ のとき、合計 $X + Y$ の分散はいくらか？（$A = \\begin{pmatrix} 1 & 1 \\end{pmatrix}$ の1行だけの行列として $A\\Sigma A^\\top$ を計算する）`,options:[`$13$`,`$14$`,`$17$`,`$15$`],correctAnswer:3,explanation:`$A\\Sigma = (4 + 1,\\ 1 + 9) = (5, 10)$ で、$A^\\top$ の列 $(1, 1)$ と掛けて足すと $5 + 10 = 15$ です。1つずつ足すと $4 + 9 + 2 \\times 1 = 15$ で、共分散は2回入ります。`},{id:`m0b-4`,question:`行列 $\\begin{pmatrix} 3 & 1 \\\\ 2 & 2 \\end{pmatrix}$ で写すと、面積1の正方形は面積いくつの図形になるか？`,options:[`$8$`,`$4$`,`$6$`,`$2$`],correctAnswer:1,explanation:`行列式は $3 \\times 2 - 1 \\times 2 = 4$ で、これが面積の倍率です。正方形は、2本の列 $(3, 2)$ と $(1, 2)$ を辺とする面積4の平行四辺形になります。`},{id:`m0b-5`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$ の逆行列はどれか？`,options:[`$\\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 1/2 & 1 \\\\ 1 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$`],correctAnswer:2,explanation:`行列式は $2 \\times 1 - 1 \\times 1 = 1$ です。公式どおり、左上と右下を入れ替え、右上と左下の符号を変えて、行列式1で割ると $\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$ です。元の行列と掛けると単位行列になります。`},{id:`m0b-6`,question:`行列式が0の行列 $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ について正しいものはどれか？`,options:[`逆行列が無い。平面を1本の直線につぶすので、写した先から元の点が決まらない`,`逆行列がある。面積の倍率が0なので、写しても図形の大きさが変わらない`,`逆行列がある。公式で0で割る代わりに1で割れば、同じ形の行列が求まる`,`逆行列が無い。右上と左下が同じ値の行列には、どれも逆行列が無いから`],correctAnswer:0,explanation:`2本の列 $(1, 2)$ と $(2, 4)$ が同じ向きなので、平面は1本の直線につぶれ、面積は0になります。違う点が同じ点に写るので、元に戻せません。右上と左下が同じ行列でも、分散共分散行列のように逆行列があるものはあります。`},{id:`m0b-7`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の固有値の組はどれか？`,options:[`$2$ と $1$`,`$4$ と $0$`,`$3$ と $2$`,`$3$ と $1$`],correctAnswer:3,explanation:`$\\det\\begin{pmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{pmatrix} = (2 - \\lambda)^2 - 1 = 0$ より $2 - \\lambda = \\pm 1$、$\\lambda = 3, 1$ です。和 $3 + 1 = 4$ は対角の和に、積 $3$ は行列式 $4 - 1$ に等しくなります。`},{id:`m0b-8`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ にベクトル $(1, -1)$ を掛けました。このベクトルについて正しいものはどれか？`,options:[`固有ベクトルではない。掛けると向きが変わる`,`固有値1の固有ベクトルで、掛けても変わらない`,`固有値3の固有ベクトルで、長さが3倍になる`,`固有値−1の固有ベクトルで、向きが逆になる`],correctAnswer:1,explanation:`掛けると $(2 - 1,\\ 1 - 2) = (1, -1)$ で、元のベクトルのままです。向きが変わらず倍率が1なので、固有値1の固有ベクトルです。固有値3の固有ベクトルは $(1, 1)$ の向きです。`},{id:`m0b-9`,question:`分散共分散行列 $\\Sigma = \\begin{pmatrix} 4 & 2 \\\\ 2 & 3 \\end{pmatrix}$ の2つの固有値の、和と積の組はどれか？`,options:[`和 $7$、積 $12$`,`和 $6$、積 $8$`,`和 $7$、積 $8$`,`和 $5$、積 $8$`],correctAnswer:2,explanation:`固有値の和は対角の和 $4 + 3 = 7$（分散の合計）、積は行列式 $4 \\times 3 - 2 \\times 2 = 8$ です。固有値そのもの（約5.56と約1.44）を求めなくても分かります。`},{id:`m0b-10`,question:`平均0、分散共分散行列 $\\Sigma = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の分布で、点 $(1, 1)$ のマハラノビス距離 $d$ はいくらか？（問7と同じ行列で、固有値は3と1）`,options:[`$\\sqrt{2} \\approx 1.41$`,`$\\sqrt{2/3} \\approx 0.82$`,`$\\sqrt{6} \\approx 2.45$`,`$2/3 \\approx 0.67$`],correctAnswer:1,explanation:`合計 $u = x + y = 2$、差 $v = x - y = 0$ で、合計の分散は $2 + 2 + 2 \\times 1 = 6$ なので $d^2 = 2^2/6 = 2/3$、$d = \\sqrt{2/3} \\approx 0.82$ です。散らばりの大きい $(1, 1)$ の向き（固有値3）にずれた点なので、ふつうの距離 $\\sqrt{2}$ より小さくなります。$2/3$ は $d^2$ のままの値です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 「サイコロで偶数か3の倍数が出る確率は？」を正確に解くための土台として、確率が守るルール（**コルモゴロフの公理**）と、重なりのある事象を足すときのルール（**包除原理**）を学びます。
 
@@ -1644,7 +1788,7 @@ $$\\begin{aligned} \\text{Var}(X + Y) &= \\sigma_X^2 + \\sigma_Y^2 + 2\\rho\\sig
 
 #### まとめて書くと
 
-変換を行列 $A$ で書くと、平均と分散共分散行列はまとめて次の式で求まります（$\\mathbf{b}$ は全体をずらす定数）。図の例は $A = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ で、計算すると $A\\Sigma A^\\top = \\begin{pmatrix} 3.4 & 0 \\\\ 0 & 0.6 \\end{pmatrix}$ となり、対角が上の2つの分散、右上と左下の0が「相関0」です。
+変換を行列 $A$ で書くと、平均と分散共分散行列はまとめて次の式で求まります（$\\mathbf{b}$ は全体をずらす定数。行列の積と転置の計算は[行列とベクトル](/stats-pre1/0.2-matrix/)で確かめられます）。図の例は $A = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ で、計算すると $A\\Sigma A^\\top = \\begin{pmatrix} 3.4 & 0 \\\\ 0 & 0.6 \\end{pmatrix}$ となり、対角が上の2つの分散、右上と左下の0が「相関0」です。
 
 $$A\\mathbf{X} + \\mathbf{b} \\sim N(A\\boldsymbol{\\mu} + \\mathbf{b},\\ A\\Sigma A^\\top)$$
 
@@ -4541,7 +4685,7 @@ $$y = \\beta_0 + \\beta_1 X_1 + \\beta_2 X_2 + \\cdots + \\beta_p X_p + \\vareps
 
 $$\\hat{\\boldsymbol{\\beta}} = (X^{\\top}X)^{-1}X^{\\top}\\mathbf{y}$$
 
-残差の二乗和を各係数で微分して0と置いた連立方程式（正規方程式 $X^{\\top}X\\boldsymbol{\\beta} = X^{\\top}\\mathbf{y}$）を解いたものです。説明変数が1つなら、単回帰の傾きと切片を決める2本の式に戻ります。説明変数どうしがほぼ同じ動きをすると逆行列が不安定になり、データが少し変わるだけで係数が大きく動きます（[多重共線性](/stats-pre1/2.1b-regression-diagnostics/)）。
+残差の二乗和を各係数で微分して0と置いた連立方程式（正規方程式 $X^{\\top}X\\boldsymbol{\\beta} = X^{\\top}\\mathbf{y}$）を解いたものです。説明変数が1つなら、単回帰の傾きと切片を決める2本の式に戻ります（転置と逆行列の計算は[行列とベクトル](/stats-pre1/0.2-matrix/)で確かめられます）。説明変数どうしがほぼ同じ動きをすると逆行列が不安定になり、データが少し変わるだけで係数が大きく動きます（[多重共線性](/stats-pre1/2.1b-regression-diagnostics/)）。
 
 📖 **ガウス＝マルコフの定理：二乗和を最小にする求め方は、ほかより良いのか**
 
@@ -5135,7 +5279,7 @@ $$\\begin{aligned} z &= a_1 X_1 + a_2 X_2 + \\cdots + a_p X_p \\\\ 1 &= a_1^2 + 
 
 この条件のもとで $z$ の分散が最大になる重み $\\mathbf{a} = (a_1, \\ldots, a_p)$ は、相関行列 $R$ の**固有ベクトル**になり、そのときの分散が**固有値** $\\lambda$ になります。固有ベクトルとは、行列をかけても向きが変わらず長さだけが $\\lambda$ 倍になるベクトル（$R\\mathbf{a} = \\lambda\\mathbf{a}$）で、その倍率が固有値です。
 
-**2変数で手計算する**：相関が $r = 0.8$ のとき、相関行列は $R = \\begin{pmatrix} 1 & 0.8 \\\\ 0.8 & 1 \\end{pmatrix}$ です。固有値は $\\det(R - \\lambda I) = 0$ を解いて求めます（$R\\mathbf{a} = \\lambda\\mathbf{a}$ は $(R - \\lambda I)\\mathbf{a} = \\mathbf{0}$ と書け、$\\mathbf{0}$ でない $\\mathbf{a}$ があるのは行列式が0のとき。$I$ は単位行列）。
+**2変数で手計算する**：相関が $r = 0.8$ のとき、相関行列は $R = \\begin{pmatrix} 1 & 0.8 \\\\ 0.8 & 1 \\end{pmatrix}$ です。固有値は $\\det(R - \\lambda I) = 0$ を解いて求めます（行列式と固有値の計算は[行列とベクトル](/stats-pre1/0.2-matrix/)で確かめられます。$R\\mathbf{a} = \\lambda\\mathbf{a}$ は $(R - \\lambda I)\\mathbf{a} = \\mathbf{0}$ と書け、$\\mathbf{0}$ でない $\\mathbf{a}$ があるのは行列式が0のとき。$I$ は単位行列）。
 
 $$\\begin{aligned} (1-\\lambda)^2 - 0.8^2 &= 0 \\\\ \\lambda &= 1 \\pm 0.8 = 1.8,\\ 0.2 \\end{aligned}$$
 

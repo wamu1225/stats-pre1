@@ -217,6 +217,177 @@ function calcSubst(): string {
   return fig(svg, cap);
 }
 
+// ============ 0.2 節1：行列とベクトルの積＝行と列を掛けて足す ============
+function matRowCol(): string {
+  const W = 344, H = 214;
+  const cell = (x: number, y: number, s: string, c = INK) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" fill="${c}">${s}</text>`;
+  const paren = (x: number, y: number, h: number, left: boolean) => {
+    const d = left ? -1 : 1;
+    return `<path d="M ${x - d * 4} ${y} Q ${x + d * 4} ${y + h / 2} ${x - d * 4} ${y + h}" fill="none" stroke="${INK}" stroke-width="1.4" />`;
+  };
+  // 行列 A（左）、ベクトル (2, 1)（中）、答え (3, 1)（右）
+  const y1 = 44, y2 = 76;
+  const svg = `${svgOpen(W, H, '行列 [[1,1],[1,−1]] にベクトル (2,1) を掛けると、1行目から 1×2+1×1=3（合計）、2行目から 1×2+(−1)×1=1（差）が出る')}
+    <rect x="34" y="${y1 - 17}" width="76" height="24" rx="5" fill="${TEAL}" fill-opacity="0.16" stroke="${TEAL}" stroke-width="1.4" />
+    <rect x="34" y="${y2 - 17}" width="76" height="24" rx="5" fill="${AMBER}" fill-opacity="0.16" stroke="#b45309" stroke-width="1.4" />
+    <rect x="140" y="${y1 - 19}" width="30" height="58" rx="5" fill="${INDIGO}" fill-opacity="0.12" stroke="${INDIGO}" stroke-width="1.4" />
+    ${paren(36, y1 - 20, 64, true)}${paren(108, y1 - 20, 64, false)}
+    ${cell(55, y1, '1')}${cell(89, y1, '1')}${cell(55, y2, '1')}${cell(89, y2, '−1')}
+    ${paren(144, y1 - 20, 64, true)}${paren(166, y1 - 20, 64, false)}
+    ${cell(155, y1, '2', INDIGO)}${cell(155, y2, '1', INDIGO)}
+    ${cell(190, 60, '＝')}
+    ${paren(214, y1 - 20, 64, true)}${paren(236, y1 - 20, 64, false)}
+    ${cell(225, y1, '3', TEAL)}${cell(225, y2, '1', '#b45309')}
+    <text x="246" y="${y1 + 1}" font-size="12.4" fill="${TEAL}" font-weight="700">合計 x＋y</text>
+    <text x="246" y="${y2 + 1}" font-size="12.4" fill="#b45309" font-weight="700">差 x−y</text>
+    <text x="72" y="118" text-anchor="middle" font-size="12.4" fill="${SLATE}">行列 A</text>
+    <text x="155" y="118" text-anchor="middle" font-size="12.4" fill="${SLATE}">(x, y)</text>
+    <text x="16" y="150" font-size="13" fill="${TEAL}" font-weight="700">1行目：1 × 2 ＋ 1 × 1 ＝ 3</text>
+    <text x="16" y="174" font-size="13" fill="#b45309" font-weight="700">2行目：1 × 2 ＋ (−1) × 1 ＝ 1</text>
+    ${footLines(W, H, [{ s: '左の行と右の列を、端から順に掛けて足す' }])}
+  </svg>`;
+  const cap = `標準化した数学の点 x = 2、英語の点 y = 1 の例です。行列の1行目（緑の枠）とベクトル（紫の枠）を掛けて足すと合計の3、2行目（橙の枠）からは差の1が出ます。`;
+  return fig(svg, cap);
+}
+
+// 座標を同じ縮尺で描く平面（縦横の1目盛りが同じ長さ。楕円や正方形の形を崩さない）
+function sqPlane(cx: number, cy: number, s: number) {
+  const X = (x: number) => cx + x * s, Y = (y: number) => cy - y * s;
+  const poly = (pts: [number, number][], fill: string, op: number, stroke: string, dash = '') =>
+    `<polygon points="${pts.map(([x, y]) => `${f1(X(x))},${f1(Y(y))}`).join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
+  const arrow = (x0: number, y0: number, x1: number, y1: number, c: string, w = 2.4, dash = '') => {
+    const ang = Math.atan2(-(y1 - y0), x1 - x0), L = 9;
+    const hx = X(x1), hy = Y(y1);
+    const a1 = `${f1(hx - L * Math.cos(ang - 0.4))},${f1(hy - L * Math.sin(ang - 0.4))}`;
+    const a2 = `${f1(hx - L * Math.cos(ang + 0.4))},${f1(hy - L * Math.sin(ang + 0.4))}`;
+    return `<line x1="${f1(X(x0))}" y1="${f1(Y(y0))}" x2="${f1(hx - 0.6 * L * Math.cos(ang))}" y2="${f1(hy - 0.6 * L * Math.sin(ang))}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} /><polygon points="${f1(hx)},${f1(hy)} ${a1} ${a2}" fill="${c}" />`;
+  };
+  // 共分散行列 [[1,r],[r,1]] の d = k の楕円（長軸は 45 度、半径 k√(1+r) と k√(1−r)）
+  const ellipse = (k: number, r: number, stroke: string, fill = 'none', op = 0) => {
+    const pts: string[] = [];
+    for (let i = 0; i <= 96; i++) {
+      const t = (2 * Math.PI * i) / 96, a = k * Math.sqrt(1 + r) * Math.cos(t), b = k * Math.sqrt(1 - r) * Math.sin(t);
+      pts.push(`${f1(X((a - b) / Math.SQRT2))},${f1(Y((a + b) / Math.SQRT2))}`);
+    }
+    return `<polygon points="${pts.join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.6" />`;
+  };
+  const axis = (a: number, z: number, b: number, t: number) => `<line x1="${f1(X(a))}" y1="${f1(Y(0))}" x2="${f1(X(z))}" y2="${f1(Y(0))}" stroke="${SLATE}" stroke-opacity="0.6" /><line x1="${f1(X(0))}" y1="${f1(Y(b))}" x2="${f1(X(0))}" y2="${f1(Y(t))}" stroke="${SLATE}" stroke-opacity="0.6" />`;
+  return { X, Y, poly, arrow, ellipse, axis };
+}
+
+// ============ 0.2 節3：行列式＝面積の倍率 ============
+function matDet(): string {
+  const W = 344, H = 300;
+  const S = sqPlane(96, 140, 100);
+  const svg = `${svgOpen(W, H, '1辺1の正方形（面積1）を行列 [[1,1],[1,−1]] で写すと、(0,0)(1,1)(2,0)(1,−1) を頂点とする面積2の正方形になる。行列式は −2')}
+    ${S.axis(-0.5, 2.3, -1.15, 1.2)}
+    ${S.poly([[0, 0], [1, 1], [2, 0], [1, -1]], AMBER, 0.2, '#b45309')}
+    ${S.poly([[0, 0], [1, 0], [1, 1], [0, 1]], INDIGO, 0.22, INDIGO)}
+    ${S.arrow(0, 0, 1, 1, TEAL)}${S.arrow(0, 0, 1, -1, TEAL)}
+    ${halo(S.X(0.5), S.Y(0.5) + 5, '面積 1', INDIGO, { anchor: 'middle', bold: true })}
+    ${halo(S.X(1.5), S.Y(0) + 5, '面積 2', '#b45309', { anchor: 'middle', bold: true })}
+    ${halo(S.X(1) + 6, S.Y(1) - 2, '(1, 1)', TEAL, { bold: true })}
+    ${halo(S.X(1) + 6, S.Y(-1) + 12, '(1, −1)', TEAL, { bold: true })}
+    ${halo(S.X(0) - 4, S.Y(1) + 4, '(0, 1)', INDIGO, { anchor: 'end' })}
+    ${halo(S.X(1) - 2, S.Y(0) + 16, '(1, 0)', INDIGO, { anchor: 'end' })}
+    ${footLines(W, H, [{ s: '紫の正方形 → 橙の正方形。|det A| ＝ 2 倍' }])}
+  </svg>`;
+  const cap = `(1, 0) は A の1列目 (1, 1) に、(0, 1) は2列目 (1, −1) に写ります。紫の正方形（面積1）は、1辺 √2 の橙の正方形（面積2）になり、面積の倍率は |det A| = 2 です。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.2 節4：固有ベクトル＝掛けても向きが変わらないベクトル ============
+function matEigen(): string {
+  const W = 344, H = 330;
+  const r = 0.7;
+  const S = sqPlane(130, 170, 95);
+  const mul = (x: number, y: number): [number, number] => [x + r * y, r * x + y];
+  const v: [number, number, string][] = [[1, 0, SLATE], [0.8, 0.8, TEAL], [0.8, -0.8, '#b45309']];
+  const [gx, gy] = mul(1, 0), [tx, ty] = mul(0.8, 0.8);
+  const svg = `${svgOpen(W, H, '分散共分散行列 [[1,0.7],[0.7,1]] を掛ける前（点線）と後（実線）のベクトル。(1,0) は (1,0.7) に向きが変わり、(1,1) の向きは1.7倍、(1,−1) の向きは0.3倍で向きはそのまま')}
+    ${S.axis(-1.1, 2.2, -1.15, 1.3)}
+    ${S.ellipse(1, r, INDIGO, INDIGO, 0.07)}
+    ${v.map(([x, y, c]) => S.arrow(0, 0, x, y, c, 2, '4 3')).join('')}
+    ${v.map(([x, y, c]) => { const [p, q] = mul(x, y); return S.arrow(0, 0, p, q, c, 2.6); }).join('')}
+    ${halo(S.X(gx) + 8, S.Y(gy) + 4, '向きが変わる', SLATE, { bold: true })}
+    ${halo(S.X(1), S.Y(0) + 18, '(1, 0)', SLATE, { anchor: 'middle' })}
+    ${halo(S.X(tx) - 8, S.Y(ty) - 4, '× 1.7（向きはそのまま）', TEAL, { bold: true, anchor: 'end' })}
+    ${halo(S.X(0.8) + 8, S.Y(-0.8) + 4, '× 0.3', '#b45309', { bold: true })}
+    ${footLines(W, H, [{ s: '点線＝掛ける前／実線＝Σ を掛けた後' }, { s: '薄い紫の楕円＝散布図の形（相関0.7）' }])}
+  </svg>`;
+  const cap = `点線のベクトルに Σ を掛けると実線になります。灰色の (1, 0) は (1, 0.7) へ向きが変わります。緑の (1, 1) の向き（点線は実線に重なっています）と橙の (1, −1) の向きは、長さが 1.7 倍と 0.3 倍になるだけで、どちらも楕円の軸の向きです。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.2 節4：向きを回したときの分散（最大＝1.7、最小＝0.3） ============
+function matDirVar(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 40, y0: 30, w: 290, h: 170, xMin: 0, xMax: 180, yMin: 0, yMax: 2 });
+  const v = (deg: number) => 1 + 0.7 * Math.sin((2 * deg * Math.PI) / 180);
+  const svg = `${svgOpen(W, H, '目盛りの向きを0度から180度まで回したときの、その向きの位置の分散。45度で最大1.7、135度で最小0.3、0度と90度では1')}
+    ${P.yTicks([0, 0.3, 1, 1.7])}
+    ${P.line(v, INDIGO, 2.4)}
+    <circle cx="${f1(P.X(45))}" cy="${f1(P.Y(1.7))}" r="4" fill="${TEAL}" />
+    <circle cx="${f1(P.X(135))}" cy="${f1(P.Y(0.3))}" r="4" fill="#b45309" />
+    <circle cx="${f1(P.X(0))}" cy="${f1(P.Y(1))}" r="3.4" fill="${SLATE}" />
+    ${halo(P.X(45) + 8, P.Y(1.7) - 6, '最大 1.7：(1, 1) の向き', TEAL, { bold: true })}
+    ${halo(P.X(135) - 8, P.Y(0.3) - 8, '最小 0.3：(1, −1) の向き', '#b45309', { bold: true, anchor: 'end' })}
+    ${halo(P.X(0) + 8, P.Y(1) + 16, '(1, 0) の向き：1', SLATE)}
+    ${P.xAxis([0, 45, 90, 135, 180])}
+    ${footLines(W, H, [{ s: '横軸＝目盛りの向き（度）／縦軸＝その向きの分散' }])}
+  </svg>`;
+  const cap = `点を1本の向きの目盛りに当てた位置の分散を、向きを回しながら描きました。最大と最小になる向きが2本の固有ベクトルの向きで、そのときの分散が固有値の1.7と0.3です。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.2 節4：Σ − 1.7I は平面を直線につぶす（行列式0） ============
+function matCollapse(): string {
+  const W = 344, H = 300;
+  const S = sqPlane(150, 150, 105);
+  const svg = `${svgOpen(W, H, '行列 Σ−1.7I で写すと、面積1の正方形は (−0.7,0.7) から (0.7,−0.7) までの線分につぶれる。(1,1) は原点に写る')}
+    ${S.axis(-1.2, 1.4, -1.0, 1.25)}
+    ${S.poly([[0, 0], [1, 0], [1, 1], [0, 1]], INDIGO, 0.18, INDIGO)}
+    <line x1="${f1(S.X(-0.7))}" y1="${f1(S.Y(0.7))}" x2="${f1(S.X(0.7))}" y2="${f1(S.Y(-0.7))}" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+    ${S.arrow(1, 1, 0.08, 0.08, ROSE, 2, '5 3')}
+    <circle cx="${f1(S.X(1))}" cy="${f1(S.Y(1))}" r="4" fill="${ROSE}" />
+    <circle cx="${f1(S.X(0))}" cy="${f1(S.Y(0))}" r="4" fill="${ROSE}" />
+    ${halo(S.X(1) + 6, S.Y(1) - 4, '(1, 1)', ROSE, { bold: true })}
+    ${halo(S.X(0.5), S.Y(0.5) + 26, '(1, 1) → 原点', ROSE, { bold: true })}
+    ${halo(S.X(0.2), S.Y(0.85), '面積 1', INDIGO, { bold: true })}
+    ${halo(S.X(-0.7) - 4, S.Y(0.7) - 8, '線分（面積 0）', '#b45309', { bold: true, anchor: 'start' })}
+    ${footLines(W, H, [{ s: '紫の正方形 → 橙の線分。det(Σ − 1.7I) ＝ 0' }])}
+  </svg>`;
+  const cap = `Σ − 1.7I で写すと、紫の正方形は橙の線分につぶれ、面積は0になります。0でない (1, 1) が原点に写るので、(1, 1) の向きが固有値1.7の固有ベクトルです。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.2 節5：二次形式＝マハラノビス距離（楕円の等高線） ============
+function matMahal(): string {
+  const W = 344, H = 346;
+  const r = 0.7;
+  const S = sqPlane(172, 150, 44);
+  const P: [number, number] = [1.2, 1.2], Q: [number, number] = [1.2, -1.2];
+  const d = ([x, y]: [number, number]) => Math.sqrt((x * x - 2 * r * x * y + y * y) / (1 - r * r));
+  const rad = Math.hypot(1.2, 1.2);
+  const svg = `${svgOpen(W, H, 'マハラノビス距離 d=1,2,3 の楕円と、中心からふつうの距離が同じ1.70の点P(1.2,1.2)とQ(1.2,−1.2)。Pはd=1.30、Qはd=3.10')}
+    ${S.axis(-3.3, 3.3, -2.9, 2.9)}
+    <line x1="${f1(S.X(-2.8))}" y1="${f1(S.Y(-2.8))}" x2="${f1(S.X(2.8))}" y2="${f1(S.Y(2.8))}" stroke="${TEAL}" stroke-width="1.2" stroke-dasharray="6 3" />
+    <line x1="${f1(S.X(-1.9))}" y1="${f1(S.Y(1.9))}" x2="${f1(S.X(1.9))}" y2="${f1(S.Y(-1.9))}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="6 3" />
+    ${halo(S.X(2.0) + 4, S.Y(2.5), 'u の向き', TEAL, { bold: true })}
+    ${halo(S.X(-1.9) - 4, S.Y(1.9) - 4, 'v の向き', ROSE, { bold: true, anchor: 'end' })}
+    ${[3, 2, 1].map((k) => S.ellipse(k, r, INDIGO, INDIGO, 0.06)).join('')}
+    <circle cx="${f1(S.X(0))}" cy="${f1(S.Y(0))}" r="${f1(rad * 44)}" fill="none" stroke="${SLATE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    ${[1, 2, 3].map((k) => halo(S.X(-k * Math.sqrt(1 + r) / Math.SQRT2) - 4, S.Y(-k * Math.sqrt(1 + r) / Math.SQRT2) + 4, `d＝${k}`, INDIGO, { anchor: 'end', size: 12 })).join('')}
+    <circle cx="${f1(S.X(P[0]))}" cy="${f1(S.Y(P[1]))}" r="4.4" fill="${TEAL}" />
+    <circle cx="${f1(S.X(Q[0]))}" cy="${f1(S.Y(Q[1]))}" r="3.2" fill="${ROSE}" />
+    ${halo(S.X(P[0]) + 8, S.Y(P[1]) - 4, `P：d ＝ ${f2(d(P))}`, TEAL, { bold: true })}
+    ${halo(S.X(Q[0]) + 8, S.Y(Q[1]) + 14, `Q：d ＝ ${f2(d(Q))}`, ROSE, { bold: true })}
+    ${footLines(W, H, [{ s: '楕円＝マハラノビス距離が等しい点（相関0.7）' }, { s: `灰色の点線の円＝ふつうの距離 ${f2(rad)}` }])}
+  </svg>`;
+  const cap = `P と Q は点線の円の上にあり、ふつうの距離は同じ ${f2(rad)} です。u の向きの軸の上の P は d = ${f2(d(P))}、v の向きの軸の上の Q は d = ${f2(d(Q))} で、d = 3 の楕円のすぐ外です。`;
+  return fig(svg, cap);
+}
+
 // ============ 1.4 節1：PMF（サイコロ） ============
 function pmfDice(): string {
   const W = 340, H = 190;
@@ -6630,7 +6801,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-memoryless-cont': memorylessExp,
   'f-em': emResponsibility,
   'f-inverse-cdf': inverseCdf, 'f-rejection': rejectionSampling, 'f-bootstrap': bootstrap,
-  'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea, 'f-calc-subst': calcSubst,
+  'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea, 'f-calc-subst': calcSubst, 'f-mat-rowcol': matRowCol, 'f-mat-det': matDet, 'f-mat-eigen': matEigen, 'f-mat-mahal': matMahal, 'f-mat-dirvar': matDirVar, 'f-mat-collapse': matCollapse,
 };
 
 // 390px の画面（図の描画幅 約316px）で、どの文字も実効 11px 以上にする（O-3-47・11-17 監督）。
