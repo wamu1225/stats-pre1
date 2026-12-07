@@ -325,12 +325,12 @@ P は $u = 2.4$、$v = 0$ で $d^2 = 5.76/3.4 = 1.69$ です。Q は $u = 0$、$
 
 [ポアソン分布](/stats-pre1/1.7-poisson/)では、区間を細かくすると $(1-\\lambda/n)^n$ が $e^{-\\lambda}$ に近づくことを使いました。[ポアソン分布の再生性と確率母関数](/stats-pre1/1.7c-poisson-normal/)では $\\sum_k \\lambda^k/k! = e^{\\lambda}$ を使い、[漸近理論の基礎](/stats-pre1/1.22-asymptotic/)のデルタ法では、変換した推定値の揺れを傾きで見積もりました。
 
-この3つで止まったときのために、使っている和と近似の計算だけを、同じ式のまま確かめ直すのがこのモジュールです。
+この3つと、その土台になる $\\sum$ と等比級数で止まったときに、同じ式のまま確かめ直しに戻ってくるためのモジュールです。
 
 読み終えると、次の3つができるようになります。
 
 1. $\\sum$ の公式で、サイコロの目の期待値と分散を計算できる
-2. 等比級数と $e^x$ の級数で、幾何分布とポアソン分布の確率の合計が1になることと、幾何分布の期待値 $1/p$ を導ける
+2. 等比級数と $e^x$ の級数で、幾何分布とポアソン分布の確率の合計が1になることと、期待値 $1/p$・$\\lambda$ を導ける
 3. 接線による近似 $\\log(1+x) \\approx x$ で $(1-\\lambda/n)^n \\to e^{-\\lambda}$ を確かめ、デルタ法の標準誤差を計算できる
 
 ---
@@ -339,7 +339,7 @@ P は $u = 2.4$、$v = 0$ で $d^2 = 5.76/3.4 = 1.69$ です。Q は $u = 0$、$
 
 #### 期待値は「値×確率」の和
 
-[大数の法則と中心極限定理](/stats-pre1/1.11-lln-clt/)では、サイコロの目の期待値を3.5、分散を $35/12$ としていました。どちらも、目 $k$ に確率 $1/6$ を掛けて足した和から出ます。
+サイコロの目の期待値3.5と分散 $35/12$（[大数の法則と中心極限定理](/stats-pre1/1.11-lln-clt/)で使います）は、どちらも、目 $k$ に確率 $1/6$ を掛けて足した和から出ます。
 
 $$E[X] = \\sum_{k=1}^{6} k \\cdot \\frac{1}{6} = \\frac{1}{6}\\sum_{k=1}^{6} k$$
 
@@ -347,7 +347,7 @@ $\\sum$ は「$k$ に1から6を順に入れて足す」記号です。どの項
 
 #### 1から $n$ までの和
 
-残るのは $1 + 2 + \\cdots + 6$ の足し算です。$n$ が大きくても使えるよう、図の階段の組み合わせで公式にします。
+残るのは $1 + 2 + \\cdots + 6$ の足し算です。$n$ が大きくても使えるよう、図のように階段を2つ合わせて公式にします。
 
 [[f-ser-stairs]]
 
@@ -433,13 +433,13 @@ $$n\\log\\Big(1 - \\frac{\\lambda}{n}\\Big) \\approx n \\times \\Big(-\\frac{\\l
 
 ### 5. デルタ法：変換した推定値の揺れを接線で見積もる
 
-#### 揺れは傾きの倍になる
+#### 揺れに傾きが掛かる
 
 推定値 $\\hat{\\theta}$ を関数 $g$ で変換した $g(\\hat{\\theta})$ の標準誤差（推定値の揺れの大きさ）を、第4節の接線で見積もります。
 
 $$g(\\hat{\\theta}) \\approx g(\\theta) + g'(\\theta)\\,(\\hat{\\theta} - \\theta)$$
 
-右辺で揺れるのは $\\hat{\\theta}$ だけで、$g(\\theta)$ と $g'(\\theta)$ は定数です。$\\text{Var}(aX + b) = a^2\\,\\text{Var}(X)$ から、分散は $g'(\\theta)^2$ 倍、その平方根の標準誤差は $|g'(\\theta)|$ 倍です。これが[漸近理論の基礎](/stats-pre1/1.22-asymptotic/)のデルタ法です。
+$\\hat{\\theta}$ 以外は定数なので、$a = g'(\\theta)$ とみれば $\\text{Var}(aX + b) = a^2\\,\\text{Var}(X)$ から、分散は $g'(\\theta)^2$ 倍、その平方根の標準誤差は $|g'(\\theta)|$ 倍です。これが[漸近理論の基礎](/stats-pre1/1.22-asymptotic/)のデルタ法です。
 
 #### 対数オッズで計算する
 
@@ -447,7 +447,7 @@ $$g(\\hat{\\theta}) \\approx g(\\theta) + g'(\\theta)\\,(\\hat{\\theta} - \\thet
 
 [[f-ser-delta]]
 
-標準誤差は $4.76 \\times 0.046 = 0.22$ で、表の「100回中70回」の値と同じです。`,keyFormulas:[{label:`1から n までの和`,formula:`\\begin{aligned} \\sum_{k=1}^{n} k &= \\frac{n(n+1)}{2} \\\\ \\sum_{k=1}^{n} k^2 &= \\frac{n(n+1)(2n+1)}{6} \\end{aligned}`},{label:`等比級数とその微分（|r| < 1）`,formula:`\\begin{aligned} \\sum_{k=0}^{\\infty} r^k &= \\frac{1}{1-r} \\\\ \\sum_{k=1}^{\\infty} k\\,r^{k-1} &= \\frac{1}{(1-r)^2} \\end{aligned}`},{label:`e の級数`,formula:`e^{x} = \\displaystyle\\sum_{k=0}^{\\infty} \\frac{x^k}{k!}`},{label:`接線による近似と極限`,formula:`\\begin{aligned} &\\log(1+x) \\approx x \\\\ &\\Big(1 - \\frac{\\lambda}{n}\\Big)^n \\to e^{-\\lambda} \\end{aligned}`}],quiz:[{id:`m0c-1`,question:`$\\displaystyle\\sum_{k=1}^{10} k$ はいくらか？`,options:[`$45$`,`$55$`,`$100$`,`$110$`],correctAnswer:1,explanation:`$n(n+1)/2$ に $n = 10$ を入れて $10 \\times 11/2 = 55$ です。110 は2で割り忘れた値、100 は $n^2$ です。`},{id:`m0c-2`,question:`1〜4の目が等確率で出る4面のサイコロで、目 $X$ の期待値と分散の組はどれか？`,options:[`$2.5$ と $1.25$`,`$2.5$ と $7.5$`,`$2.5$ と $1.12$`,`$2$ と $1.25$`],correctAnswer:0,explanation:`$E[X] = (1+2+3+4)/4 = 2.5$、$E[X^2] = (1+4+9+16)/4 = 7.5$ です。分散は $7.5 - 2.5^2 = 1.25$ です。7.5 は $E[X^2]$ のまま、1.12 は標準偏差です。`},{id:`m0c-3`,question:`$\\displaystyle\\sum_{k=0}^{\\infty} \\left(\\frac{1}{2}\\right)^k = 1 + \\frac{1}{2} + \\frac{1}{4} + \\cdots$ はいくらか？`,options:[`$1$`,`$1.5$`,`$2$`,`限りなく大きくなる`],correctAnswer:2,explanation:`等比級数の公式 $1/(1-r)$ に $r = 1/2$ を入れて2です。項は限りなく続きますが、残りの半分ずつを足していくので2を超えません。`},{id:`m0c-4`,question:`$\\displaystyle\\sum_{k=1}^{\\infty} k \\left(\\frac{3}{4}\\right)^{k-1}$ はいくらか？`,options:[`$4$`,`$3$`,`$12$`,`$16$`],correctAnswer:3,explanation:`等比級数を微分した式 $1/(1-r)^2$ に $r = 3/4$ を入れて $1/(1/4)^2 = 16$ です。4 は微分する前の $1/(1-r)$ の値です。$p = 1/4$ を掛けると、成功確率 $1/4$ の幾何分布の期待値4になります。`},{id:`m0c-5`,question:`等比級数 $\\sum_{k=0}^{\\infty} r^k$ が $\\dfrac{1}{1-r}$ になるのは、$r$ がどんなときか？`,options:[`$-1 < r < 1$ のとき`,`$r > 1$ のとき`,`$r = 1$ のとき`,`$r$ がどんな値でも`],correctAnswer:0,explanation:`$|r| < 1$ なら $r^k$ が0に近づき、和が決まった値に近づきます。$r \\geq 1$ では項が小さくならず、和は限りなく大きくなります。幾何分布では $r = 1 - p$ なので、この条件を満たします。`},{id:`m0c-6`,question:`$\\displaystyle 1 + 1 + \\frac{1}{2} + \\frac{1}{6} + \\frac{1}{24} + \\cdots$（$\\sum_{k=0}^{\\infty} 1/k!$）はいくらか？`,options:[`$2$`,`$e \\approx 2.718$`,`$e^{-1} \\approx 0.368$`,`限りなく大きくなる`],correctAnswer:1,explanation:`$e^x$ の級数 $\\sum x^k/k!$ に $x = 1$ を入れた形なので $e$ です。2.5、2.67、2.71、… と $e$ に近づきます。`},{id:`m0c-7`,question:`$X$ が平均3のポアソン分布に従うとき、$P(X \\leq 2)$ はいくらか？（$e^{-3} \\approx 0.0498$）`,options:[`$0.199$`,`$0.224$`,`$0.423$`,`$0.577$`],correctAnswer:2,explanation:`$e^{-3}(1 + 3 + 3^2/2) = 8.5 \\times 0.0498 \\approx 0.423$ です。級数の最初の3項に $e^{-3}$ を掛けた値です。0.224 は $P(X = 2)$ だけ、0.577 は $P(X \\geq 3)$ です。`},{id:`m0c-8`,question:`$\\log 1.05$（自然対数）を接線の近似で求めるとどれか？`,options:[`$1.05$`,`$0.5$`,`$0.005$`,`$0.05$`],correctAnswer:3,explanation:`$\\log(1+x) \\approx x$ に $x = 0.05$ を入れて約0.05です。正確な値は0.0488で、$x$ が0に近いので差は小さく済みます。`},{id:`m0c-9`,question:`$n$ を大きくしていくと、$\\left(1 - \\dfrac{3}{n}\\right)^n$ はどの値に近づくか？`,options:[`$1$`,`$e^{-3} \\approx 0.050$`,`$0$`,`$e^{3} \\approx 20.1$`],correctAnswer:1,explanation:`対数をとると $n\\log(1 - 3/n) \\approx n \\times (-3/n) = -3$ なので、$e^{-3}$ に近づきます。かっこの中は1に近づきますが、$n$ 乗も大きくなるので1にはなりません。`},{id:`m0c-10`,question:`100回中50回表で $\\hat{p} = 0.5$、標準誤差は0.05でした。対数オッズ $\\log\\{p/(1-p)\\}$ の標準誤差をデルタ法で求めるとどれか？`,options:[`$0.05$`,`$0.0125$`,`$0.2$`,`$0.8$`],correctAnswer:2,explanation:`傾きは $1/\\{p(1-p)\\} = 1/0.25 = 4$ です。標準誤差は傾きの絶対値倍なので $4 \\times 0.05 = 0.2$ です。0.0125 は傾きで割った値、0.8 は傾きの2乗を掛けた値（分散の倍率を標準誤差に使った）です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
+標準誤差は $4.76 \\times 0.046 = 0.22$ で、表の「100回中70回」の値と同じです。`,keyFormulas:[{label:`1から n までの和`,formula:`\\begin{aligned} \\sum_{k=1}^{n} k &= \\frac{n(n+1)}{2} \\\\ \\sum_{k=1}^{n} k^2 &= \\frac{n(n+1)(2n+1)}{6} \\end{aligned}`},{label:`等比級数とその微分（|r| < 1）`,formula:`\\begin{aligned} \\sum_{k=0}^{\\infty} r^k &= \\frac{1}{1-r} \\\\ \\sum_{k=1}^{\\infty} k\\,r^{k-1} &= \\frac{1}{(1-r)^2} \\end{aligned}`},{label:`指数関数 e^x の級数`,formula:`e^{x} = \\displaystyle\\sum_{k=0}^{\\infty} \\frac{x^k}{k!}`},{label:`接線による近似と極限`,formula:`\\begin{aligned} &\\log(1+x) \\approx x \\\\ &\\Big(1 - \\frac{\\lambda}{n}\\Big)^n \\to e^{-\\lambda} \\end{aligned}`},{label:`デルタ法（標準誤差）`,formula:`\\mathrm{SE}\\big(g(\\hat{\\theta})\\big) \\approx |g'(\\theta)|\\,\\mathrm{SE}(\\hat{\\theta})`}],quiz:[{id:`m0c-1`,question:`$\\displaystyle\\sum_{k=1}^{10} k$ はいくらか？`,options:[`$45$`,`$55$`,`$100$`,`$110$`],correctAnswer:1,explanation:`$n(n+1)/2$ に $n = 10$ を入れて $10 \\times 11/2 = 55$ です。110 は2で割り忘れた値、100 は $n^2$ です。`},{id:`m0c-2`,question:`1〜4の目が等確率で出る4面のサイコロで、目 $X$ の期待値と分散の組はどれか？`,options:[`$2.5$ と $1.25$`,`$2.5$ と $7.5$`,`$2.5$ と $1.12$`,`$2$ と $1.25$`],correctAnswer:0,explanation:`$E[X] = (1+2+3+4)/4 = 2.5$、$E[X^2] = (1+4+9+16)/4 = 7.5$ です。分散は $7.5 - 2.5^2 = 1.25$ です。7.5 は $E[X^2]$ のまま、1.12 は標準偏差です。`},{id:`m0c-3`,question:`$\\displaystyle\\sum_{k=0}^{\\infty} \\left(\\frac{1}{2}\\right)^k = 1 + \\frac{1}{2} + \\frac{1}{4} + \\cdots$ はいくらか？`,options:[`$1$`,`$1.5$`,`$2$`,`限りなく大きくなる`],correctAnswer:2,explanation:`等比級数の公式 $1/(1-r)$ に $r = 1/2$ を入れて2です。項は限りなく続きますが、残りの半分ずつを足していくので2を超えません。`},{id:`m0c-4`,question:`$\\displaystyle\\sum_{k=1}^{\\infty} k \\left(\\frac{3}{4}\\right)^{k-1}$ はいくらか？`,options:[`$4$`,`$3$`,`$12$`,`$16$`],correctAnswer:3,explanation:`等比級数を微分した式 $1/(1-r)^2$ に $r = 3/4$ を入れて $1/(1/4)^2 = 16$ です。4 は微分する前の $1/(1-r)$、3 は $r/(1-r)$ の値です。$p = 1/4$ を掛けると、成功確率 $1/4$ の幾何分布の期待値4になります。`},{id:`m0c-5`,question:`等比級数 $\\sum_{k=0}^{\\infty} r^k$ が $\\dfrac{1}{1-r}$ になるのは、$r$ がどんなときか？`,options:[`$-1 < r < 1$ のとき`,`$r > 1$ のとき`,`$r = 1$ のとき`,`$r$ がどんな値でも`],correctAnswer:0,explanation:`$|r| < 1$ なら $r^k$ が0に近づき、和が決まった値に近づきます。$r \\geq 1$ では項が小さくならず、和は限りなく大きくなります。幾何分布では $r = 1 - p$ なので、この条件を満たします。`},{id:`m0c-6`,question:`$\\displaystyle 1 + 1 + \\frac{1}{2} + \\frac{1}{6} + \\frac{1}{24} + \\cdots$（$\\sum_{k=0}^{\\infty} 1/k!$）はいくらか？`,options:[`$2$`,`$e \\approx 2.718$`,`$e^{-1} \\approx 0.368$`,`限りなく大きくなる`],correctAnswer:1,explanation:`$e^x$ の級数 $\\sum x^k/k!$ に $x = 1$ を入れた形なので $e$ です。2.5、2.67、2.71、… と $e$ に近づきます。`},{id:`m0c-7`,question:`$X$ が平均3のポアソン分布に従うとき、$P(X \\leq 2)$ はいくらか？（$e^{-3} \\approx 0.0498$）`,options:[`$0.199$`,`$0.224$`,`$0.423$`,`$0.577$`],correctAnswer:2,explanation:`$e^{-3}(1 + 3 + 3^2/2) = 8.5 \\times 0.0498 \\approx 0.423$ です。級数の最初の3項に $e^{-3}$ を掛けた値です。0.224 は $P(X = 2)$ だけ、0.199 は $P(X \\leq 1)$、0.577 は $P(X \\geq 3)$ です。`},{id:`m0c-8`,question:`$\\log 1.05$（自然対数）を接線の近似で求めるとどれか？`,options:[`$1.05$`,`$0.5$`,`$0.005$`,`$0.05$`],correctAnswer:3,explanation:`$\\log(1+x) \\approx x$ に $x = 0.05$ を入れて約0.05です。正確な値は0.0488で、$x$ が0に近いので差は小さく済みます。`},{id:`m0c-9`,question:`$n$ を大きくしていくと、$\\left(1 - \\dfrac{3}{n}\\right)^n$ はどの値に近づくか？`,options:[`$1$`,`$e^{-3} \\approx 0.050$`,`$0$`,`$e^{3} \\approx 20.1$`],correctAnswer:1,explanation:`対数をとると $n\\log(1 - 3/n) \\approx n \\times (-3/n) = -3$ なので、$e^{-3}$ に近づきます。かっこの中は1に近づきますが、$n$ 乗も大きくなるので1にはなりません。`},{id:`m0c-10`,question:`100回中50回表で $\\hat{p} = 0.5$、標準誤差は0.05でした。対数オッズ $\\log\\{p/(1-p)\\}$ の標準誤差をデルタ法で求めるとどれか？`,options:[`$0.05$`,`$0.0125$`,`$0.2$`,`$0.8$`],correctAnswer:2,explanation:`傾きは $1/\\{p(1-p)\\} = 1/0.25 = 4$ です。標準誤差は傾きの絶対値倍なので $4 \\times 0.05 = 0.2$ です。0.0125 は傾きで割った値、0.8 は傾きの2乗を掛けた値（分散の倍率を標準誤差に使った）です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 「サイコロで偶数か3の倍数が出る確率は？」を正確に解くための土台として、確率が守るルール（**コルモゴロフの公理**）と、重なりのある事象を足すときのルール（**包除原理**）を学びます。
 
@@ -1430,7 +1430,7 @@ $$G_X(s) = E[s^X] = \\sum_{k} s^k P(X = k)$$
 
 係数が確率そのものなので、確率母関数が同じなら分布も同じです。
 
-ポアソン分布 $\\text{Po}(\\lambda)$ の確率を全部足すと1なので $\\sum_k \\lambda^k/k! = e^{\\lambda}$ です（この級数は[和と近似](/stats-pre1/0.3-series/)で確かめられます）。$\\lambda$ を $\\lambda s$ に替えると $\\sum_k (\\lambda s)^k/k! = e^{\\lambda s}$ なので、$G_X(s) = e^{-\\lambda}e^{\\lambda s} = \\exp\\!\\big(\\lambda(s-1)\\big)$ です。
+$e^{\\lambda}$ は級数 $\\sum_k \\lambda^k/k!$ で書けます（[和と近似](/stats-pre1/0.3-series/)で確かめられます）。そのため $\\text{Po}(\\lambda)$ の確率を全部足すと1です。$\\lambda$ を $\\lambda s$ に替えると $\\sum_k (\\lambda s)^k/k! = e^{\\lambda s}$ なので、$G_X(s) = e^{-\\lambda}e^{\\lambda s} = \\exp\\!\\big(\\lambda(s-1)\\big)$ です。
 
 $X$ と $Y$ が独立なら、$s^{X+Y} = s^X s^Y$ の期待値が積に分かれるので、和の確率母関数はそれぞれの積です。
 

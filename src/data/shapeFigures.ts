@@ -6770,7 +6770,7 @@ function sumExp(): string {
   const parts: number[] = [];
   for (let k = 0; k <= 8; k++) { if (k > 0) fact *= k; s += 2 ** k / fact; parts.push(s); }
   const bw = (P.X(1) - P.X(0)) * 0.7;
-  const barsS = parts.map((v, k) => `<rect x="${f1(P.X(k) - bw / 2)}" y="${f1(P.Y(v))}" width="${f1(bw)}" height="${f1(P.Y(0) - P.Y(v))}" fill="${INDIGO}" fill-opacity="${k < 5 ? 0.75 : 0.45}" />`).join('');
+  const barsS = parts.map((v, k) => `<rect x="${f1(P.X(k) - bw / 2)}" y="${f1(P.Y(v))}" width="${f1(bw)}" height="${f1(P.Y(0) - P.Y(v))}" fill="${INDIGO}" fill-opacity="0.7" />`).join('');
   const labs = parts.slice(0, 4).map((v, k) => halo(P.X(k), P.Y(v) - 5, k === 3 ? '6.33' : num(v), INDIGO, { anchor: 'middle', bold: true, size: 11.6 })).join('') + `<text x="${f1(P.X(4))}" y="${f1(P.Y(7) + 16)}" text-anchor="middle" font-size="11.6" font-weight="700" fill="#fff">7</text>`;
   const e2 = Math.exp(2);
   const svg = `${svgOpen(W, H, '2^k/k! を k=0 から順に足した和は 1、3、5、6.33、7 と増え、e^2 ≈ 7.39 に近づく。e^-2 を掛けるとポアソン分布の確率の合計で、1に近づく')}
