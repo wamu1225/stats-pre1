@@ -138,7 +138,7 @@ export const Plan: React.FC<Props> = (props) => {
             <>
               <p>2級で学んだ内容（第1〜5章：確率、分布、標本分布）に自信があれば、確認テストで、分かっている章を短くできます（任意。章ごとに2問とも正解した章だけを短くします）。</p>
               <p>テストの最後の{refreshers.length}問は、統計のページの式変形で使う数学（{refreshers.map(m => shortTitle(m.id)).join('、')}）です。間違えた分野は、付録の数学の補習のページを、その計算を初めて使う統計のページの直前に入れます。</p>
-              <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（{CHECK_CHAPTERS.length * 2 + refreshers.length}問・約{CHECK_CHAPTERS.length * 2 + refreshers.length}分）</button>
+              <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（{CHECK_CHAPTERS.length * 2 + refreshers.length}問）</button>
             </>
           ) : (
             <>
