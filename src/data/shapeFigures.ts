@@ -6764,7 +6764,7 @@ function sumGeo(): string {
 
 // ============ 0.3 節3：e^2 の級数の途中までの和（×e^−2 でポアソン分布の確率の合計） ============
 function sumExp(): string {
-  const W = 344, H = 262;
+  const W = 344, H = 280;
   const P = plane({ x0: 40, y0: 30, w: 270, h: 170, xMin: -0.5, xMax: 8.5, yMin: 0, yMax: 8 });
   let s = 0, fact = 1;
   const parts: number[] = [];
@@ -6778,12 +6778,12 @@ function sumExp(): string {
     ${barsS}${labs}
     <line x1="${P.X(-0.5)}" y1="${f1(P.Y(e2))}" x2="${P.X(8.5)}" y2="${f1(P.Y(e2))}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="5 3" />
     ${halo(P.X(8.4), P.Y(e2) - 8, `e² ≈ ${f2(e2)}`, ROSE, { bold: true, anchor: 'end' })}
-    ${halo(P.X(6.5), P.Y(2.6), '× e⁻² で', INK, { anchor: 'middle' })}
-    ${halo(P.X(6.5), P.Y(2.6) + 16, '確率の合計 → 1', INK, { anchor: 'middle', bold: true })}
+    ${[0.25, 0.5, 0.75, 1].map((q) => `<text x="${P.X(8.5) + 4}" y="${f1(P.Y(e2 * q) + 4)}" font-size="12" fill="${ROSE}">${q}</text>`).join('')}
+    ${halo(P.X(8.5) + 2, P.Y(0) + 15, '×e⁻²', ROSE, { bold: true, size: 11.6 })}
     ${P.xAxis(range(0, 8))}
-    ${footLines(W, H, [{ s: '横軸＝足した最後の項の k／縦軸＝ここまでの和' }])}
+    ${footLines(W, H, [{ s: '横軸＝最後の項の k／左＝ここまでの和' }, { s: '右（赤）＝e⁻² を掛けた確率の合計', color: ROSE }])}
   </svg>`;
-  const cap = `x = 2 の級数を k = 0 の項から順に足した和です。k = 4 までで7、k = 8 までで7.387と、e<sup>2</sup> ≈ 7.389 に近づきます。どの和にも e<sup>−2</sup> を掛けると、ポアソン分布（λ = 2）の確率を0件から順に足した値になります。`;
+  const cap = `ポアソン分布のページの λ = 2 に合わせ、x = 2 の級数を k = 0 の項から順に足した和です。k = 4 までで7、k = 8 までで7.387と、e<sup>2</sup> ≈ 7.389 に近づきます。右の赤い目盛りは e<sup>−2</sup> を掛けた値で、確率を0件から順に足した合計が1に近づきます。`;
   return fig(svg, cap);
 }
 
