@@ -321,7 +321,143 @@ $$d^2 = \\frac{u^2}{3.4} + \\frac{v^2}{0.6}$$
 
 P は $u = 2.4$、$v = 0$ で $d^2 = 5.76/3.4 = 1.69$ です。Q は $u = 0$、$v = 2.4$ で $d^2 = 5.76/0.6 = 9.6$ です。3.4 と 0.6 は固有値1.7と0.3の2倍で、$u$ と $v$ は楕円の長い軸と短い軸の向きの目盛りです。
 
-マハラノビス距離は、楕円の軸ごとに、その向きの分散（固有値）で割って測る距離です。散らばりの大きい向きのずれは割り引き、小さい向きのずれは大きく数えます。`,keyFormulas:[{label:`行列式と逆行列（2行2列）`,formula:`\\begin{aligned} \\det A &= ad - bc \\\\ A^{-1} &= \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix} \\end{aligned}`},{label:`分散共分散行列の変換`,formula:`\\mathrm{Var}(A\\mathbf{X}) = A\\Sigma A^\\top`},{label:`固有値と固有ベクトル`,formula:`\\begin{aligned} \\Sigma\\mathbf{a} &= \\lambda\\mathbf{a} \\\\ \\det(\\Sigma - \\lambda I) &= 0 \\end{aligned}`},{label:`二次形式（2行2列）`,formula:`\\begin{aligned} &\\mathbf{x}^\\top \\begin{pmatrix} p & q \\\\ q & r \\end{pmatrix} \\mathbf{x} \\\\ &= p x^2 + 2q\\,xy + r y^2 \\end{aligned}`}],quiz:[{id:`m0b-1`,question:`$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}\\begin{pmatrix} 4 \\\\ 2 \\end{pmatrix}$ を計算するとどれか？`,options:[`$\\begin{pmatrix} 6 \\\\ 6 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 \\\\ -2 \\end{pmatrix}$`,`$\\begin{pmatrix} 6 \\\\ 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 8 \\\\ -2 \\end{pmatrix}$`],correctAnswer:2,explanation:`1行目は $1 \\times 4 + 1 \\times 2 = 6$（合計）、2行目は $1 \\times 4 + (-1) \\times 2 = 2$（差）です。左の行と右の列を、端から順に掛けて足します。`},{id:`m0b-2`,question:`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ の転置はどれか？`,options:[`$\\begin{pmatrix} 1 & 3 \\\\ 2 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 3 \\\\ 2 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 2 \\\\ 3 & 1 \\end{pmatrix}$`],correctAnswer:0,explanation:`転置は行と列を入れ替えます。1行目 $(1, 2)$ が1列目に、2行目 $(3, 4)$ が2列目になります。対角の1と4は動きません。`},{id:`m0b-3`,question:`2つの点数の分散共分散行列が $\\Sigma = \\begin{pmatrix} 4 & 1 \\\\ 1 & 9 \\end{pmatrix}$ のとき、合計 $X + Y$ の分散はいくらか？（$A = \\begin{pmatrix} 1 & 1 \\end{pmatrix}$ の1行だけの行列として $A\\Sigma A^\\top$ を計算する）`,options:[`$13$`,`$14$`,`$17$`,`$15$`],correctAnswer:3,explanation:`$A\\Sigma = (4 + 1,\\ 1 + 9) = (5, 10)$ で、$A^\\top$ の列 $(1, 1)$ と掛けて足すと $5 + 10 = 15$ です。1つずつ足すと $4 + 9 + 2 \\times 1 = 15$ で、共分散は2回入ります。`},{id:`m0b-4`,question:`行列 $\\begin{pmatrix} 3 & 1 \\\\ 2 & 2 \\end{pmatrix}$ で写すと、面積1の正方形は面積いくつの図形になるか？`,options:[`$8$`,`$4$`,`$6$`,`$2$`],correctAnswer:1,explanation:`行列式は $3 \\times 2 - 1 \\times 2 = 4$ で、これが面積の倍率です。正方形は、2本の列 $(3, 2)$ と $(1, 2)$ を辺とする面積4の平行四辺形になります。`},{id:`m0b-5`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$ の逆行列はどれか？`,options:[`$\\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 1/2 & 1 \\\\ 1 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$`],correctAnswer:2,explanation:`行列式は $2 \\times 1 - 1 \\times 1 = 1$ です。公式どおり、左上と右下を入れ替え、右上と左下の符号を変えて、行列式1で割ると $\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$ です。元の行列と掛けると単位行列になります。`},{id:`m0b-6`,question:`行列式が0の行列 $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ について正しいものはどれか？`,options:[`逆行列が無い。平面を1本の直線につぶすので、写した先から元の点が決まらない`,`逆行列がある。面積の倍率が0なので、写しても図形の大きさが変わらない`,`逆行列がある。公式で0で割る代わりに1で割れば、同じ形の行列が求まる`,`逆行列が無い。右上と左下が同じ値の行列には、どれも逆行列が無いから`],correctAnswer:0,explanation:`2本の列 $(1, 2)$ と $(2, 4)$ が同じ向きなので、平面は1本の直線につぶれ、面積は0になります。違う点が同じ点に写るので、元に戻せません。右上と左下が同じ行列でも、分散共分散行列のように逆行列があるものはあります。`},{id:`m0b-7`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の固有値の組はどれか？`,options:[`$2$ と $1$`,`$4$ と $0$`,`$3$ と $2$`,`$3$ と $1$`],correctAnswer:3,explanation:`$\\det\\begin{pmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{pmatrix} = (2 - \\lambda)^2 - 1 = 0$ より $2 - \\lambda = \\pm 1$、$\\lambda = 3, 1$ です。和 $3 + 1 = 4$ は対角の和に、積 $3$ は行列式 $4 - 1$ に等しくなります。`},{id:`m0b-8`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ にベクトル $(1, -1)$ を掛けました。このベクトルについて正しいものはどれか？`,options:[`固有ベクトルではなく、掛けると向きが変わる`,`固有値1の固有ベクトルで、掛けても変わらない`,`固有値3の固有ベクトルで、長さが3倍になる`,`固有値−1の固有ベクトルで、向きが逆になる`],correctAnswer:1,explanation:`掛けると $(2 - 1,\\ 1 - 2) = (1, -1)$ で、元のベクトルのままです。向きが変わらず倍率が1なので、固有値1の固有ベクトルです。固有値3の固有ベクトルは $(1, 1)$ の向きです。`},{id:`m0b-9`,question:`分散共分散行列 $\\Sigma = \\begin{pmatrix} 4 & 2 \\\\ 2 & 3 \\end{pmatrix}$ の2つの固有値の、和と積の組はどれか？`,options:[`和 $7$、積 $12$`,`和 $6$、積 $8$`,`和 $7$、積 $8$`,`和 $5$、積 $8$`],correctAnswer:2,explanation:`固有値の和は対角の和 $4 + 3 = 7$（分散の合計）、積は行列式 $4 \\times 3 - 2 \\times 2 = 8$ です。固有値そのもの（約5.56と約1.44）を求めなくても分かります。`},{id:`m0b-10`,question:`平均0、分散共分散行列 $\\Sigma = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の分布で、点 $(1, 1)$ のマハラノビス距離 $d$ はいくらか？（問7と同じ行列で、固有値は3と1）`,options:[`$\\sqrt{2} \\approx 1.41$`,`$\\sqrt{2/3} \\approx 0.82$`,`$\\sqrt{6} \\approx 2.45$`,`$2/3 \\approx 0.67$`],correctAnswer:1,explanation:`合計 $u = x + y = 2$、差 $v = x - y = 0$ で、合計の分散は $2 + 2 + 2 \\times 1 = 6$ なので $d^2 = 2^2/6 = 2/3$、$d = \\sqrt{2/3} \\approx 0.82$ です。散らばりの大きい $(1, 1)$ の向き（固有値3）にずれた点なので、ふつうの距離 $\\sqrt{2}$ より小さくなります。$2/3$ は $d^2$ のままの値です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
+マハラノビス距離は、楕円の軸ごとに、その向きの分散（固有値）で割って測る距離です。散らばりの大きい向きのずれは割り引き、小さい向きのずれは大きく数えます。`,keyFormulas:[{label:`行列式と逆行列（2行2列）`,formula:`\\begin{aligned} \\det A &= ad - bc \\\\ A^{-1} &= \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix} \\end{aligned}`},{label:`分散共分散行列の変換`,formula:`\\mathrm{Var}(A\\mathbf{X}) = A\\Sigma A^\\top`},{label:`固有値と固有ベクトル`,formula:`\\begin{aligned} \\Sigma\\mathbf{a} &= \\lambda\\mathbf{a} \\\\ \\det(\\Sigma - \\lambda I) &= 0 \\end{aligned}`},{label:`二次形式（2行2列）`,formula:`\\begin{aligned} &\\mathbf{x}^\\top \\begin{pmatrix} p & q \\\\ q & r \\end{pmatrix} \\mathbf{x} \\\\ &= p x^2 + 2q\\,xy + r y^2 \\end{aligned}`}],quiz:[{id:`m0b-1`,question:`$\\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}\\begin{pmatrix} 4 \\\\ 2 \\end{pmatrix}$ を計算するとどれか？`,options:[`$\\begin{pmatrix} 6 \\\\ 6 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 \\\\ -2 \\end{pmatrix}$`,`$\\begin{pmatrix} 6 \\\\ 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 8 \\\\ -2 \\end{pmatrix}$`],correctAnswer:2,explanation:`1行目は $1 \\times 4 + 1 \\times 2 = 6$（合計）、2行目は $1 \\times 4 + (-1) \\times 2 = 2$（差）です。左の行と右の列を、端から順に掛けて足します。`},{id:`m0b-2`,question:`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ の転置はどれか？`,options:[`$\\begin{pmatrix} 1 & 3 \\\\ 2 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 3 \\\\ 2 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$`,`$\\begin{pmatrix} 4 & 2 \\\\ 3 & 1 \\end{pmatrix}$`],correctAnswer:0,explanation:`転置は行と列を入れ替えます。1行目 $(1, 2)$ が1列目に、2行目 $(3, 4)$ が2列目になります。対角の1と4は動きません。`},{id:`m0b-3`,question:`2つの点数の分散共分散行列が $\\Sigma = \\begin{pmatrix} 4 & 1 \\\\ 1 & 9 \\end{pmatrix}$ のとき、合計 $X + Y$ の分散はいくらか？（$A = \\begin{pmatrix} 1 & 1 \\end{pmatrix}$ の1行だけの行列として $A\\Sigma A^\\top$ を計算する）`,options:[`$13$`,`$14$`,`$17$`,`$15$`],correctAnswer:3,explanation:`$A\\Sigma = (4 + 1,\\ 1 + 9) = (5, 10)$ で、$A^\\top$ の列 $(1, 1)$ と掛けて足すと $5 + 10 = 15$ です。1つずつ足すと $4 + 9 + 2 \\times 1 = 15$ で、共分散は2回入ります。`},{id:`m0b-4`,question:`行列 $\\begin{pmatrix} 3 & 1 \\\\ 2 & 2 \\end{pmatrix}$ で写すと、面積1の正方形は面積いくつの図形になるか？`,options:[`$8$`,`$4$`,`$6$`,`$2$`],correctAnswer:1,explanation:`行列式は $3 \\times 2 - 1 \\times 2 = 4$ で、これが面積の倍率です。正方形は、2本の列 $(3, 2)$ と $(1, 2)$ を辺とする面積4の平行四辺形になります。`},{id:`m0b-5`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$ の逆行列はどれか？`,options:[`$\\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 1/2 & 1 \\\\ 1 & 1 \\end{pmatrix}$`,`$\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$`,`$\\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$`],correctAnswer:2,explanation:`行列式は $2 \\times 1 - 1 \\times 1 = 1$ です。公式どおり、左上と右下を入れ替え、右上と左下の符号を変えて、行列式1で割ると $\\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix}$ です。元の行列と掛けると単位行列になります。`},{id:`m0b-6`,question:`行列式が0の行列 $\\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$ について正しいものはどれか？`,options:[`逆行列が無い。平面を1本の直線につぶすので、写した先から元の点が決まらない`,`逆行列がある。面積の倍率が0なので、写しても図形の大きさが変わらない`,`逆行列がある。公式で0で割る代わりに1で割れば、同じ形の行列が求まる`,`逆行列が無い。右上と左下が同じ値の行列には、どれも逆行列が無いから`],correctAnswer:0,explanation:`2本の列 $(1, 2)$ と $(2, 4)$ が同じ向きなので、平面は1本の直線につぶれ、面積は0になります。違う点が同じ点に写るので、元に戻せません。右上と左下が同じ行列でも、分散共分散行列のように逆行列があるものはあります。`},{id:`m0b-7`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の固有値の組はどれか？`,options:[`$2$ と $1$`,`$4$ と $0$`,`$3$ と $2$`,`$3$ と $1$`],correctAnswer:3,explanation:`$\\det\\begin{pmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{pmatrix} = (2 - \\lambda)^2 - 1 = 0$ より $2 - \\lambda = \\pm 1$、$\\lambda = 3, 1$ です。和 $3 + 1 = 4$ は対角の和に、積 $3$ は行列式 $4 - 1$ に等しくなります。`},{id:`m0b-8`,question:`$\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ にベクトル $(1, -1)$ を掛けました。このベクトルについて正しいものはどれか？`,options:[`固有ベクトルではなく、掛けると向きが変わる`,`固有値1の固有ベクトルで、掛けても変わらない`,`固有値3の固有ベクトルで、長さが3倍になる`,`固有値−1の固有ベクトルで、向きが逆になる`],correctAnswer:1,explanation:`掛けると $(2 - 1,\\ 1 - 2) = (1, -1)$ で、元のベクトルのままです。向きが変わらず倍率が1なので、固有値1の固有ベクトルです。固有値3の固有ベクトルは $(1, 1)$ の向きです。`},{id:`m0b-9`,question:`分散共分散行列 $\\Sigma = \\begin{pmatrix} 4 & 2 \\\\ 2 & 3 \\end{pmatrix}$ の2つの固有値の、和と積の組はどれか？`,options:[`和 $7$、積 $12$`,`和 $6$、積 $8$`,`和 $7$、積 $8$`,`和 $5$、積 $8$`],correctAnswer:2,explanation:`固有値の和は対角の和 $4 + 3 = 7$（分散の合計）、積は行列式 $4 \\times 3 - 2 \\times 2 = 8$ です。固有値そのもの（約5.56と約1.44）を求めなくても分かります。`},{id:`m0b-10`,question:`平均0、分散共分散行列 $\\Sigma = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ の分布で、点 $(1, 1)$ のマハラノビス距離 $d$ はいくらか？（問7と同じ行列で、固有値は3と1）`,options:[`$\\sqrt{2} \\approx 1.41$`,`$\\sqrt{2/3} \\approx 0.82$`,`$\\sqrt{6} \\approx 2.45$`,`$2/3 \\approx 0.67$`],correctAnswer:1,explanation:`合計 $u = x + y = 2$、差 $v = x - y = 0$ で、合計の分散は $2 + 2 + 2 \\times 1 = 6$ なので $d^2 = 2^2/6 = 2/3$、$d = \\sqrt{2/3} \\approx 0.82$ です。散らばりの大きい $(1, 1)$ の向き（固有値3）にずれた点なので、ふつうの距離 $\\sqrt{2}$ より小さくなります。$2/3$ は $d^2$ のままの値です。`}]},{id:`0.3-series`,updatedAt:`2026-12-07`,title:`和と近似：幾何分布・ポアソン分布・デルタ法で使う計算`,chapter:0,description:`サイコロの期待値と分散を Σ の公式で、幾何分布とポアソン分布の確率の合計と期待値を等比級数と e の級数で求め、二項分布からポアソン分布への極限とデルタ法を接線の近似で読みます。`,content:`💡 **このモジュールで学ぶこと**
+
+[ポアソン分布](/stats-pre1/1.7-poisson/)では、区間を細かくすると $(1-\\lambda/n)^n$ が $e^{-\\lambda}$ に近づくことを使いました。[ポアソン分布の再生性と確率母関数](/stats-pre1/1.7c-poisson-normal/)では $\\sum_k \\lambda^k/k! = e^{\\lambda}$ を使い、[漸近理論の基礎](/stats-pre1/1.22-asymptotic/)のデルタ法では、変換した推定値の揺れを傾きで見積もりました。
+
+この3つで止まったときのために、使っている和と近似の計算だけを、同じ式のまま確かめ直すのがこのモジュールです。
+
+読み終えると、次の3つができるようになります。
+
+1. $\\sum$ の公式で、サイコロの目の期待値と分散を計算できる
+2. 等比級数と $e^x$ の級数で、幾何分布とポアソン分布の確率の合計が1になることと、幾何分布の期待値 $1/p$ を導ける
+3. 接線による近似 $\\log(1+x) \\approx x$ で $(1-\\lambda/n)^n \\to e^{-\\lambda}$ を確かめ、デルタ法の標準誤差を計算できる
+
+---
+
+### 1. Σ の計算：サイコロの期待値と分散
+
+#### 期待値は「値×確率」の和
+
+[大数の法則と中心極限定理](/stats-pre1/1.11-lln-clt/)では、サイコロの目の期待値を3.5、分散を $35/12$ としていました。どちらも、目 $k$ に確率 $1/6$ を掛けて足した和から出ます。
+
+$$E[X] = \\sum_{k=1}^{6} k \\cdot \\frac{1}{6} = \\frac{1}{6}\\sum_{k=1}^{6} k$$
+
+$\\sum$ は「$k$ に1から6を順に入れて足す」記号です。どの項にも掛かる定数 $1/6$ は、$\\sum$ の外に出せます。
+
+#### 1から $n$ までの和
+
+[[f-ser-stairs]]
+
+図の階段の組み合わせから、1から $n$ までの和は $n(n+1)/2$ です。2乗の和の式は、覚えて使えば十分です。
+
+$$\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}, \\quad \\sum_{k=1}^{n} k^2 = \\frac{n(n+1)(2n+1)}{6}$$
+
+$n = 6$ なら21と91です。分散は[期待値と分散](/stats-pre1/1.4b-mean-variance/)の $E[X^2] - (E[X])^2$ で求めます。
+
+$$\\begin{aligned} E[X] &= \\frac{21}{6} = 3.5, \\quad E[X^2] = \\frac{91}{6} \\\\ \\text{Var}(X) &= \\frac{91}{6} - 3.5^2 = \\frac{35}{12} \\end{aligned}$$
+
+---
+
+### 2. 等比級数：幾何分布の確率の合計と期待値
+
+#### 限りなく足しても1になるか
+
+[幾何・負の二項・多項分布](/stats-pre1/1.7b-geometric-multinomial/)では、サイコロで初めて6が出るのが $k$ 回目である確率を $(5/6)^{k-1}(1/6)$ としました。$k$ は1, 2, 3, … と限りなく続きます。全部足すと、ちょうど1になるでしょうか。
+
+[[f-ser-geo]]
+
+同じ比 $r$ を掛けていく数の和を**等比級数**と呼びます。$|r| < 1$ なら、限りなく足しても決まった値に近づきます。
+
+$$\\sum_{k=0}^{\\infty} r^k = 1 + r + r^2 + \\cdots = \\frac{1}{1-r}$$
+
+和を $S$ とおくと、$S$ から $rS = r + r^2 + \\cdots$ を引けば1だけ残るので、$(1-r)S = 1$ です。$r = 5/6$ なら $S = 6$ で、$1/6$ を掛けた確率の合計は1です。
+
+#### 期待値は等比級数を微分して求める
+
+期待値 $\\sum k\\,(5/6)^{k-1}(1/6)$ は、各項に $k$ が掛かっています。$r^k$ を $r$ で微分すると $k\\,r^{k-1}$ なので、等比級数の両辺を $r$ で微分すると、この形の和が出ます（微分の計算は[微分と積分](/stats-pre1/0.1-calculus/)のとおりです）。
+
+$$\\sum_{k=1}^{\\infty} k\\,r^{k-1} = \\frac{1}{(1-r)^2}$$
+
+$r = 1-p$ を入れると $1/p^2$ です。$p$ を掛けると $E[X] = 1/p$ で、サイコロなら6回です。
+
+---
+
+### 3. $e^x$ の級数：ポアソン分布の確率の合計
+
+#### $e^{\\lambda}$ を足し算で書く
+
+ポアソン分布の確率 $\\lambda^k e^{-\\lambda}/k!$ を全部足すと1になるのは、$e^x$ が次の足し算で書けるからです。$k!$ は $1 \\times 2 \\times \\cdots \\times k$（$0! = 1$）です。
+
+$$e^{x} = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!} = 1 + x + \\frac{x^2}{2} + \\frac{x^3}{6} + \\cdots$$
+
+[[f-ser-efact]]
+
+$x = \\lambda$ とおけば、確率の合計は $e^{-\\lambda} \\times e^{\\lambda} = 1$ です。[ポアソン分布](/stats-pre1/1.7-poisson/)の表の0.135、0.271、… を順に足した値も、図と同じように1に近づきます。
+
+#### 期待値も同じ級数から
+
+$E[X] = \\sum k\\,\\lambda^k e^{-\\lambda}/k!$ では、$k/k! = 1/(k-1)!$ と約分し、$\\lambda$ を1つ外に出します。すると、また $e^{\\lambda}$ の級数が残ります。
+
+$$E[X] = \\lambda e^{-\\lambda}\\sum_{k=1}^{\\infty}\\frac{\\lambda^{k-1}}{(k-1)!} = \\lambda e^{-\\lambda} e^{\\lambda} = \\lambda$$
+
+---
+
+### 4. 接線で近似する：二項分布からポアソン分布へ
+
+#### $\\log(1+x)$ は0の近くで $x$ とほぼ同じ
+
+$(1-\\lambda/n)^n$ のような $n$ 乗の極限は、そのままでは計算しにくい形です。対数をとると $n$ 乗が $n$ 倍に変わり、そこで次の近似が効きます。
+
+[[f-ser-tangent]]
+
+$x = 0$ での接線の傾きは、$\\log(1+x)$ の微分 $1/(1+x)$ に $x = 0$ を入れた1です。0の近くでは、曲線を接線で置き換えられます。
+
+$$\\log(1+x) \\approx x, \\quad e^x \\approx 1 + x \\quad (x \\text{ が0に近いとき})$$
+
+$e^x \\approx 1 + x$ は、第3節の級数の最初の2項です。
+
+#### $(1 - \\lambda/n)^n$ が $e^{-\\lambda}$ に近づく理由
+
+$n$ が大きいと $-\\lambda/n$ は0に近いので、上の近似が使えます。
+
+$$n\\log\\Big(1 - \\frac{\\lambda}{n}\\Big) \\approx n \\times \\Big(-\\frac{\\lambda}{n}\\Big) = -\\lambda$$
+
+対数が $-\\lambda$ に近づくので、元の値は $e^{-\\lambda}$ に近づきます。
+
+[[f-ser-limit]]
+
+「近づく」は、$n$ を大きくすれば差をいくらでも小さくできる、という意味です。[大数の法則と中心極限定理](/stats-pre1/1.11-lln-clt/)の「近づく」は、この読み方を確率や分布の形に当てはめたものです。
+
+---
+
+### 5. デルタ法：変換した推定値の揺れを接線で見積もる
+
+#### 揺れは傾きの倍になる
+
+第4節の接線の近似は、なめらかな関数 $g$ なら、どの点 $\\theta$ の近くでも使えます。
+
+$$g(\\hat{\\theta}) \\approx g(\\theta) + g'(\\theta)\\,(\\hat{\\theta} - \\theta)$$
+
+右辺で揺れるのは $\\hat{\\theta}$ だけで、$g(\\theta)$ と $g'(\\theta)$ は定数です。$\\text{Var}(aX + b) = a^2\\,\\text{Var}(X)$ から、標準誤差は $|g'(\\theta)|$ 倍になります。これが[漸近理論の基礎](/stats-pre1/1.22-asymptotic/)のデルタ法です。
+
+#### 対数オッズで計算する
+
+100回中70回表なら $\\hat{p} = 0.7$、標準誤差は $\\sqrt{0.7 \\times 0.3/100} = 0.046$ です。対数オッズ $g(p) = \\log\\{p/(1-p)\\}$ の傾きは $g'(p) = 1/\\{p(1-p)\\}$ で、$p = 0.7$ では $1/0.21 = 4.76$ です。
+
+$\\hat{p}$ が標準誤差1つ分ずれたときの対数オッズを、正確な値と接線の値で比べます。
+
+| $p$ | 正確な値 | 接線の値 |
+|---|---|---|
+| 0.654 | 0.638 | 0.629 |
+| 0.700 | 0.847 | 0.847 |
+| 0.746 | 1.076 | 1.065 |
+
+接線の値はどちらも0.847から $4.76 \\times 0.046 = 0.22$ だけずれ、正確な値ともほぼ同じです。
+
+$$\\text{標準誤差} \\approx 4.76 \\times 0.046 = 0.22$$
+
+漸近理論の基礎の表の「100回中70回」の0.22と同じ値です。`,keyFormulas:[{label:`1から n までの和`,formula:`\\begin{aligned} \\sum_{k=1}^{n} k &= \\frac{n(n+1)}{2} \\\\ \\sum_{k=1}^{n} k^2 &= \\frac{n(n+1)(2n+1)}{6} \\end{aligned}`},{label:`等比級数とその微分（|r| < 1）`,formula:`\\begin{aligned} \\sum_{k=0}^{\\infty} r^k &= \\frac{1}{1-r} \\\\ \\sum_{k=1}^{\\infty} k\\,r^{k-1} &= \\frac{1}{(1-r)^2} \\end{aligned}`},{label:`e の級数`,formula:`e^{x} = \\displaystyle\\sum_{k=0}^{\\infty} \\frac{x^k}{k!}`},{label:`接線による近似と極限`,formula:`\\begin{aligned} &\\log(1+x) \\approx x \\\\ &\\Big(1 - \\frac{\\lambda}{n}\\Big)^n \\to e^{-\\lambda} \\end{aligned}`}],quiz:[{id:`m0c-1`,question:`$\\displaystyle\\sum_{k=1}^{10} k$ はいくらか？`,options:[`$45$`,`$55$`,`$100$`,`$110$`],correctAnswer:1,explanation:`$n(n+1)/2$ に $n = 10$ を入れて $10 \\times 11/2 = 55$ です。110 は2で割り忘れた値、100 は $n^2$ です。`},{id:`m0c-2`,question:`1〜4の目が等確率で出る4面のサイコロで、目 $X$ の期待値と分散の組はどれか？`,options:[`$2.5$ と $1.25$`,`$2.5$ と $7.5$`,`$2.5$ と $1.12$`,`$2$ と $1.25$`],correctAnswer:0,explanation:`$E[X] = (1+2+3+4)/4 = 2.5$、$E[X^2] = (1+4+9+16)/4 = 7.5$ です。分散は $7.5 - 2.5^2 = 1.25$ です。7.5 は $E[X^2]$ のまま、1.12 は標準偏差です。`},{id:`m0c-3`,question:`$\\displaystyle\\sum_{k=0}^{\\infty} \\left(\\frac{1}{2}\\right)^k = 1 + \\frac{1}{2} + \\frac{1}{4} + \\cdots$ はいくらか？`,options:[`$1$`,`$1.5$`,`$2$`,`限りなく大きくなる`],correctAnswer:2,explanation:`等比級数の公式 $1/(1-r)$ に $r = 1/2$ を入れて2です。項は限りなく続きますが、残りの半分ずつを足していくので2を超えません。`},{id:`m0c-4`,question:`$\\displaystyle\\sum_{k=1}^{\\infty} k \\left(\\frac{3}{4}\\right)^{k-1}$ はいくらか？`,options:[`$4$`,`$3$`,`$12$`,`$16$`],correctAnswer:3,explanation:`等比級数を微分した式 $1/(1-r)^2$ に $r = 3/4$ を入れて $1/(1/4)^2 = 16$ です。4 は微分する前の $1/(1-r)$ の値です。$p = 1/4$ を掛けると、成功確率 $1/4$ の幾何分布の期待値4になります。`},{id:`m0c-5`,question:`等比級数 $\\sum_{k=0}^{\\infty} r^k$ が $\\dfrac{1}{1-r}$ になるのは、$r$ がどんなときか？`,options:[`$-1 < r < 1$ のとき`,`$r > 1$ のとき`,`$r = 1$ のとき`,`$r$ がどんな値でも`],correctAnswer:0,explanation:`$|r| < 1$ なら $r^k$ が0に近づき、和が決まった値に近づきます。$r \\geq 1$ では項が小さくならず、和は限りなく大きくなります。幾何分布では $r = 1 - p$ なので、この条件を満たします。`},{id:`m0c-6`,question:`$\\displaystyle 1 + 1 + \\frac{1}{2} + \\frac{1}{6} + \\frac{1}{24} + \\cdots$（$\\sum_{k=0}^{\\infty} 1/k!$）はいくらか？`,options:[`$2$`,`$e \\approx 2.718$`,`$e^{-1} \\approx 0.368$`,`限りなく大きくなる`],correctAnswer:1,explanation:`$e^x$ の級数 $\\sum x^k/k!$ に $x = 1$ を入れた形なので $e$ です。2.5、2.67、2.71、… と $e$ に近づきます。`},{id:`m0c-7`,question:`$X$ が平均3のポアソン分布に従うとき、$P(X \\leq 2)$ はいくらか？（$e^{-3} \\approx 0.0498$）`,options:[`$0.199$`,`$0.224$`,`$0.423$`,`$0.577$`],correctAnswer:2,explanation:`$e^{-3}(1 + 3 + 3^2/2) = 8.5 \\times 0.0498 \\approx 0.423$ です。級数の最初の3項に $e^{-3}$ を掛けた値です。0.224 は $P(X = 2)$ だけ、0.577 は $P(X \\geq 3)$ です。`},{id:`m0c-8`,question:`$\\log 1.05$（自然対数）を接線の近似で求めるとどれか？`,options:[`$1.05$`,`$0.5$`,`$0.005$`,`$0.05$`],correctAnswer:3,explanation:`$\\log(1+x) \\approx x$ に $x = 0.05$ を入れて約0.05です。正確な値は0.0488で、$x$ が0に近いので差は小さく済みます。`},{id:`m0c-9`,question:`$n$ を大きくしていくと、$\\left(1 - \\dfrac{3}{n}\\right)^n$ はどの値に近づくか？`,options:[`$1$`,`$e^{-3} \\approx 0.050$`,`$0$`,`$e^{3} \\approx 20.1$`],correctAnswer:1,explanation:`対数をとると $n\\log(1 - 3/n) \\approx n \\times (-3/n) = -3$ なので、$e^{-3}$ に近づきます。かっこの中は1に近づきますが、$n$ 乗も大きくなるので1にはなりません。`},{id:`m0c-10`,question:`100回中50回表で $\\hat{p} = 0.5$、標準誤差は0.05でした。対数オッズ $\\log\\{p/(1-p)\\}$ の標準誤差をデルタ法で求めるとどれか？`,options:[`$0.05$`,`$0.0125$`,`$0.2$`,`$0.8$`],correctAnswer:2,explanation:`傾きは $1/\\{p(1-p)\\} = 1/0.25 = 4$ です。標準誤差は傾きの絶対値倍なので $4 \\times 0.05 = 0.2$ です。0.0125 は傾きで割った値、0.8 は傾きの2乗を掛けた値（分散の倍率を標準誤差に使った）です。`}]},{id:`1.1-probability`,updatedAt:`2026-11-06`,title:`確率の公理と包除原理`,chapter:1,description:`コルモゴロフの公理・補事象・包除原理で、確率論の数学的基礎を学びます。`,content:`💡 **このモジュールで学ぶこと**
 
 「サイコロで偶数か3の倍数が出る確率は？」を正確に解くための土台として、確率が守るルール（**コルモゴロフの公理**）と、重なりのある事象を足すときのルール（**包除原理**）を学びます。
 
@@ -1197,7 +1333,7 @@ $$\\begin{aligned} {}_{n}\\mathrm{C}_{k} \\left(\\frac{\\lambda}{n}\\right)^k &=
 
 $\\dfrac{n-1}{n}$ のような分数は、$n$ が大きいとどれも1に近づきます。なので前半は $\\dfrac{\\lambda^k}{k!}$ に近づきます。
 
-**後半** $(1-p)^{n-k}$：$e$ には「$n$ を大きくすると $(1 + a/n)^n$ が $e^{a}$ に近づく」という性質があります。$a = -\\lambda$ とおくと $(1 - \\lambda/n)^n$ は $e^{-\\lambda}$ に近づきます。指数から引いた $k$ の分 $(1 - \\lambda/n)^{-k}$ は1に近づくので、結果には影響しません。
+**後半** $(1-p)^{n-k}$：$e$ には「$n$ を大きくすると $(1 + a/n)^n$ が $e^{a}$ に近づく」という性質があります（なぜ近づくかは[和と近似](/stats-pre1/0.3-series/)で確かめられます）。$a = -\\lambda$ とおくと $(1 - \\lambda/n)^n$ は $e^{-\\lambda}$ に近づきます。指数から引いた $k$ の分 $(1 - \\lambda/n)^{-k}$ は1に近づくので、結果には影響しません。
 
 **合わせると**：前半と後半を掛けた $\\dfrac{\\lambda^k}{k!} \\times e^{-\\lambda}$ が、ポアソン分布の式です。
 
@@ -1304,7 +1440,7 @@ $$G_X(s) = E[s^X] = \\sum_{k} s^k P(X = k)$$
 
 係数が確率そのものなので、確率母関数が同じなら分布も同じです。
 
-ポアソン分布 $\\text{Po}(\\lambda)$ の確率を全部足すと1なので $\\sum_k \\lambda^k/k! = e^{\\lambda}$ です。$\\lambda$ を $\\lambda s$ に替えると $\\sum_k (\\lambda s)^k/k! = e^{\\lambda s}$ なので、$G_X(s) = e^{-\\lambda}e^{\\lambda s} = \\exp\\!\\big(\\lambda(s-1)\\big)$ です。
+ポアソン分布 $\\text{Po}(\\lambda)$ の確率を全部足すと1なので $\\sum_k \\lambda^k/k! = e^{\\lambda}$ です（この級数は[和と近似](/stats-pre1/0.3-series/)で確かめられます）。$\\lambda$ を $\\lambda s$ に替えると $\\sum_k (\\lambda s)^k/k! = e^{\\lambda s}$ なので、$G_X(s) = e^{-\\lambda}e^{\\lambda s} = \\exp\\!\\big(\\lambda(s-1)\\big)$ です。
 
 $X$ と $Y$ が独立なら、$s^{X+Y} = s^X s^Y$ の期待値が積に分かれるので、和の確率母関数はそれぞれの積です。
 
@@ -3436,7 +3572,7 @@ $\\sqrt{n}(\\hat{p}-p)$ は $N(0, p(1-p))$ に分布収束するので、$\\sqrt
 
 [[f-delta-slope]]
 
-標準誤差は $|g'(\\theta)|$ 倍、分散は $[g'(\\theta)]^2$ 倍になります（$g$ が微分でき、$g'(\\theta) \\neq 0$ のとき）。試験で使う書き方では次のとおりです。
+標準誤差は $|g'(\\theta)|$ 倍、分散は $[g'(\\theta)]^2$ 倍になります（$g$ が微分でき、$g'(\\theta) \\neq 0$ のとき。接線で近似する計算は[和と近似](/stats-pre1/0.3-series/)で確かめられます）。試験で使う書き方では次のとおりです。
 
 $$\\begin{aligned} &\\sqrt{n}(g(\\hat{\\theta}_n) - g(\\theta)) \\\\ &\\xrightarrow{d} N\\!\\left(0,\\, [g'(\\theta)]^2 \\cdot \\frac{1}{I(\\theta)}\\right) \\end{aligned}$$
 

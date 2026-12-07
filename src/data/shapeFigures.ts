@@ -6706,6 +6706,133 @@ function momentContrib(): string {
   return fig(svg, cap);
 }
 
+// ============ 0.3 節1：1から n までの和＝階段2つで長方形（n = 6） ============
+function sumStairs(): string {
+  const W = 344, H = 262;
+  const n = 6, c = 24, x0 = 40, y0 = 22;
+  let cells = '';
+  for (let k = 1; k <= n; k++) {
+    for (let j = 0; j < n + 1; j++) {
+      const isLow = j < k;
+      const x = x0 + (k - 1) * c, y = y0 + (n - j) * c;
+      cells += `<rect x="${x}" y="${y}" width="${c - 2}" height="${c - 2}" fill="${isLow ? TEAL : AMBER}" fill-opacity="${isLow ? 0.75 : 0.3}" />`;
+    }
+  }
+  const base = y0 + (n + 1) * c;
+  const ticks = range(1, n).map((k) => `<text x="${x0 + (k - 1) * c + (c - 2) / 2}" y="${base + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${k}</text>`).join('');
+  const tx = x0 + n * c + 14;
+  const svg = `${svgOpen(W, H, '1から6までの高さの緑の階段と、それを逆さにした橙の階段を合わせると、横6・縦7の長方形になる。42の半分で21')}
+    ${cells}${ticks}
+    ${halo(tx, y0 + 30, '緑：1 + 2 + … + 6', TEAL, { bold: true })}
+    ${halo(tx, y0 + 50, '橙：同じ階段を逆さに', '#b45309', { bold: true })}
+    ${halo(tx, y0 + 86, '合わせると', INK)}
+    ${halo(tx, y0 + 106, '横 6 × 縦 7 ＝ 42', INK, { bold: true })}
+    ${halo(tx, y0 + 142, '緑はその半分', TEAL)}
+    ${halo(tx, y0 + 162, `6 × 7 ÷ 2 ＝ ${(n * (n + 1)) / 2}`, TEAL, { bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝k（列の高さが k）' }])}
+  </svg>`;
+  const cap = `1 + 2 + … + 6 の階段（緑）に、同じ階段を逆さにして重ねる（橙）と、横6・縦7の長方形になります。緑はその半分なので 6 × 7 ÷ 2 = 21 です。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.3 節2：等比級数＝残りの1/6ずつを埋めていく帯（幾何分布の確率の合計） ============
+function sumGeo(): string {
+  const W = 344, H = 210;
+  const x0 = 22, w = 300, y = 40, h = 34;
+  const p = 1 / 6;
+  let seg = '', acc = 0;
+  for (let k = 1; k <= 30; k++) {
+    const pk = (1 - p) ** (k - 1) * p;
+    seg += `<rect x="${f1(x0 + acc * w)}" y="${y}" width="${f1(pk * w)}" height="${h}" fill="${k % 2 ? TEAL : INDIGO}" fill-opacity="${k % 2 ? 0.7 : 0.45}" stroke="#fff" stroke-width="0.6" />`;
+    acc += pk;
+  }
+  const cum = (k: number) => 1 - (1 - p) ** k;
+  const marks = [1, 2, 3, 6, 12].map((k, i) => {
+    const X = x0 + cum(k) * w;
+    const yy = y + h + 18 + (i % 2) * 30;
+    return `<line x1="${f1(X)}" y1="${y + h}" x2="${f1(X)}" y2="${yy - 12}" stroke="${INK}" stroke-width="1" />${halo(X, yy, `${k}回目まで`, INK, { anchor: 'middle', size: 11.2 })}${halo(X, yy + 14, cum(k).toFixed(3), INK, { anchor: 'middle', bold: true, size: 11.2 })}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '長さ1の帯を、残りの1/6ずつ順に埋めていく。1回目まで0.167、2回目まで0.306、3回目まで0.421、6回目まで0.665、12回目まで0.888で、1を超えずに1に近づく')}
+    <rect x="${x0}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${SLATE}" stroke-dasharray="4 3" />
+    ${seg}${marks}
+    ${halo(x0, y - 10, '0', SLATE)}${halo(x0 + w, y - 10, '1（確率の合計）', SLATE, { anchor: 'end' })}
+    ${footLines(W, H, [{ s: '1つの区切り＝k 回目に初めて6が出る確率' }])}
+  </svg>`;
+  const cap = `長さ1の帯を、1回目の確率 1/6、2回目の確率 (5/6)(1/6)、…と順に埋めました。どの回も「まだ埋まっていない残り」の 1/6 を埋めるので、1を超えることはなく、残り (5/6)<sup>k</sup> は0に近づきます。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.3 節3：e^2 の級数の途中までの和（×e^−2 でポアソン分布の確率の合計） ============
+function sumExp(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 40, y0: 30, w: 270, h: 170, xMin: -0.5, xMax: 8.5, yMin: 0, yMax: 8 });
+  let s = 0, fact = 1;
+  const parts: number[] = [];
+  for (let k = 0; k <= 8; k++) { if (k > 0) fact *= k; s += 2 ** k / fact; parts.push(s); }
+  const bw = (P.X(1) - P.X(0)) * 0.7;
+  const barsS = parts.map((v, k) => `<rect x="${f1(P.X(k) - bw / 2)}" y="${f1(P.Y(v))}" width="${f1(bw)}" height="${f1(P.Y(0) - P.Y(v))}" fill="${INDIGO}" fill-opacity="${k < 5 ? 0.75 : 0.45}" />`).join('');
+  const labs = parts.slice(0, 4).map((v, k) => halo(P.X(k), P.Y(v) - 5, k === 3 ? '6.33' : num(v), INDIGO, { anchor: 'middle', bold: true, size: 11.6 })).join('');
+  const e2 = Math.exp(2);
+  const svg = `${svgOpen(W, H, '2^k/k! を k=0 から順に足した和は 1、3、5、6.33、7 と増え、e^2 ≈ 7.39 に近づく。e^-2 を掛けるとポアソン分布の確率の合計で、1に近づく')}
+    ${P.yTicks([0, 2, 4, 6, 8])}
+    ${barsS}${labs}
+    <line x1="${P.X(-0.5)}" y1="${f1(P.Y(e2))}" x2="${P.X(8.5)}" y2="${f1(P.Y(e2))}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="5 3" />
+    ${halo(P.X(8.4), P.Y(e2) - 8, `e² ≈ ${f2(e2)}`, ROSE, { bold: true, anchor: 'end' })}
+    ${halo(P.X(6.5), P.Y(5.2), '× e⁻² で', INK, { anchor: 'middle' })}
+    ${halo(P.X(6.5), P.Y(5.2) + 16, '確率の合計 → 1', INK, { anchor: 'middle', bold: true })}
+    ${P.xAxis(range(0, 8))}
+    ${footLines(W, H, [{ s: '横軸＝足した最後の項の k／縦軸＝ここまでの和' }])}
+  </svg>`;
+  const cap = `x = 2 の級数を k = 0 の項から順に足した和です。k = 4 までで7、k = 8 までで7.387と、e<sup>2</sup> ≈ 7.389 に近づきます。どの和にも e<sup>−2</sup> を掛けると、ポアソン分布（λ = 2）の確率を0件から順に足した値になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.3 節4：log(1+x) と接線 y = x ============
+function sumTangent(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 44, y0: 26, w: 280, h: 180, xMin: -0.6, xMax: 1, yMin: -0.8, yMax: 1 });
+  const lg = (x: number) => Math.log(1 + x);
+  const svg = `${svgOpen(W, H, 'log(1+x) の曲線と、x=0 での接線 y=x。x=0.1 では 0.095 と 0.1 でほぼ重なり、x=0.5 では 0.405 と 0.5 で離れる')}
+    ${P.yTicks([-0.5, 0, 0.5, 1])}
+    <line x1="${f1(P.X(0))}" y1="26" x2="${f1(P.X(0))}" y2="206" stroke="${SLATE}" stroke-opacity="0.5" />
+    ${P.line((x) => x, TEAL, 2, -0.6, 1, '6 4')}
+    ${P.line(lg, INDIGO, 2.4, -0.55, 1)}
+    <circle cx="${f1(P.X(0.1))}" cy="${f1(P.Y(lg(0.1)))}" r="3.6" fill="${INK}" />
+    <line x1="${f1(P.X(0.5))}" y1="${f1(P.Y(lg(0.5)))}" x2="${f1(P.X(0.5))}" y2="${f1(P.Y(0.5))}" stroke="${ROSE}" stroke-width="2.4" />
+    ${halo(P.X(0.12), P.Y(lg(0.1)) + 22, `x = 0.1：${lg(0.1).toFixed(3)} と 0.1`, INK, { bold: true })}
+    ${halo(P.X(0.46), P.Y(0.66), `x = 0.5：${lg(0.5).toFixed(3)} と 0.5`, ROSE, { bold: true, anchor: 'end' })}
+    ${halo(P.X(0.62), P.Y(0.9), '接線 y ＝ x', TEAL, { bold: true })}
+    ${halo(P.X(0.7), P.Y(lg(0.75)) + 24, 'log(1 + x)', INDIGO, { bold: true })}
+    ${P.xAxis([-0.5, 0, 0.5, 1])}
+    ${footLines(W, H, [{ s: '横軸＝x／縦軸＝値' }])}
+  </svg>`;
+  const cap = `紫の log(1 + x) と、x = 0 での接線（緑の点線 y = x）です。x = 0.1 ではほとんど重なり、x = 0.5 では赤の線の分（約0.1）離れます。0に近いほど、接線で置き換えたときの差は小さくなります。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.3 節4：(1 − 2/n)^n が e^−2 に近づく ============
+function sumLimit(): string {
+  const W = 344, H = 250;
+  const ns = [5, 10, 20, 50, 100, 1000];
+  const B = { x0: 48, y0: 26, w: 270, h: 160 };
+  const P = plane({ ...B, xMin: -0.5, xMax: ns.length - 0.5, yMin: 0.06, yMax: 0.15 });
+  const v = (n: number) => (1 - 2 / n) ** n;
+  const e = Math.exp(-2);
+  const pts = ns.map((n, i) => `<circle cx="${f1(P.X(i))}" cy="${f1(P.Y(v(n)))}" r="4" fill="${INDIGO}" />${halo(P.X(i), P.Y(v(n)) + (i < 3 ? -9 : 18), v(n).toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 11.6 })}`).join('');
+  const svg = `${svgOpen(W, H, '(1−2/n)^n の値。n=5で0.078、10で0.107、20で0.122、50で0.130、100で0.133、1000で0.135と、e^-2=0.135に下から近づく')}
+    ${P.yTicks([0.08, 0.1, 0.12, 0.14])}
+    <line x1="${B.x0}" y1="${f1(P.Y(e))}" x2="${B.x0 + B.w}" y2="${f1(P.Y(e))}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="5 3" />
+    ${halo(P.X(0), P.Y(e) - 7, `e⁻² ＝ ${e.toFixed(4)}`, ROSE, { bold: true })}
+    <polyline points="${ns.map((n, i) => `${f1(P.X(i))},${f1(P.Y(v(n)))}`).join(' ')}" fill="none" stroke="${INDIGO}" stroke-opacity="0.4" />
+    ${pts}
+    <line x1="${B.x0}" y1="${B.y0 + B.h}" x2="${B.x0 + B.w}" y2="${B.y0 + B.h}" stroke="${SLATE}" />
+    ${ns.map((n, i) => `<text x="${f1(P.X(i))}" y="${B.y0 + B.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝区間の数 n（間隔は等しくない）' }])}
+  </svg>`;
+  const cap = `1時間に平均2件（λ = 2）で、区間の数 n を増やしたときの (1 − 2/n)<sup>n</sup> です。n = 1000 で0.1351になり、e<sup>−2</sup> = 0.1353 との差は0.0003まで縮みます。`;
+  return fig(svg, cap);
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-pmf': pmfDice,
   'f-pdf': pdfHeight,
@@ -6802,6 +6929,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-em': emResponsibility,
   'f-inverse-cdf': inverseCdf, 'f-rejection': rejectionSampling, 'f-bootstrap': bootstrap,
   'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea, 'f-calc-subst': calcSubst, 'f-mat-rowcol': matRowCol, 'f-mat-det': matDet, 'f-mat-eigen': matEigen, 'f-mat-mahal': matMahal, 'f-mat-dirvar': matDirVar, 'f-mat-collapse': matCollapse,
+  'f-ser-stairs': sumStairs, 'f-ser-geo': sumGeo, 'f-ser-efact': sumExp, 'f-ser-tangent': sumTangent, 'f-ser-limit': sumLimit,
 };
 
 // 390px の画面（図の描画幅 約316px）で、どの文字も実効 11px 以上にする（O-3-47・11-17 監督）。
