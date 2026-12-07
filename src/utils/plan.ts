@@ -4,7 +4,8 @@
 import { todayStr } from './memory';
 import type { QuizQuestion } from '../data/modules';
 
-export interface PlanSettings { exam: string; start: string; minutesPerDay: number; known: number[]; }
+// math：入口の確認テストで数学の問題を間違えた付録（数学の補習）のモジュール。計画に入れる（12-08）
+export interface PlanSettings { exam: string; start: string; minutesPerDay: number; known: number[]; math?: string[]; }
 export interface PlanDay { date: string; modules: string[]; kind: 'study' | 'final'; note?: string; }
 export interface ModuleCost { id: string; chapter: number; minutes: number; }
 
@@ -65,7 +66,19 @@ export function buildPlan(s: PlanSettings, costs: ModuleCost[]): BuiltPlan {
   return { days, needPerDay, totalMinutes: total, studyDays, tight: needPerDay > s.minutesPerDay };
 }
 
-export interface PlanModule { id: string; title: string; chapter: number; chars: number; hasPractice: boolean; quiz: QuizQuestion[]; }
+// refresher：付録（数学の補習）のモジュール。before は、そのモジュールへ最初にリンクする統計のページ
+export interface PlanModule { id: string; title: string; chapter: number; chars: number; hasPractice: boolean; quiz: QuizQuestion[]; refresher?: boolean; before?: string; }
+
+// 計画に並べるモジュール：統計のページは全部、付録は math に入っているものだけを、それを初めて使う統計のページの直前に置く
+export function planOrder(mods: PlanModule[], math: string[]): PlanModule[] {
+  const extra = mods.filter(m => m.refresher && math.includes(m.id));
+  const out: PlanModule[] = extra.filter(r => !r.before || !mods.some(m => m.id === r.before));
+  for (const m of mods) {
+    if (m.refresher) continue;
+    out.push(...extra.filter(r => r.before === m.id), m);
+  }
+  return out;
+}
 
 export function costsFor(mods: PlanModule[], known: number[]): ModuleCost[] {
   return mods.map(m => ({ id: m.id, chapter: m.chapter, minutes: moduleMinutes(m.chars, m.hasPractice, known.includes(m.chapter)) }));

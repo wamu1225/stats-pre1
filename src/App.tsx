@@ -19,7 +19,7 @@ import { ExamGuide } from './components/ExamGuide';
 import { Practice } from './components/Practice';
 import { FormulaCards, type FormulaCard } from './components/FormulaCards';
 import { Plan } from './components/Plan';
-import { loadPlan, buildPlan, costsFor, type PlanModule } from './utils/plan';
+import { loadPlan, buildPlan, costsFor, planOrder, type PlanModule } from './utils/plan';
 import { GENERATORS } from './data/practice/generators';
 import { dueTypes } from './utils/practiceDue';
 import { NormalTable, TTable, Chi2Table, FTable } from './components/StatTables';
@@ -117,7 +117,12 @@ const CH_STAGES: { name: string; note: string; chapters: number[] }[] = [
   { name: '4. 多変量と応用', note: '試験の後半に出る発展的な手法', chapters: [13, 14, 15, 16, 17] },
   { name: '付録. 数学の補習', note: '統計のページの式変形で止まったときに戻る章', chapters: [0] },
 ];
-const PLAN_MODULES: PlanModule[] = modules.filter(m => !isRefresherChapter(m.chapter)).map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz }));
+// 付録（数学の補習）は、確認テストで数学の問題を間違えたときだけ、そのページへ最初にリンクする統計のページの直前に入れる
+const PLAN_MODULES: PlanModule[] = modules.map(m => {
+  const refresher = isRefresherChapter(m.chapter);
+  const before = refresher ? modules.find(o => !isRefresherChapter(o.chapter) && o.content.includes(`/${m.id}/`))?.id : undefined;
+  return { id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), quiz: m.quiz, refresher, before };
+});
 
 // 「🔍 **見出し**」の行から「🔍/」の行までを「参考」ブロックに分ける（scripts/prerender.ts の splitAsides と同じ規則）。
 // 読まなくても先へ進める補足（導出の計算など）を、本文と見た目で区別して折りたたむ
@@ -183,7 +188,7 @@ function App() {
     void planTick;
     const pl = loadPlan();
     if (!pl) return null;
-    const built = buildPlan(pl, costsFor(PLAN_MODULES, pl.known));
+    const built = buildPlan(pl, costsFor(planOrder(PLAN_MODULES, pl.math ?? []), pl.known));
     const t = todayStr();
     const behind = built.days.filter(d => d.date < t && d.kind === 'study').flatMap(d => d.modules).filter(id => !passed(progress[id]));
     const todays = (built.days.find(d => d.date === t)?.modules ?? []).filter(id => !passed(progress[id]));

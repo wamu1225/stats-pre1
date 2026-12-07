@@ -1,7 +1,7 @@
 // 学習計画の画面（/plan/・12-04）。試験日と1日の時間から日割りの計画を作り、進み具合を合格したモジュールで見せる
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, CheckCircle2, Circle } from 'lucide-react';
-import { buildPlan, loadPlan, savePlan, costsFor, addDays, daysBetween, type PlanSettings, type PlanModule } from '../utils/plan';
+import { buildPlan, loadPlan, savePlan, costsFor, planOrder, addDays, daysBetween, type PlanSettings, type PlanModule } from '../utils/plan';
 import { todayStr } from '../utils/memory';
 import { readiness, exportRecords, importRecords } from '../utils/readiness';
 
@@ -17,35 +17,50 @@ interface Props {
 
 const CHECK_CHAPTERS = [1, 2, 3, 4, 5]; // 2級と重なる章（確率、分布、標本分布）を確かめる
 const DRAFT_KEY = 'stats-pre1-plan-draft-v1'; // 計画を始める前の入力（再読み込みで消えないように）
-interface Draft { exam?: string; mins?: number; known?: number[]; detail?: Record<number, number>; }
+// 数学の問題：付録の3つから1問ずつ（統計の場面を使わない計算だけの問から選ぶ）。間違えた付録は計画に入れる
+const MATH_CHECK: Record<string, string[]> = {
+  '0.1-calculus': ['m0a-2', 'm0a-7', 'm0a-9'],
+  '0.2-matrix': ['m0b-1', 'm0b-4', 'm0b-7'],
+  '0.3-series': ['m0c-1', 'm0c-3', 'm0c-8'],
+};
+const pickOne = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+interface Draft { exam?: string; mins?: number; known?: number[]; detail?: Record<number, number>; math?: string[]; }
 const loadDraft = (): Draft => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch { return {}; } };
 const saveDraft = (d: Draft) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* noop */ } };
 const fmtDate = (s: string) => { const [, m, d] = s.split('-').map(Number); const w = '日月火水木金土'[new Date(s + 'T00:00:00').getDay()]; return `${m}/${d}（${w}）`; };
 
 
 // 入口の確認テスト：章ごとに2問。2問とも正解の章は「分かっている」とする
-const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderContent']; chapterNames: Props['chapterNames']; onDone: (known: number[], detail: Record<number, number>) => void }> = ({ mods, renderContent, chapterNames, onDone }) => {
-  const items = useMemo(() => CHECK_CHAPTERS.flatMap(ch => {
-    const ms = mods.filter(m => m.chapter === ch);
-    const pick = [...ms].sort(() => Math.random() - 0.5).slice(0, 2);
-    return pick.map(m => ({ ch, q: m.quiz[Math.floor(Math.random() * m.quiz.length)] }));
-  }), [mods]);
+const Placement: React.FC<{ mods: PlanModule[]; renderContent: Props['renderContent']; chapterNames: Props['chapterNames']; onDone: (known: number[], detail: Record<number, number>, math: string[]) => void }> = ({ mods, renderContent, chapterNames, onDone }) => {
+  const items = useMemo(() => [
+    ...CHECK_CHAPTERS.flatMap(ch => {
+      const ms = mods.filter(m => m.chapter === ch && !m.refresher);
+      const pick = [...ms].sort(() => Math.random() - 0.5).slice(0, 2);
+      return pick.map(m => ({ ch, mod: m, q: m.quiz[Math.floor(Math.random() * m.quiz.length)] }));
+    }),
+    ...mods.filter(m => m.refresher && MATH_CHECK[m.id]).flatMap(m => {
+      const pool = m.quiz.filter(q => MATH_CHECK[m.id].includes(q.id));
+      return pool.length ? [{ ch: m.chapter, mod: m, q: pickOne(pool) }] : [];
+    }),
+  ], [mods]);
   const [i, setI] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
   const [ok, setOk] = useState<Record<number, number>>({});
+  const [miss, setMiss] = useState<string[]>([]);
   const cur = items[i];
   if (!cur) return null;
   const next = () => {
     const good = sel === cur.q.correctAnswer;
-    const nok = { ...ok, [cur.ch]: (ok[cur.ch] ?? 0) + (good ? 1 : 0) };
-    setOk(nok); setSel(null);
+    const nok = cur.mod.refresher ? ok : { ...ok, [cur.ch]: (ok[cur.ch] ?? 0) + (good ? 1 : 0) };
+    const nmiss = cur.mod.refresher && !good ? [...miss, cur.mod.id] : miss;
+    setOk(nok); setMiss(nmiss); setSel(null);
     if (i + 1 < items.length) setI(i + 1);
-    else onDone(CHECK_CHAPTERS.filter(ch => (nok[ch] ?? 0) >= 2), nok);
+    else onDone(CHECK_CHAPTERS.filter(ch => (nok[ch] ?? 0) >= 2), nok, nmiss);
   };
   return (
     <div className="card" style={{ border: '1px solid var(--border)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-        <span>確認テスト：第{cur.ch}章 {chapterNames[cur.ch]}</span><span>{i + 1} / {items.length}</span>
+        <span>{cur.mod.refresher ? `確認テスト：数学（${cur.mod.title.split('：')[0]}）` : `確認テスト：第${cur.ch}章 ${chapterNames[cur.ch]}`}</span><span>{i + 1} / {items.length}</span>
       </div>
       <div style={{ fontWeight: 600, lineHeight: 1.7, marginBottom: '1rem' }}>{renderContent(cur.q.question)}</div>
       <div className="quiz-options">
@@ -93,16 +108,20 @@ export const Plan: React.FC<Props> = (props) => {
   const [mins, setMinsS] = useState(draft.mins ?? 60);
   const [known, setKnown] = useState<number[] | null>(draft.known ?? null);
   const [detail, setDetail] = useState<Record<number, number>>(draft.detail ?? {});
+  const [math, setMath] = useState<string[] | null>(draft.math ?? null); // null＝数学の問題をまだ受けていない（12-08 より前の下書き）
+  const refreshers = mods.filter(m => m.refresher);
+  const shortTitle = (id: string) => (mods.find(m => m.id === id)?.title ?? id).split('：')[0];
   const setExam = (v: string) => { setExamS(v); saveDraft({ ...loadDraft(), exam: v }); };
   const setMins = (v: number) => { setMinsS(v); saveDraft({ ...loadDraft(), mins: v }); };
   const [checking, setChecking] = useState(false);
 
-  const built = useMemo(() => plan ? buildPlan(plan, costsFor(mods, plan.known)) : null, [plan, mods]);
+  const planMods = useMemo(() => planOrder(mods, plan?.math ?? []), [plan, mods]);
+  const built = useMemo(() => plan ? buildPlan(plan, costsFor(planMods, plan.known)) : null, [plan, planMods]);
   const title = (id: string) => mods.find(m => m.id === id)?.title ?? id;
 
   if (!plan || !built) {
-    if (checking) return <Placement mods={mods} renderContent={props.renderContent} chapterNames={chapterNames} onDone={(k, d) => { setKnown(k); setDetail(d); setChecking(false); saveDraft({ ...loadDraft(), known: k, detail: d }); }} />;
-    const preview = buildPlan({ exam, start: today, minutesPerDay: mins, known: known ?? [] }, costsFor(mods, known ?? []));
+    if (checking) return <Placement mods={mods} renderContent={props.renderContent} chapterNames={chapterNames} onDone={(k, d, mt) => { setKnown(k); setDetail(d); setMath(mt); setChecking(false); saveDraft({ ...loadDraft(), known: k, detail: d, math: mt }); }} />;
+    const preview = buildPlan({ exam, start: today, minutesPerDay: mins, known: known ?? [] }, costsFor(planOrder(mods, math ?? []), known ?? []));
     const valid = daysBetween(today, exam) >= 7;
     return (
       <>
@@ -117,13 +136,15 @@ export const Plan: React.FC<Props> = (props) => {
         <div className="plan-check">
           {known === null ? (
             <>
-              <p>2級で学んだ内容（第1〜5章：確率、分布、標本分布）に自信があれば、10問の確認テストで、分かっている章を短くできます（任意。章ごとに2問とも正解した章だけを短くします）。</p>
-              <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（約10分）</button>
+              <p>2級で学んだ内容（第1〜5章：確率、分布、標本分布）に自信があれば、確認テストで、分かっている章を短くできます（任意。章ごとに2問とも正解した章だけを短くします）。</p>
+              <p>テストの最後の{refreshers.length}問は、統計のページの式変形で使う数学（{refreshers.map(m => shortTitle(m.id)).join('、')}）です。間違えた分野は、付録の数学の補習のページを、その計算を初めて使う統計のページの直前に入れます。</p>
+              <button className="btn" style={{ width: 'auto', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }} onClick={() => setChecking(true)}>確認テストを受ける（{CHECK_CHAPTERS.length * 2 + refreshers.length}問・約{CHECK_CHAPTERS.length * 2 + refreshers.length}分）</button>
             </>
           ) : (
             <>
               <p>確認テストの結果（章ごとの正解数）：{CHECK_CHAPTERS.map(ch => `第${ch}章 ${detail[ch] ?? 0}/2`).join('、')}</p>
               <p>{known.length ? `第${known.join('、第')}章は、読む時間を省いて理解度チェックだけにします（チェックで8割に届かなければ、そのモジュールを読んでください）。` : 'どの章も最初から読む計画にします。'}</p>
+              {math !== null && <p>{math.length ? `数学は「${math.map(shortTitle).join('」「')}」を、それを使う統計のページの直前に入れます。` : '数学の問題はすべて正解だったので、付録は計画に入れません（式変形で止まったら、そのページのリンクから戻れます）。'}</p>}
               <button className="btn-link" onClick={() => setChecking(true)}>もう一度受ける</button>
             </>
           )}
@@ -134,7 +155,7 @@ export const Plan: React.FC<Props> = (props) => {
             {preview.tight ? ` 1日${mins}分では、ひととおり学ぶのに足りません。1日約${preview.needPerDay}分の計画になります。` : ` 1日${mins}分で、ひととおり学び終えます。`}
           </p>
         )}
-        <button className="btn" disabled={!valid} onClick={() => { const p = { exam, start: today, minutesPerDay: mins, known: known ?? [] }; savePlan(p); setPlan(p); saveDraft({}); onChange(); }}>
+        <button className="btn" disabled={!valid} onClick={() => { const p = { exam, start: today, minutesPerDay: mins, known: known ?? [], math: math ?? [] }; savePlan(p); setPlan(p); saveDraft({}); onChange(); }}>
           この計画で始める <ArrowRight size={16} />
         </button>
         <p className="plan-note">これは「ひととおり学ぶ」時間です。合格者の体験記では全体で200〜400時間をかけた人が多く、差の多くは、復習、計算の練習、模試の時間です。計画で余った日は、今日の復習と本番形式の演習に使ってください。</p>
@@ -147,7 +168,7 @@ export const Plan: React.FC<Props> = (props) => {
   const daysLeft = daysBetween(today, plan.exam);
   const behind = built.days.filter(d => d.date < today && d.kind === 'study').flatMap(d => d.modules).filter(id => !isPassed(id));
   const todayDay = built.days.find(d => d.date === today);
-  const doneCount = mods.filter(m => isPassed(m.id)).length;
+  const doneCount = planMods.filter(m => isPassed(m.id)).length;
   // 週ごとにまとめる
   const weeks: { start: string; days: typeof built.days }[] = [];
   for (const d of built.days) {
@@ -161,7 +182,7 @@ export const Plan: React.FC<Props> = (props) => {
     <div>
       <div className="card plan-summary">
         <p className="plan-big">試験まで あと <strong>{daysLeft}</strong> 日</p>
-        <p>試験日 {fmtDate(plan.exam)}、1日 {Math.max(plan.minutesPerDay, built.needPerDay)}分の計画。合格したモジュール {doneCount} / {mods.length}</p>
+        <p>試験日 {fmtDate(plan.exam)}、1日 {Math.max(plan.minutesPerDay, built.needPerDay)}分の計画。合格したモジュール {doneCount} / {planMods.length}</p>
         {built.tight && <p className="plan-warn">1日{plan.minutesPerDay}分では足りないため、1日約{built.needPerDay}分で割り当てています。</p>}
         {behind.length > 0 ? <p className="plan-warn">予定より {behind.length} モジュール遅れています。今日の分の前に、遅れている分から進めましょう。</p> : <p className="plan-ok">予定どおりです。</p>}
       </div>
@@ -216,7 +237,7 @@ export const Plan: React.FC<Props> = (props) => {
         </details>
       ))}
       <button className="btn" style={{ width: 'auto', marginTop: '1rem', background: 'var(--bg-warm)', color: 'var(--text)', border: '1px solid var(--border)' }}
-        onClick={() => { if (window.confirm('計画を消して作り直しますか？（合格の記録と復習の記録は残ります）')) { savePlan(null); setPlan(null); setKnown(null); onChange(); } }}>
+        onClick={() => { if (window.confirm('計画を消して作り直しますか？（合格の記録と復習の記録は残ります）')) { savePlan(null); setPlan(null); setKnown(null); setMath(null); onChange(); } }}>
         計画を作り直す
       </button>
       <Backup today={today} />
