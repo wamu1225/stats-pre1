@@ -6771,15 +6771,15 @@ function sumExp(): string {
   for (let k = 0; k <= 8; k++) { if (k > 0) fact *= k; s += 2 ** k / fact; parts.push(s); }
   const bw = (P.X(1) - P.X(0)) * 0.7;
   const barsS = parts.map((v, k) => `<rect x="${f1(P.X(k) - bw / 2)}" y="${f1(P.Y(v))}" width="${f1(bw)}" height="${f1(P.Y(0) - P.Y(v))}" fill="${INDIGO}" fill-opacity="${k < 5 ? 0.75 : 0.45}" />`).join('');
-  const labs = parts.slice(0, 4).map((v, k) => halo(P.X(k), P.Y(v) - 5, k === 3 ? '6.33' : num(v), INDIGO, { anchor: 'middle', bold: true, size: 11.6 })).join('');
+  const labs = parts.slice(0, 4).map((v, k) => halo(P.X(k), P.Y(v) - 5, k === 3 ? '6.33' : num(v), INDIGO, { anchor: 'middle', bold: true, size: 11.6 })).join('') + `<text x="${f1(P.X(4))}" y="${f1(P.Y(7) + 16)}" text-anchor="middle" font-size="11.6" font-weight="700" fill="#fff">7</text>`;
   const e2 = Math.exp(2);
   const svg = `${svgOpen(W, H, '2^k/k! を k=0 から順に足した和は 1、3、5、6.33、7 と増え、e^2 ≈ 7.39 に近づく。e^-2 を掛けるとポアソン分布の確率の合計で、1に近づく')}
     ${P.yTicks([0, 2, 4, 6, 8])}
     ${barsS}${labs}
     <line x1="${P.X(-0.5)}" y1="${f1(P.Y(e2))}" x2="${P.X(8.5)}" y2="${f1(P.Y(e2))}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="5 3" />
     ${halo(P.X(8.4), P.Y(e2) - 8, `e² ≈ ${f2(e2)}`, ROSE, { bold: true, anchor: 'end' })}
-    ${halo(P.X(6.5), P.Y(5.2), '× e⁻² で', INK, { anchor: 'middle' })}
-    ${halo(P.X(6.5), P.Y(5.2) + 16, '確率の合計 → 1', INK, { anchor: 'middle', bold: true })}
+    ${halo(P.X(6.5), P.Y(2.6), '× e⁻² で', INK, { anchor: 'middle' })}
+    ${halo(P.X(6.5), P.Y(2.6) + 16, '確率の合計 → 1', INK, { anchor: 'middle', bold: true })}
     ${P.xAxis(range(0, 8))}
     ${footLines(W, H, [{ s: '横軸＝足した最後の項の k／縦軸＝ここまでの和' }])}
   </svg>`;
@@ -6790,23 +6790,25 @@ function sumExp(): string {
 // ============ 0.3 節4：log(1+x) と接線 y = x ============
 function sumTangent(): string {
   const W = 344, H = 262;
-  const P = plane({ x0: 44, y0: 26, w: 280, h: 180, xMin: -0.6, xMax: 1, yMin: -0.8, yMax: 1 });
+  const P = plane({ x0: 44, y0: 26, w: 280, h: 180, xMin: -0.6, xMax: 0.6, yMin: -0.8, yMax: 0.6 });
   const lg = (x: number) => Math.log(1 + x);
-  const svg = `${svgOpen(W, H, 'log(1+x) の曲線と、x=0 での接線 y=x。x=0.1 では 0.095 と 0.1 でほぼ重なり、x=0.5 では 0.405 と 0.5 で離れる')}
-    ${P.yTicks([-0.5, 0, 0.5, 1])}
+  const svg = `${svgOpen(W, H, 'log(1+x) の曲線と、x=0 での接線 y=x。x=−0.1（n=20）では −0.105 と −0.1 でほぼ重なり、x=−0.4（n=5）では −0.511 と −0.4 で離れる')}
+    ${P.yTicks([-0.5, 0, 0.5])}
     <line x1="${f1(P.X(0))}" y1="26" x2="${f1(P.X(0))}" y2="206" stroke="${SLATE}" stroke-opacity="0.5" />
-    ${P.line((x) => x, TEAL, 2, -0.6, 1, '6 4')}
-    ${P.line(lg, INDIGO, 2.4, -0.55, 1)}
-    <circle cx="${f1(P.X(0.1))}" cy="${f1(P.Y(lg(0.1)))}" r="3.6" fill="${INK}" />
-    <line x1="${f1(P.X(0.5))}" y1="${f1(P.Y(lg(0.5)))}" x2="${f1(P.X(0.5))}" y2="${f1(P.Y(0.5))}" stroke="${ROSE}" stroke-width="2.4" />
-    ${halo(P.X(0.12), P.Y(lg(0.1)) + 22, `x = 0.1：${lg(0.1).toFixed(3)} と 0.1`, INK, { bold: true })}
-    ${halo(P.X(0.46), P.Y(0.66), `x = 0.5：${lg(0.5).toFixed(3)} と 0.5`, ROSE, { bold: true, anchor: 'end' })}
-    ${halo(P.X(0.62), P.Y(0.9), '接線 y ＝ x', TEAL, { bold: true })}
-    ${halo(P.X(0.7), P.Y(lg(0.75)) + 24, 'log(1 + x)', INDIGO, { bold: true })}
-    ${P.xAxis([-0.5, 0, 0.5, 1])}
-    ${footLines(W, H, [{ s: '横軸＝x／縦軸＝値' }])}
+    ${P.line((x) => x, TEAL, 2, -0.6, 0.6, '6 4')}
+    ${P.line(lg, INDIGO, 2.4, -0.55, 0.6)}
+    <circle cx="${f1(P.X(0))}" cy="${f1(P.Y(0))}" r="3.8" fill="${TEAL}" />
+    <circle cx="${f1(P.X(-0.1))}" cy="${f1(P.Y(lg(-0.1)))}" r="3.4" fill="${INK}" />
+    <line x1="${f1(P.X(-0.4))}" y1="${f1(P.Y(lg(-0.4)))}" x2="${f1(P.X(-0.4))}" y2="${f1(P.Y(-0.4))}" stroke="${ROSE}" stroke-width="2.4" />
+    ${halo(P.X(0.03), P.Y(0) + 16, '接点 x ＝ 0', TEAL, { bold: true })}
+    ${halo(P.X(-0.58), P.Y(0.2), `n ＝ 20：x ＝ −0.1 で ${lg(-0.1).toFixed(3)}`, INK, { bold: true })}
+    ${halo(P.X(-0.37), P.Y(lg(-0.4)) + 8, `n ＝ 5：x ＝ −0.4 で ${lg(-0.4).toFixed(3)}`, ROSE, { bold: true })}
+    ${halo(P.X(0.58), P.Y(0.56), '接線 y ＝ x', TEAL, { bold: true, anchor: 'end' })}
+    ${halo(P.X(0.58), P.Y(lg(0.55)) + 22, 'log(1 + x)', INDIGO, { bold: true, anchor: 'end' })}
+    ${P.xAxis([-0.4, -0.2, 0, 0.2, 0.4])}
+    ${footLines(W, H, [{ s: '横軸＝x（x ＝ −2/n）／縦軸＝値' }])}
   </svg>`;
-  const cap = `紫の log(1 + x) と、x = 0 での接線（緑の点線 y = x）です。x = 0.1 ではほとんど重なり、x = 0.5 では赤の線の分（約0.1）離れます。0に近いほど、接線で置き換えたときの差は小さくなります。`;
+  const cap = `紫の log(1 + x) と、x = 0 での接線（緑の点線 y = x）です。λ = 2 では x = −2/n で、n = 20 の x = −0.1 ではほとんど重なり、n = 5 の x = −0.4 では赤の線の分（約0.11）離れます。n が大きいほど x は0に近づき、接線で置き換えたときの差は小さくなります。`;
   return fig(svg, cap);
 }
 
@@ -6829,7 +6831,38 @@ function sumLimit(): string {
     ${ns.map((n, i) => `<text x="${f1(P.X(i))}" y="${B.y0 + B.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
     ${footLines(W, H, [{ s: '横軸＝区間の数 n（間隔は等しくない）' }])}
   </svg>`;
-  const cap = `1時間に平均2件（λ = 2）で、区間の数 n を増やしたときの (1 − 2/n)<sup>n</sup> です。n = 1000 で0.1351になり、e<sup>−2</sup> = 0.1353 との差は0.0003まで縮みます。`;
+  const cap = `1時間を n 個の区間に分け、各区間で事故が起きる確率を 2/n としたとき、どの区間でも起きない確率 (1 − 2/n)<sup>n</sup> です。n = 1000 で0.1351になり、e<sup>−2</sup> = 0.1353 との差は0.0003まで縮みます。`;
+  return fig(svg, cap);
+}
+
+// ============ 0.3 節5：デルタ法＝p̂ の揺れの幅が接線で 4.76 倍に（対数オッズ） ============
+function serDelta(): string {
+  const W = 344, H = 290;
+  const B = { x0: 48, y0: 24, w: 276, h: 200 };
+  const P = plane({ ...B, xMin: 0.6, xMax: 0.8, yMin: 0.3, yMax: 1.45 });
+  const g = (p: number) => Math.log(p / (1 - p));
+  const s = 1 / 0.21, se = Math.sqrt(0.21 / 100);
+  const a = 0.7 - se, b = 0.7 + se;
+  const ta = g(0.7) - s * se, tb = g(0.7) + s * se;
+  const base = B.y0 + B.h;
+  const svg = `${svgOpen(W, H, '対数オッズの曲線と p=0.7 での接線。横軸の p̂±標準誤差 0.654〜0.746（幅0.092）が、接線で縦軸の 0.629〜1.065（幅0.44）に写る')}
+    ${P.yTicks([0.4, 0.6, 0.8, 1, 1.2, 1.4])}
+    <rect x="${f1(P.X(a))}" y="${B.y0}" width="${f1(P.X(b) - P.X(a))}" height="${B.h}" fill="${TEAL}" fill-opacity="0.1" />
+    <rect x="${B.x0}" y="${f1(P.Y(tb))}" width="${B.w}" height="${f1(P.Y(ta) - P.Y(tb))}" fill="${ROSE}" fill-opacity="0.08" />
+    ${P.line(g, INDIGO, 2.2)}
+    ${P.line((p) => g(0.7) + s * (p - 0.7), TEAL, 2, 0.6, 0.8, '6 4')}
+    <circle cx="${f1(P.X(0.7))}" cy="${f1(P.Y(g(0.7)))}" r="3.8" fill="${INK}" />
+    <line x1="${f1(P.X(a))}" y1="${base}" x2="${f1(P.X(b))}" y2="${base}" stroke="${TEAL}" stroke-width="5" />
+    <line x1="${B.x0}" y1="${f1(P.Y(ta))}" x2="${B.x0}" y2="${f1(P.Y(tb))}" stroke="${ROSE}" stroke-width="5" />
+    ${halo(P.X(0.7) + 6, P.Y(g(0.7)) + 16, '(0.7, 0.847)', INK, { bold: true })}
+    ${halo(P.X(0.7), base - 8, 'p̂ ± 標準誤差：幅 0.092', TEAL, { bold: true, anchor: 'middle' })}
+    ${halo(B.x0 + 6, P.Y(tb) - 6, '幅 0.092 × 4.76 ＝ 0.44', ROSE, { bold: true })}
+    ${halo(P.X(0.605), P.Y(1.38), '紫＝対数オッズの曲線', INDIGO, { bold: true })}
+    ${halo(P.X(0.605), P.Y(1.24), '緑の点線＝接線（傾き 4.76）', TEAL, { bold: true })}
+    ${P.xAxis([0.6, 0.65, 0.7, 0.75, 0.8])}
+    ${footLines(W, H, [{ s: '横軸＝表の確率 p／縦軸＝log{p/(1−p)}' }])}
+  </svg>`;
+  const cap = `100回中70回表の p̂ = 0.7 が標準誤差1つ分（0.046）ずれる幅（緑）を、p = 0.7 での接線で縦軸に写すと、幅は 4.76 倍の 0.44（赤）になります。曲線で写した 0.637〜1.076 とも、ほぼ同じ幅です。`;
   return fig(svg, cap);
 }
 
@@ -6929,7 +6962,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-em': emResponsibility,
   'f-inverse-cdf': inverseCdf, 'f-rejection': rejectionSampling, 'f-bootstrap': bootstrap,
   'f-calc-slope': calcSlope, 'f-calc-slice': calcPartial, 'f-calc-area': calcArea, 'f-calc-subst': calcSubst, 'f-mat-rowcol': matRowCol, 'f-mat-det': matDet, 'f-mat-eigen': matEigen, 'f-mat-mahal': matMahal, 'f-mat-dirvar': matDirVar, 'f-mat-collapse': matCollapse,
-  'f-ser-stairs': sumStairs, 'f-ser-geo': sumGeo, 'f-ser-efact': sumExp, 'f-ser-tangent': sumTangent, 'f-ser-limit': sumLimit,
+  'f-ser-stairs': sumStairs, 'f-ser-geo': sumGeo, 'f-ser-efact': sumExp, 'f-ser-tangent': sumTangent, 'f-ser-limit': sumLimit, 'f-ser-delta': serDelta,
 };
 
 // 390px の画面（図の描画幅 約316px）で、どの文字も実効 11px 以上にする（O-3-47・11-17 監督）。
