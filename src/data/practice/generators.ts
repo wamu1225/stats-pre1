@@ -989,12 +989,12 @@ def({ id: 'calc-gamma-moment', title: '置換積分とガンマ関数（指数�
   const d = 2;
   const c = makeChoices(r, ans, [1 / lam ** k, k / lam ** k, [1, 1, 2, 6, 24][k + 1] / lam ** k, fact / lam ** (k + 1), fact * lam ** k], d, 'pos');
   const pw = k === 1 ? '' : `^{${k}}`; // 1乗は指数を書かない
-  const mean = lam === 2 ? '0.5' : String(1 / lam);
   return { gid: 'calc-gamma-moment', seed, digits: d, answer: roundTo(ans, d), ...c,
-    stem: String.raw`平均 $${mean}$ 分の指数分布（密度 $\lambda e^{-\lambda t}$、$\lambda = ${lam}$）に従う待ち時間 $X$ について、$E[X${pw}] = \displaystyle\int_0^\infty t${pw}\,\lambda e^{-\lambda t}\,dt$ を求めてください。`,
+    stem: String.raw`待ち時間 $X$ が、密度 $\lambda e^{-\lambda t}$（$\lambda = ${lam}$、$t \ge 0$）の指数分布に従います。$E[X${pw}] = \displaystyle\int_0^\infty t${pw}\,\lambda e^{-\lambda t}\,dt$ を求めてください。`,
     steps: [
-      String.raw`$u = \lambda t$ と置き換えると $t = u/\lambda$、$dt = du/\lambda$ で、$E[X${pw}] = \dfrac{1}{\lambda${pw}}\displaystyle\int_0^\infty u${pw} e^{-u}\,du$`,
-      String.raw`残った積分はガンマ関数 $\Gamma(${k + 1}) = ${k}! = ${fact}$`,
+      String.raw`$u = \lambda t$ と置き換える（$t = u/\lambda$、$dt = du/\lambda$。$t$ が0から $\infty$ なら $u$ も0から $\infty$ のまま）`,
+      String.raw`$t${pw}\,\lambda e^{-\lambda t}\,dt = (u/\lambda)${pw}\,\lambda e^{-u}\,du/\lambda = \dfrac{1}{\lambda${pw}}\,u${pw} e^{-u}\,du$ なので、$E[X${pw}] = \dfrac{1}{\lambda${pw}}\displaystyle\int_0^\infty u${pw} e^{-u}\,du$`,
+      String.raw`ガンマ関数は $\displaystyle\int_0^\infty u^{n} e^{-u}\,du = \Gamma(n+1) = n!$。ここでは $n = ${k}$ で $\Gamma(${k + 1}) = ${k}! = ${fact}$`,
       String.raw`$${fact} / ${lam}${pw} = ${num(ans, 2)}$`,
     ],
     params: { lam, k } };
@@ -1016,8 +1016,8 @@ def({ id: 'eigen-2x2', title: '2×2 の分散共分散行列の固有値', modul
     steps: [
       String.raw`$\det(\Sigma - \lambda I) = (${a} - \lambda)(${b} - \lambda) - ${cv}^2 = 0$`,
       String.raw`展開すると $\lambda^2 - ${a + b}\lambda + ${det} = 0$（$${a + b}$ は対角の和、$${det}$ は行列式）`,
-      String.raw`解の公式で $\lambda = \dfrac{${a + b} \pm \sqrt{${a + b}^2 - 4 \times ${det}}}{2} = ${(a + b) % 2 ? num(h, 1) : String(h)} \pm ${num(rt, 3)}$`,
-      String.raw`${which === 'large' ? '大きい方' : '小さい方'}は $${num(ans, 2)}$（2つの和 $${a + b}$ が対角の和に等しいことで確かめられる）`,
+      String.raw`解の公式で $\lambda = \dfrac{${a + b} \pm \sqrt{${a + b}^2 - 4 \times ${det}}}{2} = \dfrac{${a + b} \pm \sqrt{${(a + b) ** 2 - 4 * det}}}{2} = ${(a + b) % 2 ? num(h, 1) : String(h)} \pm ${num(rt, 3)}$`,
+      String.raw`${which === 'large' ? '大きい方' : '小さい方'}は $${num(ans, 2)}$、もう一方は $${num(which === 'large' ? small : big, 2)}$（2つを足すと対角の和 $${a + b}$、掛けると行列式 $${det}$ になることで検算できる）`,
     ],
     params: { a, b, c: cv, which } };
 } });
@@ -1040,13 +1040,13 @@ def({ id: 'geo-series-prob', title: '等比級数で求める確率（幾何分�
     steps: which === 'tail'
       ? [
         String.raw`$j$ 回目に初めて当たる確率は $${p} \times ${qs}^{\,j-1}$。$j = ${k}, ${k + 1}, \ldots$ を足す`,
-        String.raw`初めの項 $${p} \times ${qs}^{${k - 1}}$、比 $${qs}$ の等比級数なので、和は $\dfrac{${p} \times ${qs}^{${k - 1}}}{1 - ${qs}} = ${qs}^{${k - 1}}$`,
+        String.raw`初めの項 $a$、比 $r$（$0 < r < 1$）の等比級数の和は $\dfrac{a}{1 - r}$。ここでは $a = ${p} \times ${qs}^{${k - 1}}$、$r = ${qs}$ で、$1 - ${qs} = ${p}$ が分子の $${p}$ と消えて $${qs}^{${k - 1}}$`,
         String.raw`$${qs}^{${k - 1}} = ${num(ans, 3)}$（最初の ${k - 1} 回が全部外れる確率と同じ）`,
       ]
       : [
         String.raw`2回目、4回目、… に初めて当たる確率は $${p} \times ${qs},\ ${p} \times ${qs}^3,\ \ldots$`,
-        String.raw`初めの項 $${p} \times ${qs}$、比 $${qs}^2$ の等比級数なので、和は $\dfrac{${p} \times ${qs}}{1 - ${qs}^2}$`,
-        String.raw`$1 - ${qs}^2 = (1 - ${qs})(1 + ${qs})$ で約分すると $\dfrac{${qs}}{1 + ${qs}} = ${num(ans, 3)}$`,
+        String.raw`初めの項 $a$、比 $r$（$0 < r < 1$）の等比級数の和は $\dfrac{a}{1 - r}$。ここでは $a = ${p} \times ${qs}$、$r = ${qs}^2$ で、和は $\dfrac{${p} \times ${qs}}{1 - ${qs}^2}$`,
+        String.raw`$1 - ${qs}^2 = (1 - ${qs})(1 + ${qs})$ と分けると、$1 - ${qs} = ${p}$ が分子の $${p}$ と消えて $\dfrac{${qs}}{1 + ${qs}} = ${num(ans, 3)}$`,
       ],
     params: { p, k, which } };
 } });
