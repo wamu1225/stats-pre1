@@ -6866,6 +6866,33 @@ function serDelta(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.4b 節1：連続型の期待値＝密度の板が釣り合う点（f(x) = 3x²） ============
+function evBalanceCont(): string {
+  const W = 340, H = 270;
+  const B = { x0: 40, y0: 24, w: 280, h: 160 };
+  const P = plane({ ...B, xMin: 0, xMax: 1, yMin: 0, yMax: 3.2 });
+  const f = (x: number) => 3 * x * x;
+  const pts: string[] = [`${f1(P.X(0))},${f1(P.Y(0))}`];
+  for (let i = 0; i <= 80; i++) { const x = i / 80; pts.push(`${f1(P.X(x))},${f1(P.Y(f(x)))}`); }
+  pts.push(`${f1(P.X(1))},${f1(P.Y(0))}`);
+  const base = B.y0 + B.h, tx = P.X(0.75);
+  const svg = `${svgOpen(W, H, '密度 f(x)=3x² の下の面積をおもりとみると、x=3/4 の支点で釣り合う。区間の真ん中 1/2 より右')}
+    ${P.yTicks([0, 1, 2, 3])}
+    <polygon points="${pts.join(' ')}" fill="${INDIGO}" fill-opacity="0.22" stroke="none" />
+    ${P.line(f, INDIGO, 2.2)}
+    <line x1="${B.x0}" y1="${base}" x2="${B.x0 + B.w}" y2="${base}" stroke="${INK}" stroke-width="3" />
+    <line x1="${f1(P.X(0.5))}" y1="${B.y0 + 20}" x2="${f1(P.X(0.5))}" y2="${base}" stroke="${SLATE}" stroke-width="1.4" stroke-dasharray="5 3" />
+    ${halo(P.X(0.5) - 4, B.y0 + 34, '区間の真ん中 1/2', SLATE, { anchor: 'end' })}
+    <polygon points="${f1(tx)},${base + 2} ${f1(tx - 9)},${base + 16} ${f1(tx + 9)},${base + 16}" fill="${ROSE}" />
+    ${halo(tx, base + 32, '支点 ＝ E[X] ＝ 3/4', ROSE, { bold: true, anchor: 'middle' })}
+    ${halo(P.X(0.97), P.Y(1.1), 'f(x) ＝ 3x²', INDIGO, { bold: true, anchor: 'end' })}
+    ${[0, 0.25, 0.5, 0.75, 1].map((v) => `<text x="${f1(P.X(v))}" y="${base + 50}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝x／縦軸＝密度（塗った面積が重さ）' }])}
+  </svg>`;
+  const cap = `密度の下の面積（全部で1）を、板に載せたおもりとみました。右ほど重いので、板は区間の真ん中 1/2 ではなく、3/4 の支点で釣り合います。この支点が期待値です。`;
+  return fig(svg, cap);
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-pmf': pmfDice,
   'f-pdf': pdfHeight,
@@ -6877,7 +6904,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-zero-corr': zeroCorr,
   'f-total-var': totalVariance,
   'f-linear-transform': linearTransform,
-  'f-ev-balance': evBalance,
+  'f-ev-balance': evBalance, 'f-ev-balance-cont': evBalanceCont,
   'f-var-squares': varSquares,
   'f-two-vs-double': sumVsDouble,
   'f-binomial': binomialShapes,

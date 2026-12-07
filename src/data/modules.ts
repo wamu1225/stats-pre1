@@ -317,7 +317,9 @@ $$E[X] = \\sum_x x\\,P(X=x)$$
 
 $$E[X] = \\int_{-\\infty}^{\\infty} x\\,f(x)\\,dx$$
 
-たとえば密度が $f(x) = 3x^2$（$0 \\le x \\le 1$、ほかは0）なら、$E[X] = \\int_0^1 x \\cdot 3x^2\\,dx = \\left[\\frac{3x^4}{4}\\right]_0^1 = \\frac{3}{4}$ です。密度が右ほど高いので、釣り合う点は区間の真ん中 $1/2$ より右に来ます。
+たとえば密度が $f(x) = 3x^2$（$0 \\le x \\le 1$、ほかは0）なら、$E[X] = \\int_0^1 x \\cdot 3x^2\\,dx = \\left[\\frac{3x^4}{4}\\right]_0^1 = \\frac{3}{4}$ です。
+
+[[f-ev-balance-cont]]
 
 ---
 
