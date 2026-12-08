@@ -635,6 +635,72 @@ function poissonShapes(): string {
   return fig(svg, cap);
 }
 
+
+// ============ 1.7 計算してみる：Po(2) を0件から λ/k を掛けて順に出し、3件以上＝1−(0〜2件) ============
+function poissonTail(): string {
+  const W = 350, H = 286, lam = 2;
+  const b: Box = { x: 14, y: 96, w: 322, h: 124, xMin: -0.5, xMax: 8.5, yMax: 0.29 };
+  const ks = range(0, 8), ps = ks.map((k) => pois(lam, k));
+  const w = (PX(b, 1) - PX(b, 0)) * 0.72;
+  const head = ps.slice(0, 3).reduce((a, v) => a + Number(v.toFixed(3)), 0);
+  const tail = 1 - ps.slice(0, 3).reduce((a, v) => a + v, 0);
+  if (Math.abs(head - 0.677) > 1e-9 || Math.abs(tail - 0.323) > 5e-4) throw new Error('poissonTail: 0.677／0.323 が式と合わない');
+  const rects = ks.map((k) => {
+    const y = PY(b, ps[k]);
+    return `<rect x="${f1(PX(b, k) - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(b.y + b.h - y)}" fill="${k < 3 ? SLATE : AMBER}" fill-opacity="${k < 3 ? 0.55 : 0.85}" />`;
+  }).join('');
+  const vals = ks.slice(0, 6).map((k) => `<text x="${f1(PX(b, k))}" y="${f1(PY(b, ps[k]) - 5)}" text-anchor="middle" font-size="12" fill="${INK}">${ps[k].toFixed(3).slice(1)}</text>`).join('');
+  const arcY = 66;
+  const arcs = range(0, 4).map((k) => {
+    const x1 = PX(b, k) + 3, x2 = PX(b, k + 1) - 3, xm = (x1 + x2) / 2;
+    const r = lam / (k + 1), c = r > 1 ? INDIGO : r === 1 ? SLATE : ROSE;
+    return `<path d="M${f1(x1)},${arcY} Q${f1(xm)},${arcY - 16} ${f1(x2)},${arcY}" fill="none" stroke="${c}" stroke-width="1.4" />
+      <path d="M${f1(x2 - 5)},${arcY - 4} L${f1(x2)},${arcY} L${f1(x2 - 6)},${arcY + 1}" fill="none" stroke="${c}" stroke-width="1.4" />
+      <text x="${f1(xm)}" y="${arcY - 14}" text-anchor="middle" font-size="12" fill="${c}">×2/${k + 1}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '平均2件のポアソン分布の棒。0件0.135から、2/1、2/2、2/3、2/4 を順に掛けて 0.271、0.271、0.180、0.090。0〜2件（灰）の合計0.677を1から引くと、3件以上（橙）は0.323')}
+    <text x="${b.x}" y="18" font-size="12.4" font-weight="700" fill="${INK}">平均2件（λ = 2）の1時間の件数</text>
+    <text x="${b.x}" y="36" font-size="12" fill="${SLATE}">矢印 ＝ 1つ前の確率に掛ける数 λ/k</text>
+    ${arcs}${rects}${vals}
+    ${axes(b, ks)}
+    ${footLines(W, H, [{ s: '横軸 k（1時間の件数）／高さ ＝ P(X = k)' }, { s: `灰 0〜2件：0.135＋0.271＋0.271 ＝ ${head.toFixed(3)}` }, { s: `橙 3件以上：1 − ${head.toFixed(3)} ＝ ${tail.toFixed(3)}`, color: '#b45309' }])}
+  </svg>`;
+  const cap = `棒の上の数は確率（0.135 を .135 と書いています）。掛ける数 λ/k が1より大きい間（青）は増え、ちょうど1で横ばい、1より小さくなる（赤）と減っていきます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.7 期待値と分散：平均2件のまま分散が5になる件数（晴れの日 Po(1)・雨の日 Po(5) を3:1） ============
+function poissonOverdisp(): string {
+  const W = 350, H = 300;
+  const b: Box = { x: 14, y: 92, w: 322, h: 136, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
+  const ks = range(0, 10);
+  const po = ks.map((k) => pois(2, k));
+  const mx = ks.map((k) => 0.75 * pois(1, k) + 0.25 * pois(5, k));
+  const K = range(0, 60), mixAll = K.map((k) => 0.75 * pois(1, k) + 0.25 * pois(5, k));
+  const m = K.reduce((a, k) => a + k * mixAll[k], 0), v = K.reduce((a, k) => a + k * k * mixAll[k], 0) - m * m;
+  if (Math.abs(m - 2) > 1e-6 || Math.abs(v - 5) > 1e-6) throw new Error('poissonOverdisp: 混ぜた件数の平均2・分散5が合わない');
+  const tailP = 1 - range(0, 4).reduce((a, k) => a + po[k], 0), tailM = 1 - range(0, 4).reduce((a, k) => a + mx[k], 0);
+  const w = (PX(b, 1) - PX(b, 0)) * 0.36;
+  const grp = (vs: number[], c: string, dx: number) => ks.map((k) => {
+    const y = PY(b, vs[k]);
+    return `<rect x="${f1(PX(b, k) + dx)}" y="${f1(y)}" width="${f1(w)}" height="${f1(b.y + b.h - y)}" fill="${c}" fill-opacity="0.8" />`;
+  }).join('');
+  const x5 = PX(b, 4.5);
+  const svg = `${svgOpen(W, H, '平均2件をそろえた2つの件数の分布。ポアソン分布 Po(2) は分散2、晴れの日 Po(1) と雨の日 Po(5) を3対1で混ぜた件数は分散5で、0件の日が0.135から0.278に、5件以上の日が0.053から0.143に増える')}
+    <rect x="${b.x}" y="8" width="10" height="10" fill="${INDIGO}" fill-opacity="0.8" />
+    <text x="${b.x + 15}" y="17" font-size="12.4" fill="${INK}">ポアソン分布 Po(2)：平均2・分散2</text>
+    <rect x="${b.x}" y="28" width="10" height="10" fill="${ROSE}" fill-opacity="0.8" />
+    <text x="${b.x + 15}" y="37" font-size="12.4" fill="${INK}">晴れ Po(1)・雨 Po(5) を3:1：平均2・分散5</text>
+    <text x="${b.x}" y="58" font-size="12" fill="${ROSE}">0件の日：${po[0].toFixed(3)} → ${mx[0].toFixed(3)}</text>
+    <line x1="${f1(x5)}" y1="${b.y - 22}" x2="${f1(x5)}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="3 3" />
+    ${halo(x5 + 6, b.y - 10, `5件以上：${tailP.toFixed(3)} → ${tailM.toFixed(3)}`, ROSE, { size: 12 })}
+    ${grp(po, INDIGO, -w)}${grp(mx, ROSE, 0)}
+    ${axes(b, ks)}
+    ${footLines(W, H, [{ s: '横軸 1日の件数／高さ ＝ その件数になる日の割合' }, { s: '赤は0件の日と5件以上の日が増え、山が両側に太る' }])}
+  </svg>`;
+  const cap = `どちらも平均は2件です。赤は、4日のうち3日が晴れ（平均1件）、1日が雨（平均5件）の交差点です。分散5は、晴れと雨それぞれの分散の平均 0.75×1＋0.25×5＝2 に、平均が1と5に分かれることによるばらつき 0.75×(1−2)²＋0.25×(5−2)²＝3 が加わったものです（全分散の法則）。`;
+  return fig(svg, cap);
+}
 // ============ 1.7c：再生性（交差点A 平均2件＋交差点B 平均3件＝平均5件） ============
 function poissonSum(): string {
   const W = 340, H = 346;
@@ -7406,7 +7472,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-uniform': uniformDice,
   'f-bernoulli': bernoulli,
   'f-hypergeo': hypergeo, 'f-binom-paths': binomPaths, 'f-draw-change': drawChange, 'f-hg-count': hgCount, 'f-binom-or-hg': binomOrHg, 'f-fpc': fpcCurve, 'f-binom-add': binomSum, 'f-hg-second': hgSecond, 'f-hg-pull': hgPull,
-  'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-pgf-grid': pgfGrid, 'f-poisson-to-normal': poissonToNormal, 'f-geometric': geometricShape,
+  'f-poisson': poissonShapes, 'f-poisson-tail': poissonTail, 'f-poisson-overdisp': poissonOverdisp, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-pgf-grid': pgfGrid, 'f-poisson-to-normal': poissonToNormal, 'f-geometric': geometricShape,
   'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape, 'f-cauchy-integral': cauchyIntegral,
   'f-normal-areas': normalAreas,
   'f-normal-params': normalParams,
