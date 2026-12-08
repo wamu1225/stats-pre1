@@ -4682,7 +4682,7 @@ function bernoulli(): string {
     <circle cx="${f1(PX(R, 0.5))}" cy="${f1(PY(R, 0.25))}" r="3.5" fill="${TEAL}" />
     <text x="${f1(PX(R, 0.5))}" y="${f1(PY(R, 0.25) - 8)}" text-anchor="middle" font-size="12.4" fill="${TEAL}">p=0.5 で最大 0.25</text>
     <circle cx="${f1(PX(R, p))}" cy="${f1(PY(R, p * (1 - p)))}" r="3.5" fill="${INDIGO}" />
-    <text x="${f1(PX(R, p) - 6)}" y="${f1(PY(R, p * (1 - p)) + 16)}" text-anchor="end" font-size="12.4" fill="${INDIGO}">${f2(p * (1 - p))}</text>
+    ${halo(PX(R, p) + 6, PY(R, p * (1 - p)) + 16, `p=${p}：${f2(p * (1 - p))}`, INDIGO, { size: 12 })}
     <text x="${R.x + R.w / 2}" y="${R.y + R.h + 28}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 不良の確率 p</text>
   </svg>`;
   const cap = `左は p = ${p} のベルヌーイ分布で、1（不良）の棒が ${p}、0（良品）の棒が ${1 - p} です。右は分散 p(1−p) を p の関数として描いたものです。分散は p = 0.5 のとき最大の 0.25 になります。不良か良品か、どちらが出るかいちばん予想しにくいからです。p が0や1に近いと結果がほぼ決まるので、分散は0に近づきます。`;
@@ -4888,7 +4888,7 @@ function hgSecond(): string {
     <text x="330" y="202" text-anchor="end" font-size="13.2" font-weight="700" fill="${BR}">2回目に不良：490/2450 ＝ 0.2</text>
     <text x="330" y="226" text-anchor="end" font-size="12.4" fill="${INK}">何回目でも0.2 → 10回分で 期待値 10×0.2＝2</text>
   </svg>`;
-  const cap = `1回目の結果が分かれば2回目の確率は 9/49 か 10/49 に変わります。1回目を知らないまま2回目だけを見ると、2つの道を合わせて元の 10/50＝0.2 に戻ります。`;
+  const cap = `1回目を知らないまま2回目だけを見ると、2つの道を合わせて元の 10/50＝0.2 に戻ります。`;
   return fig(svg, cap);
 }
 
