@@ -2403,10 +2403,11 @@ function varRatioCi(): string {
 
 // ============ 1.4：分位点関数（CDF を逆に読む） ============
 function quantileFn(): string {
-  const W = 340, H = 216;
+  const W = 340, H = 250;
   const b: Box = { x: 34, y: 24, w: 290, h: 150, xMin: 0, xMax: 3.2, yMax: 1.05 };
   const F = (x: number) => 1 - Math.exp(-x);
-  const pts = [{ p: 0.5, c: TEAL }, { p: 0.9, c: ROSE }].map((o) => ({ ...o, x: -Math.log(1 - o.p) }));
+  const pts = [{ p: 0.25, c: INDIGO }, { p: 0.5, c: TEAL }, { p: 0.75, c: INDIGO }, { p: 0.9, c: ROSE }].map((o) => ({ ...o, x: -Math.log(1 - o.p) }));
+  const q1 = pts[0].x, q3 = pts[2].x;
   const svg = `${svgOpen(W, H, '指数分布の累積分布関数を逆に読む。確率0.5から横へ進むと0.69年、確率0.9からだと2.30年')}
     <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" />
     <line x1="${b.x}" y1="${b.y}" x2="${b.x}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" />
@@ -2422,9 +2423,11 @@ function quantileFn(): string {
     <text x="${f1(PX(b, x))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${f2(x)}</text>`).join('')}
     <text x="${f1(PX(b, 2.45))}" y="${f1(PY(b, 0.8))}" font-size="12.4" font-weight="700" fill="#b45309">F(x)</text>
     <text x="${f1(PX(b, 0.72) + 6)}" y="${f1(PY(b, 0.5) + 16)}" font-size="12.4" fill="${TEAL}">中央値</text>
+    <line x1="${f1(PX(b, q1))}" y1="${b.y + b.h + 24}" x2="${f1(PX(b, q3))}" y2="${b.y + b.h + 24}" stroke="${INDIGO}" stroke-width="2" /><line x1="${f1(PX(b, q1))}" y1="${b.y + b.h + 19}" x2="${f1(PX(b, q1))}" y2="${b.y + b.h + 29}" stroke="${INDIGO}" stroke-width="2" /><line x1="${f1(PX(b, q3))}" y1="${b.y + b.h + 19}" x2="${f1(PX(b, q3))}" y2="${b.y + b.h + 29}" stroke="${INDIGO}" stroke-width="2" />
+    <text x="${f1(PX(b, q3) + 6)}" y="${b.y + b.h + 29}" font-size="12.4" font-weight="700" fill="${INDIGO}">四分位範囲 ${f2(q3 - q1)}</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 故障までの年数／縦軸 ＝ 確率 F(x)</text>
   </svg>`;
-  const cap = `確率 p から横へ進んで曲線に当て、真下の x を読むのが分位点関数です。p ＝ 0.5 なら中央値の ${f2(pts[0].x)} 年、p ＝ 0.9 なら ${f2(pts[1].x)} 年です。`;
+  const cap = `確率 p から横へ進んで曲線に当て、真下の x を読むのが分位点関数です。p ＝ 0.5 なら中央値の ${f2(pts[1].x)} 年、p ＝ 0.9 なら ${f2(pts[3].x)} 年です。p ＝ 0.25 と 0.75 の点（${f2(q1)} 年と ${f2(q3)} 年）が四分位点で、その間に真ん中の50%が入ります。`;
   return fig(svg, cap);
 }
 
@@ -2456,6 +2459,61 @@ function histToPdf(): string {
     ${panels}
   </svg>`;
   const cap = `身長を幅 4cm・2cm・0.5cm の区間に分け、棒の面積がその区間に入る確率になるように描きました。幅を細くするほど棒の頭は曲線 f(x) に重なり、170〜172cm の棒（塗った所）の面積は幅 2cm でも 0.5cm でも ${f2(p172)} です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4 冒頭：平均が同じ60点でも、80点以上の割合が違う（12-08 段落点検 中） ============
+const SCORE_SD_A = 20 / 1.2815516; // F(80)=0.9 になる標準偏差（約15.6）
+function scoreTwo(): string {
+  const W = 340, H = 196, m = 60, sB = 8;
+  const b: Box = { x: 14, y: 44, w: 312, h: 108, xMin: 0, xMax: 100, yMax: 0.052 };
+  const fA = (x: number) => normPdf(x, m, SCORE_SD_A), fB = (x: number) => normPdf(x, m, sB);
+  const pA = 1 - Phi((80 - m) / SCORE_SD_A), pB = 1 - Phi((80 - m) / sB);
+  const svg = `${svgOpen(W, H, `平均点が同じ60点の2つの試験。80点以上は試験Aが${pct(pA, 0)}、試験Bが${pct(pB)}`)}
+    ${area(b, fA, 80, 100, INDIGO, 0.35)}${area(b, fB, 80, 100, ROSE, 0.6)}
+    ${curve(b, fA, INDIGO, 0, 100, 2)}${curve(b, fB, ROSE, 0, 100, 2)}
+    <line x1="${f1(PX(b, 60))}" y1="${b.y - 8}" x2="${f1(PX(b, 60))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="4 3" />
+    <line x1="${f1(PX(b, 80))}" y1="${b.y + 10}" x2="${f1(PX(b, 80))}" y2="${b.y + b.h}" stroke="${INK}" stroke-width="1.2" />
+    ${axes(b, [0, 20, 40, 60, 80, 100])}
+    ${halo(PX(b, 60), b.y - 12, '平均はどちらも60点', SLATE, { anchor: 'middle', size: 12 })}
+    ${halo(b.x + b.w, PY(b, 0.047), `A：80点以上 ${pct(pA, 0)}`, INDIGO, { size: 12, bold: true, anchor: "end" })}
+    ${halo(b.x + b.w, PY(b, 0.039), `B：80点以上 ${pct(pB)}`, ROSE, { size: 12, bold: true, anchor: "end" })}
+    ${halo(PX(b, 29), PY(b, 0.018), 'A', INDIGO, { size: 12.4, bold: true })}
+    ${halo(PX(b, 53), PY(b, 0.044), 'B', ROSE, { size: 12.4, bold: true, anchor: 'end' })}
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 得点（説明のための架空の2つの試験）</text>
+  </svg>`;
+  const cap = `平均点はどちらも60点ですが、80点より右の面積（80点以上の割合）は A が約 ${pct(pA, 0)}、B が約 ${pct(pB)} です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4 節2：CDF の高さの差が区間の確率（12-08 段落点検 高） ============
+function scoreCdf(): string {
+  const W = 340, H = 300, m = 60, s = SCORE_SD_A;
+  const f = (x: number) => normPdf(x, m, s), F = (x: number) => Phi((x - m) / s);
+  const u: Box = { x: 34, y: 26, w: 290, h: 80, xMin: 0, xMax: 100, yMax: 0.028 };
+  const l: Box = { x: 34, y: 150, w: 290, h: 110, xMin: 0, xMax: 100, yMax: 1.05 };
+  const F60 = F(60), F80 = F(80);
+  const svg = `${svgOpen(W, H, `試験Aの得点。上は密度で60から80点の面積${f1(F80 - F60)}、下はCDFでF(60)=${f1(F60)}、F(80)=${f1(F80)}、高さの差${f1(F80 - F60)}。80点より上は残り${f1(1 - F80)}`)}
+    <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">上：密度 f(x)（面積 ＝ 確率）</text>
+    ${area(u, f, 60, 80, AMBER, 0.55)}${area(u, f, 80, 100, ROSE, 0.4)}${curve(u, f, INDIGO, 0, 100, 2)}
+    ${axes(u, [0, 20, 40, 60, 80, 100])}
+    ${halo(PX(u, 70), PY(u, 0.008), `${f1(F80 - F60)}`, '#b45309', { anchor: 'middle', bold: true, size: 12.4 })}
+    ${halo(PX(u, 86), PY(u, 0.013), `${f1(1 - F80)}`, ROSE, { bold: true, size: 12.4 })}
+    <text x="4" y="${l.y - 14}" font-size="12.4" font-weight="700" fill="${INK}">下：CDF F(x)（高さ ＝ x 以下の確率）</text>
+    <line x1="${l.x}" y1="${l.y}" x2="${l.x}" y2="${l.y + l.h}" stroke="${SLATE}" />
+    ${[0, 0.5, 0.9, 1].map((v) => `<text x="${l.x - 5}" y="${f1(PY(l, v) + 4)}" text-anchor="end" font-size="12" fill="${v === 0.9 ? ROSE : SLATE}">${v}</text><line x1="${l.x}" y1="${f1(PY(l, v))}" x2="${l.x + l.w}" y2="${f1(PY(l, v))}" stroke="${SLATE}" stroke-opacity="0.18" />`).join('')}
+    ${curve(l, F, INDIGO, 0, 100, 2.2)}
+    ${axes(l, [0, 20, 40, 60, 80, 100])}
+    ${[60, 80].map((x) => `<line x1="${f1(PX(l, x))}" y1="${f1(PY(l, 0))}" x2="${f1(PX(l, x))}" y2="${f1(PY(l, F(x)))}" stroke="${SLATE}" stroke-dasharray="3 3" /><circle cx="${f1(PX(l, x))}" cy="${f1(PY(l, F(x)))}" r="3.4" fill="${INDIGO}" />`).join('')}
+    <line x1="${f1(PX(l, 60))}" y1="${f1(PY(l, F60))}" x2="${f1(PX(l, 80))}" y2="${f1(PY(l, F60))}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    <line x1="${f1(PX(l, 82))}" y1="${f1(PY(l, F60))}" x2="${f1(PX(l, 82))}" y2="${f1(PY(l, F80))}" stroke="#b45309" stroke-width="2.4" />
+    ${halo(PX(l, 84), PY(l, (F60 + F80) / 2) + 4, `差 ${f1(F80 - F60)}`, "#b45309", { bold: true, size: 12 })}
+    <line x1="${f1(PX(l, 97))}" y1="${f1(PY(l, F80))}" x2="${f1(PX(l, 97))}" y2="${f1(PY(l, 1))}" stroke="${ROSE}" stroke-width="2.4" />
+    ${halo(PX(l, 95), PY(l, 1) - 4, `残り ${f1(1 - F80)}`, ROSE, { anchor: 'end', bold: true, size: 12 })}
+    ${halo(PX(l, 2), PY(l, 0.08), '左端は0', SLATE, { size: 11.5 })}
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">横軸 ＝ 得点（試験A）　F は下がらずに 0 から 1 へ</text>
+  </svg>`;
+  const cap = `試験Aの得点です。下の CDF で F(80) ＝ ${f1(F80)}（80点以下が90%）、残りの ${f1(1 - F80)} が80点より上です。60〜80点の確率は高さの差 ${f1(F80)} − ${f1(F60)} ＝ ${f1(F80 - F60)} で、上の密度の塗った面積と同じです。`;
   return fig(svg, cap);
 }
 
@@ -2521,7 +2579,7 @@ function quantileStep(): string {
     ${[1, 2, 3, 4, 5, 6].map((k) => `<text x="${f1(PX(t, k))}" y="${t.y + t.h + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${k}</text>`).join('')}
     <text x="${t.x - 5}" y="${f1(PY(t, 1) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">1</text>
     ${steps}
-    ${hline(0.5, 3, TEAL, '段の高さ → 3', 15)}
+    ${hline(0.5, 3, TEAL, '3≦x＜4 → 最小の 3', 15)}
     ${hline(0.6, 4, ROSE, '段の間 → 4', -6)}
     ${halo(PX(t, 0.12), PY(t, 0.9), "F(3)＝0.5 ＜ 0.6 ≦ F(4)＝0.67", ROSE, { size: 11.5 })}
     <text x="4" y="${bb.y - 22}" font-size="12.4" font-weight="700" fill="${INK}">上側 α 点（α＝${a}、指数分布の密度）</text>
@@ -7043,7 +7101,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
-  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
+  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
