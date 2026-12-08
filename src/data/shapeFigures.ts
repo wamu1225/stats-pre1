@@ -4695,7 +4695,7 @@ function hypergeo(): string {
   const hg = (k: number) => (choose(K, k) * choose(N - K, n - k)) / choose(N, n);
   const bn = (k: number) => binom(n, K / N, k);
   const ks = range(0, 6);
-  const W = 340, H = 220;
+  const W = 340, H = 276;
   const b: Box = { x: 30, y: 30, w: 296, h: 140, xMin: -0.5, xMax: 6.5, yMax: 0.46 };
   const w = (PX(b, 1) - PX(b, 0)) * 0.34;
   const bar = (k: number, v: number, dx: number, c: string) => { const y = PY(b, v); return `<rect x="${f1(PX(b, k) + dx)}" y="${f1(y)}" width="${f1(w)}" height="${f1(b.y + b.h - y)}" fill="${c}" fill-opacity="0.8" />`; };
@@ -4706,9 +4706,209 @@ function hypergeo(): string {
     ${ks.map((k) => bar(k, hg(k), -w, ROSE) + bar(k, bn(k), 0, INDIGO)).join('')}
     <rect x="${b.x + 104}" y="${b.y - 2}" width="10" height="10" fill="${INDIGO}" /><text x="${b.x + 118}" y="${b.y + 7}" font-size="12.4" fill="${INK}">大量生産から（二項 B(10, 0.2)）</text>
     <rect x="${b.x + 104}" y="${b.y + 14}" width="10" height="10" fill="${ROSE}" /><text x="${b.x + 118}" y="${b.y + 23}" font-size="12.4" fill="${INK}">50個の箱から（超幾何）</text>
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 10個のうちの不良品の数 k（7個以上はほぼ0）</text>
+    ${halo(PX(b, 2) - w / 2, PY(b, hg(2)) - 4, f2(hg(2)), ROSE, { anchor: 'middle', size: 12, bold: true })}
+    ${halo(PX(b, 2) + w / 2 + 8, PY(b, bn(2)) + 14, f2(bn(2)), INDIGO, { anchor: 'start', size: 12, bold: true })}
+    <text x="${b.x + b.w / 2}" y="${b.y + b.h + 30}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 10個のうちの不良品の数 k（7個以上はほぼ0）</text>
+    ${[[vb, INDIGO, '分散 1.6'], [vh, ROSE, `分散 ${f2(vh)}`]].map(([v, c, t], i) => { const sd = Math.sqrt(v as number), y = b.y + b.h + 52 + i * 20; return `<line x1="${f1(PX(b, 2 - sd))}" y1="${y}" x2="${f1(PX(b, 2 + sd))}" y2="${y}" stroke="${c}" stroke-width="3" /><circle cx="${f1(PX(b, 2))}" cy="${y}" r="3" fill="${c}" />${halo(PX(b, 2 + sd) + 6, y + 4, `2 ± ${f2(sd)}（${t}）`, c as string, { size: 12 })}`; }).join('')}
   </svg>`;
-  const cap = `紫が大量に作られる部品から調べる場合（二項分布 B(${n}, 0.2)、第3節の図と同じ色）、赤が50個の箱から取り出す場合（超幾何分布）です。赤の方が真ん中の2個のあたりに集まり、0個や5個以上が出にくくなっています。`;
+  const cap = `紫が大量に作られる部品から調べる場合（二項分布 B(${n}, 0.2)、第3節の図と同じ色）、赤が50個の箱から取り出す場合（超幾何分布）です。赤の方が真ん中の2個のあたりに集まり、下の横線（期待値 ± 標準偏差）も短くなっています。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節3：不良2個の並びはどれも同じ確率（12-09 段落点検 中） ============
+function binomPaths(): string {
+  const p = 0.2, one = p ** 2 * (1 - p) ** 8, cnt = Math.round(choose(10, 2));
+  const W = 340, H = 236, cw = 20, x0 = 66, rh = 26, y0 = 40, BR = '#b45309';
+  const rows: [number, number][] = [[1, 2], [1, 3], [1, 4], [9, 10]];
+  const row = (pair: [number, number], i: number, y: number) => range(1, 10).map((c) => {
+    const bad = pair.includes(c);
+    return `<rect x="${x0 + (c - 1) * cw}" y="${y}" width="${cw}" height="${rh - 6}" fill="${bad ? AMBER : '#f1f5f9'}" fill-opacity="${bad ? 0.75 : 1}" stroke="${SLATE}" stroke-width="0.8" />${i === 0 ? `<text x="${x0 + (c - 1) * cw + cw / 2}" y="${y + 14}" text-anchor="middle" font-size="11" fill="${bad ? INK : SLATE}">${bad ? p : 1 - p}</text>` : ''}`;
+  }).join('');
+  const ys = [y0, y0 + rh, y0 + 2 * rh, y0 + 3 * rh + 22];
+  const svg = `${svgOpen(W, H, `10個の部品のうち不良の2個を塗った並び。1・2個目、1・3個目、…、9・10個目のどれも確率は 0.2²×0.8⁸≈${one.toFixed(4)}。並びは${cnt}通りで、合わせて約${f2(cnt * one)}`)}
+    <text x="${x0}" y="16" font-size="12.4" font-weight="700" fill="${INK}">どの2個が不良か（橙＝不良）</text>
+    <text x="${W - 4}" y="16" text-anchor="end" font-size="12.4" font-weight="700" fill="${INK}">その並びの確率</text>
+    ${range(1, 10).map((c) => `<text x="${x0 + (c - 1) * cw + cw / 2}" y="34" text-anchor="middle" font-size="11" fill="${SLATE}">${c}</text>`).join('')}
+    ${rows.map((r, i) => `<text x="${x0 - 6}" y="${ys[i] + 14}" text-anchor="end" font-size="12" fill="${INK}">${r[0]}・${r[1]}個目</text>${row(r, i, ys[i])}<text x="${W - 4}" y="${ys[i] + 14}" text-anchor="end" font-size="12.4" fill="${BR}">${one.toFixed(4)}</text>`).join('')}
+    <text x="${x0 + 5 * cw}" y="${y0 + 3 * rh + 12}" text-anchor="middle" font-size="12.4" fill="${SLATE}">⋮</text>
+    <text x="${W - 4}" y="${y0 + 3 * rh + 12}" text-anchor="end" font-size="12.4" fill="${SLATE}">⋮</text>
+    <line x1="${x0}" y1="${ys[3] + 32}" x2="${W - 4}" y2="${ys[3] + 32}" stroke="${SLATE}" />
+    <text x="${x0 - 6}" y="${ys[3] + 52}" text-anchor="start" font-size="12.4" fill="${INK}">0.2 を2回、0.8 を8回掛けるのはどの行も同じ</text>
+    <text x="${W - 4}" y="${ys[3] + 74}" text-anchor="end" font-size="13.2" font-weight="700" fill="${INDIGO}">${cnt}通り × ${one.toFixed(4)} ≈ ${f2(cnt * one)}</text>
+  </svg>`;
+  const cap = `1行が、不良の2個の位置の決め方1通りです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節4：戻さないと次の確率が変わる（12-09 段落点検 中） ============
+function drawChange(): string {
+  const W = 340, H = 214, BR = '#b45309';
+  const grid = (gx: number, gy: number, removed: boolean) => range(0, 49).map((i) => {
+    const cx = gx + (i % 10) * 11 + 5, cy = gy + Math.floor(i / 10) * 11 + 5, bad = i < 10;
+    if (removed && i === 0) return `<circle cx="${cx}" cy="${cy}" r="4" fill="none" stroke="${AMBER}" stroke-dasharray="2 1.5" />`;
+    return `<circle cx="${cx}" cy="${cy}" r="4" fill="${bad ? AMBER : '#cbd5e1'}" />`;
+  }).join('');
+  const L = 18, R = 206, gy = 40;
+  const svg = `${svgOpen(W, H, `50個の箱（不良10個）から不良を1個取り出すと、次に不良を引く確率は 10/50＝0.20 から 9/49≈${f2(9 / 49)} に下がる。大量に作られる部品では 0.20 のまま`)}
+    <text x="${L}" y="16" font-size="12.4" font-weight="700" fill="${INK}">50個の箱（橙＝不良10個）</text>
+    <rect x="${L - 4}" y="${gy - 4}" width="118" height="62" rx="4" fill="none" stroke="${SLATE}" />
+    ${grid(L, gy, false)}
+    <rect x="${R - 4}" y="${gy - 4}" width="118" height="62" rx="4" fill="none" stroke="${SLATE}" />
+    ${grid(R, gy, true)}
+    <defs><marker id="dc-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}" /></marker></defs>
+    <line x1="${L + 120}" y1="${gy + 27}" x2="${R - 10}" y2="${gy + 27}" stroke="${INK}" stroke-width="1.6" marker-end="url(#dc-ar)" />
+    <text x="${(L + R + 110) / 2}" y="${gy + 18}" text-anchor="middle" font-size="12" fill="${INK}">不良を</text>
+    <text x="${(L + R + 110) / 2}" y="${gy + 46}" text-anchor="middle" font-size="12" fill="${INK}">1個抜く</text>
+    <text x="${L + 55}" y="${gy + 78}" text-anchor="middle" font-size="12.4" fill="${BR}">1個目が不良：10/50</text>
+    <text x="${L + 55}" y="${gy + 96}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${BR}">＝ 0.20</text>
+    <text x="${R + 55}" y="${gy + 78}" text-anchor="middle" font-size="12.4" fill="${BR}">次に不良：9/49</text>
+    <text x="${R + 55}" y="${gy + 96}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${ROSE}">≈ ${f2(9 / 49)}（下がる）</text>
+    <line x1="${L - 4}" y1="${gy + 112}" x2="${W - 14}" y2="${gy + 112}" stroke="${SLATE}" stroke-opacity="0.4" />
+    <text x="${L}" y="${gy + 134}" font-size="12.4" font-weight="700" fill="${INK}">大量に作られる部品から</text>
+    <text x="${L}" y="${gy + 154}" font-size="12.4" fill="${INK}">1個抜いても次に不良：0.20 → <tspan font-weight="700" fill="${INDIGO}">ほぼ 0.20 のまま</tspan></text>
+  </svg>`;
+  const cap = `箱では、抜いた1個の分だけ残りの中身が変わり、次の1個の確率が変わります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節4：超幾何分布の数え方（12-09 段落点検 中） ============
+function hgCount(): string {
+  const W = 340, H = 206, BR = '#b45309';
+  const c1 = choose(10, 2), c2 = choose(40, 8), c0 = choose(50, 10), pr = (c1 * c2) / c0;
+  const man = (x: number) => (x >= 1e8 ? `約${(x / 1e8).toFixed(0)}億` : `約${Math.round(x / 1e4)}万`);
+  const svg = `${svgOpen(W, H, `50個の箱を不良10個と良品40個の区画に分け、不良から k 個、良品から 10−k 個を選ぶ。k＝2 なら 45×${man(c2)}通りを ${man(c0)}通りで割って約${f2(pr)}`)}
+    <defs><marker id="hc-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}" /></marker></defs>
+    <text x="14" y="16" font-size="12.4" font-weight="700" fill="${INK}">50個の箱から10個を選ぶ（全部で ₅₀C₁₀ 通り）</text>
+    <rect x="14" y="28" width="80" height="44" rx="4" fill="${AMBER}" fill-opacity="0.3" stroke="${AMBER}" />
+    <text x="54" y="47" text-anchor="middle" font-size="12.4" font-weight="700" fill="${BR}">不良</text>
+    <text x="54" y="64" text-anchor="middle" font-size="12.4" fill="${BR}">10個</text>
+    <rect x="94" y="28" width="232" height="44" rx="4" fill="#e2e8f0" stroke="${SLATE}" />
+    <text x="210" y="47" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">良品</text>
+    <text x="210" y="64" text-anchor="middle" font-size="12.4" fill="${INK}">40個</text>
+    <line x1="54" y1="74" x2="54" y2="98" stroke="${INK}" stroke-width="1.6" marker-end="url(#hc-ar)" />
+    <line x1="210" y1="74" x2="210" y2="98" stroke="${INK}" stroke-width="1.6" marker-end="url(#hc-ar)" />
+    <text x="54" y="116" text-anchor="middle" font-size="12.4" fill="${BR}">k 個を選ぶ</text>
+    <text x="54" y="133" text-anchor="middle" font-size="12.4" fill="${BR}">₁₀Cₖ</text>
+    <text x="210" y="116" text-anchor="middle" font-size="12.4" fill="${INK}">残りの 10−k 個を選ぶ</text>
+    <text x="210" y="133" text-anchor="middle" font-size="12.4" fill="${INK}">₄₀C₁₀₋ₖ</text>
+    <line x1="14" y1="146" x2="326" y2="146" stroke="${SLATE}" stroke-opacity="0.4" />
+    <text x="14" y="166" font-size="12.4" fill="${INK}">k＝2：45 × ${man(c2)} 通り ÷ ${man(c0)} 通り</text>
+    <text x="326" y="190" text-anchor="end" font-size="13.2" font-weight="700" fill="${ROSE}">P(X＝2) ≈ ${f2(pr)}</text>
+  </svg>`;
+  const cap = `不良の区画と良品の区画から別々に選び、その数を掛けます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節5：二項か超幾何かの分かれ道（12-09 段落点検 中） ============
+function binomOrHg(): string {
+  const W = 340, H = 236;
+  const box = (x: number, y: number, w: number, h: number, col: string, lines: { s: string; b?: boolean }[]) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col}" fill-opacity="0.08" stroke="${col}" stroke-width="1.5" />` +
+    lines.map((l, i) => `<text x="${x + w / 2}" y="${y + 18 + i * 17}" text-anchor="middle" font-size="12.4"${l.b ? ' font-weight="700"' : ''} fill="${l.b ? col : INK}">${l.s}</text>`).join('');
+  const svg = `${svgOpen(W, H, '前に何が出たかで次に不良を引く確率が変わるか。変わらない（毎回戻す、または取り出す数が5%未満）なら二項分布、変わるなら超幾何分布')}
+    <defs><marker id="bh-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}" /></marker></defs>
+    ${box(30, 6, 280, 44, INK, [{ s: '前に何が出たかで、次に不良を', b: true }, { s: '引く確率は変わる？', b: true }])}
+    <line x1="120" y1="50" x2="86" y2="84" stroke="${INK}" stroke-width="1.6" marker-end="url(#bh-ar)" />
+    <line x1="220" y1="50" x2="254" y2="84" stroke="${INK}" stroke-width="1.6" marker-end="url(#bh-ar)" />
+    ${box(4, 88, 162, 62, INDIGO, [{ s: '変わらない（とみなせる）', b: true }, { s: '毎回戻す、または' }, { s: '取り出す数が5%未満' }])}
+    ${box(174, 88, 162, 62, ROSE, [{ s: '変わる', b: true }, { s: '戻さない、かつ' }, { s: '取り出す数が5%以上' }])}
+    <line x1="85" y1="150" x2="85" y2="166" stroke="${INK}" stroke-width="1.6" marker-end="url(#bh-ar)" />
+    <line x1="255" y1="150" x2="255" y2="166" stroke="${INK}" stroke-width="1.6" marker-end="url(#bh-ar)" />
+    ${box(4, 170, 162, 62, INDIGO, [{ s: '二項分布 B(n, p)', b: true }, { s: '例：大量に作られる' }, { s: '部品から10個' }])}
+    ${box(174, 170, 162, 62, ROSE, [{ s: '超幾何分布', b: true }, { s: '例：50個の箱から' }, { s: '10個（20%）' }])}
+  </svg>`;
+  const cap = `左下が第3節の例、右下が第4節の箱の例です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節5：5%の目安＝有限母集団修正がほぼ1（12-09 段落点検 高） ============
+function fpcCurve(): string {
+  const W = 340, H = 262;
+  const P = plane({ x0: 46, y0: 22, w: 280, h: 172, xMin: 0, xMax: 0.25, yMin: 0.6, yMax: 1.02 });
+  const N = 1000, f = (r: number) => (N - r * N) / (N - 1);
+  const pts = [
+    { r: 10 / 1000, v: 990 / 999, c: INDIGO, m: '①', t: '1000個から10個' },
+    { r: 50 / 1000, v: 950 / 999, c: INDIGO, m: '②', t: '1000個から50個' },
+    { r: 10 / 50, v: 40 / 49, c: ROSE, m: '③', t: '50個の箱から10個' },
+  ];
+  const svg = `${svgOpen(W, H, `横軸は取り出す数が母集団に占める割合、縦軸は有限母集団修正。5%未満では0.95より大きく、二項分布の1に近い。1000個から10個で${f2(990 / 999)}、50個で${f2(950 / 999)}、50個の箱から10個（20%）で${f2(40 / 49)}`)}
+    <rect x="${f1(P.X(0))}" y="22" width="${f1(P.X(0.05) - P.X(0))}" height="172" fill="${INDIGO}" fill-opacity="0.07" />
+    ${P.yTicks([0.6, 0.7, 0.8, 0.9, 1])}
+    <line x1="${f1(P.X(0))}" y1="${f1(P.Y(1))}" x2="${f1(P.X(0.25))}" y2="${f1(P.Y(1))}" stroke="${INDIGO}" stroke-width="1.6" stroke-dasharray="5 3" />
+    ${halo(P.X(0.25), P.Y(1) - 6, '1＝二項分布（修正なし）', INDIGO, { anchor: 'end', size: 12 })}
+    ${P.line(f, TEAL, 2.2)}
+    <line x1="${f1(P.X(0.05))}" y1="22" x2="${f1(P.X(0.05))}" y2="194" stroke="${SLATE}" stroke-dasharray="3 3" />
+    ${pts.map((q) => `<circle cx="${f1(P.X(q.r))}" cy="${f1(P.Y(q.v))}" r="4" fill="${q.c}" />${halo(P.X(q.r) + (q.r > 0.1 ? -20 : 3), P.Y(q.v) + (q.r > 0.1 ? -6 : 18), q.m, q.c, { size: 12, bold: true })}`).join('')}
+    ${pts.map((q, i) => halo(P.X(0.065), P.Y(0.7) + i * 17, `${q.m} ${q.t}：${f2(q.v)}`, q.c, { size: 12 })).join('')}
+    ${P.xAxis([0, 0.05, 0.1, 0.15, 0.2, 0.25])}
+    ${footLines(W, H, [{ s: '横軸 ＝ 取り出す数 ÷ 母集団の数（0.05＝5%）' }, { s: '縦軸 ＝ 有限母集団修正（分散に掛ける比）' }])}
+  </svg>`;
+  const cap = `緑の線は、1000個の母集団から取り出す数を増やしたときの有限母集団修正です。取り出す割合が5%未満（薄い色の帯）なら0.95より大きく、分散は二項分布とほぼ同じです。③は母集団が50個なので、線から少しずれます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節3：二項分布は0/1を10個足したもの（12-09 段落点検 中） ============
+function binomSum(): string {
+  const W = 340, H = 156, cw = 26, x0 = 20, BR = '#b45309';
+  const seq = [0, 1, 0, 0, 0, 0, 1, 0, 0, 0];
+  const svg = `${svgOpen(W, H, '部品1個ごとの結果（不良1・良品0）を10個並べて足すと不良品の数 X。1個あたり期待値0.2・分散0.16、10個で期待値2・分散1.6')}
+    <text x="${x0}" y="16" font-size="12.4" font-weight="700" fill="${INK}">1個ごとの結果（例）</text>
+    ${seq.map((v, i) => `<rect x="${x0 + i * cw}" y="26" width="${cw - 2}" height="26" fill="${v ? AMBER : '#f1f5f9'}" fill-opacity="${v ? 0.75 : 1}" stroke="${SLATE}" stroke-width="0.8" /><text x="${x0 + i * cw + (cw - 2) / 2}" y="44" text-anchor="middle" font-size="12.4" fill="${INK}">${v}</text>`).join('')}
+    <text x="${x0 + 10 * cw + 6}" y="44" font-size="13.2" font-weight="700" fill="${INDIGO}">＝ X＝2</text>
+    <text x="${x0}" y="74" font-size="12" fill="${SLATE}">どのマスも 期待値 0.2・分散 0.16（ベルヌーイ）</text>
+    <line x1="${x0}" y1="84" x2="${x0 + 10 * cw - 2}" y2="84" stroke="${SLATE}" />
+    <text x="${x0}" y="104" font-size="12.4" fill="${BR}">期待値：0.2 × 10 ＝ <tspan font-weight="700">2</tspan></text>
+    <text x="${x0}" y="124" font-size="12.4" fill="${BR}">分散：0.16 × 10 ＝ <tspan font-weight="700">1.6</tspan>（独立なので足せる）</text>
+    <text x="${x0}" y="144" font-size="12.4" fill="${BR}">標準偏差：√1.6 ≈ <tspan font-weight="700">${f2(Math.sqrt(1.6))}</tspan></text>
+  </svg>`;
+  const cap = `10個のマスの0と1を足すと不良品の数になります。期待値と分散も、マス1つ分を10個足して求まります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節4：前を知らなければ2回目も0.2（12-09 段落点検 高） ============
+function hgSecond(): string {
+  const W = 340, H = 214, BR = '#b45309';
+  const svg = `${svgOpen(W, H, '1回目に不良（10/50）なら2回目に不良は9/49、1回目に良品（40/50）なら10/49。2回目に不良の確率は 90/2450＋400/2450＝490/2450＝0.2')}
+    <defs><marker id="hs-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    <text x="10" y="16" font-size="12.4" font-weight="700" fill="${INK}">1回目</text>
+    <text x="128" y="16" font-size="12.4" font-weight="700" fill="${INK}">2回目に不良</text>
+    <text x="330" y="16" text-anchor="end" font-size="12.4" font-weight="700" fill="${INK}">2つを掛ける</text>
+    <circle cx="16" cy="100" r="5" fill="${INK}" />
+    <line x1="20" y1="96" x2="60" y2="56" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#hs-ar)" />
+    <line x1="20" y1="104" x2="60" y2="144" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#hs-ar)" />
+    <text x="64" y="50" font-size="12.4" fill="${BR}">不良 10/50</text>
+    <text x="64" y="158" font-size="12.4" fill="${INK}">良品 40/50</text>
+    <line x1="134" y1="46" x2="170" y2="46" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#hs-ar)" />
+    <line x1="134" y1="154" x2="170" y2="154" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#hs-ar)" />
+    <text x="176" y="50" font-size="12.4" font-weight="700" fill="${ROSE}">9/49</text>
+    <text x="176" y="158" font-size="12.4" font-weight="700" fill="${INDIGO}">10/49</text>
+    <text x="330" y="50" text-anchor="end" font-size="12.4" fill="${INK}">90/2450</text>
+    <text x="330" y="158" text-anchor="end" font-size="12.4" fill="${INK}">400/2450</text>
+    <line x1="10" y1="178" x2="330" y2="178" stroke="${SLATE}" />
+    <text x="330" y="202" text-anchor="end" font-size="13.2" font-weight="700" fill="${BR}">2回目に不良：490/2450 ＝ 0.2</text>
+  </svg>`;
+  const cap = `1回目の結果が分かれば2回目の確率は 9/49 か 10/49 に変わります。1回目を知らないまま2回目だけを見ると、2つの道を合わせて元の 10/50＝0.2 に戻ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.6 節4：戻さないと偏りが戻される（12-09 段落点検 中） ============
+function hgPull(): string {
+  const W = 340, H = 236;
+  const P = plane({ x0: 46, y0: 24, w: 280, h: 150, xMin: 0, xMax: 4, yMin: 0.11, yMax: 0.23 });
+  const bad = [0, 1, 2, 3, 4].map((j) => (10 - j) / (50 - j));
+  const good = [0, 1, 2, 3, 4].map((j) => 10 / (50 - j));
+  const pl = (vs: number[], c: string) => `<polyline points="${vs.map((v, j) => `${f1(P.X(j))},${f1(P.Y(v))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2" />${vs.map((v, j) => `<circle cx="${f1(P.X(j))}" cy="${f1(P.Y(v))}" r="3.2" fill="${c}" />`).join('')}`;
+  const svg = `${svgOpen(W, H, '50個の箱で、不良が続くと次に不良を引く確率は0.200から0.130へ下がり、良品が続くと0.217へ上がる。大量に作られる部品では0.20のまま')}
+    ${P.yTicks([0.12, 0.14, 0.16, 0.18, 0.2, 0.22])}
+    <line x1="${f1(P.X(0))}" y1="${f1(P.Y(0.2))}" x2="${f1(P.X(4))}" y2="${f1(P.Y(0.2))}" stroke="${SLATE}" stroke-width="1.4" stroke-dasharray="5 3" />
+    ${pl(good, INDIGO)}${pl(bad, ROSE)}
+    ${halo(P.X(4) - 4, P.Y(good[4]) - 8, `良品が続く→${good[4].toFixed(3)}`, INDIGO, { anchor: 'end', size: 12 })}
+    ${halo(P.X(3.2), P.Y(0.125), `不良が続く→${bad[4].toFixed(3)}`, ROSE, { anchor: 'end', size: 12 })}
+    ${halo(P.X(4), P.Y(0.2) + 16, '大量に作られる部品：0.20のまま', SLATE, { anchor: 'end', size: 12 })}
+    ${P.xAxis([0, 1, 2, 3, 4])}
+    ${footLines(W, H, [{ s: '横軸 ＝ 同じ側（不良か良品）を続けて引いた個数' }, { s: '縦軸 ＝ 次に不良を引く確率（50個の箱）' }])}
+  </svg>`;
+  const cap = `不良が続くと次は不良が出にくく、良品が続くと次は不良が出やすくなります。どちらに偏っても逆向きに引き戻されます。`;
   return fig(svg, cap);
 }
 
@@ -7203,7 +7403,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-binomial': binomialShapes,
   'f-uniform': uniformDice,
   'f-bernoulli': bernoulli,
-  'f-hypergeo': hypergeo,
+  'f-hypergeo': hypergeo, 'f-binom-paths': binomPaths, 'f-draw-change': drawChange, 'f-hg-count': hgCount, 'f-binom-or-hg': binomOrHg, 'f-fpc': fpcCurve, 'f-binom-sum': binomSum, 'f-hg-second': hgSecond, 'f-hg-pull': hgPull,
   'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-pgf-grid': pgfGrid, 'f-poisson-to-normal': poissonToNormal, 'f-geometric': geometricShape,
   'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape, 'f-cauchy-integral': cauchyIntegral,
   'f-normal-areas': normalAreas,
