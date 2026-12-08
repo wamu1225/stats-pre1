@@ -7405,7 +7405,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-binomial': binomialShapes,
   'f-uniform': uniformDice,
   'f-bernoulli': bernoulli,
-  'f-hypergeo': hypergeo, 'f-binom-paths': binomPaths, 'f-draw-change': drawChange, 'f-hg-count': hgCount, 'f-binom-or-hg': binomOrHg, 'f-fpc': fpcCurve, 'f-binom-sum': binomSum, 'f-hg-second': hgSecond, 'f-hg-pull': hgPull,
+  'f-hypergeo': hypergeo, 'f-binom-paths': binomPaths, 'f-draw-change': drawChange, 'f-hg-count': hgCount, 'f-binom-or-hg': binomOrHg, 'f-fpc': fpcCurve, 'f-binom-add': binomSum, 'f-hg-second': hgSecond, 'f-hg-pull': hgPull,
   'f-poisson': poissonShapes, 'f-poisson-slice': poissonSlice, 'f-poisson-binom': poissonFromBinom, 'f-continuity': continuityCorrection, 'f-poisson-add': poissonSum, 'f-pgf-grid': pgfGrid, 'f-poisson-to-normal': poissonToNormal, 'f-geometric': geometricShape,
   'f-exponential': exponentialShape, 'f-wait-total': gammaShape, 'f-ratio-dist': betaShape, 'f-lognormal': lognormalShape, 'f-cauchy': cauchyShape, 'f-cauchy-integral': cauchyIntegral,
   'f-normal-areas': normalAreas,
