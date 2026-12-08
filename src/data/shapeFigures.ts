@@ -5,6 +5,8 @@
  * 390px 幅で文字が読めるよう、viewBox の幅は 360 以下、文字は 12 が基本。
  */
 
+import { normals, partialCorrStats } from './corrFigures';
+
 const INDIGO = '#4338ca';
 const AMBER = '#d97706';
 const TEAL = '#0f766e';
@@ -2543,8 +2545,8 @@ function endpoints(): string {
     <text x="${R.x}" y="30" font-size="12" fill="${INK}">端の棒も確率 1/6 を持つ</text>
     ${rbars}
     ${axes(R, ks)}
-    <text x="${R.x}" y="${H - 22}" font-size="12" fill="${ROSE}">2≦X≦4：赤＋青 3本 ＝ 3/6</text>
-    <text x="${R.x}" y="${H - 6}" font-size="12" fill="${INDIGO}">2＜X＜4：青 1本 ＝ 1/6</text>
+    <text x="${R.x}" y="${H - 22}" font-size="12" fill="${ROSE}">2≦X≦4：赤青3本＝3/6</text>
+    <text x="${R.x}" y="${H - 6}" font-size="12" fill="${INDIGO}">2＜X＜4：青1本＝1/6</text>
   </svg>`;
   const cap = `左：連続型では1点は幅0の線なので面積（確率）が0です。170〜172cm の確率は端を含んでも含まなくても ${f2(p)} です。右：離散型では端の目 2 と 4 にも確率 1/6 があるので、含むかどうかで 3/6 と 1/6 に変わります。`;
   return fig(svg, cap);
@@ -6684,6 +6686,107 @@ function zeroCorr(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.5b 節1：相関係数の値と散布図の形（12-08 段落点検 中） ============
+function corrFive(): string {
+  // 同じ30点の型から、標本の相関がちょうど r になるように作る（x と z を標本で直交させて y = r x + √(1−r²) z）
+  const n = 30;
+  const a = normals(n, 7), b = normals(n, 29);
+  const ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n;
+  const ac = a.map((v) => v - ma), bc0 = b.map((v) => v - mb);
+  const dot = (u: number[], v: number[]) => u.reduce((s, x, i) => s + x * v[i], 0);
+  const k = dot(ac, bc0) / dot(ac, ac);
+  const bc = bc0.map((v, i) => v - k * ac[i]);
+  const sa = Math.sqrt(dot(ac, ac) / n), sb = Math.sqrt(dot(bc, bc) / n);
+  const xs = ac.map((v) => v / sa), zs = bc.map((v) => v / sb);
+  const rs = [-1, -0.5, 0, 0.5, 1];
+  const W = 340, H = 132, PW = 62, GAP = (W - 5 * PW) / 4, T = 24;
+  const panels = rs.map((r, j) => {
+    const ys = xs.map((x, i) => r * x + Math.sqrt(1 - r * r) * zs[i]);
+    const rr = dot(xs, ys) / n / Math.sqrt((dot(xs, xs) / n) * (dot(ys, ys) / n));
+    const ox = j * (PW + GAP);
+    const px = (v: number) => ox + 4 + ((v + 2.6) / 5.2) * (PW - 8);
+    const py = (v: number) => T + PW - 4 - ((v + 2.6) / 5.2) * (PW - 8);
+    const lab = (Math.abs(rr) < 1e-9 ? 0 : rr).toFixed(1).replace('-', '−').replace('.0', '');
+    const col = r < 0 ? ROSE : r > 0 ? INDIGO : SLATE;
+    return `<rect x="${f1(ox)}" y="${T}" width="${PW}" height="${PW}" fill="none" stroke="#cbd5e1" />
+      <text x="${f1(ox + PW / 2)}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${col}">r = ${lab}</text>
+      ${xs.map((x, i) => `<circle cx="${f1(px(x))}" cy="${f1(py(ys[i]))}" r="2.2" fill="${col}" fill-opacity="0.8" />`).join('')}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '同じ30点の型で相関係数だけを変えた5枚の散布図。r＝−1 と 1 は点が1本の直線にのり、−0.5 と 0.5 は直線のまわりに散らばり、0 は右上がりも右下がりもない')}
+    ${panels}
+    ${footLines(W, H, [{ s: '符号＝向き（＋右上がり・−右下がり）' }, { s: '絶対値＝直線への集まり具合' }])}
+  </svg>`;
+  const cap = `同じ30点の型から、相関係数だけを −1、−0.5、0、0.5、1 に変えて描きました。±1 では全点が1本の直線にのり、±0.5 では直線のまわりに散らばり、0 では右上がりも右下がりも見えません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.5b 節1：2X の分散は独立な2枚の2倍（くじB。12-08 段落点検 中） ============
+function varTwoX(): string {
+  const v = 90000, c = v; // Cov(X, X) = Var(X)
+  const W = 340, H = 168, L = 10, R = 330, max = 4 * v;
+  const X = (u: number) => L + (u / max) * (R - L);
+  const seg = (y: number, a: number, z: number, col: string, op: number, lab: string) =>
+    `<rect x="${f1(X(a))}" y="${y}" width="${f1(X(z) - X(a))}" height="26" fill="${col}" fill-opacity="${op}" stroke="#fff" stroke-width="1.5" />
+     <text x="${f1((X(a) + X(z)) / 2)}" y="${y + 17.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${lab}</text>`;
+  const svg = `${svgOpen(W, H, `独立な2枚の和は分散 ${v}＋${v}＝${2 * v}。2X は X を2回足すので、さらに 2Cov(X,X)＝${2 * c} が上乗せされ ${4 * v}`)}
+    <text x="${L}" y="16" font-size="12.4" font-weight="700" fill="${INK}">独立な2枚 X₁＋X₂：分散 ${2 * v}</text>
+    ${seg(22, 0, v, INDIGO, 0.3, `${v}`)}${seg(22, v, 2 * v, INDIGO, 0.3, `${v}`)}
+    <text x="${L}" y="76" font-size="12.4" font-weight="700" fill="${INK}">2X＝X＋X：分散 ${4 * v}</text>
+    ${seg(82, 0, v, INDIGO, 0.3, `${v}`)}${seg(82, v, 2 * v, INDIGO, 0.3, `${v}`)}${seg(82, 2 * v, 2 * v + 2 * c, AMBER, 0.55, `2Cov(X,X)＝${2 * c}`)}
+    <line x1="${L}" y1="116" x2="${R}" y2="116" stroke="${SLATE}" />
+    ${[0, 2 * v, 4 * v].map((t) => `<text x="${f1(X(t))}" y="130" text-anchor="${t === 0 ? 'start' : t === max ? 'end' : 'middle'}" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    ${footLines(W, H, [{ s: '橙＝共分散の上乗せ（独立なら 0）', color: '#b45309' }])}
+  </svg>`;
+  const cap = `上：独立な2枚は分散を足すだけで ${2 * v}（標準偏差 約${Math.round(Math.sqrt(2 * v))}円）。下：2X は同じ X を2回足すので、Cov(X, X) ＝ Var(X) ＝ ${v} の2倍が上乗せされ ${4 * v}（標準偏差 ${Math.sqrt(4 * v)}円）になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.5b 節1：独立と無相関の関係（包含。12-08 段落点検 低） ============
+function indepUncorr(): string {
+  const W = 340, H = 176;
+  const svg = `${svgOpen(W, H, '大きな円が無相関（共分散0）、その中の小さな円が独立。Y＝X² は大きな円の中で小さな円の外にある。多変量正規分布では2つの円が一致する')}
+    <ellipse cx="170" cy="78" rx="160" ry="66" fill="${INDIGO}" fill-opacity="0.08" stroke="${INDIGO}" stroke-width="1.6" />
+    <text x="170" y="28" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">無相関（Cov＝0、r＝0）</text>
+    <ellipse cx="112" cy="88" rx="74" ry="38" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.6" />
+    <text x="112" y="86" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">独立</text>
+    <text x="112" y="103" text-anchor="middle" font-size="12" fill="${TEAL}">E[XY]＝E[X]E[Y]</text>
+    <circle cx="246" cy="92" r="4" fill="${ROSE}" />
+    <text x="246" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${ROSE}">Y＝X²</text>
+    <text x="246" y="110" text-anchor="middle" font-size="12" fill="${ROSE}">無相関だが</text>
+    <text x="246" y="125" text-anchor="middle" font-size="12" fill="${ROSE}">独立でない</text>
+    ${footLines(W, H, [{ s: '多変量正規分布では2つの円が一致する' }])}
+  </svg>`;
+  const cap = `独立なら必ず無相関です（小さな円は大きな円の中）。逆は成り立たず、上の Y ＝ X² は無相関なのに独立ではありません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.5b 節2：擬似相関の因果の向き（気温→アイス、気温→溺死。12-08 段落点検 高） ============
+function confounder(): string {
+  const s = partialCorrStats();
+  const W = 340, H = 196;
+  const box = (cx: number, cy: number, w: number, t1: string, t2: string, col: string) =>
+    `<rect x="${cx - w / 2}" y="${cy - 20}" width="${w}" height="40" rx="6" fill="${col}" fill-opacity="0.1" stroke="${col}" stroke-width="1.6" />
+     <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${col}">${t1}</text>
+     <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="12" fill="${INK}">${t2}</text>`;
+  const zx = 170, zy = 32, xx = 66, yx = 274, by = 132;
+  const svg = `${svgOpen(W, H, `気温Zからアイスの売上Xと溺死者数Yへ矢印が出る。XとYの間は矢印のない点線で、見かけの相関${f2(s.rXY)}。Zの影響を除くと${f2(s.pr)}`)}
+    <defs><marker id="cf-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INK}" /></marker></defs>
+    ${box(zx, zy, 128, 'Z 気温', '共通の原因', AMBER)}
+    ${box(xx, by, 118, 'X アイスの売上', '', INDIGO)}
+    ${box(yx, by, 118, 'Y 溺死者数', '', INDIGO)}
+    <line x1="${zx - 40}" y1="${zy + 20}" x2="${xx + 18}" y2="${by - 22}" stroke="${INK}" stroke-width="1.8" marker-end="url(#cf-ar)" />
+    <line x1="${zx + 40}" y1="${zy + 20}" x2="${yx - 18}" y2="${by - 22}" stroke="${INK}" stroke-width="1.8" marker-end="url(#cf-ar)" />
+    ${halo(100, 80, `r ＝ ${f2(s.rXZ)}`, INK, { size: 12, anchor: 'end' })}
+    ${halo(240, 80, `r ＝ ${f2(s.rYZ)}`, INK, { size: 12 })}
+    <line x1="${xx + 60}" y1="${by}" x2="${yx - 60}" y2="${by}" stroke="${ROSE}" stroke-width="1.8" stroke-dasharray="5 4" />
+    <text x="170" y="${by - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="${ROSE}">矢印なし</text>
+    <text x="170" y="${by + 16}" text-anchor="middle" font-size="12" fill="${ROSE}">r＝${f2(s.rXY)}</text>
+    ${footLines(W, H, [{ s: `X と Y の相関 ${f2(s.rXY)} は Z を通って生まれる` }, { s: `Z の影響を除くと ${f2(s.pr)}（下の図の④）`, color: ROSE }])}
+  </svg>`;
+  const cap = `気温（Z）が上がると、アイスが売れ、水辺に行く人も増えます。矢印は Z から出るだけで、X と Y の間にはありません（点線は相関があるというだけ）。`;
+  return fig(svg, cap);
+}
+
 // ---- 1.5b：全分散の法則（身長の例：男性 60%・平均170・分散36、女性 40%・平均157・分散25）----
 function totalVariance(): string {
   const g = [
@@ -7070,7 +7173,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-same-moments': sameMomentsDifferentShape,
   'f-skew-mean-median': skewMeanMedian,
   'f-moment-contrib': momentContrib,
-  'f-zero-corr': zeroCorr,
+  'f-zero-corr': zeroCorr, 'f-corr-five': corrFive, 'f-var-2x': varTwoX, 'f-indep-uncorr': indepUncorr, 'f-confounder': confounder,
   'f-total-var': totalVariance,
   'f-linear-transform': linearTransform,
   'f-ev-balance': evBalance, 'f-ev-balance-cont': evBalanceCont,
