@@ -6787,6 +6787,27 @@ function confounder(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.5b 節3：全期待値の法則＝グループ平均の重み付き平均（12-08 段落点検 中） ============
+function totalMean(): string {
+  const g = [{ name: '女性', y: 'y＝女性', p: 0.4, m: 157, c: ROSE }, { name: '男性', y: 'y＝男性', p: 0.6, m: 170, c: INDIGO }];
+  const all = g.reduce((s, k) => s + k.p * k.m, 0);
+  const W = 340, H = 178, L = 24, R = 316, a = 150, z = 176, base = 112;
+  const X = (v: number) => L + ((v - a) / (z - a)) * (R - L);
+  const svg = `${svgOpen(W, H, `E[X|Y＝女性]＝157、E[X|Y＝男性]＝170。重さ0.4と0.6のおもりを数直線にのせると、つり合う点が全体の平均${all.toFixed(1)}`)}
+    ${g.map((k, i) => `<text x="${f1(X(k.m))}" y="16" text-anchor="middle" font-size="12" fill="${k.c}">${k.y}</text>
+      <text x="${f1(X(k.m))}" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="${k.c}">E[X|Y]＝${k.m}</text>
+      <line x1="${f1(X(k.m))}" y1="36" x2="${f1(X(k.m))}" y2="${base - k.p * 90 - 4}" stroke="${k.c}" stroke-width="1.2" stroke-dasharray="3 3" />
+      <rect x="${f1(X(k.m) - 13)}" y="${f1(base - k.p * 90)}" width="26" height="${f1(k.p * 90)}" fill="${k.c}" fill-opacity="0.35" stroke="${k.c}" />
+      <text x="${f1(X(k.m) + (i ? 17 : -17))}" y="${f1(base - k.p * 45 + 4)}" text-anchor="${i ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${k.c}">比率 ${k.p}</text>`).join('')}
+    <line x1="${L}" y1="${base}" x2="${R}" y2="${base}" stroke="${INK}" stroke-width="2" />
+    <path d="M${f1(X(all))},${base + 2} l-9,15 h18 z" fill="${AMBER}" />
+    ${[150, 155, 160, 165, 170, 175].map((t) => `<text x="${f1(X(t))}" y="${base + 30}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    ${footLines(W, H, [{ s: `支点＝全体の平均 170×0.6＋157×0.4＝${all.toFixed(1)}`, color: '#b45309' }])}
+  </svg>`;
+  const cap = `y ごとの平均 170 と 157 に、比率 0.6 と 0.4 のおもりをのせました。つり合う支点 ${all.toFixed(1)} が全体の平均で、比率の大きい男性の 170 寄りになります。`;
+  return fig(svg, cap);
+}
+
 // ---- 1.5b：全分散の法則（身長の例：男性 60%・平均170・分散36、女性 40%・平均157・分散25）----
 function totalVariance(): string {
   const g = [
@@ -7173,7 +7194,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-same-moments': sameMomentsDifferentShape,
   'f-skew-mean-median': skewMeanMedian,
   'f-moment-contrib': momentContrib,
-  'f-zero-corr': zeroCorr, 'f-corr-five': corrFive, 'f-var-2x': varTwoX, 'f-indep-uncorr': indepUncorr, 'f-confounder': confounder,
+  'f-zero-corr': zeroCorr, 'f-corr-five': corrFive, 'f-var-2x': varTwoX, 'f-indep-uncorr': indepUncorr, 'f-confounder': confounder, 'f-total-mean': totalMean,
   'f-total-var': totalVariance,
   'f-linear-transform': linearTransform,
   'f-ev-balance': evBalance, 'f-ev-balance-cont': evBalanceCont,
