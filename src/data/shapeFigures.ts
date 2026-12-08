@@ -4867,7 +4867,7 @@ function binomSum(): string {
 
 // ============ 1.6 節4：前を知らなければ2回目も0.2（12-09 段落点検 高） ============
 function hgSecond(): string {
-  const W = 340, H = 214, BR = '#b45309';
+  const W = 340, H = 240, BR = '#b45309';
   const svg = `${svgOpen(W, H, '1回目に不良（10/50）なら2回目に不良は9/49、1回目に良品（40/50）なら10/49。2回目に不良の確率は 90/2450＋400/2450＝490/2450＝0.2')}
     <defs><marker id="hs-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
     <text x="10" y="16" font-size="12.4" font-weight="700" fill="${INK}">1回目</text>
@@ -4886,6 +4886,7 @@ function hgSecond(): string {
     <text x="330" y="158" text-anchor="end" font-size="12.4" fill="${INK}">400/2450</text>
     <line x1="10" y1="178" x2="330" y2="178" stroke="${SLATE}" />
     <text x="330" y="202" text-anchor="end" font-size="13.2" font-weight="700" fill="${BR}">2回目に不良：490/2450 ＝ 0.2</text>
+    <text x="330" y="226" text-anchor="end" font-size="12.4" fill="${INK}">何回目でも0.2 → 10回分で 期待値 10×0.2＝2</text>
   </svg>`;
   const cap = `1回目の結果が分かれば2回目の確率は 9/49 か 10/49 に変わります。1回目を知らないまま2回目だけを見ると、2つの道を合わせて元の 10/50＝0.2 に戻ります。`;
   return fig(svg, cap);
@@ -4898,17 +4899,18 @@ function hgPull(): string {
   const bad = [0, 1, 2, 3, 4].map((j) => (10 - j) / (50 - j));
   const good = [0, 1, 2, 3, 4].map((j) => 10 / (50 - j));
   const pl = (vs: number[], c: string) => `<polyline points="${vs.map((v, j) => `${f1(P.X(j))},${f1(P.Y(v))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2" />${vs.map((v, j) => `<circle cx="${f1(P.X(j))}" cy="${f1(P.Y(v))}" r="3.2" fill="${c}" />`).join('')}`;
-  const svg = `${svgOpen(W, H, '50個の箱で、不良が続くと次に不良を引く確率は0.200から0.130へ下がり、良品が続くと0.217へ上がる。大量に作られる部品では0.20のまま')}
+  const svg = `${svgOpen(W, H, '50個の箱で、不良が続くと次に不良を引く確率は0.200から0.130へ下がり、良品が続くと0.217へ上がる。1000個中200個の母集団では10個続いても0.192')}
     ${P.yTicks([0.12, 0.14, 0.16, 0.18, 0.2, 0.22])}
-    <line x1="${f1(P.X(0))}" y1="${f1(P.Y(0.2))}" x2="${f1(P.X(4))}" y2="${f1(P.Y(0.2))}" stroke="${SLATE}" stroke-width="1.4" stroke-dasharray="5 3" />
+    ${pl([0, 1, 2, 3, 4].map((j) => (200 - j) / (1000 - j)), SLATE)}
     ${pl(good, INDIGO)}${pl(bad, ROSE)}
     ${halo(P.X(4) - 4, P.Y(good[4]) - 8, `良品が続く→${good[4].toFixed(3)}`, INDIGO, { anchor: 'end', size: 12 })}
-    ${halo(P.X(3.2), P.Y(0.125), `不良が続く→${bad[4].toFixed(3)}`, ROSE, { anchor: 'end', size: 12 })}
-    ${halo(P.X(4), P.Y(0.2) + 16, '大量に作られる部品：0.20のまま', SLATE, { anchor: 'end', size: 12 })}
+    ${halo(P.X(4), P.Y(0.1165), `不良が続く→${bad[4].toFixed(3)}`, ROSE, { anchor: 'end', size: 12 })}
+    ${halo(P.X(0.05), P.Y(0.141), `灰：1000個中200個→${(196 / 996).toFixed(3)}`, SLATE, { size: 12 })}
+    ${halo(P.X(0.05), P.Y(0.141) + 16, `（10個続いても ${(190 / 990).toFixed(3)}）`, SLATE, { size: 12 })}
     ${P.xAxis([0, 1, 2, 3, 4])}
-    ${footLines(W, H, [{ s: '横軸 ＝ 同じ側（不良か良品）を続けて引いた個数' }, { s: '縦軸 ＝ 次に不良を引く確率（50個の箱）' }])}
+    ${footLines(W, H, [{ s: '横軸 ＝ 同じ側（不良か良品）を続けて引いた個数' }, { s: '縦軸 ＝ 次に不良を引く確率（赤・青は50個の箱）' }])}
   </svg>`;
-  const cap = `不良が続くと次は不良が出にくく、良品が続くと次は不良が出やすくなります。どちらに偏っても逆向きに引き戻されます。`;
+  const cap = `50個の箱では、不良が続くと次は不良が出にくく、良品が続くと出やすくなります。どちらに偏っても逆向きに引き戻されます。灰色の1000個の母集団では、ほとんど動きません。`;
   return fig(svg, cap);
 }
 
