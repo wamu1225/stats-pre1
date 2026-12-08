@@ -462,7 +462,7 @@ function survival(): string {
     <text x="${f1(PX(b, x2) + 5)}" y="${f1(PY(b, F(x2)) + 14)}" font-size="13.2" fill="#b45309">F(2) = ${f2(F(x2))}</text>
     <text x="${f1(PX(b, x2) + 5)}" y="${f1(PY(b, S(x2)) - 6)}" font-size="13.2" fill="${TEAL}">S(2) = ${f2(S(x2))}</text>
     <circle cx="${f1(PX(b, med))}" cy="${f1(PY(b, 0.5))}" r="3.5" fill="${INK}" />
-    <text x="${f1(PX(b, med) + 6)}" y="${f1(PY(b, 0.5) - 6)}" font-size="13.2" fill="${INK}">x = ${f2(med)} で交わる（中央値）</text>
+    ${halo(PX(b, med) + 8, PY(b, 0.5) - 6, `中央値 ${f2(med)}`, INK, { size: 13.2 })}
     <text x="${f1(PX(b, 2.55))}" y="${f1(PY(b, F(2.55)) - 6)}" text-anchor="middle" font-size="13.2" font-weight="700" fill="#b45309">F(x)</text>
     <text x="${f1(PX(b, 0.35))}" y="${f1(PY(b, S(0.35)) - 6)}" font-size="13.2" font-weight="700" fill="${TEAL}">S(x)</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x（指数分布。例：故障までの年数）</text>
@@ -2425,6 +2425,117 @@ function quantileFn(): string {
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 故障までの年数／縦軸 ＝ 確率 F(x)</text>
   </svg>`;
   const cap = `確率 p から横へ進んで曲線に当て、真下の x を読むのが分位点関数です。p ＝ 0.5 なら中央値の ${f2(pts[0].x)} 年、p ＝ 0.9 なら ${f2(pts[1].x)} 年です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4 節1：棒グラフの幅を細くすると密度の曲線になる（12-08 段落点検 中） ============
+function histToPdf(): string {
+  const W = 340, m = 170, s = 6, widths = [4, 2, 0.5], ph = 62, gap = 34, top = 44;
+  const H = top + widths.length * (ph + gap) + 6;
+  const f = (x: number) => normPdf(x, m, s);
+  const P = (a: number, z: number) => Phi((z - m) / s) - Phi((a - m) / s);
+  const p172 = P(170, 172);
+  const panels = widths.map((w, i) => {
+    const b: Box = { x: 14, y: top + i * (ph + gap), w: 312, h: ph, xMin: 152, xMax: 188, yMax: 0.075 };
+    const n = Math.round(36 / w);
+    const rects = Array.from({ length: n }, (_, j) => {
+      const a = 152 + j * w, z = a + w, hgt = P(a, z) / w;
+      const hot = a >= 170 - 1e-9 && z <= 172 + 1e-9;
+      const y = PY(b, hgt);
+      return `<rect x="${f1(PX(b, a))}" y="${f1(y)}" width="${f1(PX(b, z) - PX(b, a))}" height="${f1(b.y + b.h - y)}" fill="${hot ? AMBER : INDIGO}" fill-opacity="${hot ? 0.75 : 0.28}" stroke="#fff" stroke-width="${w < 1 ? 0.3 : 0.8}" />`;
+    }).join('');
+    const hotNote = w <= 2 ? `塗った面積 ＝ ${f2(p172)}` : "";
+    return `${rects}${curve(b, f, AMBER, 152, 188, 1.6)}
+      <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+      ${[155, 160, 165, 170, 175, 180, 185].map((t) => `<text x="${f1(PX(b, t))}" y="${b.y + b.h + 13}" text-anchor="middle" font-size="11.5" fill="${SLATE}">${t}</text>`).join('')}
+      <text x="${b.x}" y="${b.y - 6}" font-size="12.4" font-weight="700" fill="${INDIGO}">幅 ${w}cm</text>
+      ${hotNote ? halo(b.x + b.w, b.y - 6, hotNote, "#b45309", { size: 12, anchor: "end" }) : ""}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `身長の棒グラフを幅4cm、2cm、0.5cmと細くすると、棒の頭が密度の曲線に重なる。170から172cmの棒の面積の合計は${f2(p172)}`)}
+    <text x="${W / 2}" y="13" text-anchor="middle" font-size="12.4" fill="${SLATE}">棒の高さ ＝ その区間に入る確率 ÷ 幅（面積 ＝ 確率）</text>
+    ${panels}
+  </svg>`;
+  const cap = `身長を幅 4cm・2cm・0.5cm の区間に分け、棒の面積がその区間に入る確率になるように描きました。幅を細くするほど棒の頭は曲線 f(x) に重なり、170〜172cm の棒（塗った所）の面積は幅 2cm でも 0.5cm でも ${f2(p172)} です。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4 節1：端点を含むか（連続は変わらない・離散は変わる）（12-08 段落点検 中） ============
+function endpoints(): string {
+  const W = 340, H = 190, m = 170, s = 6;
+  const f = (x: number) => normPdf(x, m, s);
+  const p = Phi((172 - m) / s) - Phi((170 - m) / s);
+  const L: Box = { x: 18, y: 40, w: 140, h: 100, xMin: 160, xMax: 180, yMax: 0.075 };
+  const R: Box = { x: 186, y: 40, w: 146, h: 100, xMin: 0.4, xMax: 6.6, yMax: 0.25 };
+  const ks = [1, 2, 3, 4, 5, 6];
+  const bw = (PX(R, 1) - PX(R, 0)) * 0.7;
+  const rbars = ks.map((k) => {
+    const inner = k === 3, edge = k === 2 || k === 4;
+    const col = inner ? INDIGO : edge ? ROSE : SLATE;
+    const y = PY(R, 1 / 6);
+    return `<rect x="${f1(PX(R, k) - bw / 2)}" y="${f1(y)}" width="${f1(bw)}" height="${f1(R.y + R.h - y)}" fill="${col}" fill-opacity="${inner || edge ? 0.75 : 0.18}" />`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `連続型：170と172の縦線は幅0で面積0なので、端を含んでも含まなくても確率は${f2(p)}。離散型：サイコロで2以上4以下は3本で3/6、2より大きく4より小さいは1本で1/6`)}
+    <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">連続型（身長）</text>
+    <text x="4" y="30" font-size="12" fill="#b45309">端を含んでも含まなくても ${f2(p)}</text>
+    ${area(L, f, 170, 172, AMBER, 0.55)}${curve(L, f, AMBER, 160, 180, 1.8)}
+    ${[170, 172].map((x) => `<line x1="${f1(PX(L, x))}" y1="${f1(PY(L, 0))}" x2="${f1(PX(L, x))}" y2="${f1(PY(L, f(x)))}" stroke="${ROSE}" stroke-width="1.4" />`).join('')}
+    ${halo(PX(L, 173), PY(L, 0.068), '端の線：幅0＝面積0', ROSE, { size: 11.5 })}
+    ${axes(L, [160, 170, 180])}
+    <text x="${R.x}" y="14" font-size="12.4" font-weight="700" fill="${INK}">離散型（サイコロ）</text>
+    <text x="${R.x}" y="30" font-size="12" fill="${INK}">端の棒も確率 1/6 を持つ</text>
+    ${rbars}
+    ${axes(R, ks)}
+    <text x="${R.x}" y="${H - 22}" font-size="12" fill="${ROSE}">2≦X≦4：赤＋青 3本 ＝ 3/6</text>
+    <text x="${R.x}" y="${H - 6}" font-size="12" fill="${INDIGO}">2＜X＜4：青 1本 ＝ 1/6</text>
+  </svg>`;
+  const cap = `左：連続型では1点は幅0の線なので面積（確率）が0です。170〜172cm の確率は端を含んでも含まなくても ${f2(p)} です。右：離散型では端の目 2 と 4 にも確率 1/6 があるので、含むかどうかで 3/6 と 1/6 に変わります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.4 節2：離散の分位点（階段）と上側 α 点（12-08 段落点検 高） ============
+function quantileStep(): string {
+  const W = 340, H = 352;
+  // 上：サイコロの CDF（階段）
+  const t: Box = { x: 34, y: 34, w: 290, h: 130, xMin: 0, xMax: 7, yMax: 1.05 };
+  const F = (x: number) => Math.max(0, Math.min(6, Math.floor(x))) / 6;
+  const steps = Array.from({ length: 7 }, (_, k) => {
+    const y = PY(t, k / 6), x1 = PX(t, Math.max(k, 0)), x2 = PX(t, k === 6 ? 7 : k + 1);
+    const seg = `<line x1="${f1(k === 0 ? PX(t, 0) : x1)}" y1="${f1(y)}" x2="${f1(x2)}" y2="${f1(y)}" stroke="${INDIGO}" stroke-width="2.4" />`;
+    const dot = k >= 1 ? `<circle cx="${f1(x1)}" cy="${f1(y)}" r="3" fill="${INDIGO}" />` : '';
+    const rise = k >= 1 ? `<line x1="${f1(x1)}" y1="${f1(PY(t, (k - 1) / 6))}" x2="${f1(x1)}" y2="${f1(y)}" stroke="${INDIGO}" stroke-width="1" stroke-dasharray="2 2" />` : '';
+    return seg + rise + dot;
+  }).join('');
+  const hline = (p: number, xq: number, c: string, lab: string, dy: number) => `
+    <line x1="${t.x}" y1="${f1(PY(t, p))}" x2="${f1(PX(t, xq))}" y2="${f1(PY(t, p))}" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 3" />
+    <line x1="${f1(PX(t, xq))}" y1="${f1(PY(t, p))}" x2="${f1(PX(t, xq))}" y2="${t.y + t.h}" stroke="${c}" stroke-width="1.4" stroke-dasharray="5 3" />
+    <text x="${t.x - 5}" y="${f1(PY(t, p) + 4)}" text-anchor="end" font-size="12" font-weight="700" fill="${c}">${p}</text>
+    ${halo(PX(t, 0.12), PY(t, p) + dy, lab, c, { size: 12 })}`;
+  // 下：指数分布の密度と右の面積 α
+  const a = 0.1, q = -Math.log(a);
+  const bb: Box = { x: 34, y: 232, w: 290, h: 80, xMin: 0, xMax: 4, yMax: 1.05 };
+  const g = (x: number) => Math.exp(-x);
+  const svg = `${svgOpen(W, H, `上：サイコロの累積分布関数は階段。p＝0.5 は段の高さにちょうど当たり分位点は3、p＝0.6 は段の間の縦の部分に当たり F(x)≧0.6 となる最小の x＝4。下：指数分布で右の面積が0.1になる点が上側10%点＝Q(0.9)≈${f2(q)}`)}
+    <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">離散型（サイコロの目）：CDF は階段</text>
+    <line x1="${t.x}" y1="${t.y + t.h}" x2="${t.x + t.w}" y2="${t.y + t.h}" stroke="${SLATE}" />
+    <line x1="${t.x}" y1="${t.y}" x2="${t.x}" y2="${t.y + t.h}" stroke="${SLATE}" />
+    ${[1, 2, 3, 4, 5, 6].map((k) => `<text x="${f1(PX(t, k))}" y="${t.y + t.h + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${k}</text>`).join('')}
+    <text x="${t.x - 5}" y="${f1(PY(t, 1) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">1</text>
+    ${steps}
+    ${hline(0.5, 3, TEAL, '段の高さ → 3', 15)}
+    ${hline(0.6, 4, ROSE, '段の間 → 4', -6)}
+    ${halo(PX(t, 0.12), PY(t, 0.9), "F(3)＝0.5 ＜ 0.6 ≦ F(4)＝0.67", ROSE, { size: 11.5 })}
+    <text x="4" y="${bb.y - 22}" font-size="12.4" font-weight="700" fill="${INK}">上側 α 点（α＝${a}、指数分布の密度）</text>
+    ${area(bb, g, q, 4, ROSE, 0.45)}
+    ${area(bb, g, 0, q, SLATE, 0.12)}
+    ${curve(bb, g, AMBER, 0, 4, 2)}
+    ${axes(bb, [0, 1, 2, 3, 4])}
+    <line x1="${f1(PX(bb, q))}" y1="${f1(PY(bb, 0))}" x2="${f1(PX(bb, q))}" y2="${f1(PY(bb, 0.62))}" stroke="${ROSE}" stroke-width="1.4" />
+    ${halo(PX(bb, q) + 5, PY(bb, 0.52), `Q(0.9) ≈ ${f2(q)}`, ROSE, { bold: true, size: 12 })}
+    ${halo(PX(bb, q) + 22, PY(bb, 0.16), `右の面積 α＝${a}`, ROSE, { size: 12 })}
+    ${halo(PX(bb, 0.15), PY(bb, 0.08), `左の面積 ${1 - a}`, SLATE, { size: 12 })}
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">上側 α 点 ＝ 下側 (1−α) 点 ＝ Q(1−α)</text>
+  </svg>`;
+  const cap = `上：サイコロの目の CDF。p ＝ 0.6 の横線は段と段の間に当たり、F(x) ＝ 0.6 となる x はありません。F(x) ≧ 0.6 を初めて満たす 4 が分位点です。下：右に面積 ${a} を残す点が上側 ${a * 100}% 点で、左の面積が ${1 - a} なので Q(0.9) ≈ ${f2(q)} です。`;
   return fig(svg, cap);
 }
 
@@ -6932,7 +7043,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
-  'f-quantile': quantileFn, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
+  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
