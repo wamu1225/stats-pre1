@@ -587,8 +587,8 @@ function poissonSlice(): string {
 
 // ============ 1.7：区間を細かくすると二項分布がポアソン分布に近づく ============
 function poissonFromBinom(): string {
-  const W = 340, H = 230;
-  const b: Box = { x: 18, y: 40, w: 312, h: 150, xMin: -0.5, xMax: 12.5, yMax: 0.3 };
+  const W = 340, H = 262;
+  const b: Box = { x: 18, y: 72, w: 312, h: 150, xMin: -0.5, xMax: 12.5, yMax: 0.3 };
   const ks = range(0, 12);
   const coarse = ks.map((k) => (k <= 8 ? binom(8, 0.5, k) : 0));
   const fine = ks.map((k) => binom(100, 0.04, k));
@@ -598,22 +598,22 @@ function poissonFromBinom(): string {
     ${axes(b, [0, 2, 4, 6, 8, 10, 12])}
     ${bars(b, ks, ks.map((k) => pois(4, k)), INDIGO, 0.35)}
     ${dots}${rings}
-    <rect x="${b.x + b.w - 168}" y="${b.y - 34}" width="10" height="10" fill="${INDIGO}" fill-opacity="0.75" />
-    <text x="${b.x + b.w - 152}" y="${b.y - 25}" font-size="12.4" fill="${INK}">ポアソン分布 λ = 4</text>
-    <circle cx="${b.x + b.w - 163}" cy="${b.y - 12}" r="3.4" fill="${AMBER}" />
-    <text x="${b.x + b.w - 152}" y="${b.y - 8}" font-size="12.4" fill="#b45309">B(8, 0.5)：8 区間</text>
-    <circle cx="${b.x + b.w - 163}" cy="${b.y + 5}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />
-    <text x="${b.x + b.w - 152}" y="${b.y + 9}" font-size="12.4" fill="${INK}">B(100, 0.04)：100 区間</text>
+    <rect x="${b.x + 60}" y="${b.y - 60}" width="10" height="10" fill="${INDIGO}" fill-opacity="0.75" />
+    <text x="${b.x + 76}" y="${b.y - 51}" font-size="12.4" fill="${INK}">ポアソン分布 λ = 4：分散 4</text>
+    <circle cx="${b.x + 65}" cy="${b.y - 38}" r="3.4" fill="${AMBER}" />
+    <text x="${b.x + 76}" y="${b.y - 34}" font-size="12.4" fill="#b45309">B(8, 0.5)：8 区間・分散 ${f2(8 * 0.5 * 0.5)}</text>
+    <circle cx="${b.x + 65}" cy="${b.y - 21}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />
+    <text x="${b.x + 76}" y="${b.y - 17}" font-size="12.4" fill="${INK}">B(100, 0.04)：100 区間・分散 ${f2(100 * 0.04 * 0.96)}</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（1時間の件数）／高さ ＝ P(X = k)</text>
   </svg>`;
   const maxDiff = Math.max(...ks.map((k, i) => Math.abs(fine[i] - pois(4, k))));
-  const cap = `棒は平均4件のポアソン分布です。● は1時間を8区間に区切った二項分布 B(8, 0.5)、○ は100区間に区切った B(100, 0.04) で、どちらも平均は4件です。8区間では山が高く細く（4件の確率が ${f2(coarse[4])}、ポアソン分布では ${f2(pois(4, 4))}）、区間が8つしかないので9件以上は起こりえません。100区間にすると ○ は棒の頭とほぼ重なります（差は最大でも約 ${maxDiff.toFixed(3)}）。`;
+  const cap = `棒は平均4件のポアソン分布です。橙の ● は1時間を8区間に区切った二項分布 B(8, 0.5)、○ は100区間に区切った B(100, 0.04) で、どちらも平均は4件です。8区間では山が高く細く（4件の確率が ${f2(coarse[4])}、ポアソン分布では ${f2(pois(4, 4))}）、区間が8つしかないので9件以上は起こりえません。100区間にすると ○ は棒の頭とほぼ重なり（差は最大でも約 ${maxDiff.toFixed(3)}）、分散も 2 → 3.84 と λ = 4 に近づきます。`;
   return fig(svg, cap);
 }
 
 // ============ 1.7：ポアソン分布 ============
 function poissonShapes(): string {
-  const W = 350, H = 240;
+  const W = 350, H = 300;
   const b: Box = { x: 26, y: 26, w: 312, h: 160, xMin: -0.5, xMax: 18.5, yMax: 0.4 };
   const lams = [{ l: 1, c: INDIGO }, { l: 4, c: AMBER }, { l: 10, c: TEAL }];
   const ks = range(0, 18);
@@ -623,15 +623,24 @@ function poissonShapes(): string {
     const x = PX(b, k) - 1.5 * w + j * w;
     return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(b.y + b.h - y)}" fill="${c}" fill-opacity="0.8" />`;
   }).join('')).join('');
+  const sdBars = lams.map(({ l, c }, j) => {
+    const sd = Math.sqrt(l), y = 216 + j * 20, x1 = PX(b, l - sd), x2 = PX(b, l + sd);
+    const col = c === AMBER ? '#b45309' : c;
+    const lab = `分散${l}・標準偏差${Number(sd.toFixed(2))}`;
+    return `<line x1="${f1(x1)}" y1="${y}" x2="${f1(x2)}" y2="${y}" stroke="${c}" stroke-width="3" />
+      <circle cx="${f1(PX(b, l))}" cy="${y}" r="3.4" fill="${c}" />
+      ${l === 10 ? `<text x="${f1(x1 - 6)}" y="${y + 4}" text-anchor="end" font-size="12" fill="${col}">${lab}</text>` : `<text x="${f1(x2 + 6)}" y="${y + 4}" font-size="12" fill="${col}">${lab}</text>`}`;
+  }).join('');
   const svg = `${svgOpen(W, H, 'ポアソン分布の形：λ が大きいほど山が右に移り、低く広がる')}
     ${axes(b, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18])}
     ${groups}
     <text x="${f1(PX(b, 1) + 6)}" y="${f1(PY(b, pois(1, 0)) + 2)}" font-size="13.2" font-weight="700" fill="${INDIGO}">λ = 1</text>
     <text x="${f1(PX(b, 4) + 8)}" y="${f1(PY(b, pois(4, 4)) - 8)}" font-size="13.2" font-weight="700" fill="#b45309">λ = 4</text>
     <text x="${f1(PX(b, 10) + 6)}" y="${f1(PY(b, pois(10, 10)) - 8)}" font-size="13.2" font-weight="700" fill="${TEAL}">λ = 10</text>
+    ${sdBars}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（一定時間に起きる回数）／棒の高さ ＝ P(X = k)</text>
   </svg>`;
-  const cap = `λ = 1 では0件と1件が同じ高さ（どちらも ${f2(pois(1, 0))}）で、そこから急に減ります。λ = 4、10 と大きくなるにつれて、山は右へ移り、低く横に広がって、左右対称の形に近づきます。山の位置は平均 λ のあたりです。`;
+  const cap = `λ = 1 では0件と1件が同じ高さ（どちらも ${f2(pois(1, 0))}）で、そこから急に減ります。λ = 4、10 と大きくなるにつれて、山は右へ移り、低く横に広がって、左右対称の形に近づきます。山の位置は平均 λ のあたりです。下の横棒は平均±標準偏差で、分散は λ と同じだけ増えますが、幅は √λ でしか増えません。`;
   return fig(svg, cap);
 }
 
@@ -665,14 +674,14 @@ function poissonTail(): string {
     ${axes(b, ks)}
     ${footLines(W, H, [{ s: '横軸 k（1時間の件数）／高さ ＝ P(X = k)' }, { s: `灰 0〜2件：0.135＋0.271＋0.271 ＝ ${head.toFixed(3)}` }, { s: `橙 3件以上：1 − ${head.toFixed(3)} ＝ ${tail.toFixed(3)}`, color: '#b45309' }])}
   </svg>`;
-  const cap = `棒の上の数は確率（0.135 を .135 と書いています）。掛ける数 λ/k が1より大きい間（青）は増え、ちょうど1で横ばい、1より小さくなる（赤）と減っていきます。`;
+  const cap = `棒の上の数は確率（0.135 を .135 と書いています。掛け算は丸める前の値で）。掛ける数 λ/k が1より大きい間（青）は増え、ちょうど1で横ばい、1より小さくなる（赤）と減っていきます。`;
   return fig(svg, cap);
 }
 
 // ============ 1.7 期待値と分散：平均2件のまま分散が5になる件数（晴れの日 Po(1)・雨の日 Po(5) を3:1） ============
 function poissonOverdisp(): string {
-  const W = 350, H = 300;
-  const b: Box = { x: 14, y: 92, w: 322, h: 136, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
+  const W = 350, H = 316;
+  const b: Box = { x: 14, y: 110, w: 322, h: 136, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
   const ks = range(0, 10);
   const po = ks.map((k) => pois(2, k));
   const mx = ks.map((k) => 0.75 * pois(1, k) + 0.25 * pois(5, k));
@@ -691,14 +700,21 @@ function poissonOverdisp(): string {
     <text x="${b.x + 15}" y="17" font-size="12.4" fill="${INK}">ポアソン分布 Po(2)：平均2・分散2</text>
     <rect x="${b.x}" y="28" width="10" height="10" fill="${ROSE}" fill-opacity="0.8" />
     <text x="${b.x + 15}" y="37" font-size="12.4" fill="${INK}">晴れ Po(1)・雨 Po(5) を3:1：平均2・分散5</text>
-    <text x="${b.x}" y="58" font-size="12" fill="${ROSE}">0件の日：${po[0].toFixed(3)} → ${mx[0].toFixed(3)}</text>
+    <rect x="${b.x + 15}" y="48" width="10" height="10" fill="${ROSE}" fill-opacity="0.35" />
+    <text x="${b.x + 30}" y="57" font-size="12" fill="${INK}">晴れの日の分</text>
+    <rect x="${b.x + 120}" y="48" width="10" height="10" fill="${ROSE}" fill-opacity="0.9" />
+    <text x="${b.x + 135}" y="57" font-size="12" fill="${INK}">雨の日の分</text>
+    <text x="${b.x}" y="78" font-size="12" fill="${ROSE}">0件 ${po[0].toFixed(3)}→${mx[0].toFixed(3)}（晴れ）／5件以上 ${tailP.toFixed(3)}→${tailM.toFixed(3)}（雨）</text>
     <line x1="${f1(x5)}" y1="${b.y - 22}" x2="${f1(x5)}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="3 3" />
-    ${halo(x5 + 6, b.y - 10, `5件以上：${tailP.toFixed(3)} → ${tailM.toFixed(3)}`, ROSE, { size: 12 })}
-    ${grp(po, INDIGO, -w)}${grp(mx, ROSE, 0)}
+    ${halo(x5 + 6, b.y - 10, '5件以上', ROSE, { size: 12 })}
+    ${grp(po, INDIGO, -w)}${ks.map((k) => {
+      const sun = 0.75 * pois(1, k), yt = PY(b, mx[k]), ym = PY(b, sun), x = PX(b, k);
+      return `<rect x="${f1(x)}" y="${f1(ym)}" width="${f1(w)}" height="${f1(b.y + b.h - ym)}" fill="${ROSE}" fill-opacity="0.35" /><rect x="${f1(x)}" y="${f1(yt)}" width="${f1(w)}" height="${f1(ym - yt)}" fill="${ROSE}" fill-opacity="0.9" />`;
+    }).join('')}
     ${axes(b, ks)}
-    ${footLines(W, H, [{ s: '横軸 1日の件数／高さ ＝ その件数になる日の割合' }, { s: '赤は0件の日と5件以上の日が増え、山が両側に太る' }])}
+    ${footLines(W, H, [{ s: '横軸 1時間の件数／高さ ＝ その件数になる割合' }, { s: '0件は晴れの日、5件以上は雨の日が増やす' }])}
   </svg>`;
-  const cap = `どちらも平均は2件です。赤は、4日のうち3日が晴れ（平均1件）、1日が雨（平均5件）の交差点です。分散5は、晴れと雨それぞれの分散の平均 0.75×1＋0.25×5＝2 に、平均が1と5に分かれることによるばらつき 0.75×(1−2)²＋0.25×(5−2)²＝3 が加わったものです（全分散の法則）。`;
+  const cap = `晴れと雨の分散（ポアソン分布なので平均と同じ1と5）の平均は 0.75×1＋0.25×5＝2 です。平均が1と5に分かれることによるばらつき 0.75×(1−2)²＋0.25×(5−2)²＝3 を足すと5になります（全分散の法則）。`;
   return fig(svg, cap);
 }
 // ============ 1.7c：再生性（交差点A 平均2件＋交差点B 平均3件＝平均5件） ============
