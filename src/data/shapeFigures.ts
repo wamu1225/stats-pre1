@@ -607,7 +607,7 @@ function poissonFromBinom(): string {
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（1時間の件数）／高さ ＝ P(X = k)</text>
   </svg>`;
   const maxDiff = Math.max(...ks.map((k, i) => Math.abs(fine[i] - pois(4, k))));
-  const cap = `棒は平均4件のポアソン分布です。橙の ● は1時間を8区間に区切った二項分布 B(8, 0.5)、○ は100区間に区切った B(100, 0.04) で、どちらも平均は4件です。8区間では山が高く細く（4件の確率が ${f2(coarse[4])}、ポアソン分布では ${f2(pois(4, 4))}）、区間が8つしかないので9件以上は起こりえません。100区間にすると ○ は棒の頭とほぼ重なり（差は最大でも約 ${maxDiff.toFixed(3)}）、分散も 2 → 3.84 と λ = 4 に近づきます。`;
+  const cap = `棒は平均4件のポアソン分布です。橙の点は1時間を8区間に区切った二項分布 B(8, 0.5)、○ は100区間に区切った B(100, 0.04) で、どちらも平均は4件です。8区間では山が高く細く（4件の確率が ${f2(coarse[4])}、ポアソン分布では ${f2(pois(4, 4))}）、区間が8つしかないので9件以上は起こりえません。100区間にすると ○ は棒の頭とほぼ重なり（差は最大でも約 ${maxDiff.toFixed(3)}）、分散も 2 → 3.84 と λ = 4 に近づきます。`;
   return fig(svg, cap);
 }
 
@@ -626,7 +626,7 @@ function poissonShapes(): string {
   const sdBars = lams.map(({ l, c }, j) => {
     const sd = Math.sqrt(l), y = 216 + j * 20, x1 = PX(b, l - sd), x2 = PX(b, l + sd);
     const col = c === AMBER ? '#b45309' : c;
-    const lab = `分散${l}・標準偏差${Number(sd.toFixed(2))}`;
+    const lab = `平均${l}±${Number(sd.toFixed(2))}`;
     return `<line x1="${f1(x1)}" y1="${y}" x2="${f1(x2)}" y2="${y}" stroke="${c}" stroke-width="3" />
       <circle cx="${f1(PX(b, l))}" cy="${y}" r="3.4" fill="${c}" />
       ${l === 10 ? `<text x="${f1(x1 - 6)}" y="${y + 4}" text-anchor="end" font-size="12" fill="${col}">${lab}</text>` : `<text x="${f1(x2 + 6)}" y="${y + 4}" font-size="12" fill="${col}">${lab}</text>`}`;
@@ -640,7 +640,7 @@ function poissonShapes(): string {
     ${sdBars}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（一定時間に起きる回数）／棒の高さ ＝ P(X = k)</text>
   </svg>`;
-  const cap = `λ = 1 では0件と1件が同じ高さ（どちらも ${f2(pois(1, 0))}）で、そこから急に減ります。λ = 4、10 と大きくなるにつれて、山は右へ移り、低く横に広がって、左右対称の形に近づきます。山の位置は平均 λ のあたりです。下の横棒は平均±標準偏差で、分散は λ と同じだけ増えますが、幅は √λ でしか増えません。`;
+  const cap = `λ = 1 では0件と1件が同じ高さ（どちらも ${f2(pois(1, 0))}）で、そこから急に減ります。λ = 4、10 と大きくなるにつれて、山は右へ移り、低く横に広がって、左右対称の形に近づきます。山の位置は平均 λ のあたりです。下の横棒は平均±標準偏差で、λ が 4→10 と増えても、幅は ±2→±3.16 にしか広がりません。`;
   return fig(svg, cap);
 }
 
