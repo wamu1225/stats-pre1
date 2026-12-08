@@ -158,8 +158,8 @@ export function partialCorrFigure(): string {
   // 並べ方＝左上 ①元の関係 → 右上 ② Z で X を説明 → 左下 ③ Z で Y を説明 → 右下 ④ 残差どうし
   const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="偏相関の手順：X と Y の見かけの相関、Z で X と Y をそれぞれ回帰して残差を作り、残差どうしの相関を見る" class="venn-svg">
     ${panel(x1, y1, `① X と Y そのまま`, `r = ${f2(rXY)}（見かけ）`, xs, ys, { color: INDIGO })}
-    ${panel(x2, y1, `② Z で X を説明`, `橙の線＝残差 e_X`, zs, xs, { color: INDIGO, line: fx, resid: true })}
-    ${panel(x1, y2, `③ Z で Y を説明`, `橙の線＝残差 e_Y`, zs, ys, { color: INDIGO, line: fy, resid: true })}
+    ${panel(x2, y1, `② Z で X を説明`, `横Z・縦X／橙＝残差 e_X`, zs, xs, { color: INDIGO, line: fx, resid: true })}
+    ${panel(x1, y2, `③ Z で Y を説明`, `横Z・縦Y／橙＝残差 e_Y`, zs, ys, { color: INDIGO, line: fy, resid: true })}
     ${panel(x2, y2, `④ 残差 e_X と e_Y`, `r = ${f2(pr)}（偏相関）`, rx, ry, { color: AMBER, zero: true })}
   </svg>`;
   const cap = `① そのままでは r = ${f2(rXY)} と、強い正の相関に見えます。② ③ Z で X と Y をそれぞれ直線で説明し（Z との相関は r(X,Z) = ${f2(rXZ)}、r(Y,Z) = ${f2(rYZ)}）、直線で説明しきれなかった差（橙の線）を残差 e_X、e_Y とします。④ 気温の影響を引いた残差どうしを散布図にすると、相関は r = ${f2(pr)} までほぼ消えます。この ④ の相関が偏相関係数 r(XY·Z) です。`;

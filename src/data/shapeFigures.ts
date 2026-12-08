@@ -6744,9 +6744,9 @@ function varTwoX(): string {
 // ============ 1.5b 節1：独立と無相関の関係（包含。12-08 段落点検 低） ============
 function indepUncorr(): string {
   const W = 340, H = 176;
-  const svg = `${svgOpen(W, H, '大きな円が無相関（共分散0）、その中の小さな円が独立。Y＝X² は大きな円の中で小さな円の外にある。多変量正規分布では2つの円が一致する')}
+  const svg = `${svgOpen(W, H, '大きな円が無相関（共分散0）、その中の小さな円が独立。Y＝X² は大きな円の中で小さな円の外にある。同時分布が多変量正規なら2つが一致する')}
     <ellipse cx="170" cy="78" rx="160" ry="66" fill="${INDIGO}" fill-opacity="0.08" stroke="${INDIGO}" stroke-width="1.6" />
-    <text x="170" y="28" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">無相関（Cov＝0、r＝0）</text>
+    <text x="170" y="36" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">無相関（Cov＝0、r＝0）</text>
     <ellipse cx="112" cy="88" rx="74" ry="38" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.6" />
     <text x="112" y="86" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">独立</text>
     <text x="112" y="103" text-anchor="middle" font-size="12" fill="${TEAL}">E[XY]＝E[X]E[Y]</text>
@@ -6754,9 +6754,9 @@ function indepUncorr(): string {
     <text x="246" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${ROSE}">Y＝X²</text>
     <text x="246" y="110" text-anchor="middle" font-size="12" fill="${ROSE}">無相関だが</text>
     <text x="246" y="125" text-anchor="middle" font-size="12" fill="${ROSE}">独立でない</text>
-    ${footLines(W, H, [{ s: '多変量正規分布では2つの円が一致する' }])}
+    ${footLines(W, H, [{ s: '同時分布が多変量正規なら2つが一致する' }])}
   </svg>`;
-  const cap = `独立なら必ず無相関です（小さな円は大きな円の中）。逆は成り立たず、上の Y ＝ X² は無相関なのに独立ではありません。`;
+  const cap = `独立は無相関の一部です。上の Y ＝ X² は大きな円の中、小さな円の外にあります。`;
   return fig(svg, cap);
 }
 
@@ -6843,7 +6843,7 @@ function totalVariance(): string {
       <circle cx="${f1(xa)}" cy="${f1(y)}" r="3" fill="${k.c}" />
       <text x="${f1(i === 0 ? xa + 6 : xa - 6)}" y="${f1(y + 4)}" text-anchor="${i === 0 ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${k.c}">差 ${d > 0 ? '+' : '−'}${num(Math.abs(d))}</text>`;
   }).join('');
-  const svg = `${svgOpen(W, H, '男性と女性の身長の分布を比率で重ねた図。群内のばらつきは各山の幅、群間のばらつきは各群の平均と全体平均の差')}
+  const svg = `${svgOpen(W, H, '男性と女性の身長の分布を比率で重ねた図。グループ内のばらつきは各山の幅、グループ間のばらつきは各グループの平均と全体平均の差')}
     <text x="${b.x}" y="14" font-size="13" font-weight="700" fill="${INK}">身長（cm）：山の面積＝比率</text>
     ${parts}
     ${curve(b, mix, INK, b.xMin, b.xMax, 1.4, '4 3')}
@@ -6856,7 +6856,7 @@ function totalVariance(): string {
     ${arrows}
     <text x="${b.x}" y="${H - 6}" font-size="12" fill="${SLATE}">点線＝全員を合わせた分布</text>
   </svg>`;
-  const cap = `山の幅（横棒は平均±σ）が群内のばらつき、各群の平均と全体平均の差が群間のばらつきです。比率で重み付けて平均すると、群内 ${num(within)}、群間 ${f2(between)}、合わせて全体の分散 ${f2(within + between)} になります。`;
+  const cap = `山の幅（横棒は平均±σ）がグループ内のばらつき、各グループの平均と全体平均の差がグループ間のばらつきです。数は下の表で計算します。`;
   return fig(svg, cap);
 }
 
