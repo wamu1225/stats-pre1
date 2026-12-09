@@ -1872,7 +1872,7 @@ function minParts(): string {
     <text x="${f1(PX(b, 240))}" y="${f1(PY(b, 0.3))}" font-size="12.4" font-weight="700" fill="${ROSE}">10個とも（平均100時間）</text>
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 時間／縦軸＝まだ1個も壊れていない確率</text>
   </svg>`;
-  const cap = `1個なら1000時間後も ${pct(one(1000))} が動いていますが、10個が全部動き続ける確率は300時間で ${pct(ten(300))} まで下がります。`;
+  const cap = `1個なら1000時間後、10個とも動き続けるのは100時間後に、どちらも ${pct(one(1000))} まで下がります（点線）。`;
   return fig(svg, cap);
 }
 
@@ -1940,7 +1940,7 @@ function maxMean(): string {
     ${set.map(({ n, c }) => curve(b, (x) => n * x ** (n - 1), c, 0, stop(n), 2.2)).join('')}
     ${set.map(({ n, c }) => { const m = n / (n + 1); return `<line x1="${f1(PX(b, m))}" y1="${b.y + b.h}" x2="${f1(PX(b, m))}" y2="${b.y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="4 3" />`; }).join('')}
     ${set.map(({ n, c, t }, i) => `<text x="${b.x + 8}" y="${b.y + 14 + i * 17}" font-size="12.4" font-weight="700" fill="${c}">${t}：期待値 ${(n / (n + 1)).toFixed(2)}</text>`).join('')}
-    <text x="${f1(PX(b, 0.9))}" y="${f1(PY(b, 5.2))}" text-anchor="end" font-size="12.4" fill="${ROSE}">20個は x=1 で高さ20 ↑</text>
+    <text x="${b.x + 8}" y="${b.y + 65}" font-size="12.4" fill="${ROSE}">（20個は x=1 で高さ20 まで上がる）</text>
     ${axes(b, [0, 0.2, 0.4, 0.6, 0.8, 1])}
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x／縦軸＝最大値の密度 n x^(n−1)／点線＝期待値</text>
   </svg>`;
@@ -1977,7 +1977,7 @@ function tailTypes(): string {
     <text x="${b.x - 46}" y="${b.y - 12}" font-size="12.4" fill="${SLATE}">x を超える確率（目盛りは10倍ずつ）</text>
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x</text>
   </svg>`;
-  const cap = `10 を超える確率は、コーシーで ${cau(10).toFixed(3)}、指数で ${ex(10).toFixed(5)} です。上限のある一様は、4で0になります。`;
+  const cap = `10 を超える確率は、コーシーで ${cau(10).toFixed(3)}、指数で ${ex(10).toFixed(6)} です。上限のある一様は、4で0になります。`;
   return fig(svg, cap);
 }
 
