@@ -3850,7 +3850,7 @@ function uniformMmMle(): string {
   const B = plane({ x0: 30, y0: 152, w: 290, h: 84, xMin: 0, xMax: 7, yMin: 0, yMax: 1.12 });
   const lik = (th: number) => (th < mx ? 0 : (mx / th) ** n);
   const base = T.Y(0);
-  const svg = `${svgOpen(W, H, `一様分布 U(0, θ) から5個 ${xs.join('・')}。上：数直線にデータ、平均 ${f1(mean)}、モーメント法 ${f1(mm)}、最尤 ${f1(mx)}。θ が ${f1(mx)} 未満はありえない。下：尤度は θ < ${f1(mx)} で0、${f1(mx)} で跳び上がり、そこから下がる`)}
+  const svg = `${svgOpen(W, H, `一様分布 U(0, θ) から5個 ${xs.join('・')}。上：数直線にデータ、平均 ${f1(mean)}、モーメント法 ${f1(mm)}、最尤 ${f1(mx)}。θ が ${f1(mx)} 未満はありえません。下：尤度は θ < ${f1(mx)} で0、${f1(mx)} で跳び上がり、そこから下がる`)}
     <rect x="${f1(T.X(0))}" y="26" width="${f1(T.X(mx) - T.X(0))}" height="${f1(base - 26)}" fill="${ROSE}" fill-opacity="0.08" />
     ${halo(T.X(0) + 4, 42, `θ < ${f1(mx)} はありえない`, ROSE, { bold: true })}
     ${halo(T.X(0) + 4, 57, `（${f1(mx)} が出ているので）`, ROSE)}
