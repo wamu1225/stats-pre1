@@ -3808,9 +3808,9 @@ function likelihoodLog(): string {
 // ============ 1.14：微分で求まらない尤度（一様分布の跳び・山が2つ） ============
 function likelihoodTrouble(): string {
   const W = 344, H = 250;
-  const L: Box = { x: 10, y: 40, w: 150, h: 130, xMin: 0, xMax: 2, yMax: 1.1 };
+  const L: Box = { x: 10, y: 40, w: 150, h: 130, xMin: 0, xMax: 8, yMax: 1.1 };
   const R: Box = { x: 186, y: 40, w: 150, h: 130, xMin: -6, xMax: 6, yMax: 1.1 };
-  const xs = [0.12, 0.35, 0.51, 0.64, 0.83], mx = Math.max(...xs);
+  const xs = UNIF5, mx = Math.max(...xs);
   const lu = (th: number) => (th < mx ? 0 : (mx / th) ** xs.length);
   // コーシー分布の位置 θ の尤度（データが2か所に分かれる）
   const cd = [-3.3, -2.1, 2.3, 2.9];
@@ -3823,12 +3823,12 @@ function likelihoodTrouble(): string {
     <text x="${L.x + L.w / 2}" y="${L.y - 22}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">一様分布 U(0, θ)</text>
     <text x="${R.x + R.w / 2}" y="${R.y - 22}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">山が2つある尤度</text>
     <line x1="${f1(PX(L, 0))}" y1="${f1(PY(L, 0))}" x2="${f1(PX(L, mx))}" y2="${f1(PY(L, 0))}" stroke="${INDIGO}" stroke-width="2.4" />
-    ${curve(L, lu, INDIGO, mx, 2, 2.4)}
+    ${curve(L, lu, INDIGO, mx, 8, 2.4)}
     <line x1="${f1(PX(L, mx))}" y1="${f1(PY(L, 0))}" x2="${f1(PX(L, mx))}" y2="${f1(PY(L, 1))}" stroke="${INDIGO}" stroke-width="1" stroke-dasharray="2 2" />
     <circle cx="${f1(PX(L, mx))}" cy="${f1(PY(L, 1))}" r="4" fill="${ROSE}" />
     <text x="${f1(PX(L, mx) + 6)}" y="${f1(PY(L, 1) + 12)}" font-size="12.4" font-weight="700" fill="${ROSE}">最大値 ${mx}</text>
     ${xs.map((x) => `<circle cx="${f1(PX(L, x))}" cy="${f1(PY(L, 0) - 6)}" r="2.6" fill="${TEAL}" />`).join('')}
-    ${axes(L, [0, 1, 2])}
+    ${axes(L, [0, 4, 8])}
     ${curve(R, lc, INDIGO, -6, 6, 2.2)}
     ${cd.map((x) => `<circle cx="${f1(PX(R, x))}" cy="${f1(PY(R, 0) - 6)}" r="2.6" fill="${TEAL}" />`).join('')}
     ${peaks.map((p) => `<circle cx="${f1(PX(R, p))}" cy="${f1(PY(R, lc(p)))}" r="3.6" fill="${lc(p) > 0.999 ? ROSE : AMBER}" />`).join('')}
@@ -3837,7 +3837,63 @@ function likelihoodTrouble(): string {
     <text x="${W / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">右は裾の重いコーシー分布の位置 θ の尤度</text>
   </svg>`;
   const lo = peaks.find((p) => lc(p) < 0.999), hi = peaks.find((p) => lc(p) > 0.999);
-  const cap = `左は最大値 ${mx} で跳ぶ尤度で、傾きが0になる点がありません。右は頂上 θ ≈ ${f1(hi ?? 0)} のほかに、θ ≈ ${f1(lo ?? 0)} にも山があります。`;
+  const cap = `左は第3節と同じ5個の尤度で、最大値 ${mx} で跳び、傾きが0になる点がありません。右は頂上 θ ≈ ${f1(hi ?? 0)} のほかに、θ ≈ ${f1(lo ?? 0)} にも山があります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.14：一様分布 U(0, θ) の5個で、モーメント法 4.0 と最尤 4.9（数直線と尤度） ============
+const UNIF5 = [1.2, 4.9, 0.6, 2.8, 0.5];
+function uniformMmMle(): string {
+  const W = 344, H = 286;
+  const xs = UNIF5, n = xs.length, mx = Math.max(...xs), mean = xs.reduce((a, b) => a + b, 0) / n, mm = 2 * mean;
+  const T = plane({ x0: 30, y0: 26, w: 290, h: 74, xMin: 0, xMax: 7, yMin: 0, yMax: 1 });
+  const B = plane({ x0: 30, y0: 152, w: 290, h: 84, xMin: 0, xMax: 7, yMin: 0, yMax: 1.12 });
+  const lik = (th: number) => (th < mx ? 0 : (mx / th) ** n);
+  const base = T.Y(0);
+  const svg = `${svgOpen(W, H, `一様分布 U(0, θ) から5個 ${xs.join('・')}。上：数直線にデータ、平均 ${f1(mean)}、モーメント法 ${f1(mm)}、最尤 ${f1(mx)}。θ が ${f1(mx)} 未満はありえない。下：尤度は θ < ${f1(mx)} で0、${f1(mx)} で跳び上がり、そこから下がる`)}
+    <rect x="${f1(T.X(0))}" y="26" width="${f1(T.X(mx) - T.X(0))}" height="${f1(base - 26)}" fill="${ROSE}" fill-opacity="0.08" />
+    ${halo(T.X(0) + 4, 42, `θ < ${f1(mx)} はありえない`, ROSE, { bold: true })}
+    ${halo(T.X(0) + 4, 57, `（${f1(mx)} が出ているので）`, ROSE)}
+    <line x1="${T.X(0)}" y1="${base}" x2="${T.X(7)}" y2="${base}" stroke="${SLATE}" />
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((v) => `<text x="${f1(T.X(v))}" y="${base + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${xs.map((x) => `<circle cx="${f1(T.X(x))}" cy="${base - 6}" r="3.2" fill="${TEAL}" />`).join('')}
+    <line x1="${f1(T.X(mean))}" y1="${base - 14}" x2="${f1(T.X(mean))}" y2="${base}" stroke="${SLATE}" stroke-width="2" />
+    ${halo(T.X(mean), base - 26, `平均 ${f1(mean)}`, INK, { anchor: 'middle' })}
+    <line x1="${f1(T.X(mm))}" y1="${base - 34}" x2="${f1(T.X(mm))}" y2="${base}" stroke="${AMBER}" stroke-width="2.4" />
+    ${halo(T.X(mm), base - 38, `2X̄ = ${f1(mm)}`, '#b45309', { anchor: 'middle', bold: true })}
+    <line x1="${f1(T.X(mx))}" y1="${base - 52}" x2="${f1(T.X(mx))}" y2="${B.Y(0)}" stroke="${INDIGO}" stroke-width="1.2" stroke-dasharray="4 3" />
+    ${halo(T.X(mx) + 5, base - 50, `最大値 ${f1(mx)}`, INDIGO, { bold: true })}
+    <text x="${B.X(0)}" y="${B.Y(1.12) - 6}" font-size="12.4" font-weight="700" fill="${INDIGO}">尤度 L(θ)（最大を1にそろえた）</text>
+    <line x1="${f1(B.X(0))}" y1="${f1(B.Y(0))}" x2="${f1(B.X(mx))}" y2="${f1(B.Y(0))}" stroke="${INDIGO}" stroke-width="2.6" />
+    ${B.line(lik, INDIGO, 2.4, mx, 7)}
+    <circle cx="${f1(B.X(mx))}" cy="${f1(B.Y(1))}" r="4" fill="${ROSE}" />
+    ${halo(B.X(mx) + 7, B.Y(1) + 4, `最尤 ${f1(mx)}`, ROSE, { bold: true })}
+    <circle cx="${f1(B.X(mm))}" cy="${f1(B.Y(0))}" r="4" fill="${AMBER}" />
+    ${halo(B.X(mm) - 2, B.Y(0) - 10, `${f1(mm)} では尤度 0`, '#b45309', { anchor: 'end' })}
+    <line x1="${B.X(0)}" y1="${f1(B.Y(0))}" x2="${B.X(7)}" y2="${f1(B.Y(0))}" stroke="${SLATE}" stroke-opacity="0.4" />
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((v) => `<text x="${f1(B.X(v))}" y="${f1(B.Y(0) + 15)}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝θ の候補（上下で共通）／緑の点＝データ' }])}
+  </svg>`;
+  const cap = `${f1(mx)} が出ている以上、θ は ${f1(mx)} 以上です。モーメント法の ${f1(mm)} は塗った範囲に入り、尤度は0です。尤度は θ = ${f1(mx)} で跳び上がり、そこから θ⁻⁵ で下がります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.14：正規分布の σ̂²（n で割る）は平均すると (n−1)/n 倍 ============
+function mleVarBias(): string {
+  const W = 344, H = 212;
+  const P = plane({ x0: 40, y0: 22, w: 286, h: 136, xMin: 0, xMax: 32, yMin: 0, yMax: 1.1 });
+  const r = (n: number) => (n - 1) / n;
+  const marks = [2, 5, 10, 30];
+  const svg = `${svgOpen(W, H, `n で割る分散 σ̂² の平均と真の σ² の比 (n−1)/n。n=2 で 0.50、5 で 0.80、10 で 0.90、30 で 0.97 と1に近づく`)}
+    ${P.yTicks([0, 0.5, 1])}
+    <line x1="${P.X(0)}" y1="${f1(P.Y(1))}" x2="${P.X(32)}" y2="${f1(P.Y(1))}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="4 3" />
+    ${halo(P.X(13), P.Y(1) - 6, '真の σ²（比 1）', ROSE)}
+    ${Array.from({ length: 29 }, (_, i) => i + 2).filter((n) => !marks.includes(n)).map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(r(n)))}" r="1.8" fill="${INDIGO}" fill-opacity="0.45" />`).join('')}
+    ${marks.map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(r(n)))}" r="4" fill="${INDIGO}" />${halo(P.X(n) + (n === 30 ? -2 : 6), P.Y(r(n)) + 17, `n=${n}：${f2(r(n))}`, INDIGO, { anchor: n === 30 ? 'end' : 'start', bold: true })}`).join('')}
+    ${P.xAxis([2, 5, 10, 20, 30])}
+    ${footLines(W, H, [{ s: '横軸＝データの数 n／縦軸＝E[σ̂²] ÷ σ²' }])}
+  </svg>`;
+  const cap = `n で割る σ̂² は、平均すると真の値の (n−1)/n 倍です。n = 2 では半分ですが、n = 30 では ${f2(r(30))} 倍で、n が大きければ偏りはほぼ消えます。`;
   return fig(svg, cap);
 }
 
@@ -7636,7 +7692,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
   'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
-  'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle,
+  'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
