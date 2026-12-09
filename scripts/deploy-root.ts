@@ -1260,6 +1260,32 @@ ${s.sitemapPages.map(p => `              <li><a href="/${s.id}/${p.subpath}">${p
   console.warn(`⚠️  ${portalSitemapPath} not found, skipping sitemap update`);
 }
 
+// ── 5b. ポータルの OGP 画像（12-09 監督。共有したときの画像が、ミラー時代の stats-pre1 の画像のまま残っていた） ──
+// ポータルの見出しの青いグラデーションと同じ色で、ポータルの題と、扱う3つの分野、サイトの数を出す。サイトの数は SITES_REGISTRY から数える
+{
+  const sharp = (await import('sharp')).default;
+  const F = 'Yu Gothic UI,Yu Gothic,Hiragino Sans,Meiryo,Noto Sans CJK JP,sans-serif';
+  const chips = ['資格試験の対策', '暮らしと健康の情報', '子ども向けの学習ゲーム'];
+  let x = 80;
+  const chipSvg = chips.map((c) => {
+    const w = 40 + c.length * 28;
+    const out = `<rect x="${x}" y="402" width="${w}" height="54" rx="27" fill="#ffffff" fill-opacity="0.16"/><text x="${x + w / 2}" y="438" text-anchor="middle" font-family="${F}" font-size="26" font-weight="700" fill="#ffffff">${c}</text>`;
+    x += w + 16;
+    return out;
+  }).join('');
+  const portalOgp = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="0.55" stop-color="#2563eb"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <text x="80" y="150" font-family="Arial,Helvetica,sans-serif" font-size="34" fill="#dbeafe">study-apps.com</text>
+  <text x="80" y="250" font-family="${F}" font-size="64" font-weight="700" fill="#ffffff">資格試験対策と学習支援</text>
+  <text x="80" y="335" font-family="${F}" font-size="64" font-weight="700" fill="#ffffff">サイトのポータル</text>
+  ${chipSvg}
+  <text x="80" y="560" font-family="${F}" font-size="30" fill="#dbeafe">${SITES_REGISTRY.length}の無料サイト　初学者目線で「なぜ」を説明</text>
+</svg>`;
+  fs.writeFileSync(path.join(PORTAL_DIR, 'ogp.png'), await sharp(Buffer.from(portalOgp)).png().toBuffer());
+  console.log(`✅ Portal ogp.png regenerated (${SITES_REGISTRY.length} sites)`);
+}
+
 // ── 6. git commit & push ─────────────────────────
 console.log('--- Committing and pushing to wamu1225.github.io ---');
 
