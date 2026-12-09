@@ -3874,7 +3874,7 @@ function uniformMmMle(): string {
     ${[0, 1, 2, 3, 4, 5, 6, 7].map((v) => `<text x="${f1(B.X(v))}" y="${f1(B.Y(0) + 15)}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
     ${footLines(W, H, [{ s: '横軸＝θ の候補（上下で共通）／緑の点＝データ' }])}
   </svg>`;
-  const cap = `${f1(mx)} が出ている以上、θ は ${f1(mx)} 以上です。モーメント法の ${f1(mm)} は塗った範囲に入り、尤度は0です。尤度は θ = ${f1(mx)} で跳び上がり、そこから θ⁻⁵ で下がります。`;
+  const cap = `${f1(mx)} が出ている以上、θ は ${f1(mx)} 以上です。モーメント法の ${f1(mm)} は塗った範囲に入り、尤度は0です。尤度は θ = ${f1(mx)} で跳び上がり、そこから 1/θ を5回掛けた θ⁻⁵ で下がります。`;
   return fig(svg, cap);
 }
 
@@ -3896,13 +3896,13 @@ function sumSqMin(): string {
     ${P.xAxis([5, 6, 7, 8, 9])}
     ${footLines(W, H, [{ s: '横軸＝ずれを測る点 c／縦軸＝Σ(x − c)²' }, { s: `データ ${d.join('・')}（5個）` }])}
   </svg>`;
-  const cap = `ずれの二乗和は、データの平均 X̄ = ${xb} で一番小さくなります。真の μ = ${mu} から測ると ${ss(mu)} で、X̄ から測った ${ss(xb)} より大きくなります。X̄ から測ると、ばらつきを小さく見積もるわけです。`;
+  const cap = `ずれの二乗和は、データの平均 X̄ = ${xb} で一番小さくなります。真の μ = ${mu} から測ると ${ss(mu)} で、X̄ から測った ${ss(xb)} より ${ss(mu) - ss(xb)}＝${n}×(${mu}−${xb})² だけ大きくなります。この差は平均すると n × V[X̄] ＝ σ² なので、X̄ から測った和の平均は nσ² − σ² ＝ (n−1)σ² です。`;
   return fig(svg, cap);
 }
 
 // ============ 1.14：正規分布の σ̂²（n で割る）は平均すると (n−1)/n 倍 ============
 function mleVarBias(): string {
-  const W = 344, H = 212;
+  const W = 344, H = 228;
   const P = plane({ x0: 40, y0: 22, w: 286, h: 136, xMin: 0, xMax: 32, yMin: 0, yMax: 1.1 });
   const r = (n: number) => (n - 1) / n;
   const marks = [2, 5, 10, 30];
@@ -3913,9 +3913,9 @@ function mleVarBias(): string {
     ${Array.from({ length: 29 }, (_, i) => i + 2).filter((n) => !marks.includes(n)).map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(r(n)))}" r="1.8" fill="${INDIGO}" fill-opacity="0.45" />`).join('')}
     ${marks.map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(r(n)))}" r="4" fill="${INDIGO}" />${halo(P.X(n) + (n === 30 ? -2 : 6), P.Y(r(n)) + 17, `n=${n}：${f2(r(n))}`, INDIGO, { anchor: n === 30 ? 'end' : 'start', bold: true })}`).join('')}
     ${P.xAxis([2, 5, 10, 20, 30])}
-    ${footLines(W, H, [{ s: '横軸＝データの数 n／縦軸＝E[σ̂²] ÷ σ²' }])}
+    ${footLines(W, H, [{ s: '横軸＝データの数 n' }, { s: '縦軸＝（n で割った分散の平均）÷ σ²' }])}
   </svg>`;
-  const cap = `n で割る σ̂² は、平均すると真の値の (n−1)/n 倍です。n = 2 では半分ですが、n = 30 では ${f2(r(30))} 倍で、n が大きければ偏りはほぼ消えます。`;
+  const cap = `n で割った分散（最尤推定量）は、平均すると真の σ² の (n−1)/n 倍です。n = 2 では半分ですが、n = 30 では ${f2(r(30))} 倍で、n が大きければ偏りはほぼ消えます。`;
   return fig(svg, cap);
 }
 
@@ -3947,7 +3947,7 @@ function mmVsMle(): string {
     <text x="${b.x + b.w / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝推定値／縦軸＝密度</text>
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">U(0, 1) から10個とった場合</text>
   </svg>`;
-  const cap = `同じ10個のデータでも、2X̄ は平均は1でも広く散らばり、最大値は1の少し手前（平均 ${f2(mML)}）に偏りますが鋭く集まります。真の値からのずれの大きさ（二乗誤差の平方根）は、最尤 ${f2(rmseML)}、モーメント ${f2(sdMM)} です。`;
+  const cap = `10個ずつ何度もとると、2X̄ は1を中心に広く散らばり、最大値は1の少し手前（平均 ${f2(mML)}）に偏るものの鋭く集まります。真の値からのずれの大きさ（二乗誤差の平方根）は、最尤 ${f2(rmseML)}、モーメント ${f2(sdMM)} です。`;
   return fig(svg, cap);
 }
 
