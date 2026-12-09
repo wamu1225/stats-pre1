@@ -1785,7 +1785,7 @@ function returnLevel(): string {
     <text x="${b.x + b.w / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝その年の最大水位（m）</text>
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">ガンベル分布（位置 3m・尺度 0.5m）の例</text>
   </svg>`;
-  const cap = `塗った部分は、その年の最大水位が境目を超える確率で、橙が10%、赤が1%です。`;
+  const cap = `塗った部分は、その年の最大水位が境目を超える確率です。橙の10%の境目は μ + 2.25σ、赤の1%の境目は μ + 4.60σ です。`;
   return fig(svg, cap);
 }
 
@@ -1873,6 +1873,81 @@ function minParts(): string {
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 時間／縦軸＝まだ1個も壊れていない確率</text>
   </svg>`;
   const cap = `1個なら1000時間後も ${pct(one(1000))} が動いていますが、10個が全部動き続ける確率は300時間で ${pct(ten(300))} まで下がります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.9c：最大値の密度と期待値（一様分布、n = 1, 5, 20） ============
+function maxMean(): string {
+  const W = 344, H = 250, yTop = 6;
+  const b: Box = { x: 30, y: 34, w: 300, h: 160, xMin: 0, xMax: 1, yMax: yTop };
+  const set = [{ n: 1, c: SLATE, t: '1個' }, { n: 5, c: INDIGO, t: '5個' }, { n: 20, c: ROSE, t: '20個' }];
+  // 枠の上を超える所は描かない（端に張り付けると高さが一定に見えるため）
+  const stop = (n: number) => (n === 1 ? 1 : Math.min(1, (yTop / n) ** (1 / (n - 1))));
+  const svg = `${svgOpen(W, H, '0から1の一様分布から n 個とった最大値の密度 n x の n−1 乗。1個は平らで期待値0.5、5個は期待値0.83、20個は期待値0.95で、個数が増えるほど1の近くに集まる')}
+    ${[0, 2, 4, 6].map((v) => `<text x="${b.x - 6}" y="${f1(PY(b, v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>
+      <line x1="${b.x}" y1="${f1(PY(b, v))}" x2="${b.x + b.w}" y2="${f1(PY(b, v))}" stroke="#eef2f7" />`).join('')}
+    ${set.map(({ n, c }) => curve(b, (x) => n * x ** (n - 1), c, 0, stop(n), 2.2)).join('')}
+    ${set.map(({ n, c }) => { const m = n / (n + 1); return `<line x1="${f1(PX(b, m))}" y1="${b.y + b.h}" x2="${f1(PX(b, m))}" y2="${b.y}" stroke="${c}" stroke-width="1.2" stroke-dasharray="4 3" />`; }).join('')}
+    ${set.map(({ n, c, t }, i) => `<text x="${b.x + 8}" y="${b.y + 14 + i * 17}" font-size="12.4" font-weight="700" fill="${c}">${t}：期待値 ${(n / (n + 1)).toFixed(2)}</text>`).join('')}
+    <text x="${f1(PX(b, 0.9))}" y="${f1(PY(b, 5.2))}" text-anchor="end" font-size="12.4" fill="${ROSE}">20個は x=1 で高さ20 ↑</text>
+    ${axes(b, [0, 0.2, 0.4, 0.6, 0.8, 1])}
+    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x／縦軸＝最大値の密度 n x^(n−1)／点線＝期待値</text>
+  </svg>`;
+  const cap = `個数が増えるほど密度は1の近くに集まり、期待値 n/(n+1) も1に近づきます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.9c：元の分布の右の裾の減り方（縦軸は対数）と、最大値の3つの型 ============
+function tailTypes(): string {
+  const W = 344, H = 262;
+  const b = { x: 52, y: 30, w: 200, h: 170, xMin: 0, xMax: 10 };
+  const lo = -5; // 10^-5 まで
+  const py = (p: number) => b.y + (-Math.log10(Math.max(p, 10 ** lo)) / -lo) * b.h;
+  const px = (x: number) => b.x + (x / b.xMax) * b.w;
+  const line = (fn: (x: number) => number, c: string, a: number, z: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i <= 100; i++) { const x = a + ((z - a) * i) / 100; const p = fn(x); if (p <= 10 ** lo) break; pts.push(`${f1(px(x))},${f1(py(p))}`); }
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" />`;
+  };
+  const cau = (x: number) => 0.5 - Math.atan(x) / Math.PI, ex = (x: number) => Math.exp(-x), un = (x: number) => (4 - x) / 4;
+  const svg = `${svgOpen(W, H, '元の分布で x を超える確率を対数の縦軸で比べた図。コーシーはゆっくり減ってフレシェ型、指数はまっすぐ速く減ってガンベル型、0から4の一様は4で0に落ちてワイブル型になる')}
+    ${[0, -1, -2, -3, -4, -5].map((e) => `<line x1="${b.x}" y1="${f1(py(10 ** e))}" x2="${b.x + b.w}" y2="${f1(py(10 ** e))}" stroke="#eef2f7" />
+      <text x="${b.x - 5}" y="${f1(py(10 ** e) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${['1', '0.1', '0.01', '0.001', '10⁻⁴', '10⁻⁵'][-e]}</text>`).join('')}
+    ${line(cau, AMBER, 0, 10)}${line(ex, INDIGO, 0, 10)}${line(un, TEAL, 0, 3.999)}
+    <line x1="${f1(px(4))}" y1="${f1(py(un(3.999)))}" x2="${f1(px(4))}" y2="${b.y + b.h}" stroke="${TEAL}" stroke-width="2.2" stroke-dasharray="3 3" />
+    <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+    ${[0, 2, 4, 6, 8, 10].map((t) => `<text x="${f1(px(t))}" y="${b.y + b.h + 14}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${b.x + b.w + 6}" y="${f1(py(cau(10)) - 2)}" font-size="12.4" font-weight="700" fill="#b45309">コーシー</text>
+    <text x="${b.x + b.w + 6}" y="${f1(py(cau(10)) + 13)}" font-size="12.4" fill="#b45309">→ フレシェ型</text>
+    <text x="${f1(px(8.2))}" y="${f1(py(ex(8.2)) - 30)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">指数</text>
+    <text x="${b.x + b.w + 6}" y="${f1(py(2e-5) - 2)}" font-size="12.4" fill="${INDIGO}">→ ガンベル型</text>
+    <text x="${f1(px(4) + 5)}" y="${f1(py(1e-4))}" font-size="12.4" font-weight="700" fill="${TEAL}">一様（0〜4）</text>
+    <text x="${f1(px(4) + 5)}" y="${f1(py(1e-4) + 15)}" font-size="12.4" fill="${TEAL}">→ ワイブル型</text>
+    <text x="${b.x - 46}" y="${b.y - 12}" font-size="12.4" fill="${SLATE}">x を超える確率（目盛りは10倍ずつ）</text>
+    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x</text>
+  </svg>`;
+  const cap = `10 を超える確率は、コーシーで ${cau(10).toFixed(3)}、指数で ${ex(10).toFixed(5)} です。上限のある一様は、4で0になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.9c：通常のワイブル分布（最小値の極限）を0で折り返すと、極値のワイブル型（最大値の極限） ============
+function weibullMirror(): string {
+  const W = 344, H = 254;
+  const b: Box = { x: 14, y: 46, w: 316, h: 130, xMin: -2.6, xMax: 2.6, yMax: 0.9 };
+  const wb = (x: number) => (x <= 0 ? 0 : 2 * x * Math.exp(-x * x));
+  const svg = `${svgOpen(W, H, '右は0から始まって右に裾をもつ通常のワイブル分布で、最小値の極限。0で左右に折り返すと、0を上限にもつ極値のワイブル型になり、最大値の極限')}
+    ${area(b, (x) => wb(-x), -2.6, 0, TEAL, 0.2)}${area(b, wb, 0, 2.6, SLATE, 0.15)}
+    ${curve(b, (x) => wb(-x), TEAL, -2.6, 0, 2.2)}${curve(b, wb, SLATE, 0, 2.6, 2.2)}
+    <line x1="${f1(PX(b, 0))}" y1="${b.y}" x2="${f1(PX(b, 0))}" y2="${b.y + b.h}" stroke="${INK}" stroke-width="1.1" stroke-dasharray="4 3" />
+    <text x="${W / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">← 0 で左右に折り返す →</text>
+    <text x="4" y="16" font-size="12.4" font-weight="700" fill="${TEAL}">極値のワイブル型</text>
+    <text x="4" y="31" font-size="12.4" fill="${TEAL}">最大値の極限・上限 0</text>
+    <text x="${W - 4}" y="16" text-anchor="end" font-size="12.4" font-weight="700" fill="${SLATE}">通常のワイブル分布</text>
+    <text x="${W - 4}" y="31" text-anchor="end" font-size="12.4" fill="${SLATE}">最小値の極限・下限 0</text>
+    ${axes(b, [-2, -1, 0, 1, 2])}
+    <text x="${W / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">右の線：P(X &gt; x) = e^(−x²)（x &gt; 0）の密度</text>
+  </svg>`;
+  const cap = `通常のワイブル分布を0で左右に折り返すと、極値のワイブル型になります。`;
   return fig(svg, cap);
 }
 
@@ -7502,7 +7577,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dice-venn': diceVenn,
   'f-pass-grid': passGrid,
   'f-overfit': overfit,
-  'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-return-level': returnLevel, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts,
+  'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-return-level': returnLevel, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts, 'f-max-mean': maxMean, 'f-tail-types': tailTypes, 'f-weibull-mirror': weibullMirror,
   'f-lln': lln,
   'f-cauchy-mean': cauchyMean,
   'f-mean-narrow': meanNarrow,
