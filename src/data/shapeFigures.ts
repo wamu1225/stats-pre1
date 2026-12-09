@@ -3197,7 +3197,7 @@ function pairedDiff(): string {
     <text x="${L.x + L.w - 20}" y="${L.y + L.h + 16}" text-anchor="middle" font-size="12.4" fill="${AMBER}">後</text>
     <text x="${R.x + R.w / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">下がり幅</text>
     ${[0, 5, 10].map((v) => `<text x="${R.x - 6}" y="${f1(yd(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text><line x1="${R.x}" y1="${f1(yd(v))}" x2="${R.x + R.w}" y2="${f1(yd(v))}" stroke="#e2e8f0" />`).join('')}
-    ${d.map((v, i) => `<circle cx="${R.x + 18 + (i % 2) * 12}" cy="${f1(yd(v))}" r="3.6" fill="${TEAL}" />`).join('')}
+    ${d.map((v) => `<circle cx="${R.x + 24}" cy="${f1(yd(v))}" r="3.6" fill="${TEAL}" />`).join('')}
     <line x1="${R.x + 62}" y1="${f1(yd(lo))}" x2="${R.x + 62}" y2="${f1(yd(hi))}" stroke="${TEAL}" stroke-width="4" stroke-linecap="round" />
     <circle cx="${R.x + 62}" cy="${f1(yd(5.5))}" r="4.5" fill="${INK}" />
     <text x="${R.x + 62}" y="${f1(yd(hi) - 8)}" text-anchor="middle" font-size="12.4" fill="${TEAL}">${f2(hi)}</text>
@@ -3205,6 +3205,184 @@ function pairedDiff(): string {
     <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">縦軸の単位 mmHg／右の縦線 ＝ 下がり幅の平均の95%区間</text>
   </svg>`;
   const cap = `左の6本の線は高さが大きく違いますが、どれも同じくらい右下がりです。人ごとに差をとると人どうしの違いが消え、右の下がり幅は3〜8にまとまります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.17（12-10）：t の点の右に2.5%を残す点（非整数の自由度も） ============
+function tUpper025(k: number): number {
+  const f = tPdf(k), cdf0 = (c: number) => { let s = 0; const N = 400, h = c / N; for (let i = 0; i <= N; i++) s += (i === 0 || i === N ? 1 : i % 2 ? 4 : 2) * f(i * h); return (s * h) / 3; };
+  let a = 1.5, z = 8; for (let i = 0; i < 40; i++) { const m = (a + z) / 2; if (cdf0(m) < 0.475) a = m; else z = m; } return (a + z) / 2;
+}
+
+// ============ 1.17（12-10）：ウェルチの自由度は29〜58の間。切り捨てると点が大きく、区間が広い側へ ============
+function welchDf(): string {
+  const W = 344, H = 236;
+  const P = plane({ x0: 46, y0: 34, w: 284, h: 140, xMin: 22, xMax: 64, yMin: 1.995, yMax: 2.065 });
+  const ks = Array.from({ length: 41 }, (_, i) => 24 + i); // 23以下は縦軸の上端を超えるので描かない
+  const v = (k: number) => tUpper025(k);
+  const pts = ks.map((k) => `${f1(P.X(k))},${f1(P.Y(v(k)))}`).join(' ');
+  const marks = [{ k: 29, c: SLATE, s: `29：${v(29).toFixed(3)}`, dx: 6, dy: -8, a: 'start' as const }, { k: 58, c: SLATE, s: `58：${v(58).toFixed(3)}`, dx: 0, dy: -10, a: 'middle' as const }, { k: 47, c: ROSE, s: `切り捨てた47：${v(47).toFixed(3)}`, dx: 2, dy: -18, a: 'middle' as const }];
+  const svg = `${svgOpen(W, H, `ウェルチの自由度は29から58の間に入る。自由度29で${v(29).toFixed(3)}、58で${v(58).toFixed(3)}。47.5を切り捨てた47では${v(47).toFixed(3)}で、自由度が小さいほど t の点は大きい`)}
+    <rect x="${f1(P.X(29))}" y="${P.Y(2.065)}" width="${f1(P.X(58) - P.X(29))}" height="140" fill="${TEAL}" fill-opacity="0.1" />
+    ${halo(P.X(43.5), 26, '自由度が入る範囲（29〜58）', TEAL, { anchor: 'middle', bold: true })}
+    ${P.yTicks([2.0, 2.02, 2.04, 2.06])}
+    <polyline points="${pts}" fill="none" stroke="${INDIGO}" stroke-width="2.2" />
+    <line x1="${f1(P.X(47.5))}" y1="${f1(P.Y(v(47.5)) + 8)}" x2="${f1(P.X(47.5))}" y2="${P.Y(1.995)}" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3" />
+    ${halo(P.X(47.5) - 4, P.Y(1.995) - 6, '計算した 47.5', INK, { anchor: 'end' })}
+    ${marks.map((m) => `<circle cx="${f1(P.X(m.k))}" cy="${f1(P.Y(v(m.k)))}" r="4.5" fill="${m.c}" />${halo(P.X(m.k) + m.dx, P.Y(v(m.k)) + m.dy, m.s, m.c, { anchor: m.a, bold: true })}`).join('')}
+    ${P.xAxis([29, 40, 47, 58], 47)}
+    ${footLines(W, H, [{ s: '横軸＝自由度、縦軸＝t の点 t₀.₀₂₅' }, { s: '左へ行くほど点が大きく、区間は広い' }])}
+  </svg>`;
+  const cap = `自由度が小さいほど点は大きくなります。47.5 を切り捨てて47にすると、点はわずかに大きく（区間はわずかに広く）なり、真の差を外しにくい側に動きます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.17（12-10）：プール分散が個数の多い B の小さな分散に引かれ、A の平均の揺れを小さく見積もる ============
+function poolPull(): string {
+  const W = 344, H = 408;
+  const lines = [
+    { t: '個数が同じ（パン 30個・30個）', y: 62, a: { v: 6.25, n: 30, s: 'A：6.25' }, b: { v: 2.25, n: 30, s: 'B：2.25' } },
+    { t: '個数が違う（A 10個・B 40個）', y: 162, a: { v: 16, n: 10, s: 'A：16（10個）' }, b: { v: 1, n: 40, s: 'B：1（40個）' } },
+  ].map((l) => ({ ...l, sp: ((l.a.n - 1) * l.a.v + (l.b.n - 1) * l.b.v) / (l.a.n + l.b.n - 2), avg: (l.a.v + l.b.v) / 2 }));
+  const T = plane({ x0: 16, y0: 0, w: 310, h: 10, xMin: 0, xMax: 17, yMin: 0, yMax: 1 });
+  const sp = lines[1].sp, nA = 10, nB = 40;
+  const rows = [{ s: 'ウェルチ', a: 16 / nA, b: 1 / nB }, { s: 'プール', a: sp / nA, b: sp / nB }];
+  const B = plane({ x0: 70, y0: 248, w: 256, h: 96, xMin: 0, xMax: 1.8, yMin: 0, yMax: 1 });
+  const r = (n: number) => 1.8 * Math.sqrt(n - 1);
+  const svg = `${svgOpen(W, H, `個数が同じなら、まとめた分散4.25は2つの分散の真ん中。個数が違うと、まとめた分散は${f2(sp)}で、個数の多いBの1に引かれる。下：差の標準誤差の2乗の内訳。ウェルチはAの平均の分散1.6、プールは${f2(sp / nA)}と小さく見積もる`)}
+    ${lines.map((l) => `<text x="4" y="${l.y - 40}" font-size="12.4" font-weight="700" fill="${INK}">${l.t}</text>
+      <line x1="${T.X(0)}" y1="${l.y}" x2="${T.X(17)}" y2="${l.y}" stroke="${SLATE}" />
+      <circle cx="${f1(T.X(l.b.v))}" cy="${l.y}" r="${f1(r(l.b.n))}" fill="${AMBER}" fill-opacity="0.5" />
+      <circle cx="${f1(T.X(l.a.v))}" cy="${l.y}" r="${f1(r(l.a.n))}" fill="${INDIGO}" fill-opacity="0.5" />
+      ${halo(T.X(l.b.v) + (l.b.v < 2 ? 2 : 0), l.y - 16, l.b.s, AMBER, { anchor: l.b.v < 2 ? 'start' : 'middle', bold: true })}
+      ${halo(T.X(l.a.v) + (l.a.v > 15 ? 0 : 0), l.y - 16, l.a.s, INDIGO, { anchor: l.a.v > 15 ? 'end' : 'middle', bold: true })}
+      <line x1="${f1(T.X(l.sp))}" y1="${l.y - 10}" x2="${f1(T.X(l.sp))}" y2="${l.y + 10}" stroke="${ROSE}" stroke-width="3" />
+      ${halo(T.X(l.sp), l.y + 26, `まとめた分散 ${f2(l.sp)}`, ROSE, { anchor: 'middle', bold: true })}
+      ${Math.abs(l.avg - l.sp) > 1 ? `<line x1="${f1(T.X(l.avg))}" y1="${l.y - 7}" x2="${f1(T.X(l.avg))}" y2="${l.y + 7}" stroke="${SLATE}" stroke-width="2" />${halo(T.X(l.avg) + 6, l.y + 26, `単純な平均 ${num(l.avg)}`, SLATE, { anchor: 'start' })}` : ''}`).join('')}
+    ${[0, 4, 8, 12, 16].map((v) => `<text x="${f1(T.X(v))}" y="214" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    <text x="4" y="238" font-size="12.4" font-weight="700" fill="${INK}">個数が違うとき：差の標準誤差の2乗の内訳</text>
+    ${rows.map((rw, i) => { const y = 248 + 24 + i * 40; return `<text x="${70 - 6}" y="${y + 13}" text-anchor="end" font-size="12.4" fill="${INK}">${rw.s}</text>
+      <rect x="${B.X(0)}" y="${y}" width="${f1(B.X(rw.a) - B.X(0))}" height="18" fill="${INDIGO}" fill-opacity="0.6" />
+      <rect x="${f1(B.X(rw.a))}" y="${y}" width="${f1(B.X(rw.a + rw.b) - B.X(rw.a))}" height="18" fill="${AMBER}" fill-opacity="0.7" />
+      ${halo(i === 0 ? B.X(rw.a + rw.b) : B.X(rw.a + rw.b) + 5, i === 0 ? y - 5 : y + 13, `${f2(rw.a)}＋${f2(rw.b)} → SE ${f2(Math.sqrt(rw.a + rw.b))}`, INK, { anchor: i === 0 ? 'end' : 'start', bold: true })}`; }).join('')}
+    ${B.xAxis([0, 0.5, 1, 1.5])}
+    ${footLines(W, H, [{ s: '円の大きさ＝重み（個数−1）、横軸＝分散' }, { s: '下の棒：青＝A の平均の分散、橙＝B の平均の分散' }])}
+  </svg>`;
+  const cap = `個数が同じなら、まとめた分散4.25は2つの真ん中に来ます。個数が違うと、個数の多いBの1に引かれて${f2(sp)}になり、Aの平均の揺れ（本当は 16/10 = 1.6）を ${f2(sp / nA)} と小さく見積もります。逆に個数の多い側の分散が大きいと、標準誤差を大きく見積もり、区間は広すぎになります。`;
+  return fig(svg, cap);
+}
+
+function poolCoverage(): string {
+  const W = 344, H = 292, mu = 2, n = 20;
+  const g = gaussFrom(mulberry32(43));
+  const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const vr = (a: number[]) => { const m = mean(a); return a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1); };
+  const tp = tUpper025(48);
+  const rows = Array.from({ length: n }, () => {
+    const A = Array.from({ length: 10 }, () => 50 + 4 * g()), Bs = Array.from({ length: 40 }, () => 48 + g());
+    const d = mean(A) - mean(Bs), v1 = vr(A), v2 = vr(Bs);
+    const nu = (v1 / 10 + v2 / 40) ** 2 / ((v1 / 10) ** 2 / 9 + (v2 / 40) ** 2 / 39);
+    return { d, hp: tp * Math.sqrt((((9 * v1 + 39 * v2) / 48) * 0.125)), hw: tUpper025(nu) * Math.sqrt(v1 / 10 + v2 / 40) };
+  });
+  const missP = rows.filter((r) => Math.abs(r.d - mu) > r.hp).length, missW = rows.filter((r) => Math.abs(r.d - mu) > r.hw).length;
+  const panels = [{ x: 8, key: 'hp' as const, s: 'プール', miss: missP }, { x: 180, key: 'hw' as const, s: 'ウェルチ', miss: missW }];
+  const svg = `${svgOpen(W, H, `同じ20組の標本から作った区間。プールは20本中${missP}本、ウェルチは${missW}本が真の差2.0を外す`)}
+    ${panels.map((p) => { const b: Box = { x: p.x, y: 44, w: 156, h: 196, xMin: -3, xMax: 7, yMax: 1 };
+      return `<text x="${p.x + 78}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${p.s}：外す ${p.miss} 本</text>
+      <line x1="${f1(PX(b, mu))}" y1="30" x2="${f1(PX(b, mu))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+      ${halo(PX(b, mu), 38, '真の差 2.0', ROSE, { anchor: 'middle', size: 12 })}
+      ${rows.map((r, i) => { const y = b.y + 8 + i * 9.4, hw = r[p.key], c = Math.abs(r.d - mu) > hw ? ROSE : INDIGO;
+        return `<line x1="${f1(PX(b, r.d - hw))}" y1="${f1(y)}" x2="${f1(PX(b, r.d + hw))}" y2="${f1(y)}" stroke="${c}" stroke-width="2" /><circle cx="${f1(PX(b, r.d))}" cy="${f1(y)}" r="2.2" fill="${c}" />`; }).join('')}
+      ${axes(b, [-2, 0, 2, 4, 6])}`; }).join('')}
+    ${footLines(W, H, [{ s: '点＝その回の平均の差、横線＝95%区間' }, { s: 'A は10個（σ=4）、B は40個（σ=1）' }])}
+  </svg>`;
+  const cap = `左右は同じ20組の標本で、違うのは横線の長さだけです。プールの横線は短く、赤の本数が多くなります。20万回くり返すと、真の差を含むのはプールで約70%、ウェルチで約95%でした。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.17（12-10）：同じ血圧のデータで、差をとった区間と独立として扱った区間 ============
+function pairedIndep(): string {
+  const W = 344, H = 176;
+  const P = plane({ x0: 16, y0: 40, w: 314, h: 80, xMin: -10, xMax: 20, yMin: 0, yMax: 1 });
+  const rows = [{ a: 3.54, z: 7.46, c: TEAL, s: '差をとる：SE 0.76 → 3.54〜7.46', y: 0.75 }, { a: 5.5 - 13.92, z: 5.5 + 13.92, c: AMBER, s: '独立扱い：SE 6.25 → −8.4〜19.4', y: 0.2 }];
+  const svg = `${svgOpen(W, H, '同じ6人のデータで、差をとった区間3.54から7.46は0の右にあり、独立な2群として扱った区間−8.4から19.4は0をまたぐ')}
+    <line x1="${f1(P.X(0))}" y1="26" x2="${f1(P.X(0))}" y2="120" stroke="${INK}" stroke-width="2" />
+    ${halo(P.X(0), 20, '0＝効果なし', INK, { anchor: 'middle', bold: true })}
+    ${rows.map((r) => `<line x1="${f1(P.X(r.a))}" y1="${f1(P.Y(r.y))}" x2="${f1(P.X(r.z))}" y2="${f1(P.Y(r.y))}" stroke="${r.c}" stroke-width="4" stroke-linecap="round" />
+      <circle cx="${f1(P.X(5.5))}" cy="${f1(P.Y(r.y))}" r="3.5" fill="#fff" stroke="${r.c}" stroke-width="1.6" />
+      ${halo(P.X(r.y > 0.5 ? 5.5 : 9), P.Y(r.y) - 9, r.s, r.c, { anchor: 'middle', bold: true })}`).join('')}
+    ${P.xAxis([-10, -5, 0, 5, 10, 15, 20])}
+    ${footLines(W, H, [{ s: '横軸＝血圧の下がり幅（mmHg）、白丸＝5.5' }])}
+  </svg>`;
+  const cap = `真ん中はどちらも5.5です。独立として扱うと、人による血圧の違い（138〜170）が標準誤差に入って約8倍になり、区間は0をまたぎます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.17（12-10）：2つの平均の差の区間の選び方 ============
+function ciDiffChoose(): string {
+  const W = 344, H = 250;
+  const box = (x: number, y: number, w: number, h: number, lines: string[], c: string, fill = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${c}" stroke-width="1.6" />
+    ${lines.map((t, i) => `<text x="${x + w / 2}" y="${f1(y + h / 2 + 4 + (i - (lines.length - 1) / 2) * 16)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${t}</text>`).join('')}`;
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2 - 5}" stroke="${SLATE}" stroke-width="1.4" /><polygon points="${x2 - 4},${y2 - 7} ${x2 + 4},${y2 - 7} ${x2},${y2}" fill="${SLATE}" />`;
+  const svg = `${svgOpen(W, H, '選び方：同じ人の前後や組にした2人なら差をとって1標本の t 区間。別々の人なら、母分散が等しいと分かっているときはプール、分からなければウェルチ。等分散の検定で先に選ぶ道はとらない')}
+    ${box(40, 6, 264, 30, ['同じ人の前後・組にした2人を測った？'], INK)}
+    ${arrow(90, 36, 90, 74)}${halo(84, 60, 'はい', SLATE, { anchor: 'end' })}
+    ${arrow(254, 36, 254, 74)}${halo(260, 60, 'いいえ', SLATE, { anchor: 'start' })}
+    ${box(6, 74, 156, 46, ['差 d をとって', '1標本の t 区間'], TEAL)}
+    ${box(176, 74, 162, 46, ['母分散が等しいと', '分かっている？'], INK)}
+    ${arrow(214, 120, 214, 164)}${halo(208, 146, 'はい', SLATE, { anchor: 'end' })}
+    ${arrow(300, 120, 300, 164)}${halo(294, 146, '分からない', SLATE, { anchor: 'end' })}
+    ${box(176, 164, 76, 34, ['プール'], AMBER)}
+    ${box(262, 164, 76, 34, ['ウェルチ'], INDIGO)}
+    <text x="${W / 2}" y="${H - 12}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">✕ プールかウェルチかを、等分散の検定で決める</text>
+  </svg>`;
+  const cap = `対応があれば差をとります。別々の人なら、等分散と分かっているときだけプール、分からなければウェルチです。等分散の検定の結果で選ぶ道はとりません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.17（12-10）：2つの状況でプールとウェルチが真の差を含む割合 ============
+function poolCases(): string {
+  const W = 344, H = 340;
+  const P = plane({ x0: 92, y0: 30, w: 236, h: 254, xMin: 50, xMax: 100, yMin: 0, yMax: 1 });
+  const groups = [
+    { t: '等分散（σ=2・2）', rows: [{ s: 'プール', v: 94.9, c: AMBER }, { s: 'ウェルチ', v: 94.8, c: INDIGO }] },
+    { t: '分散が違う（σ=4・1）', rows: [{ s: 'プール', v: 70.6, c: AMBER }, { s: 'ウェルチ', v: 95.1, c: INDIGO }] },
+    { t: '少し違う（σ=2・1）', rows: [{ s: 'プール', v: 81.6, c: AMBER }, { s: 'ウェルチ', v: 94.8, c: INDIGO }, { s: '検定で選ぶ', v: 92.6, c: ROSE }] },
+  ];
+  const svg = `${svgOpen(W, H, '10個と40個で区間を作り、真の差を含む割合を20万回の模擬で数えた。等分散ならプール94.9%、ウェルチ94.8%。分散が違うとプール70.6%、ウェルチ95.1%。少し違うとプール81.6%、ウェルチ94.8%、等分散の検定で選ぶと92.6%')}
+    ${groups.map((g, gi) => { const y0 = 34 + gi * 76; return `<text x="4" y="${y0}" font-size="12.4" font-weight="700" fill="${INK}">${g.t}</text>
+      ${g.rows.map((r, ri) => { const y = y0 + 8 + ri * 26; return `<text x="${P.X(50) - 6}" y="${y + 13}" text-anchor="end" font-size="12.4" fill="${INK}">${r.s}</text>
+        <rect x="${P.X(50)}" y="${y}" width="${f1(P.X(r.v) - P.X(50))}" height="18" fill="${r.c}" fill-opacity="0.6" />
+        ${halo(P.X(r.v) - 4, y + 13, `${r.v.toFixed(1)}%`, INK, { anchor: 'end', bold: true })}`; }).join('')}`; }).join('')}
+    <line x1="${f1(P.X(95))}" y1="38" x2="${f1(P.X(95))}" y2="284" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    ${halo(P.X(95), 24, '95%', ROSE, { anchor: 'middle', bold: true })}
+    ${P.xAxis([50, 60, 70, 80, 90, 100])}
+    ${footLines(W, H, [{ s: '横軸＝真の差を含む割合（%）。A 10個・B 40個' }])}
+  </svg>`;
+  const cap = `等分散なら、どちらも約95%です（ウェルチの幅はプールより平均で約5%広いだけ）。分散が違うと、プールだけが落ちます。少し違うときは検定が違いを見逃しやすく（約2割の回）、見逃した回にプールを使うので、検定で選んでも95%に届きません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.17（12-10）：差の分散は、共分散の分だけ小さくなる ============
+function pairedVar(): string {
+  const W = 344, H = 214, v1 = 134.27, v2 = 99.77, c2 = 230.53, vd = v1 + v2 - c2;
+  const P = plane({ x0: 96, y0: 40, w: 236, h: 80, xMin: 0, xMax: 240, yMin: 0, yMax: 1 });
+  const y1 = 44, y2 = 88;
+  const svg = `${svgOpen(W, H, '分散の内訳。独立とみなすと前134.3と後99.8の和234.0。差をとると共分散の2倍230.5が引かれ、3.5だけが残る')}
+    <text x="${P.X(0) - 6}" y="${y1 + 13}" text-anchor="end" font-size="12.4" fill="${INK}">独立とみなす</text>
+    <rect x="${P.X(0)}" y="${y1}" width="${f1(P.X(v1) - P.X(0))}" height="18" fill="${INDIGO}" fill-opacity="0.6" />
+    <rect x="${f1(P.X(v1))}" y="${y1}" width="${f1(P.X(v1 + v2) - P.X(v1))}" height="18" fill="${AMBER}" fill-opacity="0.6" />
+    ${halo(P.X(v1 / 2), y1 - 5, `前 ${f1(v1)}`, INDIGO, { anchor: 'middle', bold: true })}${halo(P.X(v1 + v2 / 2), y1 - 5, `後 ${f1(v2)}`, AMBER, { anchor: 'middle', bold: true })}
+    <text x="${P.X(0) - 6}" y="${y2 + 13}" text-anchor="end" font-size="12.4" fill="${INK}">差をとる</text>
+    <rect x="${P.X(vd)}" y="${y2}" width="${f1(P.X(v1 + v2) - P.X(vd))}" height="18" fill="none" stroke="${SLATE}" stroke-dasharray="4 3" />
+    <rect x="${P.X(0)}" y="${y2}" width="${f1(P.X(vd) - P.X(0))}" height="18" fill="${TEAL}" />
+    ${halo(P.X(120), y2 + 13, `−2Cov ＝ −${f1(c2)}`, SLATE, { anchor: 'middle', bold: true })}
+    ${halo(P.X(vd) + 4, y2 + 34, `残るのは ${f1(vd)}（差の標準偏差 1.87 の2乗）`, TEAL, { anchor: 'start', bold: true })}
+    ${halo(4, 160, `独立：${f1(v1 + v2)}÷6→√→SE 6.25→×2.228（自由度10）→±13.9`, AMBER, { anchor: 'start', size: 12 })}
+    ${halo(4, 180, `差：${f1(vd)}÷6→√→SE 0.76→×2.571（自由度5）→±1.96`, TEAL, { anchor: 'start', size: 12 })}
+    ${footLines(W, H, [{ s: '棒の長さ＝分散（mmHg²）' }])}
+  </svg>`;
+  const cap = `前と後は同じ人なので強く連動し（相関0.996）、共分散の2倍がほとんどすべてを打ち消します。`;
   return fig(svg, cap);
 }
 
@@ -7861,7 +8039,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
-  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
+  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-welch-df': welchDf, 'f-pool-pull': poolPull, 'f-pool-coverage': poolCoverage, 'f-paired-indep': pairedIndep, 'f-ci-diff-choose': ciDiffChoose, 'f-pool-cases': poolCases, 'f-paired-var': pairedVar, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias, 'f-sumsq-min': sumSqMin,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
