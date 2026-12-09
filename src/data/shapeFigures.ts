@@ -1509,7 +1509,7 @@ function maxShift(): string {
     ${ns.map(({ c, lx, ly, t }) => `<text x="${f1(PX(b, lx))}" y="${f1(PY(b, ly))}" font-size="12.4" font-weight="700" fill="${c === AMBER ? '#b45309' : c}">${t}</text>`).join('')}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ n 個の最大値／点線 ＝ ln n（${f2(Math.log(10))}・${f2(Math.log(100))}）</text>
   </svg>`;
-  const cap = `n を10倍にするたびに山は右へ ${f2(Math.log(10))} ずれ、形はほぼ同じです。ずらして重ねるとガンベル分布に近づきます。`;
+  const cap = `n を10倍にするたびに山は右へ ${f2(Math.log(10))} ずれ、形はほぼ同じです。`;
   return fig(svg, cap);
 }
 
@@ -1873,6 +1873,57 @@ function minParts(): string {
     <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 時間／縦軸＝まだ1個も壊れていない確率</text>
   </svg>`;
   const cap = `1個なら1000時間後も ${pct(one(1000))} が動いていますが、10個が全部動き続ける確率は300時間で ${pct(ten(300))} まで下がります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.9c：ずらした最大値 M − ln n の密度が、ガンベル分布に重なっていく ============
+function maxShifted(): string {
+  const W = 344, H = 230;
+  const b: Box = { x: 14, y: 34, w: 316, h: 150, xMin: -3, xMax: 5, yMax: 1.0 };
+  const g = (n: number) => (x: number) => (x <= -Math.log(n) ? 0 : (1 - Math.exp(-x) / n) ** (n - 1) * Math.exp(-x));
+  const gum = (x: number) => Math.exp(-x - Math.exp(-x));
+  const ns = [{ n: 1, c: INDIGO }, { n: 10, c: AMBER }, { n: 100, c: TEAL }];
+  const svg = `${svgOpen(W, H, 'n 個の最大値から ln n を引いた値の密度。n=1 はガンベル分布から大きくずれ、n=10 で近づき、n=100 はガンベル分布の点線にほぼ重なる')}
+    ${axes(b, [-2, 0, 2, 4])}
+    ${ns.map(({ n, c }) => curve(b, g(n), c, -3, 5, 2.2)).join('')}
+    ${curve(b, gum, INK, -3, 5, 1.6, '5 4')}
+    <text x="${f1(PX(b, -2.9))}" y="${f1(PY(b, 0.9))}" font-size="12.4" font-weight="700" fill="${INDIGO}">n = 1</text>
+    <text x="${W - 4}" y="16" text-anchor="end" font-size="12.4" font-weight="700" fill="#b45309">n = 10</text>
+    <text x="${W - 4}" y="31" text-anchor="end" font-size="12.4" font-weight="700" fill="${TEAL}">n = 100</text>
+    <text x="${f1(PX(b, 1.2))}" y="${f1(PY(b, 0.42))}" font-size="12.4" fill="${INK}">点線＝ガンベル分布</text>
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ M − ln n（最大値を ln n だけ左へずらした値）</text>
+  </svg>`;
+  const cap = `ずらすと山の位置がそろい、n = 100 ではガンベル分布の点線とほぼ重なります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.9c：毎日の水位から、年ごとの最大値を1つずつ取り出す ============
+function annualMax(): string {
+  const W = 344, H = 200;
+  const r = mulberry32(19011);
+  const years = 3, days = 120;
+  const L = { x: 30, y: 30, w: 220, h: 126 };
+  const vals: number[][] = [];
+  for (let y = 0; y < years; y++) { const a: number[] = []; let v = 1.5; for (let d = 0; d < days; d++) { v = 0.85 * v + 0.15 * 1.5 + (r() < 0.04 ? 1.5 + 2 * r() : 0.25 * (r() - 0.5)); v = Math.max(0.6, v); a.push(v); } vals.push(a); }
+  const vMax = Math.max(...vals.flat()) * 1.08;
+  const X = (y: number, d: number) => L.x + ((y * days + d) / (years * days)) * L.w;
+  const Y = (v: number) => L.y + L.h - (v / vMax) * L.h;
+  const cols = [INDIGO, AMBER, TEAL];
+  const maxes = vals.map((a) => { let k = 0; a.forEach((v, i) => { if (v > a[k]) k = i; }); return { k, v: a[k] }; });
+  const hx = 300;
+  const svg = `${svgOpen(W, H, '3年分の毎日の水位の折れ線。各年の最大の点に印を付け、右の列に年最大値として3つ並べる')}
+    ${[1, 2].map((y) => `<line x1="${f1(X(y, 0))}" y1="${L.y}" x2="${f1(X(y, 0))}" y2="${L.y + L.h}" stroke="#e2e8f0" />`).join('')}
+    ${vals.map((a, y) => `<polyline points="${a.map((v, d) => `${f1(X(y, d))},${f1(Y(v))}`).join(' ')}" fill="none" stroke="${SLATE}" stroke-width="1" />`).join('')}
+    ${maxes.map(({ k, v }, y) => `<circle cx="${f1(X(y, k))}" cy="${f1(Y(v))}" r="4" fill="${cols[y]}" />
+      <line x1="${f1(X(y, k) + 5)}" y1="${f1(Y(v))}" x2="${hx - 8}" y2="${f1(Y(v))}" stroke="${cols[y]}" stroke-width="1" stroke-dasharray="3 3" />
+      <circle cx="${hx}" cy="${f1(Y(v))}" r="4" fill="${cols[y]}" />
+      <text x="${f1(X(y, days / 2))}" y="${L.y + L.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${y + 1}年目</text>`).join('')}
+    <line x1="${L.x}" y1="${L.y + L.h}" x2="${L.x + L.w}" y2="${L.y + L.h}" stroke="${SLATE}" />
+    <text x="${L.x}" y="${L.y - 14}" font-size="12.4" fill="${SLATE}">毎日の水位</text>
+    <text x="${hx}" y="${L.y - 14}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">年最大値</text>
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">1年に1つ取り出した値を何年分も集め、その分布を見る</text>
+  </svg>`;
+  const cap = `1年の毎日の値から最大値を1つだけ取り出します。この年最大値の分布が、この節の主役です。`;
   return fig(svg, cap);
 }
 
@@ -7577,7 +7628,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dice-venn': diceVenn,
   'f-pass-grid': passGrid,
   'f-overfit': overfit,
-  'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-return-level': returnLevel, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts, 'f-max-mean': maxMean, 'f-tail-types': tailTypes, 'f-weibull-mirror': weibullMirror,
+  'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-return-level': returnLevel, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts, 'f-max-mean': maxMean, 'f-max-shifted': maxShifted, 'f-annual-max': annualMax, 'f-tail-types': tailTypes, 'f-weibull-mirror': weibullMirror,
   'f-lln': lln,
   'f-cauchy-mean': cauchyMean,
   'f-mean-narrow': meanNarrow,
