@@ -2848,7 +2848,7 @@ function ciZ(): string {
     <text x="${W / 2}" y="16" text-anchor="middle" font-size="12.4" fill="${SLATE}">10人の平均 X̄ の分布（標準誤差 6/√10 ≈ 1.90 mmHg）</text>
     <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">3.72 ＝ 倍率 1.96 × 標準誤差 1.90</text>
   </svg>`;
-  const cap = `薄紫の真ん中の部分が、両側の2.5%ずつを除いた95%の範囲です。`;
+  const cap = `薄い青の真ん中の部分が、両側の2.5%ずつを除いた95%の範囲です。`;
   return fig(svg, cap);
 }
 
@@ -2866,9 +2866,9 @@ function ciFlip(): string {
       <circle cx="${f1(P.X(r.x))}" cy="${f1(P.Y(r.y))}" r="4.5" fill="${r.c}" />
       ${halo(P.X(r.x), P.Y(r.y) - 9, r.s, r.c, { anchor: 'middle', bold: true })}`).join('')}
     ${P.xAxis([-2, 0, 2, 4, 6, 8, 10, 12], 4)}
-    ${footLines(W, H, [{ s: '薄紫の帯＝μ ± 3.72（X̄ の95%が入る）' }, { s: '点＝x̄、横線＝x̄ ± 3.72' }])}
+    ${footLines(W, H, [{ s: '薄い青の帯＝μ ± 3.72（X̄ の95%が入る）' }, { s: '点＝x̄、横線＝x̄ ± 3.72' }])}
   </svg>`;
-  const cap = `点が帯の中に落ちた回だけ、横線が μ に届きます。点が帯に入るのは95%の回なので、横線が μ に届くのも95%の回です。`;
+  const cap = `薄い青の帯の中の点から引いた横線だけが、μ に届きます。`;
   return fig(svg, cap);
 }
 
@@ -2910,11 +2910,11 @@ function zLevels(): string {
     <line x1="${b.x}" y1="${base}" x2="${b.x + b.w}" y2="${base}" stroke="${SLATE}" stroke-width="1" />
     ${pts.map((p) => `<line x1="${f1(PX(b, p.z))}" y1="${f1(PY(b, f(p.z)))}" x2="${f1(PX(b, p.z))}" y2="${base + 4 + p.row * 15}" stroke="${p.c}" stroke-width="1.3" />
       <line x1="${f1(PX(b, -p.z))}" y1="${f1(PY(b, f(p.z)))}" x2="${f1(PX(b, -p.z))}" y2="${base + 4}" stroke="${p.c}" stroke-width="1.3" />
-      <text x="${f1(PX(b, p.z) + 3)}" y="${base + 13 + p.row * 15}" font-size="12.4" font-weight="700" fill="${p.c}">${p.s}</text>`).join('')}
+      <text x="${f1(PX(b, p.z) + (p.row === 2 ? 3 : -3))}" y="${base + 13 + p.row * 15}"${p.row === 2 ? '' : ' text-anchor="end"'} font-size="12.4" font-weight="700" fill="${p.c}">${p.s}</text>`).join('')}
     <text x="${f1(PX(b, -0.05))}" y="${base + 14}" text-anchor="middle" font-size="12.4" fill="${SLATE}">0</text>
     ${[{ s: '中央90%：倍率 1.645（右に5%）', c: INDIGO }, { s: '中央95%：倍率 1.96（右に2.5%）', c: TEAL }, { s: '中央99%：倍率 2.576（右に0.5%）', c: AMBER }].map((l, i) => `<rect x="4" y="${6 + i * 17}" width="11" height="11" fill="${l.c}" fill-opacity="0.5" /><text x="20" y="${16 + i * 17}" font-size="12.4" fill="${l.c}" font-weight="700">${l.s}</text>`).join('')}
   </svg>`;
-  const cap = `95%は紫と緑、99%は紫・緑・橙を合わせた範囲です。中央を広くとるほど右に残る面積 α/2 が小さくなり、倍率は外へ進みます。`;
+  const cap = `95%は青と緑、99%は青・緑・橙を合わせた範囲です。中央を広くとるほど右に残る面積 α/2 が小さくなり、倍率は大きくなります。`;
   return fig(svg, cap);
 }
 
@@ -2933,9 +2933,9 @@ function ciIndiv(): string {
     ${halo(PX(b, mu + 5), PY(b, 0.2), '10人の平均 X̄', INDIGO, { bold: true })}
     ${halo(PX(b, mu + 7), PY(b, 0.06), '一人ひとり', AMBER, { bold: true })}
     ${[-8, -4, 0, 4, 8, 12, 16].map((t) => `<text x="${f1(PX(b, t))}" y="${base + 13}" text-anchor="middle" font-size="12" fill="${t === mu ? ROSE : SLATE}">${t}</text>`).join('')}
-    ${footLines(W, H, [{ s: '橙の線＝4 ± 12（一人ひとりの約95%）', color: AMBER }, { s: '紫の線＝4 ± 3.72（平均の95%）', color: INDIGO }])}
+    ${footLines(W, H, [{ s: '橙の線＝4 ± 12（一人ひとりの約95%）', color: AMBER }, { s: '青の線＝4 ± 3.72（平均の95%）', color: INDIGO }])}
   </svg>`;
-  const cap = `仮に μ = 4 としたときの2つの散らばりです。信頼区間の幅は紫の線と同じ長さで、一人ひとりの範囲（橙）の3分の1もありません。`;
+  const cap = `仮に μ = 4 としたときの2つの散らばりです。平均の95%が入る幅（青）は、一人ひとりの範囲（橙）の3分の1もありません。`;
   return fig(svg, cap);
 }
 
@@ -2948,13 +2948,55 @@ function ciNWidth(): string {
   const svg = `${svgOpen(W, H, '片側の幅 1.96×6/√n。10人で3.72、40人で1.86、139人で1.00')}
     ${P.yTicks([0, 1, 2, 3, 4])}
     <line x1="${P.X(0)}" y1="${f1(P.Y(1))}" x2="${P.X(160)}" y2="${f1(P.Y(1))}" stroke="${ROSE}" stroke-width="1.3" stroke-dasharray="4 3" />
-    ${halo(P.X(60), P.Y(1) + 15, '目標：片側の幅 1', ROSE, { bold: true })}
+    ${halo(P.X(14), P.Y(1) + 15, '目標：片側の幅 1', ROSE, { bold: true })}
     ${P.line(w, INDIGO, 2.2, 8, 160)}
-    ${marks.map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(w(n)))}" r="4.5" fill="${INDIGO}" />${halo(P.X(n) + (n === 139 ? -4 : 7), P.Y(w(n)) - 8, `${n}人：${f2(w(n))}`, INDIGO, { anchor: n === 139 ? 'end' : 'start', bold: true })}`).join('')}
+    ${marks.map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(w(n)))}" r="4.5" fill="${INDIGO}" />${halo(P.X(n) + (n === 139 ? -4 : 7), P.Y(w(n)) + (n === 139 ? 17 : -8), `${n}人：${f2(w(n))}`, INDIGO, { anchor: n === 139 ? 'end' : 'start', bold: true })}`).join('')}
     ${P.xAxis([0, 20, 40, 60, 80, 100, 120, 140, 160])}
     ${footLines(W, H, [{ s: '横軸＝人数 n、縦軸＝片側の幅 1.96 × 6/√n' }])}
   </svg>`;
-  const cap = `人数を4倍にしても幅は半分にしかならず、1まで縮めるには139人が要ります。`;
+  const cap = `倍率を1.96で近似した片側の幅です。10人から40人へ4倍にしても幅は半分にしかならず、1まで縮めるには139人が要ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.16（12-10）：自由度を増やすと t の倍率が 1.96 に近づく ============
+function tDf(): string {
+  const W = 344, H = 226;
+  const P = plane({ x0: 40, y0: 20, w: 288, h: 140, xMin: 0, xMax: 52, yMin: 1.7, yMax: 3.3 });
+  // 右に2.5%を残す点を、密度の数値積分と二分法で求める
+  const upper = (k: number) => {
+    const f = tPdf(k), tail = (c: number) => { let s = 0; const N = 4000, z = c + 60, h = (z - c) / N; for (let i = 0; i <= N; i++) s += (i === 0 || i === N ? 1 : i % 2 ? 4 : 2) * f(c + i * h); return (s * h) / 3; };
+    let a = 1.9, z = 5; for (let i = 0; i < 40; i++) { const m = (a + z) / 2; if (tail(m) > 0.025) a = m; else z = m; } return (a + z) / 2;
+  };
+  const ks = Array.from({ length: 47 }, (_, i) => i + 4), marks = [4, 9, 24, 49];
+  const val = new Map(ks.map((k) => [k, upper(k)]));
+  const svg = `${svgOpen(W, H, `自由度と t の倍率。自由度4で${val.get(4)!.toFixed(3)}、9で${val.get(9)!.toFixed(3)}、24で${val.get(24)!.toFixed(3)}、49で${val.get(49)!.toFixed(3)}と、1.96に近づく`)}
+    ${P.yTicks([2, 2.5, 3])}
+    <line x1="${P.X(0)}" y1="${f1(P.Y(1.96))}" x2="${P.X(52)}" y2="${f1(P.Y(1.96))}" stroke="${SLATE}" stroke-width="1.3" stroke-dasharray="4 3" />
+    ${halo(P.X(51), P.Y(1.96) - 22, '正規分布の 1.96', SLATE, { anchor: 'end', bold: true })}
+    ${ks.filter((k) => !marks.includes(k)).map((k) => `<circle cx="${f1(P.X(k))}" cy="${f1(P.Y(val.get(k)!))}" r="1.8" fill="${INDIGO}" fill-opacity="0.45" />`).join('')}
+    ${marks.map((k) => `<circle cx="${f1(P.X(k))}" cy="${f1(P.Y(val.get(k)!))}" r="4.5" fill="${k === 9 ? ROSE : INDIGO}" />${halo(P.X(k) + (k === 49 ? -4 : k === 24 ? 0 : 7), P.Y(val.get(k)!) + (k === 24 || k === 49 ? 18 : -8), `${k}：${val.get(k)!.toFixed(3)}`, k === 9 ? ROSE : INDIGO, { anchor: k === 49 ? 'end' : k === 24 ? 'middle' : 'start', bold: true })}`).join('')}
+    ${P.xAxis([0, 10, 20, 30, 40, 50])}
+    ${footLines(W, H, [{ s: '横軸＝自由度（人数−1）、縦軸＝倍率 t₀.₀₂₅' }])}
+  </svg>`;
+  const cap = `赤が10人（自由度9）の2.262です。人数が増えるほど倍率は下がり、正規分布の1.96に近づきます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.16（12-10）：同じ x̄ でも s が小さいと横線が短く、μ に届かない ============
+function ciShortS(): string {
+  const W = 344, H = 196, mu = 4, xb = 7.5;
+  const P = plane({ x0: 16, y0: 34, w: 314, h: 100, xMin: 0, xMax: 12, yMin: 0, yMax: 1 });
+  const rows = [{ s: 6, y: 0.72, c: INDIGO }, { s: 3, y: 0.25, c: ROSE }].map((r) => ({ ...r, m: 1.96 * r.s / Math.sqrt(10) }));
+  const svg = `${svgOpen(W, H, '同じ x̄ = 7.5 でも、s = 6 なら横線 ±3.72 が μ = 4 に届き、s = 3 なら ±1.86 で届かない')}
+    <line x1="${f1(P.X(mu))}" y1="28" x2="${f1(P.X(mu))}" y2="134" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    ${halo(P.X(mu), 22, 'μ = 4（仮）', ROSE, { anchor: 'middle', bold: true })}
+    ${rows.map((r) => `<line x1="${f1(P.X(xb - r.m))}" y1="${f1(P.Y(r.y))}" x2="${f1(P.X(xb + r.m))}" y2="${f1(P.Y(r.y))}" stroke="${r.c}" stroke-width="3" />
+      <circle cx="${f1(P.X(xb))}" cy="${f1(P.Y(r.y))}" r="4.5" fill="${r.c}" />
+      ${halo(P.X(xb), P.Y(r.y) - 9, `s = ${r.s}：x̄ ± ${f2(r.m)} ${xb - r.m <= mu ? '→ 届く' : '→ 届かない'}`, r.c, { anchor: 'middle', bold: true })}`).join('')}
+    ${P.xAxis([0, 2, 4, 6, 8, 10, 12], 4)}
+    ${footLines(W, H, [{ s: '点＝x̄ = 7.5、横線＝x̄ ± 1.96 × s/√10' }])}
+  </svg>`;
+  const cap = `倍率を1.96のままにすると、s が小さめに出た回は横線が短くなり、μ に届きにくくなります。`;
   return fig(svg, cap);
 }
 // ============ 1.16：同じ右2.5%を残す点が、t(9) では 1.96 より外の 2.262 になる ============
@@ -7818,7 +7860,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
-  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
+  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias, 'f-sumsq-min': sumSqMin,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,

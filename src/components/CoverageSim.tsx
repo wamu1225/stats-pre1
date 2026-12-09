@@ -24,7 +24,7 @@ function draw(rand: () => number): number[] {
 export function CoverageSim() {
   const [level, setLevel] = useState(95);
   const [size, setSize] = useState(10);
-  const [zs, setZs] = useState<number[]>(() => draw(mulberry32(1047)));
+  const [zs, setZs] = useState<number[]>(() => draw(mulberry32(1013)));
   const [total, setTotal] = useState({ n: 0, hit: 0 });
   const SE = SIGMA / Math.sqrt(size);
   const xs = useMemo(() => zs.map((z) => MU + SE * z), [zs, SE]);
@@ -114,7 +114,7 @@ function drawSamples(rand: () => number): { m: number; s: number }[] {
 
 export function SdCoverageSim() {
   const [k, setK] = useState(1.96);
-  const [ds, setDs] = useState(() => drawSamples(mulberry32(2047)));
+  const [ds, setDs] = useState(() => drawSamples(mulberry32(5429)));
   const [total, setTotal] = useState({ n: 0, hit: 0 });
   const se = (s: number) => s / Math.sqrt(10);
   const hits = ds.filter((d) => Math.abs(d.m - MU) <= k * se(d.s)).length;
