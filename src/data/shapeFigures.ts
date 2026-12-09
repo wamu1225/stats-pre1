@@ -3878,6 +3878,28 @@ function uniformMmMle(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.14：ずれの二乗和は X̄ で最小（真の μ から測ると大きい） ============
+function sumSqMin(): string {
+  const W = 344, H = 252;
+  const d = [4, 6, 7, 9, 9], n = d.length, xb = d.reduce((a, b) => a + b, 0) / n, mu = 8;
+  const ss = (c: number) => d.reduce((a, x) => a + (x - c) ** 2, 0);
+  const P = plane({ x0: 40, y0: 26, w: 286, h: 150, xMin: 4.5, xMax: 9.5, yMin: 0, yMax: 50 });
+  const svg = `${svgOpen(W, H, `データ ${d.join('・')} について、候補の値 c からのずれの二乗和。c = 平均 ${xb} で最小の ${ss(xb)}、真の μ = ${mu} では ${ss(mu)}。差は ${n}×(${mu}−${xb})² = ${ss(mu) - ss(xb)}`)}
+    ${P.yTicks([0, 20, 40])}
+    ${P.line(ss, INDIGO, 2.2)}
+    <line x1="${f1(P.X(xb))}" y1="${f1(P.Y(ss(xb)))}" x2="${f1(P.X(xb))}" y2="${f1(P.Y(0))}" stroke="${TEAL}" stroke-dasharray="3 3" />
+    <line x1="${f1(P.X(mu))}" y1="${f1(P.Y(ss(mu)))}" x2="${f1(P.X(mu))}" y2="${f1(P.Y(0))}" stroke="${ROSE}" stroke-dasharray="3 3" />
+    <circle cx="${f1(P.X(xb))}" cy="${f1(P.Y(ss(xb)))}" r="4" fill="${TEAL}" />
+    <circle cx="${f1(P.X(mu))}" cy="${f1(P.Y(ss(mu)))}" r="4" fill="${ROSE}" />
+    ${halo(P.X(xb) - 6, P.Y(ss(xb)) + 18, `X̄ = ${xb}：${ss(xb)}（最小）`, TEAL, { anchor: 'end', bold: true })}
+    ${halo(P.X(mu) + 6, P.Y(ss(mu)) - 8, `真の μ = ${mu}：${ss(mu)}`, ROSE, { bold: true })}
+    ${P.xAxis([5, 6, 7, 8, 9])}
+    ${footLines(W, H, [{ s: '横軸＝ずれを測る点 c／縦軸＝Σ(x − c)²' }, { s: `データ ${d.join('・')}（5個）` }])}
+  </svg>`;
+  const cap = `ずれの二乗和は、データの平均 X̄ = ${xb} で一番小さくなります。真の μ = ${mu} から測ると ${ss(mu)} で、X̄ から測った ${ss(xb)} より大きくなります。X̄ から測ると、ばらつきを小さく見積もるわけです。`;
+  return fig(svg, cap);
+}
+
 // ============ 1.14：正規分布の σ̂²（n で割る）は平均すると (n−1)/n 倍 ============
 function mleVarBias(): string {
   const W = 344, H = 212;
@@ -7692,7 +7714,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
   'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
-  'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias,
+  'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias, 'f-sumsq-min': sumSqMin,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
