@@ -2942,7 +2942,7 @@ function ciIndiv(): string {
 // ============ 1.16（12-10）：人数を増やすと片側の幅がどう縮むか ============
 function ciNWidth(): string {
   const W = 344, H = 232;
-  const P = plane({ x0: 36, y0: 20, w: 292, h: 150, xMin: 0, xMax: 160, yMin: 0, yMax: 4.5 });
+  const P = plane({ x0: 36, y0: 20, w: 292, h: 150, xMin: 0, xMax: 160, yMin: 0, yMax: 5 });
   const w = (n: number) => 1.96 * 6 / Math.sqrt(n);
   const marks = [10, 40, 139];
   const svg = `${svgOpen(W, H, '片側の幅 1.96×6/√n。10人で3.72、40人で1.86、139人で1.00')}
@@ -2951,10 +2951,11 @@ function ciNWidth(): string {
     ${halo(P.X(14), P.Y(1) + 15, '目標：片側の幅 1', ROSE, { bold: true })}
     ${P.line(w, INDIGO, 2.2, 8, 160)}
     ${marks.map((n) => `<circle cx="${f1(P.X(n))}" cy="${f1(P.Y(w(n)))}" r="4.5" fill="${INDIGO}" />${halo(P.X(n) + (n === 139 ? -4 : 7), P.Y(w(n)) + (n === 139 ? 17 : -8), `${n}人：${f2(w(n))}`, INDIGO, { anchor: n === 139 ? 'end' : 'start', bold: true })}`).join('')}
+    ${[{ n: 10, k: 2.262 }, { n: 40, k: 2.023 }].map((t) => { const v = t.k * 6 / Math.sqrt(t.n); return `<circle cx="${f1(P.X(t.n))}" cy="${f1(P.Y(v))}" r="5" fill="none" stroke="${AMBER}" stroke-width="2" />${halo(P.X(t.n) + (t.n === 40 ? -8 : -2), P.Y(v) + (t.n === 40 ? 18 : -10), `t：${f2(v)}`, AMBER, { bold: true, anchor: t.n === 40 ? 'end' : 'start' })}`; }).join('')}
     ${P.xAxis([0, 20, 40, 60, 80, 100, 120, 140, 160])}
-    ${footLines(W, H, [{ s: '横軸＝人数 n、縦軸＝片側の幅 1.96 × 6/√n' }])}
+    ${footLines(W, H, [{ s: '横軸＝人数 n、縦軸＝片側の幅（青＝1.96 × 6/√n）' }])}
   </svg>`;
-  const cap = `倍率を1.96で近似した片側の幅です。10人から40人へ4倍にしても幅は半分にしかならず、1まで縮めるには139人が要ります。`;
+  const cap = `青の点と曲線は倍率を1.96で近似した片側の幅、橙の丸は t の倍率で計算した幅です。10人から40人へ4倍にしても幅は半分にしかならず、1まで縮めるには139人が要ります。`;
   return fig(svg, cap);
 }
 
