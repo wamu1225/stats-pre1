@@ -8000,7 +8000,205 @@ function evBalanceCont(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.18c（12-10）：区間と検定は同じ幅4.29を使う ============
+function tTestCi(): string {
+  const W = 344, H = 182, h = 2.262 * 6 / Math.sqrt(10);
+  const P = plane({ x0: 16, y0: 30, w: 314, h: 96, xMin: -6, xMax: 12, yMin: 0, yMax: 1 });
+  const rows = [
+    { c: SLATE, a: -h, z: h, m: 0, y: 0.78, s: `検定：0 の両側 ±${f2(h)} の外なら棄却`, pt: 5, pc: ROSE, ps: 'x̄ = 5' },
+    { c: TEAL, a: 5 - h, z: 5 + h, m: 5, y: 0.22, s: `区間：5 の両側 ±${f2(h)} ＝ [${f2(5 - h)}, ${f2(5 + h)}]`, pt: 0, pc: INK, ps: '0' },
+  ];
+  const svg = `${svgOpen(W, H, `検定は0を中心に±${f2(h)}の範囲の外にx̄=5があるので棄却。区間は5を中心に±${f2(h)}で、0を含まない。同じ幅なので同じ判断になる`)}
+    ${rows.map((r) => `<line x1="${f1(P.X(r.a))}" y1="${f1(P.Y(r.y))}" x2="${f1(P.X(r.z))}" y2="${f1(P.Y(r.y))}" stroke="${r.c}" stroke-width="5" stroke-linecap="round" stroke-opacity="0.75" />
+      <line x1="${f1(P.X(r.m))}" y1="${f1(P.Y(r.y) - 7)}" x2="${f1(P.X(r.m))}" y2="${f1(P.Y(r.y) + 7)}" stroke="${r.c}" stroke-width="2" />
+      <circle cx="${f1(P.X(r.pt))}" cy="${f1(P.Y(r.y))}" r="4.5" fill="#fff" stroke="${r.pc}" stroke-width="2.2" />
+      ${halo(P.X(r.pt) + (r.pt > 0 ? 8 : -8), P.Y(r.y) + 18, r.ps, r.pc, { anchor: r.pt > 0 ? 'start' : 'end', bold: true })}
+      ${halo(P.X(3), P.Y(r.y) - 12, r.s, r.c, { anchor: 'middle', bold: true })}`).join('')}
+    ${P.xAxis([-6, -3, 0, 3, 6, 9, 12])}
+    ${footLines(W, H, [{ s: '横軸＝下がった量（mmHg）。幅 4.29 ＝ 2.262 × 6/√10' }])}
+  </svg>`;
+  const cap = `上は検定で、0 から 4.29 より遠い所に x̄ = 5 があるので棄却します。下は区間で、5 から 4.29 の範囲に 0 が入りません。同じ幅で、中心と点を入れ替えただけです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：両側と片側の棄却域とP値（t(9)、t=2.64） ============
+function tTestSides(): string {
+  const W = 344, H = 318, t = 2.64, f = tPdf(9);
+  const panel = (y: number, two: boolean) => {
+    const b: Box = { x: 14, y, w: 316, h: 96, xMin: -4, xMax: 4, yMax: 0.42 };
+    const c = two ? 2.262 : 1.833;
+    return `${two ? area(b, f, -4, -c, ROSE, 0.22) : ''}${area(b, f, c, 4, ROSE, 0.22)}
+      ${two ? area(b, f, -4, -t, ROSE, 0.75) : ''}${area(b, f, t, 4, ROSE, 0.75)}
+      ${curve(b, f, INDIGO)}
+      <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+      ${(two ? [-c, c] : [c]).map((x) => `<line x1="${f1(PX(b, x))}" y1="${b.y + 36}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="2 2" /><text x="${f1(PX(b, x))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${x < 0 ? '−' + -x : x}</text>`).join('')}
+      <line x1="${f1(PX(b, t))}" y1="${b.y + 10}" x2="${f1(PX(b, t))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.6" />
+      ${halo(PX(b, t) + 4, b.y + 20, 't = 2.64', ROSE, { bold: true })}
+      ${halo(PX(b, 0), b.y + 40, two ? 'P = 0.027（左右の濃い所の合計）' : 'P = 0.014（右の濃い所だけ）', ROSE, { anchor: 'middle', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, '自由度9の t 分布。両側検定は棄却域が±2.262の外、P値は|t|が2.64以上の左右の面積で0.027。片側検定は棄却域が1.833より右、P値は2.64より右の面積だけで0.014')}
+    <text x="4" y="16" font-size="12.4" font-weight="700" fill="${INK}">両側：5% を左右に 2.5% ずつ</text>
+    ${panel(26, true)}
+    <text x="4" y="176" font-size="12.4" font-weight="700" fill="${INK}">片側（下がる向き）：5% をすべて右に</text>
+    ${panel(186, false)}
+    ${footLines(W, H, [{ s: '薄い赤＝棄却域、濃い赤＝P値の面積' }])}
+  </svg>`;
+  const cap = `片側では右の裾だけに5%を置くので、境が 2.262 から 1.833 に下がり、P値も右の裾だけの 0.014 になります。向きはデータを見る前に決めておきます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：同じ10人の前と後。別々の群として見るか、差をとるか ============
+const BP_BEFORE = [155, 114, 163, 146, 154, 162, 164, 150, 139, 157];
+const BP_AFTER = [160, 115, 164, 144, 148, 156, 155, 140, 128, 144];
+function pairedSlope(): string {
+  const W = 344, H = 452;
+  const d = BP_BEFORE.map((v, i) => v - BP_AFTER[i]);
+  const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const sd = (a: number[]) => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+  const tInd = (mean(BP_BEFORE) - mean(BP_AFTER)) / Math.sqrt(sd(BP_BEFORE) ** 2 / 10 + sd(BP_AFTER) ** 2 / 10);
+  const tPair = mean(d) / (sd(d) / Math.sqrt(10));
+  const SY = { y0: 30, h: 150 }, GY = { y0: 220, x0: 50 }, DY = { y0: 352, h: 40 };
+  const S = plane({ x0: 70, y0: 30, w: 200, h: 150, xMin: 0, xMax: 1, yMin: 110, yMax: 170 });
+  const G = plane({ x0: 50, y0: 220, w: 280, h: 70, xMin: 110, xMax: 170, yMin: 0, yMax: 1 });
+  const D = plane({ x0: 50, y0: 352, w: 280, h: 40, xMin: -25, xMax: 35, yMin: 0, yMax: 1 });
+  const dots = (P: typeof G, vals: number[], y: number, c: string) => { const seen: Record<number, number> = {}; return vals.map((v) => { const k = (seen[v] = (seen[v] || 0) + 1) - 1; return `<circle cx="${f1(P.X(v))}" cy="${f1(y - k * 9)}" r="4" fill="${c}" fill-opacity="0.75" />`; }).join(''); };
+  const svg = `${svgOpen(W, H, `10人の前と後の血圧。線の高さは114から164まで違うが、多くの線は右下がり。前と後を別々の群として並べると大きく重なり t=${f2(tInd)}。1人ごとの差は−5から13に集まり t=${f2(tPair)}`)}
+    <text x="4" y="16" font-size="12.4" font-weight="700" fill="${INK}">10人の前と後（1本の線が1人）</text>
+    ${S.yTicks([110, 130, 150, 170])}
+    ${BP_BEFORE.map((v, i) => `<line x1="${f1(S.X(0.12))}" y1="${f1(S.Y(v))}" x2="${f1(S.X(0.88))}" y2="${f1(S.Y(BP_AFTER[i]))}" stroke="${d[i] > 0 ? INDIGO : SLATE}" stroke-width="1.6" stroke-opacity="0.8" /><circle cx="${f1(S.X(0.12))}" cy="${f1(S.Y(v))}" r="3" fill="${INDIGO}" /><circle cx="${f1(S.X(0.88))}" cy="${f1(S.Y(BP_AFTER[i]))}" r="3" fill="${AMBER}" />`).join('')}
+    <text x="${f1(S.X(0.12))}" y="${SY.y0 + SY.h + 16}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">前</text>
+    <text x="${f1(S.X(0.88))}" y="${SY.y0 + SY.h + 16}" text-anchor="middle" font-size="12.4" fill="${AMBER}">後</text>
+    <text x="4" y="${GY.y0 - 6}" font-size="12.4" font-weight="700" fill="${INK}">別々の群として並べる：t = ${f2(tInd)}</text>
+    <text x="${GY.x0 - 6}" y="${GY.y0 + 30}" text-anchor="end" font-size="12.4" fill="${INDIGO}">前</text>${dots(G, BP_BEFORE, GY.y0 + 26, INDIGO)}
+    <text x="${GY.x0 - 6}" y="${GY.y0 + 62}" text-anchor="end" font-size="12.4" fill="${AMBER}">後</text>${dots(G, BP_AFTER, GY.y0 + 58, AMBER)}
+    ${G.xAxis([110, 120, 130, 140, 150, 160, 170])}
+    <text x="4" y="${DY.y0 - 14}" font-size="12.4" font-weight="700" fill="${INK}">1人ごとの差（前 − 後）：t = ${f2(tPair)}</text>
+    <line x1="${f1(D.X(0))}" y1="${DY.y0 - 4}" x2="${f1(D.X(0))}" y2="${DY.y0 + DY.h}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 3" />
+    ${dots(D, d, DY.y0 + 30, TEAL)}
+    <line x1="${f1(D.X(mean(d)))}" y1="${DY.y0 + 16}" x2="${f1(D.X(mean(d)))}" y2="${DY.y0 + DY.h}" stroke="${TEAL}" stroke-width="2.4" />
+    ${D.xAxis([-25, -15, -5, 5, 15, 25, 35])}
+    ${footLines(W, H, [{ s: '単位 mmHg。中段と下段は同じ縮尺（60 mmHg 分）' }])}
+  </svg>`;
+  const cap = `中段では前と後の点が114〜164に広がり、平均の差5は散らばりに埋もれます。下段の差は−5〜13にまとまり、0から離れます。差をとると、人による高さの違いが消えるからです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：差の分散は 225.6＋225.6−415.2＝36、そこから t まで ============
+function pairedVarT(): string {
+  const W = 344, H = 222;
+  const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
+  const mb = mean(BP_BEFORE), ma = mean(BP_AFTER);
+  const v1 = BP_BEFORE.reduce((s, v) => s + (v - mb) ** 2, 0) / 9, v2 = BP_AFTER.reduce((s, v) => s + (v - ma) ** 2, 0) / 9;
+  const cov = BP_BEFORE.reduce((s, v, i) => s + (v - mb) * (BP_AFTER[i] - ma), 0) / 9, vd = v1 + v2 - 2 * cov;
+  const P = plane({ x0: 96, y0: 40, w: 236, h: 80, xMin: 0, xMax: 460, yMin: 0, yMax: 1 });
+  const y1 = 44, y2 = 88;
+  const seI = Math.sqrt((v1 + v2) / 10), seD = Math.sqrt(vd / 10);
+  const svg = `${svgOpen(W, H, `分散の内訳。別々の群とみなすと前${f1(v1)}と後${f1(v2)}の和${f1(v1 + v2)}。差をとると共分散の2倍${f1(2 * cov)}が引かれ、${f1(vd)}だけが残る`)}
+    <text x="${P.X(0) - 6}" y="${y1 + 13}" text-anchor="end" font-size="12.4" fill="${INK}">別々の群</text>
+    <rect x="${P.X(0)}" y="${y1}" width="${f1(P.X(v1) - P.X(0))}" height="18" fill="${INDIGO}" fill-opacity="0.6" />
+    <rect x="${f1(P.X(v1))}" y="${y1}" width="${f1(P.X(v1 + v2) - P.X(v1))}" height="18" fill="${AMBER}" fill-opacity="0.6" />
+    ${halo(P.X(v1 / 2), y1 - 5, `前 ${f1(v1)}`, INDIGO, { anchor: 'middle', bold: true })}${halo(P.X(v1 + v2 / 2), y1 - 5, `後 ${f1(v2)}`, AMBER, { anchor: 'middle', bold: true })}
+    <text x="${P.X(0) - 6}" y="${y2 + 13}" text-anchor="end" font-size="12.4" fill="${INK}">差をとる</text>
+    <rect x="${f1(P.X(vd))}" y="${y2}" width="${f1(P.X(v1 + v2) - P.X(vd))}" height="18" fill="none" stroke="${SLATE}" stroke-dasharray="4 3" />
+    <rect x="${P.X(0)}" y="${y2}" width="${f1(P.X(vd) - P.X(0))}" height="18" fill="${TEAL}" />
+    ${halo(P.X(250), y2 + 13, `−2Cov ＝ −${f1(2 * cov)}`, SLATE, { anchor: 'middle', bold: true })}
+    ${halo(P.X(0), y2 + 34, `残るのは ${f1(vd)}（差の標準偏差 ${f1(Math.sqrt(vd))} の2乗）`, TEAL, { anchor: 'start', bold: true })}
+    ${halo(4, 164, `別々：${f1(v1 + v2)}÷10→√→SE ${f2(seI)}→t＝5÷${f2(seI)}＝${f2(5 / seI)}`, AMBER, { size: 12 })}
+    ${halo(4, 184, `差：${f1(vd)}÷10→√→SE ${f2(seD)}→t＝5÷${f2(seD)}＝${f2(5 / seD)}`, TEAL, { size: 12 })}
+    ${footLines(W, H, [{ s: '棒の長さ＝分散（mmHg²）' }])}
+  </svg>`;
+  const cap = `前の高い人は後も高いので、前と後は強く連動します（相関 ${(cov / Math.sqrt(v1 * v2)).toFixed(2)}）。共分散の2倍が分散の和の9割以上を打ち消し、標準誤差が約3.5分の1になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：下がった量の内訳。差をとると薬以外の分が消える ============
+function placeboBlocks(): string {
+  const W = 344, H = 168;
+  const P = plane({ x0: 84, y0: 30, w: 220, h: 80, xMin: 0, xMax: 6, yMin: 0, yMax: 1 });
+  const rows = [{ s: '新薬', y: 34, parts: [{ v: 1, c: SLATE, t: '薬以外 1' }, { v: 4, c: INDIGO, t: '薬の効果 4' }] }, { s: 'プラセボ', y: 78, parts: [{ v: 1, c: SLATE, t: '薬以外 1' }] }];
+  const svg = `${svgOpen(W, H, '新薬群の下がった量5は、時間の経過や思い込みなど薬以外の分1と、薬の効果4に分かれる。プラセボ群の1は薬以外の分だけ。差の4が薬の効果')}
+    <text x="4" y="16" font-size="12.4" font-weight="700" fill="${INK}">下がった量の平均（mmHg）の内訳</text>
+    ${rows.map((r) => { let x0 = 0; return `<text x="${P.X(0) - 6}" y="${r.y + 18}" text-anchor="end" font-size="12.4" fill="${INK}">${r.s}</text>${r.parts.map((p) => { const s = `<rect x="${f1(P.X(x0))}" y="${r.y}" width="${f1(P.X(x0 + p.v) - P.X(x0))}" height="26" fill="${p.c}" fill-opacity="0.55" stroke="#fff" />`; const lab = p.v >= 3 ? halo(P.X(x0 + p.v / 2), r.y + 18, p.t, INK, { anchor: 'middle', bold: true }) : ''; x0 += p.v; return s + lab; }).join('')}`; }).join('')}
+    <line x1="${f1(P.X(1))}" y1="28" x2="${f1(P.X(1))}" y2="112" stroke="${ROSE}" stroke-dasharray="3 3" />
+    ${halo(P.X(1) + 6, 96, '← 時間の経過・思い込み', SLATE, { size: 12 })}
+    ${P.xAxis([0, 1, 2, 3, 4, 5, 6])}
+  </svg>`;
+  const cap = `前後の比較だけでは、新薬群の5のうち、どこまでが薬の効果か分かりません。同じ時期にプラセボを飲んだ群の1を「薬以外の分」の見積もりにして引くと、差の4が薬の効果の見積もりになります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：各10人と各30人。人数で SE が縮み、t が境を越える ============
+function tTestTwoN(): string {
+  const W = 344, H = 312;
+  const rows = [{ k: 18, c: tUpper025(18), t: 4 / (Math.sqrt(30.5) * Math.sqrt(0.2)), s: '各10人', y: 26 }, { k: 58, c: tUpper025(58), t: 4 / (Math.sqrt(30.5) * Math.sqrt(2 / 30)), s: '各30人', y: 176 }];
+  const svg = `${svgOpen(W, H, `各10人では自由度18、境は±${rows[0].c.toFixed(3)}で、t=${f2(rows[0].t)}は内側。各30人では自由度58、境は±${rows[1].c.toFixed(3)}で、t=${f2(rows[1].t)}は外側`)}
+    ${rows.map((r) => { const b: Box = { x: 14, y: r.y, w: 316, h: 96, xMin: -4, xMax: 4, yMax: 0.42 }, f = tPdf(r.k), se = 4 / r.t, out = r.t > r.c;
+      return `<text x="4" y="${r.y - 10}" font-size="12.4" font-weight="700" fill="${INK}">${r.s}：SE ${f2(se)}、t ＝ 4 ÷ ${f2(se)} ＝ ${f2(r.t)}</text>
+      ${area(b, f, -4, -r.c, ROSE, 0.35)}${area(b, f, r.c, 4, ROSE, 0.35)}${curve(b, f, INDIGO)}
+      <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+      ${[-r.c, r.c].map((x) => `<line x1="${f1(PX(b, x))}" y1="${b.y + 40}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="2 2" /><text x="${f1(PX(b, x))}" y="${b.y + b.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${x < 0 ? '−' : ''}${Math.abs(x).toFixed(3)}</text>`).join('')}
+      <line x1="${f1(PX(b, r.t))}" y1="${b.y + 8}" x2="${f1(PX(b, r.t))}" y2="${b.y + b.h}" stroke="${out ? ROSE : INDIGO}" stroke-width="2" />
+      ${halo(PX(b, r.t) + 4, b.y + 18, `t = ${f2(r.t)}`, out ? ROSE : INDIGO, { bold: true })}${halo(PX(b, r.t) + 4, b.y + 34, out ? '棄却' : '棄却しない', out ? ROSE : INDIGO, { bold: true })}`; }).join('')}
+    ${footLines(W, H, [{ s: '赤＝両側5%の棄却域（各10人は自由度18、各30人は58）' }])}
+  </svg>`;
+  const cap = `差4と標準偏差は同じままです。人数が3倍になると標準誤差が 1/√3 に縮み、t が境の外へ出ます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：新薬5人（s=10）とプラセボ15人（s=4）。SE² の内訳 ============
+function welchSe(): string {
+  const W = 344, H = 236, n1 = 5, n2 = 15, v1 = 100, v2 = 16;
+  const sp = ((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2);
+  const nu = (v1 / n1 + v2 / n2) ** 2 / ((v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1));
+  const rows = [
+    { s: 'ウェルチ', a: v1 / n1, b: v2 / n2, c: tUpper025(nu), k: `自由度${f1(nu)}` },
+    { s: 'プール', a: sp / n1, b: sp / n2, c: tUpper025(18), k: '自由度18' },
+  ].map((r) => ({ ...r, se: Math.sqrt(r.a + r.b) })).map((r) => ({ ...r, t: 7 / r.se }));
+  const P = plane({ x0: 70, y0: 30, w: 262, h: 140, xMin: 0, xMax: 22, yMin: 0, yMax: 1 });
+  const svg = `${svgOpen(W, H, `差の標準誤差の2乗の内訳。ウェルチは新薬の平均の分散20とプラセボ1.07で SE ${f2(rows[0].se)}、t=${f2(rows[0].t)}。プールは新薬を${f2(rows[1].a)}と小さく見積もり SE ${f2(rows[1].se)}、t=${f2(rows[1].t)}`)}
+    <text x="4" y="16" font-size="12.4" font-weight="700" fill="${INK}">差の標準誤差の2乗の内訳</text>
+    ${rows.map((r, i) => { const y = 36 + i * 64; const rej = r.t > r.c; return `<text x="${P.X(0) - 6}" y="${y + 13}" text-anchor="end" font-size="12.4" fill="${INK}">${r.s}</text>
+      <rect x="${P.X(0)}" y="${y}" width="${f1(P.X(r.a) - P.X(0))}" height="18" fill="${INDIGO}" fill-opacity="0.6" />
+      <rect x="${f1(P.X(r.a))}" y="${y}" width="${f1(P.X(r.a + r.b) - P.X(r.a))}" height="18" fill="${AMBER}" fill-opacity="0.75" />
+      ${halo(P.X(0) + 4, y + 13, `${f2(r.a)}＋${f2(r.b)}`, INK, { bold: true })}
+      ${halo(P.X(0), y + 34, `SE ${f2(r.se)}、t ${f2(r.t)} ${rej ? '>' : '<'} ${r.c.toFixed(2)}（${r.k}）→ ${rej ? '棄却' : '棄却しない'}`, rej ? ROSE : INDIGO, { bold: true, size: 12 })}`; }).join('')}
+    ${P.xAxis([0, 5, 10, 15, 20])}
+    ${footLines(W, H, [{ s: '青＝新薬5人の平均の分散、橙＝プラセボ15人の平均の分散' }])}
+  </svg>`;
+  const cap = `プールは2つの分散を1つの ${f2(sp)} にまとめるので、人数の多いプラセボの小さな分散に引かれます。新薬の平均の揺れ 20 を ${f2(rows[1].a)} と小さく見積もり、t が大きく出ます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18c（12-10）：本当は差が無いときに棄却する割合（20万回の模擬） ============
+function welchAlpha(): string {
+  const W = 344, H = 286;
+  // log2(σ1²/σ2²) ごとの棄却率（%）：[プール 5人・15人, ウェルチ 5人・15人, プール 10人・10人]。種7・20万回
+  const D: [number, number, number, number][] = [[-4, 0.4, 5.0, 6.1], [-3.5, 0.5, 4.8, 6.1], [-3, 0.6, 4.8, 5.8], [-2.5, 0.7, 4.8, 5.6], [-2, 1.0, 4.8, 5.5], [-1.5, 1.5, 5.0, 5.3], [-1, 2.3, 5.2, 5.1], [-0.5, 3.4, 5.3, 5.0], [0, 4.9, 5.3, 5.0], [0.5, 7.1, 5.6, 4.9], [1, 9.8, 5.6, 5.2], [1.5, 12.7, 5.7, 5.2], [2, 15.9, 5.7, 5.4], [2.5, 18.6, 5.5, 5.6], [3, 21.5, 5.5, 5.9], [3.5, 23.6, 5.4, 6.0], [4, 25.7, 5.4, 6.0]];
+  const PB = { x0: 40, y0: 40, h: 170 };
+  const P = plane({ x0: 40, y0: 40, w: 290, h: 170, xMin: -4, xMax: 4, yMin: 0, yMax: 28 });
+  const poly = (j: number, c: string, dash = '') => `<polyline points="${D.map((r) => `${f1(P.X(r[0]))},${f1(P.Y(r[j]))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
+  const xm = Math.log2(6.25);
+  const svg = `${svgOpen(W, H, '本当は差が無いときに棄却する割合。新薬5人・プラセボ15人のプールは、新薬の分散が大きいほど5%を超え、分散の比6.25で約19.5%、16で約26%。ウェルチは5%前後。人数が同じ10人ずつならプールも5〜6%')}
+    ${P.yTicks([0, 5, 10, 15, 20, 25])}
+    <line x1="${P.X(-4)}" y1="${f1(P.Y(5))}" x2="${P.X(4)}" y2="${f1(P.Y(5))}" stroke="${ROSE}" stroke-dasharray="4 3" />
+    ${poly(1, AMBER)}${poly(3, AMBER, '5 4')}${poly(2, INDIGO)}
+    <circle cx="${f1(P.X(xm))}" cy="${f1(P.Y(19.5))}" r="4" fill="${AMBER}" />
+    ${halo(P.X(xm) - 6, P.Y(19.5) - 8, '10²/4² ＝ 6.25：約19.5%', AMBER, { anchor: 'end', bold: true })}
+    ${halo(P.X(-3.9), P.Y(5) + 15, '5%', ROSE, { bold: true })}
+    ${halo(P.X(4), P.Y(25.7) + 18, 'プール（5人・15人）', AMBER, { anchor: 'end', bold: true, size: 12 })}
+    ${halo(P.X(-4), P.Y(8.6), 'ウェルチ（5人・15人）', INDIGO, { bold: true, size: 12 })}
+    ${halo(P.X(-4), P.Y(11.6), 'プール（10人・10人）', AMBER, { size: 12 })}
+    <line x1="${P.X(-4)}" y1="${PB.y0 + PB.h}" x2="${P.X(4)}" y2="${PB.y0 + PB.h}" stroke="${SLATE}" />
+    ${[[-4, '1/16'], [-2, '1/4'], [0, '1'], [2, '4'], [4, '16']].map(([v, s]) => `<text x="${f1(P.X(v as number))}" y="${PB.y0 + PB.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${s}</text>`).join('')}
+    <text x="${PB.x0}" y="${PB.y0 - 10}" font-size="12.4" fill="${SLATE}">棄却する割合（%）</text>
+    ${footLines(W, H, [{ s: '横軸＝新薬の分散 ÷ プラセボの分散' }, { s: '有意水準5%、差が無いデータで20万回' }])}
+  </svg>`;
+  const cap = `人数が違うと、プールは少ない側の分散が大きいほど5%を大きく超え、小さいときは5%を下回ります。ウェルチは分散の比によらず5%前後です。人数が同じ10人ずつなら、プールでも5〜6%で済みます。`;
+  return fig(svg, cap);
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-ttest-ci': tTestCi, 'f-ttest-sides': tTestSides, 'f-paired-slope': pairedSlope, 'f-paired-var-t': pairedVarT, 'f-placebo-blocks': placeboBlocks, 'f-ttest-two-n': tTestTwoN, 'f-welch-se': welchSe, 'f-welch-false': welchAlpha,
   'f-pmf': pmfDice,
   'f-pdf': pdfHeight,
   'f-density-over-1': densityOver1,
