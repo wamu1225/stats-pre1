@@ -4562,6 +4562,94 @@ function fTest(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.18d（12-11）：両側95%区間と片側の下側限界を、σ² の軸（対数目盛）で 0.0025 と比べる ============
+function varCiSides(): string {
+  const W = 344, H = 220, s2 = 0.0049;
+  const lo2 = 9 * s2 / 19.02, hi2 = 9 * s2 / 2.70, lo1 = 9 * s2 / 16.92;
+  const L = (v: number) => Math.log10(v);
+  const P = plane({ x0: 16, y0: 20, w: 312, h: 140, xMin: L(0.0018), xMax: L(0.02), yMin: 0, yMax: 1 });
+  const X = (v: number) => P.X(L(v));
+  const y1 = 72, y2 = 132;
+  const svg = `${svgOpen(W, H, `σ² の軸。両側95%の区間 ${lo2.toFixed(5)} から ${hi2.toFixed(4)} は 0.0025 をまたぐ。片側の下側限界 ${lo1.toFixed(5)} は 0.0025 の右にある`)}
+    <line x1="${f1(X(0.0025))}" y1="22" x2="${f1(X(0.0025))}" y2="${P.Y(0)}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="4 3" />
+    <text x="${f1(X(0.0025) + 4)}" y="30" font-size="12.4" font-weight="700" fill="${ROSE}">σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>² ＝ 0.0025</text>
+    ${halo(X(0.0018) + 2, y1 - 12, `両側95%：[${lo2.toFixed(5)}, ${hi2.toFixed(4)}]`, SLATE, { bold: true })}
+    <line x1="${f1(X(lo2))}" y1="${y1}" x2="${f1(X(hi2))}" y2="${y1}" stroke="${SLATE}" stroke-width="4" stroke-linecap="round" />
+    ${halo(X(0.0018) + 2, y1 + 20, '0.0025 をまたぐ → 両側では棄却しない', SLATE, { size: 12 })}
+    ${halo(X(0.0018) + 2, y2 - 12, `片側95%：${lo1.toFixed(5)} より大きい`, TEAL, { bold: true })}
+    <line x1="${f1(X(lo1))}" y1="${y2}" x2="${f1(X(0.0195))}" y2="${y2}" stroke="${TEAL}" stroke-width="4" stroke-linecap="round" />
+    <polygon points="${f1(X(0.02))},${y2} ${f1(X(0.02) - 9)},${y2 - 6} ${f1(X(0.02) - 9)},${y2 + 6}" fill="${TEAL}" />
+    ${halo(X(0.0018) + 2, y2 + 20, '0.0025 の右だけ → 片側では棄却する', TEAL, { size: 12 })}
+    <circle cx="${f1(X(s2))}" cy="${y1}" r="4" fill="#fff" stroke="${SLATE}" stroke-width="2" />
+    <line x1="${16}" y1="${P.Y(0)}" x2="${16 + 312}" y2="${P.Y(0)}" stroke="${SLATE}" />
+    ${[0.002, 0.005, 0.01, 0.02].map((v) => `<text x="${f1(X(v))}" y="${P.Y(0) + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝母分散 σ²（対数目盛）、○＝s² ＝ 0.0049' }])}
+  </svg>`;
+  const cap = `同じ10本でも、5%を左右に分ける両側の区間は 0.0025 をまたぎ、5%を片側にまとめた下側限界は 0.0025 を上回ります。区間が 0.0025 を含むかどうかが、検定で棄却するかどうかと一致します。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18d（12-11）：結果を見てから向きを選ぶと、左右の5%がどちらも棄却域になり合計10% ============
+function chi2BothTails(): string {
+  const W = 344, H = 244, lo = 3.33, hi = 16.92;
+  const b: Box = { x: 14, y: 34, w: 316, h: 140, xMin: 0, xMax: 30, yMax: 0.115 };
+  const f = chi2Pdf(9);
+  const svg = `${svgOpen(W, H, '自由度9のカイ二乗分布。3.33以下の左の5%と16.92以上の右の5%を塗り、合わせて10%')}
+    ${area(b, f, 0.01, lo, ROSE, 0.45)}${area(b, f, hi, 30, ROSE, 0.45)}${curve(b, f, INDIGO, 0.01, 30, 2.2)}
+    ${[lo, hi].map((x) => `<line x1="${f1(PX(b, x))}" y1="${b.y + 40}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />`).join('')}
+    ${halo(PX(b, lo) - 3, b.y + 34, '3.33', ROSE, { anchor: 'end', bold: true })}
+    ${halo(PX(b, hi) + 3, b.y + 34, '16.92', ROSE, { bold: true })}
+    ${halo(PX(b, 0) + 2, b.y + b.h + 34, '↑ 小さくなった：5%', ROSE, { size: 12 })}
+    ${halo(PX(b, 30), b.y + b.h + 34, '大きくなった：5% ↑', ROSE, { anchor: 'end', size: 12 })}
+    ${halo(b.x + b.w / 2 + 40, b.y - 12, '後から向きを選ぶと 5% ＋ 5% ＝ 10%', ROSE, { anchor: 'middle', bold: true })}
+    ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
+    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="-2.5" font-size="11">0</tspan>（σ = 0.05）のもとでの (n−1)s²/σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>² の分布（自由度9）</text>
+  </svg>`;
+  const cap = `向きを前もって決めれば、棄却域は左右どちらか一方の5%です。データを見てから外れた側を選ぶと、左右の両方で棄却することになり、本当は変わっていないのに棄却する確率が10%になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18d（12-11）：裾の重い母集団（自由度5の t 分布、尖度9）では s²/σ² が広く揺れ、本数を増やすと誤った棄却がかえって増える ============
+// 数値は numpy の模擬（各20万回、種 700+n）。両側5%の χ² 検定で、本当は σ = σ₀。上段は n = 10 の s²/σ² の度数（幅0.1）
+const KURT_HIST = [0.014, 0.176, 0.455, 0.716, 0.889, 0.94, 0.92, 0.847, 0.755, 0.656, 0.569, 0.476, 0.392, 0.333, 0.278, 0.232, 0.193, 0.158, 0.139, 0.112, 0.097, 0.08, 0.069, 0.059, 0.052, 0.044, 0.038, 0.031, 0.031, 0.025];
+// [n, 正規の χ² 検定, t5 の χ² 検定, t5 の平均の t 検定]（棄却する割合 %）
+const KURT_RATE: [number, number, number, number][] = [[5, 5.0, 9.5, 4.3], [10, 5.0, 12.9, 4.5], [20, 5.0, 15.8, 4.7], [50, 5.1, 19.2, 4.8], [100, 5.1, 21.2, 5.0], [200, 5.0, 23.2, 4.9]];
+function varKurtosis(): string {
+  const W = 344, H = 446;
+  const b: Box = { x: 14, y: 40, w: 316, h: 120, xMin: 0, xMax: 3, yMax: 1.05 };
+  const lo = 2.70 / 9, hi = 19.02 / 9;
+  const norm = (x: number) => 9 * chi2Pdf(9)(9 * x);
+  const bw = PX(b, 0.1) - PX(b, 0);
+  const histBars = KURT_HIST.map((d, i) => `<rect x="${f1(PX(b, i * 0.1))}" y="${f1(PY(b, d))}" width="${f1(bw - 0.6)}" height="${f1(b.y + b.h - PY(b, d))}" fill="${AMBER}" fill-opacity="0.45" />`).join('');
+  const PB = { x0: 40, y0: 262, w: 284, h: 120 };
+  const P = plane({ ...PB, xMin: Math.log10(5), xMax: Math.log10(200), yMin: 0, yMax: 25 });
+  const LX = (n: number) => P.X(Math.log10(n));
+  const poly = (j: number, c: string, dash = '') => `<polyline points="${KURT_RATE.map((r) => `${f1(LX(r[0]))},${f1(P.Y(r[j]))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''} />${KURT_RATE.map((r) => `<circle cx="${f1(LX(r[0]))}" cy="${f1(P.Y(r[j]))}" r="3" fill="${c}" />`).join('')}`;
+  const svg = `${svgOpen(W, H, '上：10本の s²/σ² の分布。正規母集団は曲線どおりで両側の境の外が5%、裾の重い母集団は広く揺れ12.9%。下：本数を増やすと、裾の重い母集団での χ² 検定の誤った棄却は9.5%から23.2%へ増える。平均の t 検定は5%前後のまま')}
+    <text x="${b.x}" y="16" font-size="12.4" font-weight="700" fill="${INK}">10本の s²/σ² の分布（本当は σ = σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>）</text>
+    ${histBars}${curve(b, norm, INDIGO, 0.01, 3, 2.2)}
+    ${[lo, hi].map((x) => `<line x1="${f1(PX(b, x))}" y1="${b.y}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="3 3" />`).join('')}
+    ${halo(PX(b, hi) + 4, b.y + 12, '両側5%の境 2.11', ROSE, { size: 12 })}
+    ${halo(PX(b, 1.25), PY(b, 0.78), '正規：外は5%', INDIGO, { bold: true, size: 12 })}
+    ${halo(PX(b, 1.55), PY(b, 0.42), '裾の重い分布：外は12.9%', AMBER, { bold: true, size: 12 })}
+    ${axes(b, [0, 1, 2, 3])}
+    ${halo(PX(b, lo), b.y + b.h + 14, '0.30', ROSE, { anchor: 'middle', size: 12 })}
+    <text x="${b.x + b.w / 2}" y="${b.y + b.h + 32}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝s²/σ²（1 なら母分散どおり）</text>
+    <text x="${b.x}" y="240" font-size="12.4" font-weight="700" fill="${INK}">本数を増やすと、誤って棄却する割合は</text>
+    ${P.yTicks([0, 5, 10, 15, 20, 25])}
+    <line x1="${PB.x0}" y1="${f1(P.Y(5))}" x2="${PB.x0 + PB.w}" y2="${f1(P.Y(5))}" stroke="${ROSE}" stroke-dasharray="4 3" />
+    ${poly(2, AMBER)}${poly(1, INDIGO)}${poly(3, TEAL, '5 4')}
+    ${halo(LX(5) + 4, P.Y(22), '裾の重い分布：χ² 検定', AMBER, { bold: true, size: 12 })}
+    ${halo(LX(200) - 2, P.Y(5) - 8, '正規：χ² 検定', INDIGO, { anchor: 'end', bold: true, size: 12 })}
+    ${halo(LX(5) + 2, P.Y(5) + 16, '裾の重い分布：平均の t 検定', TEAL, { bold: true, size: 12 })}
+    <line x1="${PB.x0}" y1="${PB.y0 + PB.h}" x2="${PB.x0 + PB.w}" y2="${PB.y0 + PB.h}" stroke="${SLATE}" />
+    ${[5, 10, 20, 50, 100, 200].map((n) => `<text x="${f1(LX(n))}" y="${PB.y0 + PB.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝本数 n、縦軸＝棄却する割合（%）' }, { s: '裾の重い分布＝自由度5の t 分布（尖度9）。各20万回' }])}
+  </svg>`;
+  const cap = `裾の重い母集団では、10本の s² が正規分布の前提より広く揺れ、両側5%の境の外に12.9%が出ます。本数を増やすと誤った棄却はかえって増え、200本で23.2%です。平均の t 検定は同じ母集団でも5%前後に収まります。`;
+  return fig(svg, cap);
+}
+
 // ============ 3.3b：相関0.8の2変量正規分布の上で、メトロポリス法とギブスサンプリングの経路 ============
 // 経路は本文と同じ値（固定の乱数から作り、小数2桁に丸めたもの）。メトロポリス法は歩幅0.5で60歩のうち37回移る、移動回数が中央値の経路（12-01 に作り直し）
 const MC_MH: number[][] = [[-2,2],[-2,2],[-2,2],[-1.95,1.72],[-1.95,1.72],[-1.75,1.49],[-1.85,1.18],[-1.85,1.18],[-1.85,1.18],[-1.85,1.18],[-1.85,1.18],[-1.95,0.83],[-1.96,0.43],[-2.15,-0.12],[-2.15,-0.12],[-1.72,-0.55],[-1.46,-1.36],[-0.91,-1.73],[-0.91,-1.73],[-1.05,-1.74],[-1.06,-1.59],[-1.06,-1.59],[-1.27,-2.09],[-0.78,-1.52],[-0.78,-1.52],[-1.03,-1.65],[-0.46,-1.9],[-0.51,-1.19],[-0.53,-0.36],[-0.74,-0.29],[-0.74,-0.29],[-0.74,-0.29],[-0.74,-0.29],[-0.74,-0.29],[-0.74,-0.29],[-0.17,-0.32],[-0.02,0.03],[-0.37,0.19],[-0.53,0],[-0.53,0],[-0.41,-0.18],[0.48,0.72],[0.13,1.02],[0.13,1.02],[0.13,1.02],[0.29,1.31],[0.45,0.89],[1,0.64],[0.79,0.97],[0.79,0.97],[0.65,1.05],[1.04,0.77],[1.17,0.6],[1.29,1.02],[1.16,0.03],[1.16,0.03],[1.16,0.03],[0.84,0.9],[0.38,0.63],[0.38,0.63],[0.78,0.29]];
@@ -8272,7 +8360,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
