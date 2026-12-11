@@ -4520,25 +4520,30 @@ function tTestOne(): string {
   return fig(svg, cap);
 }
 
-// ============ 1.18d：χ²(9) の上で、片側5%の境目16.92・両側の境目19.02・観測17.64 ============
+// ============ 1.18d（12-11 で2段に）：上＝片側（16.92 以上に5%）、下＝両側（2.70 以下と 19.02 以上に2.5%ずつ）。観測 17.64 ============
 function chi2Test(): string {
-  const W = 344, H = 236, k = 9, obs = 17.64, c1 = 16.92, c2 = 19.02;
-  const b: Box = { x: 14, y: 40, w: 316, h: 150, xMin: 0, xMax: 30, yMax: 0.115 };
-  const f = chi2Pdf(k);
-  const svg = `${svgOpen(W, H, '自由度9のカイ二乗分布。片側5%の棄却域は16.92以上で、観測値17.64はその中に入る。両側検定の右の境目19.02には届かない')}
-    ${area(b, f, c1, 30, ROSE, 0.4)}${curve(b, f, INDIGO, 0.01, 30, 2.2)}
-    <line x1="${f1(PX(b, c1))}" y1="${b.y + 32}" x2="${f1(PX(b, c1))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />
-    <text x="${f1(PX(b, c1) - 4)}" y="${b.y + 42}" text-anchor="end" font-size="12.4" fill="${ROSE}">片側 16.92</text>
-    <line x1="${f1(PX(b, c2))}" y1="${b.y + 30}" x2="${f1(PX(b, c2))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="5 3" />
-    <text x="${f1(PX(b, c2) + 4)}" y="${b.y + 40}" font-size="12.4" fill="${SLATE}">両側 19.02</text>
-    <line x1="${f1(PX(b, obs))}" y1="${b.y - 14}" x2="${f1(PX(b, obs))}" y2="${b.y + b.h}" stroke="${INDIGO}" stroke-width="1.6" />
-    <text x="${f1(PX(b, obs) + 4)}" y="${b.y - 4}" font-size="13.2" font-weight="700" fill="${INDIGO}">観測 17.64</text>
-    <text x="${f1(PX(b, 24))}" y="${f1(PY(b, 0.022))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">16.92より右が5%</text>
-    <line x1="${f1(PX(b, 20.6))}" y1="${f1(PY(b, 0.022) + 4)}" x2="${f1(PX(b, 17.5))}" y2="${f1(PY(b, 0.006))}" stroke="${ROSE}" stroke-width="1.2" />
-    ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
-    <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="-2.5" font-size="11">0</tspan>（σ = 0.05）のもとでの (n−1)s²/σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>² の分布（自由度9）</text>
+  const W = 344, H = 356, obs = 17.64, c1 = 16.92, lo = 2.70, hi = 19.02;
+  const f = chi2Pdf(9);
+  const panel = (y: number, two: boolean) => {
+    const b: Box = { x: 14, y, w: 316, h: 100, xMin: 0, xMax: 30, yMax: 0.115 };
+    const shade = two ? `${area(b, f, 0.01, lo, ROSE, 0.4)}${area(b, f, hi, 30, ROSE, 0.4)}` : area(b, f, c1, 30, ROSE, 0.4);
+    const lines = (two ? [lo, hi] : [c1]).map((x) => `<line x1="${f1(PX(b, x))}" y1="${b.y + 30}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="2 2" />`).join('');
+    const labels = two
+      ? `${halo(PX(b, lo) - 3, b.y + 40, '2.70', ROSE, { anchor: 'end', bold: true })}${halo(PX(b, hi) + 3, b.y + 40, '19.02', ROSE, { bold: true })}${halo(PX(b, 30), b.y + 62, '左右に2.5%ずつ', ROSE, { anchor: 'end', size: 12 })}`
+      : `${halo(PX(b, c1) - 3, b.y + 40, '16.92', ROSE, { anchor: 'end', bold: true })}${halo(PX(b, 30), b.y + 62, '右に5%', ROSE, { anchor: 'end', size: 12 })}${halo(PX(b, 30), b.y + 78, '入る：P ＝ 0.040', INDIGO, { anchor: 'end', size: 12 })}${halo(PX(b, 9), b.y + b.h + 30, 's ＝ 0.05（σ₀）', SLATE, { anchor: 'middle', size: 12 }).replace('σ₀', 'σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>')}${halo(PX(b, 17.64), b.y + b.h + 30, 's ＝ 0.07', INDIGO, { anchor: 'middle', size: 12 })}${halo(PX(b, 13.3), b.y + b.h + 30, '→', SLATE, { anchor: 'middle', size: 12 })}${halo(PX(b, 30), b.y + b.h + 30, '右ほど s が大', SLATE, { anchor: 'end', size: 12 })}`;
+    return `${shade}${curve(b, f, INDIGO, 0.01, 30, 2.2)}${lines}
+      <line x1="${f1(PX(b, obs))}" y1="${b.y + 6}" x2="${f1(PX(b, obs))}" y2="${b.y + b.h}" stroke="${INDIGO}" stroke-width="1.6" />
+      ${halo(PX(b, obs) + 3, b.y + 16, '観測 17.64', INDIGO, { bold: true })}
+      ${labels}${axes(b, [0, 5, 10, 15, 20, 25, 30])}`;
+  };
+  const svg = `${svgOpen(W, H, '自由度9のカイ二乗分布を2段に。上の片側検定では16.92以上の5%が棄却域で、観測17.64は入る。下の両側検定では2.70以下と19.02以上の2.5%ずつが棄却域で、17.64は届かない')}
+    <text x="14" y="16" font-size="12.4" font-weight="700" fill="${INK}">片側（大きくなったか）</text>
+    ${panel(26, false)}
+    <text x="14" y="176" font-size="12.4" font-weight="700" fill="${INK}">両側（変わったか）</text>${halo(330, 176, '届かない：P ＝ 0.040×2 ≈ 0.08', SLATE, { anchor: 'end', size: 12 })}
+    ${panel(186, true)}
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">H<tspan baseline-shift="-2.5" font-size="11">0</tspan>（σ = 0.05）のもとでの (n−1)s²/σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>² の分布（自由度9）</text>
   </svg>`;
-  const cap = `赤い部分が片側5%の棄却域で、16.92 より右です。観測した 17.64 はこの中に入りますが、両側検定の境目 19.02 には届きません。`;
+  const cap = `同じ17.64でも、5%を右にまとめる片側では棄却域に入り、左右に2.5%ずつ分ける両側では右の境19.02に届きません。`;
   return fig(svg, cap);
 }
 
@@ -4573,19 +4578,19 @@ function varCiSides(): string {
   const svg = `${svgOpen(W, H, `σ² の軸。両側95%の区間 ${lo2.toFixed(5)} から ${hi2.toFixed(4)} は 0.0025 をまたぐ。片側の下側限界 ${lo1.toFixed(5)} は 0.0025 の右にある`)}
     <line x1="${f1(X(0.0025))}" y1="22" x2="${f1(X(0.0025))}" y2="${P.Y(0)}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="4 3" />
     <text x="${f1(X(0.0025) + 4)}" y="30" font-size="12.4" font-weight="700" fill="${ROSE}">σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>² ＝ 0.0025</text>
-    ${halo(X(0.0018) + 2, y1 - 12, `両側95%：[${lo2.toFixed(5)}, ${hi2.toFixed(4)}]`, SLATE, { bold: true })}
+    ${halo(X(0.0025) + 6, y1 - 12, `両側95%：[${lo2.toFixed(5)}, ${hi2.toFixed(4)}]`, SLATE, { bold: true })}
     <line x1="${f1(X(lo2))}" y1="${y1}" x2="${f1(X(hi2))}" y2="${y1}" stroke="${SLATE}" stroke-width="4" stroke-linecap="round" />
-    ${halo(X(0.0018) + 2, y1 + 20, '0.0025 をまたぐ → 両側では棄却しない', SLATE, { size: 12 })}
-    ${halo(X(0.0018) + 2, y2 - 12, `片側95%：${lo1.toFixed(5)} より大きい`, TEAL, { bold: true })}
+    ${halo(X(0.0025) + 6, y1 + 20, '0.0025 をまたぐ → 両側では棄却しない', SLATE, { size: 12 })}
+    ${halo(X(0.0025) + 6, y2 - 12, `片側の下側限界：${lo1.toFixed(5)} より大きい`, TEAL, { bold: true })}
     <line x1="${f1(X(lo1))}" y1="${y2}" x2="${f1(X(0.0195))}" y2="${y2}" stroke="${TEAL}" stroke-width="4" stroke-linecap="round" />
     <polygon points="${f1(X(0.02))},${y2} ${f1(X(0.02) - 9)},${y2 - 6} ${f1(X(0.02) - 9)},${y2 + 6}" fill="${TEAL}" />
-    ${halo(X(0.0018) + 2, y2 + 20, '0.0025 の右だけ → 片側では棄却する', TEAL, { size: 12 })}
+    ${halo(X(0.0025) + 6, y2 + 20, '0.0025 の右だけ → 片側では棄却する', TEAL, { size: 12 })}
     <circle cx="${f1(X(s2))}" cy="${y1}" r="4" fill="#fff" stroke="${SLATE}" stroke-width="2" />
     <line x1="${16}" y1="${P.Y(0)}" x2="${16 + 312}" y2="${P.Y(0)}" stroke="${SLATE}" />
     ${[0.002, 0.005, 0.01, 0.02].map((v) => `<text x="${f1(X(v))}" y="${P.Y(0) + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
     ${footLines(W, H, [{ s: '横軸＝母分散 σ²（対数目盛）、○＝s² ＝ 0.0049' }])}
   </svg>`;
-  const cap = `同じ10本でも、5%を左右に分ける両側の区間は 0.0025 をまたぎ、5%を片側にまとめた下側限界は 0.0025 を上回ります。区間が 0.0025 を含むかどうかが、検定で棄却するかどうかと一致します。`;
+  const cap = `区間が 0.0025 を含むかどうかが、同じ向きの検定で棄却するかどうかと一致します。`;
   return fig(svg, cap);
 }
 
@@ -4629,11 +4634,11 @@ function varKurtosis(): string {
     <text x="${b.x}" y="16" font-size="12.4" font-weight="700" fill="${INK}">10本の s²/σ² の分布（本当は σ = σ<tspan baseline-shift="-2.5" font-size="11">0</tspan>）</text>
     ${histBars}${curve(b, norm, INDIGO, 0.01, 3, 2.2)}
     ${[lo, hi].map((x) => `<line x1="${f1(PX(b, x))}" y1="${b.y}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="3 3" />`).join('')}
-    ${halo(PX(b, hi) + 4, b.y + 12, '両側5%の境 2.11', ROSE, { size: 12 })}
-    ${halo(PX(b, 1.25), PY(b, 0.78), '正規：外は5%', INDIGO, { bold: true, size: 12 })}
-    ${halo(PX(b, 1.55), PY(b, 0.42), '裾の重い分布：外は12.9%', AMBER, { bold: true, size: 12 })}
-    ${axes(b, [0, 1, 2, 3])}
-    ${halo(PX(b, lo), b.y + b.h + 14, '0.30', ROSE, { anchor: 'middle', size: 12 })}
+    ${halo(PX(b, hi) + 4, b.y + 12, '2.11', ROSE, { size: 12 })}${halo(PX(b, hi) + 4, b.y + 27, '＝19.02/9', ROSE, { size: 12 })}
+    ${halo(PX(b, 1.2), PY(b, 0.9), '正規：外は5%', INDIGO, { bold: true, size: 12 })}
+    ${halo(PX(b, 2.07), PY(b, 0.7), '裾の重い分布', AMBER, { anchor: 'end', bold: true, size: 12 })}${halo(PX(b, 2.07), PY(b, 0.7) + 15, '外は12.9%', AMBER, { anchor: 'end', bold: true, size: 12 })}
+    ${axes(b, [1, 2, 3])}
+    ${halo(PX(b, lo) - 12, b.y + b.h + 14, '0.30＝2.70/9', ROSE, { size: 12 })}
     <text x="${b.x + b.w / 2}" y="${b.y + b.h + 32}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝s²/σ²（1 なら母分散どおり）</text>
     <text x="${b.x}" y="240" font-size="12.4" font-weight="700" fill="${INK}">本数を増やすと、誤って棄却する割合は</text>
     ${P.yTicks([0, 5, 10, 15, 20, 25])}
@@ -4641,12 +4646,78 @@ function varKurtosis(): string {
     ${poly(2, AMBER)}${poly(1, INDIGO)}${poly(3, TEAL, '5 4')}
     ${halo(LX(5) + 4, P.Y(22), '裾の重い分布：χ² 検定', AMBER, { bold: true, size: 12 })}
     ${halo(LX(200) - 2, P.Y(5) - 8, '正規：χ² 検定', INDIGO, { anchor: 'end', bold: true, size: 12 })}
-    ${halo(LX(5) + 2, P.Y(5) + 16, '裾の重い分布：平均の t 検定', TEAL, { bold: true, size: 12 })}
+    ${halo(LX(5) + 2, P.Y(5) + 22, '裾の重い分布：平均の t 検定', TEAL, { bold: true, size: 12 })}
     <line x1="${PB.x0}" y1="${PB.y0 + PB.h}" x2="${PB.x0 + PB.w}" y2="${PB.y0 + PB.h}" stroke="${SLATE}" />
     ${[5, 10, 20, 50, 100, 200].map((n) => `<text x="${f1(LX(n))}" y="${PB.y0 + PB.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
     ${footLines(W, H, [{ s: '横軸＝本数 n、縦軸＝棄却する割合（%）' }, { s: '裾の重い分布＝自由度5の t 分布（尖度9）。各20万回' }])}
   </svg>`;
   const cap = `裾の重い母集団では、10本の s² が正規分布の前提より広く揺れ、両側5%の境の外に12.9%が出ます。本数を増やすと誤った棄却はかえって増え、200本で23.2%です。平均の t 検定は同じ母集団でも5%前後に収まります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18d（12-11）：分子と分母を入れ替えると、目盛りが逆数になるだけ（上 s_A²/s_B²、下 s_B²/s_A²。下は右ほど小さい） ============
+function fRecip(): string {
+  const W = 344, H = 256;
+  const L = Math.log10;
+  const P = plane({ x0: 20, y0: 0, w: 304, h: 10, xMin: L(0.2), xMax: L(5), yMin: 0, yMax: 1 });
+  const X = (v: number) => P.X(L(v));
+  const yA = 70, yB = 170;
+  const tick = (v: number, y: number, s: string, c: string, up: boolean, bold = false, an: 'start' | 'middle' | 'end' = 'middle') => `<line x1="${f1(X(v))}" y1="${y - 6}" x2="${f1(X(v))}" y2="${y + 6}" stroke="${c}" stroke-width="2" />${halo(X(v) + (an === 'start' ? 2 : an === 'end' ? -2 : 0), up ? y - 12 : y + 22, s, c, { anchor: an, bold, size: 12 })}`;
+  const pairs: [number, string, string, string][] = [[0.265, '0.265', '3.77', ROSE], [3.12, '3.12', '0.32', ROSE], [4.0, '4.0', '0.25', INDIGO]];
+  const svg = `${svgOpen(W, H, '上の目盛りは s_A²/s_B²、下の目盛りは s_B²/s_A²。下は上の逆数なので、0.265 と 3.77、3.12 と 0.32、4.0 と 0.25 が縦に並ぶ。観測は上で境3.12の右、下で境0.32の左')}
+    <text x="14" y="18" font-size="12.4" font-weight="700" fill="${INK}">s<tspan baseline-shift="-2.5" font-size="11">A</tspan>²/s<tspan baseline-shift="-2.5" font-size="11">B</tspan>² ～ F(9, 15)：境 0.265 と 3.12</text>
+    <line x1="${f1(X(0.2))}" y1="${yA}" x2="${f1(X(5))}" y2="${yA}" stroke="${SLATE}" />
+    <line x1="${f1(X(0.2))}" y1="${yB}" x2="${f1(X(5))}" y2="${yB}" stroke="${SLATE}" />
+    <rect x="${f1(X(3.12))}" y="${yA - 3}" width="${f1(X(5) - X(3.12))}" height="6" fill="${ROSE}" fill-opacity="0.35" /><rect x="${f1(X(0.2))}" y="${yA - 3}" width="${f1(X(0.265) - X(0.2))}" height="6" fill="${ROSE}" fill-opacity="0.35" />
+    <rect x="${f1(X(3.12))}" y="${yB - 3}" width="${f1(X(5) - X(3.12))}" height="6" fill="${ROSE}" fill-opacity="0.35" /><rect x="${f1(X(0.2))}" y="${yB - 3}" width="${f1(X(0.265) - X(0.2))}" height="6" fill="${ROSE}" fill-opacity="0.35" />
+    ${pairs.map(([v, a, bb, c]) => `${tick(v, yA, a, c, c !== INDIGO, c === INDIGO, v === 3.12 ? 'end' : c === INDIGO ? 'start' : 'middle')}${tick(v, yB, bb, c, c === INDIGO, c === INDIGO, v === 3.12 ? 'end' : c === INDIGO ? 'start' : 'middle')}<line x1="${f1(X(v))}" y1="${yA + 10}" x2="${f1(X(v))}" y2="${yB - 10}" stroke="${c}" stroke-opacity="0.5" stroke-dasharray="3 3" />`).join('')}
+    ${halo(X(1), (yA + yB) / 2 + 4, '↕ 逆数（1/x）', SLATE, { anchor: 'middle', bold: true })}
+    <text x="14" y="${yB + 48}" font-size="12.4" font-weight="700" fill="${INK}">s<tspan baseline-shift="-2.5" font-size="11">B</tspan>²/s<tspan baseline-shift="-2.5" font-size="11">A</tspan>² ～ F(15, 9)：境 0.32 と 3.77（右ほど小さい）</text>
+    ${footLines(W, H, [{ s: '赤の帯＝棄却域、青＝観測した比' }])}
+  </svg>`;
+  const cap = `下の目盛りは上の逆数なので、棄却域も観測値も同じ位置に並びます。4.0 が境 3.12 の右にあることと、0.25 が境 0.32 の左にあることは、同じことです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18d（12-11）：分散の比 σA²/σB² の95%区間 [1.28, 15.1] と 1 の線（対数目盛） ============
+function fRatioCi(): string {
+  const W = 344, H = 150;
+  const L = Math.log10, lo = 4 / 3.12, hi = 4 / 0.265;
+  const P = plane({ x0: 16, y0: 20, w: 312, h: 70, xMin: L(0.5), xMax: L(20), yMin: 0, yMax: 1 });
+  const X = (v: number) => P.X(L(v));
+  const y = 64;
+  const svg = `${svgOpen(W, H, `分散の比の95%区間 ${lo.toFixed(2)} から ${hi.toFixed(1)}。1 の線をまたがない`)}
+    <line x1="${f1(X(1))}" y1="20" x2="${f1(X(1))}" y2="${P.Y(0)}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="4 3" />
+    ${halo(X(1) - 4, 30, '1＝等分散', ROSE, { anchor: 'end', bold: true })}
+    <line x1="${f1(X(lo))}" y1="${y}" x2="${f1(X(hi))}" y2="${y}" stroke="${INDIGO}" stroke-width="4" stroke-linecap="round" />
+    <circle cx="${f1(X(4))}" cy="${y}" r="4" fill="#fff" stroke="${INDIGO}" stroke-width="2" />
+    ${halo(X(lo), y - 12, `4.0/3.12 ＝ ${lo.toFixed(2)}`, INDIGO, { anchor: 'start', size: 12 })}
+    ${halo(X(hi), y + 22, `4.0/0.265 ＝ ${hi.toFixed(1)}`, INDIGO, { anchor: 'end', size: 12 })}
+    <line x1="16" y1="${P.Y(0)}" x2="328" y2="${P.Y(0)}" stroke="${SLATE}" />
+    ${[0.5, 1, 2, 5, 10, 20].map((v) => `<text x="${f1(X(v))}" y="${P.Y(0) + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝分散の比 σA²/σB²（対数目盛）、○＝4.0' }])}
+  </svg>`;
+  const cap = `区間は1をまたがず、すべて1より右にあります。両側5%の F 検定で棄却することと同じです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.18d（12-11）：2段の選び方（×）と、はじめからウェルチ（○） ============
+function varPretest(): string {
+  const W = 344, H = 190;
+  const box = (x: number, y: number, w: number, s: string, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="28" rx="6" fill="#fff" stroke="${c}" stroke-width="1.6" />${halo(x + w / 2, y + 19, s, c, { anchor: 'middle', size: 12 })}`;
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#ar-vp)" />`;
+  const svg = `${svgOpen(W, H, '勧めない：等分散の F 検定で棄却しなければプール、棄却すればウェルチ。勧める：はじめからウェルチの t 検定')}
+    <defs><marker id="ar-vp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${SLATE}" /></marker></defs>
+    ${halo(14, 18, '× 勧めない（2段）', ROSE, { bold: true })}
+    ${box(14, 28, 130, '等分散の F 検定', SLATE)}
+    ${arrow(144, 36, 196, 36)}${arrow(144, 50, 196, 82)}
+    ${box(200, 24, 130, '棄却しない→プール', AMBER)}
+    ${box(200, 70, 130, '棄却する→ウェルチ', INDIGO)}
+    ${halo(14, 112, '全体の有意水準が5%からずれる', ROSE, { size: 12 })}
+    ${halo(14, 140, '○ 勧める', TEAL, { bold: true })}
+    ${box(14, 150, 316, 'はじめからウェルチの t 検定', TEAL)}
+  </svg>`;
+  const cap = `F 検定で棄却されないことは、分散が等しい証明になりません。分散が等しいか分からないときは、はじめからウェルチの t 検定を使います。`;
   return fig(svg, cap);
 }
 
@@ -8360,7 +8431,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
