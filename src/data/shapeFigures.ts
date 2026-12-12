@@ -3843,8 +3843,8 @@ function umpPower(): string {
   const svg = `${svgOpen(W, H, '25個・分散1で水準5%の3つの棄却域の検出力を、本当の平均が-1から1までで描いた図。平均が正の側では右側の棄却域、負の側では左側の棄却域がいちばん上で、両側の棄却域はどちらの側でも2番目。平均0ではどれも0.05')}
     ${grid}
     <line x1="${f1(PX(b, 0.5))}" y1="${b.y}" x2="${f1(PX(b, 0.5))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="3 3" />
-    ${curve(b, left, INDIGO, -1, 1, 2.2)}${curve(b, both, AMBER, -1, 1, 2.2)}${curve(b, right, TEAL, -1, 1, 2.2)}
-    ${lab(0.95, '右側', TEAL)}${lab(0.85, '両側', AMBER)}${lab(0.75, '左側', INDIGO)}
+    ${curve(b, left, ROSE, -1, 1, 2.2, '5 3')}${curve(b, both, AMBER, -1, 1, 2.2)}${curve(b, right, TEAL, -1, 1, 2.2)}
+    ${lab(0.95, '右側', TEAL)}${lab(0.85, '両側', AMBER)}${lab(0.75, '左側', ROSE)}
     <circle cx="${f1(PX(b, 0.5))}" cy="${f1(PY(b, right(0.5)))}" r="4" fill="${TEAL}" />
     <text x="${f1(PX(b, 0.5) - 7)}" y="${f1(PY(b, right(0.5)) + 4)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${TEAL}" stroke="#fff" stroke-width="4" paint-order="stroke">${f2(right(0.5))}</text>
     <circle cx="${f1(PX(b, 0.5))}" cy="${f1(PY(b, both(0.5)))}" r="4" fill="${AMBER}" />
@@ -3886,7 +3886,7 @@ function npThree(): string {
     ${panels}
     ${[-0.5, 0, 0.5, 1].map((t) => `<text x="${f1(PX(bLast, t))}" y="${bLast.y + bLast.h + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
   </svg>`;
-  const cap = `3段とも赤（μ = 0 なのに棄却する確率）は 0.05 で同じです。違うのは、緑の山（μ = 0.5 のときの x̄）のどこに棄却域を置いたかで、緑の塗りの面積が検出力です。`;
+  const cap = `各段の境界は、標準誤差 0.2 に 1.645（片側5%の点）か 1.96（両側5%の点）を掛けた 0.329 と 0.392 です。3段とも赤（μ = 0 なのに棄却する確率）は 0.05 で同じです。違うのは、緑の山（μ = 0.5 のときの x̄）のどこに棄却域を置いたかで、緑の塗りの面積が検出力です。`;
   return fig(svg, cap);
 }
 
@@ -3909,7 +3909,7 @@ function npBudget(): string {
     <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">比 Λ の大きい右から入れ、α = 0.05 で止める</text>
     <line x1="${f1(PX(b, 0.98))}" y1="30" x2="${f1(PX(b, 0.66))}" y2="30" stroke="${INK}" stroke-width="1.4" />
     <path d="M${f1(PX(b, 0.66))},30 l7,-4 l0,8 z" fill="${INK}" />
-    <text x="${f1(PX(b, 0.62))}" y="34" text-anchor="end" font-size="12" fill="${INK}">入れる順</text>
+    <text x="${f1(PX(b, 0.6))}" y="34" text-anchor="end" font-size="12" fill="${INK}">入れる順</text>
     <text x="4" y="${b.y - 8}" font-size="12" fill="${SLATE}">Λ</text>
     ${area(b, f0, k, 1.0, ROSE, 0.6)}
     ${curve(b, f0, INDIGO, b.xMin, b.xMax, 1.8)}${curve(b, f1d, TEAL, b.xMin, b.xMax, 1.8)}
@@ -3942,7 +3942,7 @@ function npSwap(): string {
     <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">α 0.02 分を入れ替える（α は 0.05 のまま）</text>
     <text x="4" y="32" font-size="12" fill="${ROSE}">入れる：x̄ ≈ 0（Λ ≈ 0.04）検出力 +${gain.toFixed(3)}</text>
     <text x="4" y="48" font-size="12" fill="${AMBER}">外す：0.329〜0.376（Λ ≈ ${lam(k).toFixed(1)}〜${lam(k2).toFixed(1)}）検出力 −${f2(lost)}</text>
-    ${area(b, f1d, k2, 1.2, TEAL, 0.3)}${area(b, f1d, k, k2, AMBER, 0.55)}
+    ${area(b, f1d, k2, 1.2, TEAL, 0.3)}${area(b, f1d, k, k2, AMBER, 0.55)}${area(b, f0, k, k2, ROSE, 0.85)}
     ${curve(b, f0, INDIGO, b.xMin, b.xMax, 1.8)}${curve(b, f1d, TEAL, b.xMin, b.xMax, 1.8)}
     <rect x="${f1(sx0)}" y="${f1(PY(b, f0(0)))}" width="${f1(sx1 - sx0)}" height="${f1(b.y + b.h - PY(b, f0(0)))}" fill="${ROSE}" />
     <text x="${f1(PX(b, -0.2))}" y="${f1(PY(b, 1.6))}" text-anchor="end" font-size="12" font-weight="700" fill="${INDIGO}">μ = 0</text>
@@ -3952,7 +3952,7 @@ function npSwap(): string {
     <text x="${W / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">検出力 ${f2(pw0)} → ${f2(pw1)}</text>
     <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">横軸は標本平均 x̄、Λ は尤度比</text>
   </svg>`;
-  const cap = `赤の細い帯（x̄ ≈ 0）も橙の帯（0.329〜0.376）も、μ = 0 のもとの確率は 0.02 で、入れ替えても α は変わりません。赤の帯は比 Λ が約 0.04 で、外した橙（約 2.7〜4.8）より予算あたりの増え方がずっと小さいので、検出力は ${f2(lost)} 減って ${gain.toFixed(3)} しか戻りません。`;
+  const cap = `赤の細い帯（x̄ ≈ 0）と、橙の帯の青い山の下（赤）は、どちらも μ = 0 のもとの確率が 0.02 で、入れ替えても α は変わりません。赤の帯は比 Λ が約 0.04 で、外した橙（約 2.7〜4.8）より予算あたりの増え方がずっと小さいので、検出力は ${f2(lost)} 減って ${gain.toFixed(3)} しか戻りません。`;
   return fig(svg, cap);
 }
 
@@ -3998,7 +3998,7 @@ function umpLines(): string {
     <text x="4" y="12" font-size="12" fill="${SLATE}">log Λ</text>
     <text x="${bx.x + bx.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">標本平均 x̄</text>
   </svg>`;
-  const cap = `μ₁ が正なら、どの線も右上がりです。「Λ が境を超える」は「x̄ が 0.329 を超える」と同じで、境の高さ（点）は線ごとに違っても、x̄ の境は変わりません。μ₁ = −0.5（赤の破線）だけは右下がりで、境は −0.329 です。`;
+  const cap = `μ₁ が正なら、どの線も右上がりです。「Λ が c を超える」は、どの線でも「x̄ が 0.329 を超える」と同じです。c の高さ（点）は線ごとに違っても、x̄ の境界は 0.329 のままです。μ₁ = −0.5（赤の破線）だけは右下がりで、境は −0.329 です。`;
   return fig(svg, cap);
 }
 
