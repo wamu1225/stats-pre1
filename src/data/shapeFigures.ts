@@ -3803,7 +3803,7 @@ function npRegion(): string {
     d += `${d ? 'L' : 'M'}${f1(LX(x))},${f1(LY(v))}`;
   }
   const c = Math.exp(25 * (mu1 * k - mu1 * mu1 / 2));
-  const yT = [[-2, '1/100'], [0, '1'], [2, '100']] as const;
+  const yT = [[-2, '1/100'], [2, '100']] as const;
   const svg = `${svgOpen(W, H, '上段は帰無仮説と対立仮説のもとでの標本平均の分布。標本平均が0.329を超えたら棄却し、αは0.05、検出力は0.80。下段は尤度比で、標本平均が大きいほど大きくなり、0.329でちょうど2.68になる')}
     <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">標本平均の分布（25個の平均）</text>
     ${area(b, f1d, k, 1.1, TEAL, 0.25)}${area(b, f0, k, 1.1, ROSE, 0.6)}
@@ -3890,6 +3890,42 @@ function npThree(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.19：値ごとに予算（青の高さ）と検出力の増え（緑の高さ）を比べ、比の大きい右から入れる ============
+function npBudget(): string {
+  const W = 340, H = 262, se = 0.2, mu1 = 0.5, k = 1.6449 * se;
+  const f0 = (x: number) => normPdf(x, 0, se), f1d = (x: number) => normPdf(x, mu1, se);
+  const lam = (x: number) => Math.exp(25 * (mu1 * x - mu1 * mu1 / 2));
+  const c = lam(k);
+  const b: Box = { x: 16, y: 70, w: 316, h: 140, xMin: -0.6, xMax: 1.0, yMax: 2.1 };
+  const pts = [-0.3, 0, 0.3, 0.6];
+  const fmt = (v: number) => (v < 0.01 ? v.toFixed(3) : v < 0.1 ? v.toFixed(3) : v < 10 ? v.toFixed(1) : v.toFixed(0));
+  const bars = pts.map((x) => {
+    const y0 = f0(x), y1 = f1d(x), top = Math.max(y0, y1);
+    return `<line x1="${f1(PX(b, x))}" y1="${f1(PY(b, top))}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="2 2" />
+    <circle cx="${f1(PX(b, x))}" cy="${f1(PY(b, y0))}" r="3.6" fill="${INDIGO}" /><circle cx="${f1(PX(b, x))}" cy="${f1(PY(b, y1))}" r="3.6" fill="${TEAL}" />
+    <text x="${f1(PX(b, x))}" y="${b.y - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${fmt(lam(x))}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `x̄ = −0.3、0、0.3、0.6 での μ=0 の密度（青の点）と μ=0.5 の密度（緑の点）、その比 Λ は 0.001、0.044、1.9、79。比の大きい右から棄却域に入れ、μ=0 のもとの確率が 0.05 になる x̄=0.329 で止める。そこでの Λ が c=${c.toFixed(2)}`)}
+    <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">比 Λ の大きい右から入れ、α = 0.05 で止める</text>
+    <line x1="${f1(PX(b, 0.98))}" y1="30" x2="${f1(PX(b, 0.66))}" y2="30" stroke="${INK}" stroke-width="1.4" />
+    <path d="M${f1(PX(b, 0.66))},30 l7,-4 l0,8 z" fill="${INK}" />
+    <text x="${f1(PX(b, 0.62))}" y="34" text-anchor="end" font-size="12" fill="${INK}">入れる順</text>
+    <text x="4" y="${b.y - 8}" font-size="12" fill="${SLATE}">Λ</text>
+    ${area(b, f0, k, 1.0, ROSE, 0.6)}
+    ${curve(b, f0, INDIGO, b.xMin, b.xMax, 1.8)}${curve(b, f1d, TEAL, b.xMin, b.xMax, 1.8)}
+    ${bars}
+    <line x1="${f1(PX(b, k))}" y1="${b.y - 2}" x2="${f1(PX(b, k))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="${f1(PX(b, k) + 3)}" y="${b.y - 24}" text-anchor="middle" font-size="12" font-weight="700" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">止める 0.329（Λ = c = ${c.toFixed(2)}）</text>
+    <text x="${f1(PX(b, -0.33))}" y="${f1(PY(b, 1.5))}" text-anchor="end" font-size="12" font-weight="700" fill="${INDIGO}">μ = 0</text>
+    <text x="${f1(PX(b, 0.9))}" y="${f1(PY(b, 1.5))}" text-anchor="middle" font-size="12" font-weight="700" fill="${TEAL}">μ = 0.5</text>
+    <line x1="${b.x}" y1="${b.y + b.h}" x2="${b.x + b.w}" y2="${b.y + b.h}" stroke="${SLATE}" />
+    ${[-0.5, 0, 0.5, 1].map((t) => `<text x="${f1(PX(b, t))}" y="${b.y + b.h + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">標本平均 x̄　青の点＝μ=0 の密度、緑の点＝μ=0.5 の密度</text>
+  </svg>`;
+  const cap = `x̄ を棄却域に入れると、青の点の高さだけ予算を使い、緑の点の高さだけ検出力が増えます。上の数がその比 Λ で、右ほど大きいので右から入れ、赤の面積（μ = 0 のもとで棄却する確率）が 0.05 になる 0.329 で止めます。`;
+  return fig(svg, cap);
+}
+
 // ============ 1.19：尤度比の小さい所を入れて大きい所を外すと、α は同じで検出力が下がる ============
 function npSwap(): string {
   const W = 340, H = 236, se = 0.2, mu1 = 0.5, k = 1.6449 * se, a = 0.02;
@@ -3916,7 +3952,7 @@ function npSwap(): string {
     <text x="${W / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">検出力 ${f2(pw0)} → ${f2(pw1)}</text>
     <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">横軸は標本平均 x̄、Λ は尤度比</text>
   </svg>`;
-  const cap = `赤の細い帯（x̄ ≈ 0）も橙の帯（0.329〜0.376）も、μ = 0 のもとの確率は 0.02 で、入れ替えても α は変わりません。赤の帯は緑の山の外にあるので、検出力は ${f2(lost)} 減って ${gain.toFixed(3)} しか戻りません。`;
+  const cap = `赤の細い帯（x̄ ≈ 0）も橙の帯（0.329〜0.376）も、μ = 0 のもとの確率は 0.02 で、入れ替えても α は変わりません。赤の帯は比 Λ が約 0.04 で、外した橙（約 2.7〜4.8）より予算あたりの増え方がずっと小さいので、検出力は ${f2(lost)} 減って ${gain.toFixed(3)} しか戻りません。`;
   return fig(svg, cap);
 }
 
@@ -3940,10 +3976,10 @@ function umpLines(): string {
   const pos = [[0.25, AMBER], [0.5, TEAL], [1, INDIGO]] as const;
   // 文字の置き場所（x, log Λ, 寄せ）は線と重ならない所を選んだ
   const labs: [string, string, number, number, string][] = [
-    ['μ1 = 0.25', AMBER, -0.58, -3.3, 'start'],
-    ['μ1 = 0.5', TEAL, -0.17, -6.3, 'start'],
-    ['μ1 = 1', INDIGO, 0.45, -6.0, 'start'],
-    ['μ1 = −0.5', ROSE, -0.29, 2.1, 'start'],
+    ['μ₁ = 0.25', AMBER, -0.335, -5.7, 'end'],
+    ['μ₁ = 0.5', TEAL, -0.17, -6.3, 'start'],
+    ['μ₁ = 1', INDIGO, 0.45, -6.0, 'start'],
+    ['μ₁ = −0.5', ROSE, -0.29, 2.1, 'start'],
   ];
   const svg = `${svgOpen(W, H, 'log Λ を標本平均の関数として μ1=0.25、0.5、1 と −0.5 で描いた図。正の μ1 では右上がりの直線で、どれも x̄=0.329 で棄却域が始まる。μ1=−0.5 では右下がりで、境は −0.329')}
     ${[-8, -4, 0, 4].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="#e2e8f0" />
@@ -3962,7 +3998,7 @@ function umpLines(): string {
     <text x="4" y="12" font-size="12" fill="${SLATE}">log Λ</text>
     <text x="${bx.x + bx.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">標本平均 x̄</text>
   </svg>`;
-  const cap = `μ1 が正なら、どの線も右上がりです。「Λ が境を超える」は「x̄ が 0.329 を超える」と同じで、境の高さ（点）は線ごとに違っても、x̄ の境は変わりません。μ1 = −0.5（赤の破線）だけは右下がりで、境は −0.329 です。`;
+  const cap = `μ₁ が正なら、どの線も右上がりです。「Λ が境を超える」は「x̄ が 0.329 を超える」と同じで、境の高さ（点）は線ごとに違っても、x̄ の境は変わりません。μ₁ = −0.5（赤の破線）だけは右下がりで、境は −0.329 です。`;
   return fig(svg, cap);
 }
 
@@ -8540,7 +8576,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-ump-lines': umpLines, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
