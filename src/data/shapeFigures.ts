@@ -4050,7 +4050,7 @@ function threeTests(): string {
 
 // ============ 1.19b：ワルドは山頂の放物線で高さを読む（横軸 p と対数オッズ） ============
 // コイン50回で表32回。ℓ(p) と、山頂の曲がり具合で作った放物線。p0 での高さの差の2倍がワルド、本物の曲線の高さの差の2倍が尤度比
-function lsPanel(top: number, h: number, axis: 'p' | 'logit', big: boolean): string {
+function lsPanel(top: number, h: number, axis: 'p' | 'logit', big: boolean, tangent = false): string {
   const n = 50, x = 32, ph = x / n;
   const isP = axis === 'p';
   const t0 = isP ? 0.5 : 0, th = isP ? ph : Math.log(ph / (1 - ph));
@@ -4075,6 +4075,8 @@ function lsPanel(top: number, h: number, axis: 'p' | 'logit', big: boolean): str
   const ticks = isP ? [0.5, 0.6, 0.7, 0.8] : [0, 0.5, 1];
   const fs = big ? 12.4 : 12;
   const gx = isP ? 0.495 : -0.02, qx = isP ? 0.507 : 0.02;
+  const U = isP ? x / t0 - (n - x) / (1 - t0) : x - n / 2, dt = isP ? 0.02 : 0.075;
+  const tan = tangent ? `<line x1="${f1(X(t0 - dt))}" y1="${f1(Y(ll(t0) - U * dt))}" x2="${f1(X(t0 + dt))}" y2="${f1(Y(ll(t0) + U * dt))}" stroke="${TEAL}" stroke-width="2.4" />` : '';
   return `${[-35, -34, -33].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="#e2e8f0" />
     <text x="${bx.x - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="${fs}" fill="${SLATE}">${v}</text>`).join('')}
     <line x1="${f1(X(t0) - 16)}" y1="${f1(yTop)}" x2="${f1(X(th))}" y2="${f1(yTop)}" stroke="${SLATE}" stroke-dasharray="3 3" />
@@ -4083,7 +4085,7 @@ function lsPanel(top: number, h: number, axis: 'p' | 'logit', big: boolean): str
     <line x1="${f1(X(gx))}" y1="${f1(yTop)}" x2="${f1(X(gx))}" y2="${f1(Y(ll(t0)))}" stroke="${ROSE}" stroke-width="2.6" />
     <line x1="${f1(X(qx))}" y1="${f1(yTop)}" x2="${f1(X(qx))}" y2="${f1(Y(q(t0)))}" stroke="${AMBER}" stroke-width="2.6" />
     <circle cx="${f1(X(t0))}" cy="${f1(Y(ll(t0)))}" r="3.4" fill="${INDIGO}" /><circle cx="${f1(X(t0))}" cy="${f1(Y(q(t0)))}" r="3.4" fill="${AMBER}" />
-    <circle cx="${f1(X(th))}" cy="${f1(yTop)}" r="3.4" fill="${INK}" />
+    <circle cx="${f1(X(th))}" cy="${f1(yTop)}" r="3.4" fill="${INK}" />${tan}
     <text x="${f1(X(t0) + 10)}" y="${f1(yAx - 30)}" font-size="${fs}" font-weight="700" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">曲線 ${hT.toFixed(3)}（×2 = ${f2(2 * hT)}）</text>
     <text x="${f1(X(t0) + 10)}" y="${f1(yAx - 12)}" font-size="${fs}" font-weight="700" fill="${AMBER}" stroke="#fff" stroke-width="3" paint-order="stroke">放物線 ${hQ.toFixed(3)}（×2 = ${f2(2 * hQ)}）</text>
     <line x1="${bx.x}" y1="${yAx}" x2="${bx.x + bx.w}" y2="${yAx}" stroke="${SLATE}" />
@@ -4103,14 +4105,16 @@ function waldParabola(): string {
   return fig(svg, cap);
 }
 function waldTwoAxes(): string {
-  const W = 340, H = 396;
+  const W = 340, H = 430;
   const svg = `${svgOpen(W, H, '同じ対数尤度を、上は横軸 p、下は横軸を対数オッズにして描いた図。本物の曲線の高さの差はどちらも1.986。放物線の高さの差は p では2.127、対数オッズでは1.907で、ワルドは4.25と3.81。3.84を境に結論が分かれる')}
     <text x="4" y="13" font-size="12" font-weight="700" fill="${INK}">横軸 p：ワルド ${f2(0.14 ** 2 / (0.64 * 0.36 / 50))}（3.84 を超える）</text>
-    ${lsPanel(24, 130, 'p', false)}
-    <text x="4" y="217" font-size="12" font-weight="700" fill="${INK}">横軸 対数オッズ：ワルド ${f2(Math.log(0.64 / 0.36) ** 2 * 50 * 0.64 * 0.36)}（3.84 に届かない）</text>
-    ${lsPanel(228, 130, 'logit', false)}
+    <text x="4" y="29" font-size="12" font-weight="700" fill="${TEAL}">緑の接線（スコア）：傾き 28、情報量 200 → 3.92</text>
+    ${lsPanel(40, 130, 'p', false, true)}
+    <text x="4" y="234" font-size="12" font-weight="700" fill="${INK}">横軸 対数オッズ：ワルド ${f2(Math.log(0.64 / 0.36) ** 2 * 50 * 0.64 * 0.36)}（3.84 に届かない）</text>
+    <text x="4" y="250" font-size="12" font-weight="700" fill="${TEAL}">緑の接線（スコア）：傾き 7、情報量 12.5 → 3.92</text>
+    ${lsPanel(262, 130, 'logit', false, true)}
   </svg>`;
-  const cap = `上下とも、同じ50回で32回の対数尤度です。赤（本物の曲線の高さの差）は横軸を変えても 1.986 のままです（対数オッズの山頂は log(0.64/0.36) = 0.575）。橙（放物線）は、p<sub>0</sub> の所で、横軸 p では曲線より下に、対数オッズでは上に来ます。`;
+  const cap = `上下とも、同じ50回で32回の対数尤度です。赤（本物の曲線の高さの差）は横軸を変えても 1.986 のままです（対数オッズの山頂は log(0.64/0.36) = 0.575）。橙（放物線）は、p<sub>0</sub> の所で、横軸 p では曲線より下に、対数オッズでは上に来ます。緑の傾きと情報量はどちらも変わりますが、スコアは 3.92 のままです。`;
   return fig(svg, cap);
 }
 // 5つの検定の P 値を1本の目盛りに並べる（表の置き換え）
@@ -4285,6 +4289,29 @@ function waldCi(): string {
     <text x="324" y="154" text-anchor="end" font-size="12" fill="${SLATE}">表の確率 p</text>
   </svg>`;
   const cap = `どちらも p̂ = 0.64 を中心にした95%信頼区間です。ワルド検定の棄却は、その区間が 0.5 を含まないことと同じです。`;
+  return fig(svg, cap);
+}
+
+
+// 1.19b：H0（p = 0.5）が正しいとき、ワルド検定が 3.84 を超える確率。n とともに 0.05 に近づく（二項分布で正確に計算）
+function waldSize(): string {
+  const W = 340, H = 216;
+  const bx = { x: 46, y: 22, w: 280, h: 150 };
+  const ns = [10, 20, 30, 50, 100, 200, 500, 1000];
+  const lx = (n: number) => bx.x + ((Math.log10(n) - 1) / 2) * bx.w;
+  const yMax = 0.12, Y = (v: number) => bx.y + bx.h - (v / yMax) * bx.h;
+  const size = (n: number) => { let s = 0; for (let k = 0; k <= n; k++) { const ph = k / n; if (k === 0 || k === n || (ph - 0.5) ** 2 / (ph * (1 - ph) / n) > 3.84) s += binom(n, 0.5, k); } return s; };
+  const v = ns.map(size);
+  const svg = `${svgOpen(W, H, 'p=0.5が正しいとき、ワルド統計量が3.84を超える確率。n=10で0.11、50で0.065、1000で0.054と、0.05に近づく')}
+    ${[0, 0.05, 0.1].map((t) => `<line x1="${bx.x}" y1="${f1(Y(t))}" x2="${bx.x + bx.w}" y2="${f1(Y(t))}" stroke="${t === 0.05 ? ROSE : '#e2e8f0'}" ${t === 0.05 ? 'stroke-dasharray="4 3" stroke-width="1.4"' : ''} /><text x="${bx.x - 5}" y="${f1(Y(t) + 4)}" text-anchor="end" font-size="12" fill="${t === 0.05 ? ROSE : SLATE}">${t}</text>`).join('')}
+    <polyline points="${ns.map((n, i) => `${f1(lx(n))},${f1(Y(v[i]))}`).join(' ')}" fill="none" stroke="${AMBER}" stroke-width="2" />
+    ${ns.map((n, i) => `<circle cx="${f1(lx(n))}" cy="${f1(Y(v[i]))}" r="3.6" fill="${AMBER}" /><text x="${f1(lx(n) + (n === 20 ? -3 : n === 30 ? 3 : 0))}" y="${f1(Y(v[i]) + (v[i] < 0.05 ? 17 : -8))}" text-anchor="${n === 20 ? 'end' : n === 30 ? 'start' : 'middle'}" font-size="11.5" fill="${AMBER}" stroke="#fff" stroke-width="3" paint-order="stroke">${v[i].toFixed(3).slice(1)}</text>`).join('')}
+    <line x1="${bx.x}" y1="${bx.y + bx.h}" x2="${bx.x + bx.w}" y2="${bx.y + bx.h}" stroke="${SLATE}" />
+    ${[10, 20, 50, 100, 200, 500, 1000].map((n) => `<text x="${f1(lx(n))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
+    <text x="${bx.x + bx.w}" y="${H - 4}" text-anchor="end" font-size="12" fill="${SLATE}">投げる回数 n（目盛りは対数）</text>
+    <text x="4" y="12" font-size="12" fill="${SLATE}">H<tspan baseline-shift="-2.5" font-size="10">0</tspan> が正しいのに W が 3.84 を超える確率</text>
+  </svg>`;
+  const cap = `p = 0.5 が正しいときに、ワルド検定が棄却してしまう確率を二項分布で正確に計算しました。W の分布が χ²(1) に近いほど 0.05 に近くなります。n = 50 でも 0.065 で、n が大きくなるにつれ 0.05 に近づきます。`;
   return fig(svg, cap);
 }
 
@@ -8816,7 +8843,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-z-to-chi2': zToChi2, 'f-three-converge': threeConverge, 'f-var-two-points': varTwoPoints, 'f-wald-ci': waldCi, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-z-to-chi2': zToChi2, 'f-three-converge': threeConverge, 'f-var-two-points': varTwoPoints, 'f-wald-ci': waldCi, 'f-wald-size': waldSize, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
