@@ -4048,6 +4048,132 @@ function threeTests(): string {
   return fig(svg, cap);
 }
 
+// ============ 1.19b：ワルドは山頂の放物線で高さを読む（横軸 p と対数オッズ） ============
+// コイン50回で表32回。ℓ(p) と、山頂の曲がり具合で作った放物線。p0 での高さの差の2倍がワルド、本物の曲線の高さの差の2倍が尤度比
+function lsPanel(top: number, h: number, axis: 'p' | 'logit', big: boolean): string {
+  const n = 50, x = 32, ph = x / n;
+  const isP = axis === 'p';
+  const t0 = isP ? 0.5 : 0, th = isP ? ph : Math.log(ph / (1 - ph));
+  const ll = isP ? (p: number) => x * Math.log(p) + (n - x) * Math.log(1 - p) : (t: number) => x * t - n * Math.log(1 + Math.exp(t));
+  const J = isP ? n / (ph * (1 - ph)) : n * ph * (1 - ph);
+  const q = (t: number) => ll(th) - (J / 2) * (t - th) ** 2;
+  const xMin = isP ? 0.43 : -0.17, xMax = isP ? 0.81 : 1.33, yMin = -35.25, yMax = -32.35;
+  const bx = { x: 44, y: top, w: 282, h };
+  const X = (t: number) => bx.x + ((t - xMin) / (xMax - xMin)) * bx.w;
+  const Y = (v: number) => bx.y + bx.h - ((v - yMin) / (yMax - yMin)) * bx.h;
+  const path = (fn: (t: number) => number) => {
+    let d = '', pen = false;
+    for (let i = 0; i <= 160; i++) {
+      const t = xMin + ((xMax - xMin) * i) / 160, v = fn(t);
+      if (v < yMin || v > yMax) { pen = false; continue; }
+      d += `${pen ? 'L' : 'M'}${f1(X(t))},${f1(Y(v))}`; pen = true;
+    }
+    return d;
+  };
+  const hT = ll(th) - ll(t0), hQ = ll(th) - q(t0);
+  const yTop = Y(ll(th)), yAx = bx.y + bx.h;
+  const ticks = isP ? [0.5, 0.6, 0.7, 0.8] : [0, 0.5, 1];
+  const fs = big ? 12.4 : 12;
+  const gx = isP ? 0.495 : -0.02, qx = isP ? 0.507 : 0.02;
+  return `${[-35, -34, -33].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="#e2e8f0" />
+    <text x="${bx.x - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="${fs}" fill="${SLATE}">${v}</text>`).join('')}
+    <line x1="${f1(X(t0) - 16)}" y1="${f1(yTop)}" x2="${f1(X(th))}" y2="${f1(yTop)}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    <path d="${path(q)}" fill="none" stroke="${AMBER}" stroke-width="2.2" stroke-dasharray="6 4" />
+    <path d="${path(ll)}" fill="none" stroke="${INDIGO}" stroke-width="2.2" />
+    <line x1="${f1(X(gx))}" y1="${f1(yTop)}" x2="${f1(X(gx))}" y2="${f1(Y(ll(t0)))}" stroke="${ROSE}" stroke-width="2.6" />
+    <line x1="${f1(X(qx))}" y1="${f1(yTop)}" x2="${f1(X(qx))}" y2="${f1(Y(q(t0)))}" stroke="${AMBER}" stroke-width="2.6" />
+    <circle cx="${f1(X(t0))}" cy="${f1(Y(ll(t0)))}" r="3.4" fill="${INDIGO}" /><circle cx="${f1(X(t0))}" cy="${f1(Y(q(t0)))}" r="3.4" fill="${AMBER}" />
+    <circle cx="${f1(X(th))}" cy="${f1(yTop)}" r="3.4" fill="${INK}" />
+    <text x="${f1(X(t0) + 10)}" y="${f1(yAx - 30)}" font-size="${fs}" font-weight="700" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">曲線 ${hT.toFixed(3)}（×2 = ${f2(2 * hT)}）</text>
+    <text x="${f1(X(t0) + 10)}" y="${f1(yAx - 12)}" font-size="${fs}" font-weight="700" fill="${AMBER}" stroke="#fff" stroke-width="3" paint-order="stroke">放物線 ${hQ.toFixed(3)}（×2 = ${f2(2 * hQ)}）</text>
+    <line x1="${bx.x}" y1="${yAx}" x2="${bx.x + bx.w}" y2="${yAx}" stroke="${SLATE}" />
+    ${ticks.map((t) => `<text x="${f1(X(t))}" y="${yAx + 15}" text-anchor="middle" font-size="${fs}" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${bx.x + bx.w}" y="${yAx + 31}" text-anchor="end" font-size="${fs}" fill="${SLATE}">${isP ? '表の確率 p' : '対数オッズ log{p/(1−p)}'}</text>
+    <text x="${f1(X(th))}" y="${f1(yTop - 7)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${INK}">${isP ? 'p̂ = 0.64' : '0.575'}</text>`;
+}
+function waldParabola(): string {
+  const W = 340, H = 266;
+  const svg = `${svgOpen(W, H, 'コイン50回で表32回の対数尤度の曲線と、山頂の曲がり具合で作った放物線。p=0.5 での山頂との高さの差は、曲線で1.986、放物線で2.127。2倍すると尤度比3.97とワルド4.25')}
+    <text x="4" y="13" font-size="12.4" fill="${SLATE}">対数尤度（山頂の近く）</text>
+    <text x="${W - 4}" y="13" text-anchor="end" font-size="12.4" fill="${INDIGO}" font-weight="700">― 曲線</text>
+    <text x="${W - 60}" y="13" text-anchor="end" font-size="12.4" fill="${AMBER}" font-weight="700">‐‐ 放物線</text>
+    ${lsPanel(26, 200, 'p', true)}
+  </svg>`;
+  const cap = `p₀ = 0.5 での、山頂（p̂ = 0.64）との高さの差です。赤は本物の曲線で測った差、橙は山頂の曲がり具合から作った放物線で測った差です。2倍すると尤度比 3.97 とワルド 4.25 になります。`;
+  return fig(svg, cap);
+}
+function waldTwoAxes(): string {
+  const W = 340, H = 396;
+  const svg = `${svgOpen(W, H, '同じ対数尤度を、上は横軸 p、下は横軸を対数オッズにして描いた図。本物の曲線の高さの差はどちらも1.986。放物線の高さの差は p では2.127、対数オッズでは1.907で、ワルドは4.25と3.81。3.84を境に結論が分かれる')}
+    <text x="4" y="13" font-size="12" font-weight="700" fill="${INK}">横軸 p：ワルド ${f2(0.14 ** 2 / (0.64 * 0.36 / 50))}（3.84 を超える）</text>
+    ${lsPanel(24, 130, 'p', false)}
+    <text x="4" y="217" font-size="12" font-weight="700" fill="${INK}">横軸 対数オッズ：ワルド ${f2(Math.log(0.64 / 0.36) ** 2 * 50 * 0.64 * 0.36)}（3.84 に届かない）</text>
+    ${lsPanel(228, 130, 'logit', false)}
+  </svg>`;
+  const cap = `上下とも、同じ50回で32回の対数尤度です。赤（本物の曲線の高さの差）は横軸を変えても 1.986 のままです。橙（放物線）は、横軸 p では曲線より下に、対数オッズでは上に来ます。`;
+  return fig(svg, cap);
+}
+// 5つの検定の P 値を1本の目盛りに並べる（表の置き換え）
+function fiveTestsP(): string {
+  const W = 340, H = 208;
+  const rows: [string, number, string][] = [
+    ['ワルド（p）', 0.03917, AMBER], ['尤度比', 0.04624, ROSE], ['スコア', 0.04771, TEAL], ['ワルド（対数オッズ）', 0.05084, AMBER], ['二項分布の正確な検定', 0.06491, INK],
+  ];
+  const bx = { x: 150, y: 32, w: 176, h: 140 };
+  const lo = 0.03, hi = 0.07;
+  const X = (v: number) => bx.x + ((v - lo) / (hi - lo)) * bx.w;
+  const rowH = bx.h / rows.length;
+  const svg = `${svgOpen(W, H, 'コイン50回で32回の例で、5つの検定のP値を並べた図。0.05の線より左の3つ（ワルドp 0.039、尤度比 0.046、スコア 0.048）は棄却、右の2つ（ワルド対数オッズ 0.051、正確な検定 0.065）は棄却しない')}
+    <rect x="${f1(X(lo))}" y="${bx.y}" width="${f1(X(0.05) - X(lo))}" height="${bx.h}" fill="${ROSE}" fill-opacity="0.07" />
+    <line x1="${f1(X(0.05))}" y1="${bx.y - 12}" x2="${f1(X(0.05))}" y2="${bx.y + bx.h}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    <text x="${f1(X(0.05))}" y="14" text-anchor="middle" font-size="12" fill="${ROSE}" font-weight="700">5%（左は棄却）</text>
+    ${rows.map(([name, v, c], i) => {
+      const y = bx.y + rowH * (i + 0.5);
+      return `<line x1="${bx.x}" y1="${f1(y)}" x2="${bx.x + bx.w}" y2="${f1(y)}" stroke="#e2e8f0" />
+      <text x="${bx.x - 8}" y="${f1(y + 4)}" text-anchor="end" font-size="12" fill="${INK}">${name}</text>
+      <circle cx="${f1(X(v))}" cy="${f1(y)}" r="4.5" fill="${c}" />
+      <text x="${f1(X(v) + (v > 0.06 ? -8 : 8))}" y="${f1(y - 7)}" text-anchor="${v > 0.06 ? 'end' : 'start'}" font-size="12" fill="${c}" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">${v.toFixed(3)}</text>`;
+    }).join('')}
+    <line x1="${bx.x}" y1="${bx.y + bx.h}" x2="${bx.x + bx.w}" y2="${bx.y + bx.h}" stroke="${SLATE}" />
+    ${[0.03, 0.04, 0.05, 0.06, 0.07].map((t) => `<text x="${f1(X(t))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    <text x="${bx.x + bx.w}" y="${H - 4}" text-anchor="end" font-size="12" fill="${SLATE}">P値</text>
+  </svg>`;
+  const cap = `同じ50回で32回のデータでも、検定によってP値は 0.039 から 0.065 まで違い、5%の線をまたぎます。`;
+  return fig(svg, cap);
+}
+// 二項分布 B(50, 0.5) の棒と正規曲線：正確な検定の P 値 0.065 と、正規近似（スコア）0.048
+function binomExact(): string {
+  const W = 340, H = 236, n = 50, p = 0.5, mu = 25, sd = Math.sqrt(12.5);
+  const bx = { x: 40, y: 34, w: 290, h: 150 };
+  const lo = 12.5, hi = 37.5, yMax = 0.12;
+  const X = (v: number) => bx.x + ((v - lo) / (hi - lo)) * bx.w;
+  const Y = (v: number) => bx.y + bx.h - (v / yMax) * bx.h;
+  const bw = bx.w / (hi - lo);
+  let tail = 0;
+  const bars = range(13, 37).map((k) => {
+    const pr = binom(n, p, k), out = k >= 32 || k <= 18;
+    if (out) tail += pr;
+    return `<rect x="${f1(X(k - 0.5) + 0.6)}" y="${f1(Y(pr))}" width="${f1(bw - 1.2)}" height="${f1(bx.h - (Y(pr) - bx.y))}" fill="${out ? ROSE : '#cbd5e1'}" />`;
+  }).join('');
+  let d = '';
+  for (let i = 0; i <= 120; i++) { const v = lo + ((hi - lo) * i) / 120; d += `${i ? 'L' : 'M'}${f1(X(v))},${f1(Y(normPdf(v, mu, sd)))}`; }
+  const zTail = 2 * (1 - Phi((32 - mu) / sd));
+  const yAx = bx.y + bx.h;
+  const svg = `${svgOpen(W, H, '表が出る回数の分布 B(50, 0.5) の棒グラフ。32回以上と18回以下の棒を赤で塗り、合計0.065。正規分布の曲線で32と18より外の面積は0.048')}
+    ${bars}
+    <path d="${d}" fill="none" stroke="${TEAL}" stroke-width="2" />
+    ${[32, 18].map((k) => `<line x1="${f1(X(k))}" y1="${f1(Y(0.07))}" x2="${f1(X(k))}" y2="${yAx}" stroke="${TEAL}" stroke-width="1.2" stroke-dasharray="3 3" />`).join('')}
+    <text x="4" y="13" font-size="12" fill="${SLATE}">H₀（p = 0.5）のもとで、表の回数の確率</text>
+    <text x="${f1(X(12.8))}" y="${f1(Y(0.095))}" font-size="12" font-weight="700" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">赤の棒の合計 ${tail.toFixed(3)}</text>
+    <text x="${f1(X(12.8))}" y="${f1(Y(0.095) + 16)}" font-size="12" font-weight="700" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">曲線の外側 ${zTail.toFixed(3)}</text>
+    <line x1="${bx.x}" y1="${yAx}" x2="${bx.x + bx.w}" y2="${yAx}" stroke="${SLATE}" />
+    ${[15, 18, 20, 25, 30, 32, 35].map((t) => `<text x="${f1(X(t))}" y="${yAx + 15}" text-anchor="middle" font-size="12" fill="${[18, 32].includes(t) ? ROSE : SLATE}" ${[18, 32].includes(t) ? 'font-weight="700"' : ''}>${t}</text>`).join('')}
+    <text x="${bx.x + bx.w}" y="${yAx + 32}" text-anchor="end" font-size="12" fill="${SLATE}">50回のうち表の回数</text>
+  </svg>`;
+  const cap = `赤の棒は、25回から7回以上離れた、32回以上と18回以下です。正確な検定は32回と18回の棒を丸ごと数えるので、曲線の32と18より外側の面積（スコア検定の P値）より大きくなります。`;
+  return fig(svg, cap);
+}
+
 // ============ 2.3：正準判別（3品種の豆を1本の軸で分ける） ============
 function canonicalDisc(): string {
   const W = 340, H = 396;
@@ -8576,7 +8702,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
