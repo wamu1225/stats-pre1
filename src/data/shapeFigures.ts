@@ -4099,7 +4099,7 @@ function waldParabola(): string {
     <text x="${W - 60}" y="13" text-anchor="end" font-size="12.4" fill="${AMBER}" font-weight="700">‐‐ 放物線</text>
     ${lsPanel(26, 200, 'p', true)}
   </svg>`;
-  const cap = `p₀ = 0.5 での、山頂（p̂ = 0.64）との高さの差です。赤は本物の曲線で測った差、橙は山頂の曲がり具合から作った放物線で測った差です。2倍すると尤度比 3.97 とワルド 4.25 になります。`;
+  const cap = `p<sub>0</sub> = 0.5 での、山頂（p̂ = 0.64）との高さの差です。赤は本物の曲線で測った差、橙は山頂の曲がり具合から作った放物線で測った差です。2倍すると尤度比 3.97 とワルド 4.25 になります。`;
   return fig(svg, cap);
 }
 function waldTwoAxes(): string {
@@ -4110,7 +4110,7 @@ function waldTwoAxes(): string {
     <text x="4" y="217" font-size="12" font-weight="700" fill="${INK}">横軸 対数オッズ：ワルド ${f2(Math.log(0.64 / 0.36) ** 2 * 50 * 0.64 * 0.36)}（3.84 に届かない）</text>
     ${lsPanel(228, 130, 'logit', false)}
   </svg>`;
-  const cap = `上下とも、同じ50回で32回の対数尤度です。赤（本物の曲線の高さの差）は横軸を変えても 1.986 のままです。橙（放物線）は、横軸 p では曲線より下に、対数オッズでは上に来ます。`;
+  const cap = `上下とも、同じ50回で32回の対数尤度です。赤（本物の曲線の高さの差）は横軸を変えても 1.986 のままです（対数オッズの山頂は log(0.64/0.36) = 0.575）。橙（放物線）は、横軸 p では曲線より下に、対数オッズでは上に来ます。`;
   return fig(svg, cap);
 }
 // 5つの検定の P 値を1本の目盛りに並べる（表の置き換え）
@@ -4163,14 +4163,128 @@ function binomExact(): string {
     ${bars}
     <path d="${d}" fill="none" stroke="${TEAL}" stroke-width="2" />
     ${[32, 18].map((k) => `<line x1="${f1(X(k))}" y1="${f1(Y(0.07))}" x2="${f1(X(k))}" y2="${yAx}" stroke="${TEAL}" stroke-width="1.2" stroke-dasharray="3 3" />`).join('')}
-    <text x="4" y="13" font-size="12" fill="${SLATE}">H₀（p = 0.5）のもとで、表の回数の確率</text>
+    <text x="4" y="13" font-size="12" fill="${SLATE}">H<tspan baseline-shift="-2.5" font-size="10">0</tspan>（p = 0.5）のもとで、表の回数の確率</text>
     <text x="${f1(X(12.8))}" y="${f1(Y(0.095))}" font-size="12" font-weight="700" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">赤の棒の合計 ${tail.toFixed(3)}</text>
     <text x="${f1(X(12.8))}" y="${f1(Y(0.095) + 16)}" font-size="12" font-weight="700" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">曲線の外側 ${zTail.toFixed(3)}</text>
     <line x1="${bx.x}" y1="${yAx}" x2="${bx.x + bx.w}" y2="${yAx}" stroke="${SLATE}" />
     ${[15, 18, 20, 25, 30, 32, 35].map((t) => `<text x="${f1(X(t))}" y="${yAx + 15}" text-anchor="middle" font-size="12" fill="${[18, 32].includes(t) ? ROSE : SLATE}" ${[18, 32].includes(t) ? 'font-weight="700"' : ''}>${t}</text>`).join('')}
     <text x="${bx.x + bx.w}" y="${yAx + 32}" text-anchor="end" font-size="12" fill="${SLATE}">50回のうち表の回数</text>
   </svg>`;
-  const cap = `赤の棒は、25回から7回以上離れた、32回以上と18回以下です。正確な検定は32回と18回の棒を丸ごと数えるので、曲線の32と18より外側の面積（スコア検定の P値）より大きくなります。`;
+  const cap = `赤の棒は、25回から7回以上離れた、32回以上と18回以下です。曲線は、分散を p<sub>0</sub> で見積もった正規分布 N(25, 12.5) で、32と18より外側の面積がスコア検定の P値です。正確な検定は32回と18回の棒を丸ごと数えるので、それより大きくなります。`;
+  return fig(svg, cap);
+}
+
+// 1.19b：z の両側 1.96 が、2乗すると χ²(1) の右側 3.84 になる。3つの統計量の位置
+function zToChi2(): string {
+  const W = 340, H = 370;
+  const top = { x: 30, y: 30, w: 296, h: 110 }, bot = { x: 30, y: 214, w: 296, h: 110 };
+  const zx = (z: number) => top.x + ((z + 3.5) / 7) * top.w;
+  const zy = (v: number) => top.y + top.h - (v / 0.42) * top.h;
+  const cx = (v: number) => bot.x + (v / 6) * bot.w;
+  const cMax = 0.3;
+  const cpdf = (v: number) => Math.exp(-v / 2) / Math.sqrt(2 * Math.PI * v);
+  const cy = (v: number) => bot.y + bot.h - (Math.min(v, cMax) / cMax) * bot.h;
+  const zp = (a: number, z: number) => { let d = `M${f1(zx(a))},${f1(zy(0))}`; for (let i = 0; i <= 40; i++) { const t = a + ((z - a) * i) / 40; d += `L${f1(zx(t))},${f1(zy(normPdf(t)))}`; } return d + `L${f1(zx(z))},${f1(zy(0))}Z`; };
+  let zc = ''; for (let i = 0; i <= 140; i++) { const t = -3.5 + (7 * i) / 140; zc += `${i ? 'L' : 'M'}${f1(zx(t))},${f1(zy(normPdf(t)))}`; }
+  let cc = '', pen = false; for (let i = 0; i <= 150; i++) { const v = 0.04 + (5.96 * i) / 150, d = cpdf(v); if (d > cMax) continue; cc += `${pen ? 'L' : 'M'}${f1(cx(v))},${f1(cy(d))}`; pen = true; }
+  let ct = `M${f1(cx(3.84))},${f1(cy(0))}`; for (let i = 0; i <= 40; i++) { const v = 3.84 + (2.16 * i) / 40; ct += `L${f1(cx(v))},${f1(cy(cpdf(v)))}`; } ct += `L${f1(cx(6))},${f1(cy(0))}Z`;
+  const zObs = Math.sqrt(0.14 ** 2 / (0.64 * 0.36 / 50));
+  const marks: [string, number, string, number][] = [['ワルド（対数オッズ）3.81', 3.8136, SLATE, 0], ['スコア 3.92', 3.92, TEAL, 1], ['尤度比 3.97', 3.9729, ROSE, 2], ['ワルド 4.25', 4.2535, AMBER, 3]];
+  const yAxB = bot.y + bot.h;
+  const svg = `${svgOpen(W, H, '上は標準正規分布で両側の外側5パーセント、z=2.06。下は自由度1のカイ二乗分布で3.84より右の5パーセント。3.81、3.92、3.97、4.25の位置')}
+    <text x="4" y="14" font-size="12" font-weight="700" fill="${INK}">H<tspan baseline-shift="-2.5" font-size="10">0</tspan> のもとでの z（標準正規分布）</text>
+    <path d="${zp(-3.5, -1.96)}" fill="${ROSE}" fill-opacity="0.35" /><path d="${zp(1.96, 3.5)}" fill="${ROSE}" fill-opacity="0.35" />
+    <path d="${zc}" fill="none" stroke="${INDIGO}" stroke-width="2" />
+    <line x1="${top.x}" y1="${zy(0)}" x2="${top.x + top.w}" y2="${zy(0)}" stroke="${SLATE}" />
+    ${[-1.96, 0, 1.96].map((t) => `<text x="${f1(zx(t))}" y="${zy(0) + 15}" text-anchor="middle" font-size="12" fill="${t ? ROSE : SLATE}">${t}</text>`).join('')}
+    <line x1="${f1(zx(zObs))}" y1="${top.y + 20}" x2="${f1(zx(zObs))}" y2="${zy(0)}" stroke="${AMBER}" stroke-width="2" />
+    <text x="${f1(zx(zObs) + 4)}" y="${top.y + 30}" font-size="12" font-weight="700" fill="${AMBER}">z = ${f2(zObs)}</text>
+    <text x="${f1(zx(-3.4))}" y="${top.y + 40}" font-size="12" fill="${ROSE}">両側で5%</text>
+    <text x="${W / 2}" y="${zy(0) + 36}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">↓ 2乗する（1.96² = 3.84、2.06² = 4.25）</text>
+    <text x="4" y="${bot.y - 10}" font-size="12" font-weight="700" fill="${INK}">z² の分布（自由度1の χ² 分布）</text>
+    <path d="${ct}" fill="${ROSE}" fill-opacity="0.35" />
+    <path d="${cc}" fill="none" stroke="${INDIGO}" stroke-width="2" />
+    <line x1="${f1(cx(3.84))}" y1="${bot.y}" x2="${f1(cx(3.84))}" y2="${yAxB}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    ${marks.map(([t, v, c, k]) => `<line x1="${f1(cx(v))}" y1="${yAxB}" x2="${f1(cx(v))}" y2="${bot.y + 8 + k * 17}" stroke="${c}" stroke-width="1.6" />
+    <text x="${f1(cx(v) + (k ? 4 : -4))}" y="${bot.y + 12 + k * 17}" text-anchor="${k ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`).join('')}
+    <line x1="${bot.x}" y1="${yAxB}" x2="${bot.x + bot.w}" y2="${yAxB}" stroke="${SLATE}" />
+    ${[0, 1, 2, 3, 3.84, 5, 6].map((t) => `<text x="${f1(cx(t))}" y="${yAxB + 15}" text-anchor="middle" font-size="12" fill="${t === 3.84 ? ROSE : SLATE}">${t}</text>`).join('')}
+    <text x="${f1(cx(6))}" y="${yAxB - 14}" text-anchor="end" font-size="12" fill="${ROSE}">右側だけで5%</text>
+  </svg>`;
+  const cap = `z が両側の外側5%に入ることと、z² が 3.84 を超えることは同じです。3.84 より右（赤）に入れば棄却します。`;
+  return fig(svg, cap);
+}
+// 1.19b：n を増やすと3つの統計量がそろう（p̂ − 0.5 を 0.14√(50/n) と縮め、統計量の大きさを保つ）
+function threeConverge(): string {
+  const W = 340, H = 236;
+  const bx = { x: 44, y: 20, w: 282, h: 170 };
+  const ns = [50, 100, 200, 500, 1000, 2000, 5000];
+  const lx = (n: number) => bx.x + ((Math.log10(n) - Math.log10(50)) / 2) * bx.w;
+  const yMin = 3.8, yMax = 4.3;
+  const Y = (v: number) => bx.y + bx.h - ((v - yMin) / (yMax - yMin)) * bx.h;
+  const st = (n: number) => {
+    const ph = 0.5 + 0.14 * Math.sqrt(50 / n), x = n * ph, p0 = 0.5;
+    const ll = (p: number) => x * Math.log(p) + (n - x) * Math.log(1 - p);
+    return [2 * (ll(ph) - ll(p0)), (ph - p0) ** 2 / (ph * (1 - ph) / n), (ph - p0) ** 2 / (p0 * (1 - p0) / n)];
+  };
+  const cols = [ROSE, AMBER, TEAL], names = ['尤度比', 'ワルド', 'スコア'];
+  const lines = [0, 1, 2].map((k) => { let d = ''; for (let i = 0; i <= 60; i++) { const n = 50 * 100 ** (i / 60); d += `${i ? 'L' : 'M'}${f1(lx(n))},${f1(Y(st(n)[k]))}`; } return `<path d="${d}" fill="none" stroke="${cols[k]}" stroke-width="2.2" />`; }).join('');
+  const s50 = st(50);
+  const svg = `${svgOpen(W, H, '標本の大きさnを50から5000に増やすと、尤度比、ワルド、スコアの3つの統計量の差が縮み、3.92にそろっていく')}
+    ${[3.8, 3.9, 4.0, 4.1, 4.2, 4.3].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="#e2e8f0" /><text x="${bx.x - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v.toFixed(1)}</text>`).join('')}
+    <line x1="${bx.x}" y1="${f1(Y(3.84))}" x2="${bx.x + bx.w}" y2="${f1(Y(3.84))}" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="${bx.x + bx.w}" y="${f1(Y(3.84) - 5)}" text-anchor="end" font-size="12" fill="${SLATE}">3.84</text>
+    ${lines}
+    ${[0, 1, 2].map((k) => `<text x="${f1(lx(50) + 6)}" y="${f1(Y(s50[k]) + (k === 2 ? 14 : k === 0 ? -6 : 4))}" font-size="12" font-weight="700" fill="${cols[k]}" stroke="#fff" stroke-width="3" paint-order="stroke">${names[k]} ${f2(s50[k])}</text>`).join('')}
+    <line x1="${bx.x}" y1="${bx.y + bx.h}" x2="${bx.x + bx.w}" y2="${bx.y + bx.h}" stroke="${SLATE}" />
+    ${ns.map((n) => `<text x="${f1(lx(n))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
+    <text x="${bx.x + bx.w}" y="${H - 4}" text-anchor="end" font-size="12" fill="${SLATE}">投げる回数 n（目盛りは対数）</text>
+    <text x="4" y="12" font-size="12" fill="${SLATE}">統計量の値</text>
+  </svg>`;
+  const cap = `表の割合を 0.5 から 0.14√(50/n) だけずらし、n を増やしました（n = 50 が本文の例）。差は n とともに縮み、n = 1000 では 3.92〜3.94 にそろいます。`;
+  return fig(svg, cap);
+}
+// 1.19b：分散 p(1−p)/50 の曲線。スコアは p0 = 0.5 で、ワルドは p̂ = 0.64 で読む
+function varTwoPoints(): string {
+  const W = 340, H = 214;
+  const bx = { x: 58, y: 22, w: 268, h: 150 };
+  const X = (p: number) => bx.x + p * bx.w, yM = 0.0056;
+  const Y = (v: number) => bx.y + bx.h - (v / yM) * bx.h;
+  const vf = (p: number) => p * (1 - p) / 50;
+  let d = ''; for (let i = 0; i <= 100; i++) { const p = i / 100; d += `${i ? 'L' : 'M'}${f1(X(p))},${f1(Y(vf(p)))}`; }
+  const pts: [number, string, string, string][] = [[0.5, TEAL, 'スコア 0.005', `S = ${f2(0.0196 / vf(0.5))}`], [0.64, AMBER, 'ワルド 0.00461', `W = ${f2(0.0196 / vf(0.64))}`]];
+  const svg = `${svgOpen(W, H, 'p(1-p)/50 の曲線。p=0.5で0.005、p=0.64で0.00461。両端0と1で0に落ちる')}
+    ${[0, 0.002, 0.004].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="#e2e8f0" /><text x="${bx.x - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    <path d="${d}" fill="none" stroke="${INDIGO}" stroke-width="2.2" />
+    ${pts.map(([p, c, a, b], k) => `<line x1="${f1(X(p))}" y1="${f1(Y(vf(p)))}" x2="${f1(X(p))}" y2="${bx.y + bx.h}" stroke="${c}" stroke-width="1.4" stroke-dasharray="3 3" /><circle cx="${f1(X(p))}" cy="${f1(Y(vf(p)))}" r="4" fill="${c}" />
+    <text x="${f1(k ? X(p) + 8 : X(p) - 8)}" y="${f1(Y(vf(p)) + (k ? 30 : 30))}" text-anchor="${k ? 'start' : 'end'}" font-size="12" font-weight="700" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke">${a}</text>
+    <text x="${f1(k ? X(p) + 8 : X(p) - 8)}" y="${f1(Y(vf(p)) + 46)}" text-anchor="${k ? 'start' : 'end'}" font-size="12" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke">${b}</text>`).join('')}
+    <line x1="${bx.x}" y1="${bx.y + bx.h}" x2="${bx.x + bx.w}" y2="${bx.y + bx.h}" stroke="${SLATE}" />
+    ${[0, 0.2, 0.4, 0.5, 0.64, 0.8, 1].map((t) => `<text x="${f1(X(t))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12" fill="${t === 0.5 ? TEAL : t === 0.64 ? AMBER : SLATE}">${t}</text>`).join('')}
+    <text x="${bx.x + bx.w}" y="${H - 4}" text-anchor="end" font-size="12" fill="${SLATE}">分散を見積もる p</text>
+    <text x="4" y="12" font-size="12" fill="${SLATE}">p(1−p)/50</text>
+  </svg>`;
+  const cap = `同じ横の距離の2乗 0.14² を、どこで見積もった分散で割るかの違いです。曲線は両端で0に落ちるので、p̂ が0や1に近いとワルドの分母は0に近づきます。`;
+  return fig(svg, cap);
+}
+// 1.19b：ワルドの棄却＝95%区間が p0 を含まない。p で作る区間と、対数オッズで作って p に戻した区間
+function waldCi(): string {
+  const W = 340, H = 156;
+  const X = (p: number) => 20 + ((p - 0.45) / 0.35) * 304;
+  const se = Math.sqrt(0.64 * 0.36 / 50), t = Math.log(0.64 / 0.36), st = Math.sqrt(1 / (50 * 0.64 * 0.36));
+  const ex = (v: number) => 1 / (1 + Math.exp(-v));
+  const rows: [string, number, number, string, string][] = [['p で作る（4.25）：0.5 を含まない', 0.64 - 1.96 * se, 0.64 + 1.96 * se, AMBER, ''], ['対数オッズで作る（3.81）：0.5 を含む', ex(t - 1.96 * st), ex(t + 1.96 * st), SLATE, '']];
+  const svg = `${svgOpen(W, H, 'p で作る95%区間 0.507〜0.773 は0.5を含まない。対数オッズで作ってpに戻した区間 0.499〜0.760 は0.5をわずかに含む')}
+    <line x1="${f1(X(0.5))}" y1="12" x2="${f1(X(0.5))}" y2="124" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    <text x="${f1(X(0.5) - 4)}" y="12" text-anchor="end" font-size="12" font-weight="700" fill="${ROSE}">p<tspan baseline-shift="-2.5" font-size="10">0</tspan> = 0.5</text>
+    ${rows.map(([nm, a, b, c], k) => { const y = 44 + k * 50; return `<text x="${f1(X(0.5) + 6)}" y="${y - 12}" font-size="12" font-weight="700" fill="${c}">${nm}</text>
+    <line x1="${f1(X(a))}" y1="${y}" x2="${f1(X(b))}" y2="${y}" stroke="${c}" stroke-width="3" /><circle cx="${f1(X(0.64))}" cy="${y}" r="4" fill="${c}" />
+    <text x="${f1(X(a))}" y="${y + 16}" text-anchor="middle" font-size="12" fill="${c}">${a.toFixed(3)}</text><text x="${f1(X(b))}" y="${y + 16}" text-anchor="middle" font-size="12" fill="${c}">${b.toFixed(3)}</text>`; }).join('')}
+    <line x1="20" y1="124" x2="324" y2="124" stroke="${SLATE}" />
+    ${[0.5, 0.6, 0.64, 0.7, 0.8].map((v) => `<text x="${f1(X(v))}" y="140" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    <text x="324" y="154" text-anchor="end" font-size="12" fill="${SLATE}">表の確率 p</text>
+  </svg>`;
+  const cap = `どちらも p̂ = 0.64 を中心にした95%信頼区間です。ワルド検定の棄却は、その区間が 0.5 を含まないことと同じです。`;
   return fig(svg, cap);
 }
 
@@ -8702,7 +8816,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
-  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
+  'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-z-to-chi2': zToChi2, 'f-three-converge': threeConverge, 'f-var-two-points': varTwoPoints, 'f-wald-ci': waldCi, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
   'f-pred-interval': predInterval,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
