@@ -4417,7 +4417,7 @@ function testChoice(): string {
     <text x="${qx + qw / 2 + 8}" y="${(y2 + bh + y3) / 2 + 4}" font-size="12.4" fill="${SLATE}">いいえ</text>
     ${box(qx, y3, qw, INDIGO, ['正規分布を仮定する検定', '（表の「正規分布」の列）'], true)}
     <line x1="${qx}" y1="${y3 + bh + 18}" x2="${W - 6}" y2="${y3 + bh + 18}" stroke="${ROSE}" stroke-width="1" stroke-dasharray="4 3" />
-    ${lines(W / 2, y3 + bh + 38, ['人数がとても少なく近似が心配なら、どの道でも', '確率を全部足して出す正確検定（二項分布・分け方の数え上げ）'], ROSE)}
+    ${lines(W / 2, y3 + bh + 38, ['人数がとても少なく近似が心配なら、どの道でも', '二項分布や分け方の数え上げで出す正確検定を使う'], ROSE)}
   </svg>`;
   const cap = `上から順に問いに答えていくと、使う検定が決まります。「表」は直前の表で、比べ方（群の数と対応の有無）でどの行を使うかが決まります。`;
   return fig(svg, cap);
