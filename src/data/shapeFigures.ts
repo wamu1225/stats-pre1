@@ -4413,7 +4413,169 @@ function testChoice(): string {
     <line x1="${qx}" y1="${y3 + bh + 18}" x2="${W - 6}" y2="${y3 + bh + 18}" stroke="${ROSE}" stroke-width="1" stroke-dasharray="4 3" />
     ${lines(W / 2, y3 + bh + 38, ['どの道でも n がとても小さく近似が心配なら、', '二項分布などで直接足す・分け方を数える正確検定'], ROSE)}
   </svg>`;
-  const cap = `上から順に問いに答えていくと、使う検定が決まります。「表」は第2節の表で、群の数と対応の有無でどの行を使うかが決まります。`;
+  const cap = `上から順に問いに答えていくと、使う検定が決まります。「表」は第1節の表で、群の数と対応の有無でどの行を使うかが決まります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20c：順位和検定の U＝A が遅い組の数（7×7 のマス） ============
+function rankPairs(): string {
+  const W = 344, H = 300;
+  const A = [11, 12, 13, 14, 15, 16, 60], B = [17, 18, 19, 20, 21, 22, 23];
+  const x0 = 70, y0 = 44, c = 30;
+  const U = A.reduce((s, a) => s + B.filter((b) => a > b).length, 0);
+  const cells = A.map((a, i) => B.map((b, j) => {
+    const slow = a > b;
+    return `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c - 2}" height="${c - 2}" rx="3" fill="${slow ? ROSE : SLATE}" fill-opacity="${slow ? 0.85 : 0.1}" />`;
+  }).join('')).join('');
+  const rowLab = A.map((a, i) => `<text x="${x0 - 8}" y="${y0 + i * c + 19}" text-anchor="end" font-size="12.4" fill="${a === 60 ? ROSE : INDIGO}"${a === 60 ? ' font-weight="700"' : ''}>${a}</text>`).join('');
+  const colLab = B.map((b, j) => `<text x="${x0 + j * c + 14}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" fill="#b45309">${b}</text>`).join('');
+  const svg = `${svgOpen(W, H, `A の7人と B の7人の49組のマス。A の方が遅い組を赤で塗ると、60分の人の行の7マスだけで、U_A=${U}`)}
+    <text x="${x0 - 8}" y="${y0 - 26}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">A ↓</text>
+    <text x="${x0}" y="${y0 - 26}" font-size="12.4" font-weight="700" fill="#b45309">B →（分）</text>
+    ${colLab}${rowLab}${cells}
+    ${halo(x0 + 7 * c + 4, y0 + 6 * c + 19, `← ${U}組`, ROSE, { bold: true })}
+    <text x="${W / 2}" y="${H - 28}" text-anchor="middle" font-size="12.4" fill="${ROSE}">赤＝A の方が遅い組：49組のうち ${U}組 ＝ U<tspan baseline-shift="sub" font-size="11">A</tspan></text>
+    ${footLines(W, H, [{ s: '灰＝A の方が速い組：42組' }])}
+  </svg>`;
+  const cap = `A の7人（行）と B の7人（列）から1人ずつ選ぶ49組です。A の方が遅い組を赤で塗ると、60分の人の行の7マスだけです。残る42マスは A の方が速い組です。`;
+  return fig(svg, cap);
+}
+
+// U_A の正確な分布（14 個の順位から 7 個を選ぶ 3432 通り）
+function uCounts(m: number, n: number): number[] {
+  // f[k][s]：1..(i) の順位から k 個選んで和が s になる数。U＝和 − m(m+1)/2
+  const N = m + n, maxS = (N * (N + 1)) / 2;
+  let f = Array.from({ length: m + 1 }, () => new Array(maxS + 1).fill(0));
+  f[0][0] = 1;
+  for (let r = 1; r <= N; r++) {
+    const g = f.map((row) => row.slice());
+    for (let k = 1; k <= m; k++) for (let s = r; s <= maxS; s++) g[k][s] += f[k - 1][s - r];
+    f = g;
+  }
+  const base = (m * (m + 1)) / 2;
+  return Array.from({ length: m * n + 1 }, (_, u) => f[m][u + base]);
+}
+
+// ============ 1.20c：U_A の分布（差が無いとき）と正確な P値・正規近似 ============
+function rankUDist(): string {
+  const W = 350, H = 270;
+  const cnt = uCounts(7, 7), tot = cnt.reduce((a, b) => a + b, 0);
+  const left = cnt.slice(0, 8).reduce((a, b) => a + b, 0);
+  const mu = 24.5, v = (7 * 7 * 15) / 12, z = (7 - mu) / Math.sqrt(v);
+  const P = plane({ x0: 40, y0: 40, w: 296, h: 150, xMin: -1, xMax: 50, yMin: 0, yMax: 200 });
+  const bw = P.X(1) - P.X(0);
+  const barsSvg = cnt.map((k, u) => {
+    const red = u <= 7 || u >= 42;
+    return `<rect x="${f1(P.X(u) - bw * 0.42)}" y="${f1(P.Y(k))}" width="${f1(bw * 0.84)}" height="${f1(P.Y(0) - P.Y(k))}" fill="${red ? ROSE : SLATE}" fill-opacity="${red ? 0.9 : 0.35}" />`;
+  }).join('');
+  const nc = (x: number) => tot * normPdf(x, mu, Math.sqrt(v));
+  const svg = `${svgOpen(W, H, `差が無いときの U_A の分布。3432通りのうち U_A が7以下は${left}通りで${(left / tot).toFixed(3)}、反対側の42以上も同じ数で、両側の P値は${(2 * left / tot).toFixed(3)}。正規近似の曲線を重ねた`)}
+    ${P.yTicks([0, 50, 100, 150])}
+    ${barsSvg}
+    ${P.line(nc, INDIGO, 2)}
+    <line x1="${f1(P.X(7))}" y1="${f1(P.Y(0))}" x2="${f1(P.X(7))}" y2="${f1(P.Y(120))}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="3 3" />
+    ${halo(P.X(7) + 3, P.Y(128), '実際 U<tspan baseline-shift="sub" font-size="11">A</tspan> = 7', ROSE, { bold: true, anchor: 'middle' })}
+    ${halo(P.X(3), P.Y(62), `${left}通り`, ROSE, { bold: true, anchor: 'middle' })}
+    ${halo(P.X(46), P.Y(62), `${left}通り`, ROSE, { bold: true, anchor: 'middle' })}
+    ${halo(P.X(24.5), P.Y(186), '中心 24.5', SLATE, { anchor: 'middle' })}
+    ${halo(P.X(36), P.Y(150), '正規近似', INDIGO, { anchor: 'start' })}
+    <text x="6" y="22" font-size="12.4" fill="${SLATE}">3432 通りのうちの数</text>
+    ${P.xAxis([0, 7, 14, 24.5, 35, 42, 49], 7)}
+    <text x="${W / 2}" y="${H - 28}" text-anchor="middle" font-size="12.4" fill="${SLATE}">U<tspan baseline-shift="sub" font-size="11">A</tspan>（A の方が遅い組の数）</text>
+    ${footLines(W, H, [{ s: `両側 P値 = 2×${left}/${tot} = ${(2 * left / tot).toFixed(3)}（正規近似 z = ${f2(z)}）`, color: ROSE }])}
+  </svg>`;
+  const cap = `A と B に差が無ければ、14個の順位から A の7個を選ぶ ${tot} 通りはどれも同じように起こります。それぞれで <i>U</i><sub>A</sub> を数えると、24.5 を中心に左右対称の山になります。実際の7以下は左端の赤い8本（${cnt.slice(0, 8).join(', ')} 通り）で計${left}通り、片側 ${(left / tot).toFixed(3)} です。反対側の42以上も合わせて両側 ${(2 * left / tot).toFixed(3)} です。青い曲線は平均 24.5、分散 61.25 の正規分布で、山の形によく合います。`;
+  return fig(svg, cap);
+}
+
+// t 検定（等分散）の両側 P値。t 分布の累積は不完全ベータ関数（連分数）で計算
+function betacf(a: number, b: number, x: number): number {
+  let c = 1, d = 1 - ((a + b) * x) / (a + 1); d = 1 / d; let h = d;
+  for (let m = 1; m < 200; m++) {
+    const m2 = 2 * m;
+    let aa = (m * (b - m) * x) / ((a + m2 - 1) * (a + m2));
+    d = 1 + aa * d; d = 1 / d; c = 1 + aa / c; h *= d * c;
+    aa = (-(a + m) * (a + b + m) * x) / ((a + m2) * (a + m2 + 1));
+    d = 1 + aa * d; d = 1 / d; c = 1 + aa / c; h *= d * c;
+  }
+  return h;
+}
+function tTwoSidedP(t: number, df: number): number {
+  const x = df / (df + t * t), a = df / 2, b = 0.5;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? (bt * betacf(a, b, x)) / a : 1 - (bt * betacf(b, a, 1 - x)) / b;
+}
+function ttestP(A: number[], B: number[]): number {
+  const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
+  const ss = (v: number[]) => { const m = mean(v); return v.reduce((s, x) => s + (x - m) ** 2, 0); };
+  const df = A.length + B.length - 2, sp2 = (ss(A) + ss(B)) / df;
+  const t = (mean(A) - mean(B)) / Math.sqrt(sp2 * (1 / A.length + 1 / B.length));
+  return tTwoSidedP(t, df);
+}
+
+// ============ 1.20c：遅れた1人の時間を変えたときの P値（t 検定と順位和検定） ============
+function rankVsT(): string {
+  const W = 350, H = 250;
+  const A6 = [11, 12, 13, 14, 15, 16], B = [17, 18, 19, 20, 21, 22, 23];
+  const pt = (x: number) => ttestP([...A6, x], B);
+  const P = plane({ x0: 42, y0: 24, w: 290, h: 160, xMin: 24, xMax: 60, yMin: 0, yMax: 1 });
+  // 0.05 を超える所（二分法）
+  let lo = 24, hi = 40;
+  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (pt(m) < 0.05) lo = m; else hi = m; }
+  const pRank = 0.026;
+  const svg = `${svgOpen(W, H, `A の遅れた1人の時間を24分から60分まで変えたときの両側 P値。t 検定は25分で${pt(25).toFixed(3)}、約${lo.toFixed(1)}分で0.05を超え、60分で${pt(60).toFixed(2)}。順位和検定はずっと0.026`)}
+    ${P.yTicks([0.05, 0.5, 1])}
+    ${P.line(pt, INDIGO, 2.2)}
+    <line x1="${P.X(24)}" y1="${f1(P.Y(pRank))}" x2="${P.X(60)}" y2="${f1(P.Y(pRank))}" stroke="${ROSE}" stroke-width="2.4" />
+    <line x1="${P.X(24)}" y1="${f1(P.Y(0.05))}" x2="${P.X(60)}" y2="${f1(P.Y(0.05))}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="4 3" />
+    <circle cx="${f1(P.X(25))}" cy="${f1(P.Y(pt(25)))}" r="4" fill="${INDIGO}" />
+    <circle cx="${f1(P.X(60))}" cy="${f1(P.Y(pt(60)))}" r="4" fill="${INDIGO}" />
+    ${halo(P.X(25) + 4, P.Y(0.24), `25分：${pt(25).toFixed(3)}`, INDIGO, { bold: true })}
+    ${halo(P.X(60) - 6, P.Y(pt(60)) + 18, `60分：${pt(60).toFixed(2)}`, INDIGO, { bold: true, anchor: 'end' })}
+    ${halo(P.X(39), P.Y(0.62), 't 検定', INDIGO, { bold: true, anchor: 'end' })}
+    ${halo(P.X(60), P.Y(0.026) - 8, '順位和検定：どの時間でも 0.026', ROSE, { bold: true, anchor: 'end' })}
+    ${P.xAxis([24, 30, 40, 50, 60])}
+    ${footLines(W, H, [{ s: 'A の遅れた1人の作業時間（分）' }])}
+  </svg>`;
+  const cap = `A の6人と B の7人はそのままで、遅れた1人の時間だけを変えました。<i>t</i> 検定の P値は、25分なら ${pt(25).toFixed(3)} で差を見つけますが、約${Math.round(lo)}分で5%を超え、60分では ${pt(60).toFixed(2)} です。順位和検定は、その人が14位である限り 0.026 のままです。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20c：並べ替え検定の分布（値の平均の差、3432 通り） ============
+function permDist(): string {
+  const W = 350, H = 268;
+  const vals = [11, 12, 13, 14, 15, 16, 60, 17, 18, 19, 20, 21, 22, 23];
+  const diffs: number[] = [];
+  const tot = vals.reduce((a, b) => a + b, 0);
+  const rec = (start: number, k: number, s: number) => {
+    if (k === 7) { diffs.push(s / 7 - (tot - s) / 7); return; }
+    for (let i = start; i <= 14 - (7 - k); i++) rec(i + 1, k + 1, s + vals[i]);
+  };
+  rec(0, 0, 0);
+  const obs = (11 + 12 + 13 + 14 + 15 + 16 + 60) / 7 - (17 + 18 + 19 + 20 + 21 + 22 + 23) / 7;
+  const minAbs = Math.min(...diffs.map(Math.abs));
+  const ext = diffs.filter((d) => Math.abs(d) >= Math.abs(obs) - 1e-9).length;
+  const bins = new Array(25).fill(0); // −12.5〜12.5 を幅1で
+  for (const d of diffs) bins[Math.min(24, Math.max(0, Math.floor(d + 12.5)))]++;
+  const P = plane({ x0: 40, y0: 40, w: 296, h: 150, xMin: -13, xMax: 13, yMin: 0, yMax: 420 });
+  const bw = P.X(1) - P.X(0);
+  const barsSvg = bins.map((k, i) => {
+    const c = i - 12;
+    return `<rect x="${f1(P.X(c) - bw * 0.45)}" y="${f1(P.Y(k))}" width="${f1(bw * 0.9)}" height="${f1(P.Y(0) - P.Y(k))}" fill="${ROSE}" fill-opacity="0.7" />`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `14人の値を A と B に分ける3432通りそれぞれの平均の差のヒストグラム。60分の人が A に入るか B に入るかで山が2つに分かれ、実際の差 ${f2(obs)} は真ん中の谷。差の大きさが ${f2(obs)} 以上の分け方は ${ext} 通りで P値は1`)}
+    ${P.yTicks([0, 200, 400])}
+    ${barsSvg}
+    <line x1="${f1(P.X(obs))}" y1="${f1(P.Y(0))}" x2="${f1(P.X(obs))}" y2="${f1(P.Y(300))}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 3" />
+    ${halo(P.X(obs), P.Y(320), `実際の差 ${f2(obs)}`, INK, { bold: true, anchor: 'middle' })}
+    ${halo(P.X(-8), P.Y(390), '60分が B に入る', SLATE, { anchor: 'middle' })}
+    ${halo(P.X(8), P.Y(390), '60分が A に入る', SLATE, { anchor: 'middle' })}
+    <text x="6" y="22" font-size="12.4" fill="${SLATE}">3432 通りのうちの数</text>
+    ${P.xAxis([-12, -8, -4, 0, 4, 8, 12])}
+    ${footLines(W, H, [{ s: '平均の差（A − B、分）' }, { s: `赤＝差の大きさが ${f2(obs)} 以上：${ext}/3432 通り → P値 1`, color: ROSE }])}
+  </svg>`;
+  if (Math.abs(minAbs - Math.abs(obs)) > 1e-9) throw new Error('permDist: 実際の差が最小でない');
+  const cap = `値そのものを使って、14人を A と B に分ける3432通りで平均の差を計算しました。60分の人が A に入るか B に入るかで、山が左右に分かれます。実際の差 ${f2(obs)} 分は、どの分け方の差よりも0に近い（3432通りの中で最小）ので、全部が「実際以上に極端」に入り P値は1です。<i>U</i><sub>A</sub> の分布の図では、同じ分け方を順位で数えたので、実際の7は左の端でした。`;
   return fig(svg, cap);
 }
 
@@ -8865,6 +9027,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-qq': qqPlot,
   'f-rank-ab': rankSum,
   'f-test-choice': testChoice,
+  'f-rank-pairs': rankPairs, 'f-rank-u-dist': rankUDist, 'f-rank-vs-t': rankVsT, 'f-perm-dist': permDist,
   'f-interaction': interactionPlot,
   'f-factor-path': () => factorPath(false),
   'f-factor-vs-pca': () => factorPath(true),
