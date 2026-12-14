@@ -4354,10 +4354,11 @@ function canonicalDisc(): string {
 
 // ============ 1.20：順位和検定（作業時間の2群・外れ値1つ） ============
 function rankSum(): string {
-  const W = 350, H = 246;
+  const W = 350, H = 262;
   const A = [11, 12, 13, 14, 15, 16, 60], B = [17, 18, 19, 20, 21, 22, 23];
   const all = [...A, ...B].sort((p, q) => p - q);
   const rank = (v: number) => all.indexOf(v) + 1;
+  const mA = A.reduce((x, y) => x + y, 0) / 7, mB = B.reduce((x, y) => x + y, 0) / 7;
   const x0 = 34, x1 = 274;
   const px = (v: number) => (v >= 50 ? 322 : x0 + ((v - 10) / 14) * (x1 - x0));
   const axisY = 166;
@@ -4378,9 +4379,14 @@ function rankSum(): string {
     ${ticks}
     <line x1="322" y1="${axisY}" x2="322" y2="${axisY + 5}" stroke="${SLATE}" /><text x="322" y="${axisY + 19}" text-anchor="middle" font-size="12.4" fill="${SLATE}">60</text>
     <text x="${W / 2}" y="${axisY + 37}" text-anchor="middle" font-size="12.4" fill="${SLATE}">作業時間（分）</text>
-    <text x="14" y="${H - 8}" font-size="12.8" font-weight="700" fill="${INDIGO}">A の順位の和＝1+2+3+4+5+6+14＝35</text>
+    <line x1="${f1(px(mA))}" y1="84" x2="${f1(px(mA))}" y2="100" stroke="${INDIGO}" stroke-width="2.4" />
+    ${halo(px(mA) + 5, 97, `平均 ${f1(mA)}`, INDIGO, { bold: true })}
+    <line x1="${f1(px(mB))}" y1="146" x2="${f1(px(mB))}" y2="160" stroke="#b45309" stroke-width="2.4" />
+    ${halo(px(mB) + 5, 158, `平均 ${f1(mB)}`, '#b45309', { bold: true })}
+    <text x="14" y="${H - 26}" font-size="12.8" font-weight="700" fill="${INDIGO}">A の順位の和＝1+2+3+4+5+6+14＝35</text>
+    <text x="14" y="${H - 8}" font-size="12.4" fill="${SLATE}">A が1〜7位なら和は28。35−28＝7（14位−7位）</text>
   </svg>`;
-  const cap = `2つのグループの14人を合わせて、作業時間の短い順に順位を付けました。A は7人中6人が B の全員より短く、60分の1人だけが最後の14位です。この人が25分でも60分でも、順位は14のまま変わりません。`;
+  const cap = `2つのグループの14人を合わせて、作業時間の短い順に順位を付けました。A は7人中6人が B の全員より短く、60分の1人だけが最後の14位です。A の平均は60分の1人に引き上げられ、B とほぼ同じです。順位で見ると、この人が25分でも60分でも14位のままです。`;
   return fig(svg, cap);
 }
 
@@ -4433,11 +4439,12 @@ function rankPairs(): string {
     <text x="${x0 - 8}" y="${y0 - 26}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">A ↓</text>
     <text x="${x0}" y="${y0 - 26}" font-size="12.4" font-weight="700" fill="#b45309">B →（分）</text>
     ${colLab}${rowLab}${cells}
-    ${halo(x0 + 7 * c + 4, y0 + 6 * c + 19, `← ${U}組`, ROSE, { bold: true })}
+    <text x="${x0 + 7 * c + 18}" y="${y0 - 8}" text-anchor="middle" font-size="12" fill="${ROSE}">赤</text>
+    ${A.map((a, i) => { const k = B.filter((b) => a > b).length; return `<text x="${x0 + 7 * c + 18}" y="${y0 + i * c + 19}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${k ? ROSE : SLATE}">${k}</text>`; }).join('')}
     <text x="${W / 2}" y="${H - 28}" text-anchor="middle" font-size="12.4" fill="${ROSE}">赤＝A の方が遅い組：49組のうち ${U}組 ＝ U<tspan baseline-shift="sub" font-size="11">A</tspan></text>
     ${footLines(W, H, [{ s: '灰＝A の方が速い組：42組' }])}
   </svg>`;
-  const cap = `A の7人（行）と B の7人（列）から1人ずつ選ぶ49組です。A の方が遅い組を赤で塗ると、60分の人の行の7マスだけです。残る42マスは A の方が速い組です。`;
+  const cap = `A の7人（行）と B の7人（列）から1人ずつ選ぶ49組です。A の方が遅い組を赤で塗ると、60分の人の行の7マスだけです。右端の数は行ごとの赤の数で、その A の順位から A の中での順番を引いた値です（60分の人は14位で A の中の7番目なので 14−7＝7）。全部の行で足すと W<sub>A</sub>−28 になります。`;
   return fig(svg, cap);
 }
 
@@ -4518,26 +4525,27 @@ function rankVsT(): string {
   const W = 350, H = 250;
   const A6 = [11, 12, 13, 14, 15, 16], B = [17, 18, 19, 20, 21, 22, 23];
   const pt = (x: number) => ttestP([...A6, x], B);
-  const P = plane({ x0: 42, y0: 24, w: 290, h: 160, xMin: 24, xMax: 60, yMin: 0, yMax: 1 });
+  const P = plane({ x0: 42, y0: 24, w: 290, h: 160, xMin: 24, xMax: 60, yMin: -2, yMax: 0 });
+  const L = (p: number) => Math.log10(p);
   // 0.05 を超える所（二分法）
   let lo = 24, hi = 40;
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (pt(m) < 0.05) lo = m; else hi = m; }
   const pRank = 0.026;
   const svg = `${svgOpen(W, H, `A の遅れた1人の時間を24分から60分まで変えたときの両側 P値。t 検定は25分で${pt(25).toFixed(3)}、約${lo.toFixed(1)}分で0.05を超え、60分で${pt(60).toFixed(2)}。順位和検定はずっと0.026`)}
-    ${P.yTicks([0.05, 0.5, 1])}
-    ${P.line(pt, INDIGO, 2.2)}
-    <line x1="${P.X(24)}" y1="${f1(P.Y(pRank))}" x2="${P.X(60)}" y2="${f1(P.Y(pRank))}" stroke="${ROSE}" stroke-width="2.4" />
-    <line x1="${P.X(24)}" y1="${f1(P.Y(0.05))}" x2="${P.X(60)}" y2="${f1(P.Y(0.05))}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="4 3" />
-    <circle cx="${f1(P.X(25))}" cy="${f1(P.Y(pt(25)))}" r="4" fill="${INDIGO}" />
-    <circle cx="${f1(P.X(60))}" cy="${f1(P.Y(pt(60)))}" r="4" fill="${INDIGO}" />
-    ${halo(P.X(25) + 4, P.Y(0.24), `25分：${pt(25).toFixed(3)}`, INDIGO, { bold: true })}
-    ${halo(P.X(60) - 6, P.Y(pt(60)) + 18, `60分：${pt(60).toFixed(2)}`, INDIGO, { bold: true, anchor: 'end' })}
-    ${halo(P.X(39), P.Y(0.62), 't 検定', INDIGO, { bold: true, anchor: 'end' })}
-    ${halo(P.X(60), P.Y(0.026) - 8, '順位和検定：どの時間でも 0.026', ROSE, { bold: true, anchor: 'end' })}
+    ${[0.01, 0.05, 0.1, 0.5, 1].map((v) => `<text x="36" y="${f1(P.Y(L(v)) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text><line x1="42" y1="${f1(P.Y(L(v)))}" x2="332" y2="${f1(P.Y(L(v)))}" stroke="${SLATE}" stroke-opacity="0.18" />`).join('')}
+    ${P.line((x) => L(pt(x)), INDIGO, 2.2)}
+    <line x1="${P.X(24)}" y1="${f1(P.Y(L(pRank)))}" x2="${P.X(60)}" y2="${f1(P.Y(L(pRank)))}" stroke="${ROSE}" stroke-width="2.4" />
+    <line x1="${P.X(24)}" y1="${f1(P.Y(L(0.05)))}" x2="${P.X(60)}" y2="${f1(P.Y(L(0.05)))}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="4 3" />
+    <circle cx="${f1(P.X(25))}" cy="${f1(P.Y(L(pt(25))))}" r="4" fill="${INDIGO}" />
+    <circle cx="${f1(P.X(60))}" cy="${f1(P.Y(L(pt(60))))}" r="4" fill="${INDIGO}" />
+    ${halo(P.X(25) + 6, P.Y(L(0.026)) + 17, `25分：${pt(25).toFixed(3)}`, INDIGO, { bold: true })}
+    ${halo(P.X(60) - 6, P.Y(L(pt(60))) + 20, `60分：${pt(60).toFixed(2)}`, INDIGO, { bold: true, anchor: 'end' })}
+    ${halo(P.X(36), P.Y(L(0.3)), 't 検定', INDIGO, { bold: true, anchor: 'end' })}
+    ${halo(P.X(60), P.Y(L(0.026)) - 6, '順位和検定：どの時間でも 0.026', ROSE, { bold: true, anchor: 'end' })}
     ${P.xAxis([24, 30, 40, 50, 60])}
     ${footLines(W, H, [{ s: 'A の遅れた1人の作業時間（分）' }])}
   </svg>`;
-  const cap = `A の6人と B の7人はそのままで、遅れた1人の時間だけを変えました。<i>t</i> 検定の P値は、25分なら ${pt(25).toFixed(3)} で差を見つけますが、約${Math.round(lo)}分で5%を超え、60分では ${pt(60).toFixed(2)} です。順位和検定は、その人が14位である限り 0.026 のままです。`;
+  const cap = `A の6人と B の7人はそのままで、遅れた1人の時間だけを変えました。<i>t</i> 検定の P値は、25分なら ${pt(25).toFixed(3)} で差を見つけますが、約${lo.toFixed(1)}分で5%を超え、60分では ${pt(60).toFixed(2)} です。59分で両群の平均がそろうので、P値はそこで1に近づきます（さらに遅いと再び下がり、1000分で0.36）。順位和検定は、その人が14位である限り 0.026 のままです。縦軸は対数の目盛りです。`;
   return fig(svg, cap);
 }
 
@@ -4561,7 +4569,7 @@ function permDist(): string {
   const bw = P.X(1) - P.X(0);
   const barsSvg = bins.map((k, i) => {
     const c = i - 12;
-    return `<rect x="${f1(P.X(c) - bw * 0.45)}" y="${f1(P.Y(k))}" width="${f1(bw * 0.9)}" height="${f1(P.Y(0) - P.Y(k))}" fill="${ROSE}" fill-opacity="0.7" />`;
+    return `<rect x="${f1(P.X(c) - bw * 0.45)}" y="${f1(P.Y(k))}" width="${f1(bw * 0.9)}" height="${f1(P.Y(0) - P.Y(k))}" fill="${SLATE}" fill-opacity="0.55" />`;
   }).join('');
   const svg = `${svgOpen(W, H, `14人の値を A と B に分ける3432通りそれぞれの平均の差のヒストグラム。60分の人が A に入るか B に入るかで山が2つに分かれ、実際の差 ${f2(obs)} は真ん中の谷。差の大きさが ${f2(obs)} 以上の分け方は ${ext} 通りで P値は1`)}
     ${P.yTicks([0, 200, 400])}
@@ -4572,10 +4580,142 @@ function permDist(): string {
     ${halo(P.X(8), P.Y(390), '60分が A に入る', SLATE, { anchor: 'middle' })}
     <text x="6" y="22" font-size="12.4" fill="${SLATE}">3432 通りのうちの数</text>
     ${P.xAxis([-12, -8, -4, 0, 4, 8, 12])}
-    ${footLines(W, H, [{ s: '平均の差（A − B、分）' }, { s: `赤＝差の大きさが ${f2(obs)} 以上：${ext}/3432 通り → P値 1`, color: ROSE }])}
+    ${footLines(W, H, [{ s: '平均の差（A − B、分）' }, { s: `差の大きさが ${f2(obs)} 以上：${ext}/3432 通り → P値 1`, color: INK }])}
   </svg>`;
   if (Math.abs(minAbs - Math.abs(obs)) > 1e-9) throw new Error('permDist: 実際の差が最小でない');
-  const cap = `値そのものを使って、14人を A と B に分ける3432通りで平均の差を計算しました。60分の人が A に入るか B に入るかで、山が左右に分かれます。実際の差 ${f2(obs)} 分は、どの分け方の差よりも0に近い（3432通りの中で最小）ので、全部が「実際以上に極端」に入り P値は1です。<i>U</i><sub>A</sub> の分布の図では、同じ分け方を順位で数えたので、実際の7は左の端でした。`;
+  const cap = `値そのものを使って、14人を A と B に分ける3432通りで平均の差を計算しました。60分の人が A に入るか B に入るかで、山が左右に分かれます。平均の差は（A の合計 − B の合計）÷7 で、14人の合計 281 は奇数なので、差の大きさは 1/7＝0.14 より小さくなれません。実際の差はこの最小の値なので、3432通りすべてが「実際と同じか、より極端」に入り P値は1です。<i>U</i><sub>A</sub> の分布の図では、同じ分け方を順位で数えたので、実際の7は左の端でした。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20c：順位を付ける範囲（符号付き順位・クラスカル・ウォリス・フリードマン） ============
+function rankScopes(): string {
+  const W = 350, H = 330;
+  const cell = (x: number, y: number, w: number, s: string, color = INK, fill = '#fff', bold = false) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="22" fill="${fill}" stroke="#cbd5e1" /><text x="${x + w / 2}" y="${y + 16}" text-anchor="middle" font-size="12.4" fill="${color}"${bold ? ' font-weight="700"' : ''}>${s}</text>`;
+  // 符号付き順位：差 −1, +3, +5, +2 → |差| の順位 1, 3, 4, 2
+  const d = [-1, 3, 5, 2];
+  const absR = d.map((v) => [...d].map(Math.abs).sort((a, b) => a - b).indexOf(Math.abs(v)) + 1);
+  const p1 = d.map((v, i) => cell(14, 50 + i * 22, 50, (v > 0 ? '+' : '−') + Math.abs(v), v < 0 ? ROSE : TEAL) + cell(64, 50 + i * 22, 44, String(absR[i]), v < 0 ? ROSE : TEAL, v < 0 ? '#ffe4e6' : '#ccfbf1', true)).join('');
+  // クラスカル・ウォリス：3群の値を全部まとめて順位
+  const g = [[4, 7], [5, 9], [8, 12]];
+  const allv = g.flat().sort((a, b) => a - b);
+  const gc = [INDIGO, '#b45309', TEAL];
+  const p2 = g.map((vs, k) => vs.map((v, i) => cell(124 + k * 36, 50 + i * 22, 36, String(allv.indexOf(v) + 1), gc[k], '#fff', true)).join('')).join('');
+  // フリードマン：行＝人、列＝条件、行の中で 1〜3
+  const fr = [[2, 1, 3], [1, 2, 3], [2, 1, 3]];
+  const p3 = fr.map((row, i) => row.map((r, j) => cell(246 + j * 30, 50 + i * 22, 30, String(r), gc[j], '#fff', true)).join('')).join('');
+  const box = (x: number, y: number, w: number, h: number) => `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" fill="none" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="4 3" rx="4" />`;
+  const head = (x: number, s: string[], color = INK) => s.map((t, i) => `<text x="${x}" y="${16 + i * 15}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${color}">${t}</text>`).join('');
+  const svg = `${svgOpen(W, H, '順位を付ける範囲の違い。符号付き順位検定は前後の差の絶対値に順位、クラスカル・ウォリス検定は全員まとめて順位、フリードマン検定は人ごとの行の中で順位')}
+    ${head(61, ['符号付き順位', '（同じ人の前後）'])}${head(178, ['クラスカル・', 'ウォリス（3群）'])}${head(291, ['フリードマン', '（人×条件）'])}
+    <text x="39" y="44" text-anchor="middle" font-size="12" fill="${SLATE}">差</text><text x="86" y="44" text-anchor="middle" font-size="12" fill="${SLATE}">順位</text>
+    ${['群1', '群2', '群3'].map((t, k) => `<text x="${142 + k * 36}" y="44" text-anchor="middle" font-size="12" fill="${gc[k]}">${t}</text>`).join('')}
+    ${['1', '2', '3'].map((t, j) => `<text x="${261 + j * 30}" y="44" text-anchor="middle" font-size="12" fill="${gc[j]}">${t}</text>`).join('')}
+    ${p1}${p2}${p3}
+    ${box(64, 50, 44, 88)}${box(124, 50, 108, 44)}
+    ${[0, 1, 2].map((i) => box(246, 50 + i * 22, 90, 22)).join('')}
+    ${halo(86, 160, '差の列で', ROSE, { anchor: 'middle', bold: true })}${halo(86, 176, '1〜4', ROSE, { anchor: 'middle', bold: true })}
+    ${halo(178, 160, '全員まとめて', ROSE, { anchor: 'middle', bold: true })}${halo(178, 176, '1〜6', ROSE, { anchor: 'middle', bold: true })}
+    ${halo(291, 160, '行ごとに', ROSE, { anchor: 'middle', bold: true })}${halo(291, 176, '1〜3', ROSE, { anchor: 'middle', bold: true })}
+    <line x1="8" y1="194" x2="${W - 8}" y2="194" stroke="#e2e8f0" />
+    ${head(61, [], INK)}
+    <text x="61" y="216" text-anchor="middle" font-size="12.4" fill="${INK}">見るもの</text><text x="178" y="216" text-anchor="middle" font-size="12.4" fill="${INK}">見るもの</text><text x="291" y="216" text-anchor="middle" font-size="12.4" fill="${INK}">見るもの</text>
+    ${['マイナス側の', '順位の和', `（ここでは ${absR[0]}）`].map((t, i) => `<text x="61" y="${236 + i * 16}" text-anchor="middle" font-size="12.4" fill="${ROSE}">${t}</text>`).join('')}
+    ${['群ごとの', '順位の平均の', '散らばり'].map((t, i) => `<text x="178" y="${236 + i * 16}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">${t}</text>`).join('')}
+    ${['条件ごとの', '順位の和の', '散らばり'].map((t, i) => `<text x="291" y="${236 + i * 16}" text-anchor="middle" font-size="12.4" fill="${TEAL}">${t}</text>`).join('')}
+    ${footLines(W, H, [{ s: '赤の破線の枠＝1回に順位を付ける範囲' }])}
+  </svg>`;
+  const cap = `小さな数値例で、順位を付ける範囲を比べました。符号付き順位検定は前後の差の大きさに順位を付けて符号で分け、クラスカル・ウォリス検定は全群の値をまとめて順位を付けます。フリードマン検定は、1人の中で条件どうしに順位を付けるので、人ごとの差が消えます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20c：順位和検定を中央値の差と読めるとき（同じ形で位置だけずれる） ============
+function rankShift(): string {
+  const W = 350, H = 236;
+  const gam = gammaPdf(2); // 右に裾が長い形
+  const med = 1.6783; // ガンマ(2,1) の中央値
+  const P1 = plane({ x0: 12, y0: 40, w: 150, h: 120, xMin: 0, xMax: 9, yMin: 0, yMax: 0.42 });
+  const P2 = plane({ x0: 190, y0: 40, w: 150, h: 120, xMin: 0, xMax: 9, yMin: 0, yMax: 0.42 });
+  const sh = 2;
+  const wide = (x: number) => gam(x / 2.2) / 2.2;
+  const medW = med * 2.2;
+  const vline = (P: ReturnType<typeof plane>, x: number, c: string) => `<line x1="${f1(P.X(x))}" y1="${f1(P.Y(0))}" x2="${f1(P.X(x))}" y2="${f1(P.Y(0.4))}" stroke="${c}" stroke-dasharray="3 3" />`;
+  const svg = `${svgOpen(W, H, '左：同じ形の2つの分布が位置だけずれていると、順位和検定は中央値の差を調べていると読める。右：広がりが違う2つの分布では、中央値が同じでも一方が大きくなりやすいとは言えない')}
+    <text x="87" y="18" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">同じ形で位置だけずれる</text>
+    <text x="265" y="18" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">広がりが違う</text>
+    ${P1.line(gam, INDIGO, 2)}${P1.line((x) => gam(x - sh), '#b45309', 2, sh, 9)}
+    ${vline(P1, med, INDIGO)}${vline(P1, med + sh, '#b45309')}
+    <line x1="${f1(P1.X(med))}" y1="${f1(P1.Y(0.39))}" x2="${f1(P1.X(med + sh))}" y2="${f1(P1.Y(0.39))}" stroke="${ROSE}" stroke-width="1.6" />
+    ${halo(P1.X(med + sh / 2), P1.Y(0.39) - 6, '中央値の差', ROSE, { anchor: 'middle', bold: true })}
+    ${P2.line(gam, INDIGO, 2)}${P2.line(wide, '#b45309', 2)}
+    ${vline(P2, med, INDIGO)}${vline(P2, medW, '#b45309')}
+    ${P1.xAxis([])}${P2.xAxis([])}
+    ${halo(P1.X(0.3), P1.Y(0.3), 'A', INDIGO, { bold: true })}${halo(P1.X(5.2), P1.Y(0.2), 'B', '#b45309', { bold: true })}
+    ${halo(P2.X(0.3), P2.Y(0.3), 'A', INDIGO, { bold: true })}${halo(P2.X(6), P2.Y(0.1), 'B', '#b45309', { bold: true })}
+    ${footLines(W, H, [{ s: '左：順位和検定＝中央値の差の検定と読める' }, { s: '右：「どちらが大きくなりやすいか」までしか言えない' }])}
+  </svg>`;
+  const cap = `横軸は値、縦の点線は中央値です。左のように形が同じで位置だけずれているなら、「B の方が大きくなりやすい」は「中央値が大きい」と同じことです。右のように広がりが違うと、そう言い換えられません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.20c：t 検定に対する順位和検定の効率（漸近相対効率） ============
+function rankEfficiency(): string {
+  const W = 350, H = 236;
+  // ARE = 12 σ² (∫ f² dx)²（f の分散 σ²）。数値積分で計算する
+  const integ = (fn: (x: number) => number, a: number, b: number, n = 20000) => { let s = 0; const h = (b - a) / n; for (let i = 0; i <= n; i++) s += (i === 0 || i === n ? 0.5 : 1) * fn(a + i * h); return s * h; };
+  const tPdf = (nu: number) => (x: number) => Math.exp(lgamma((nu + 1) / 2) - lgamma(nu / 2)) / Math.sqrt(nu * Math.PI) * (1 + (x * x) / nu) ** (-(nu + 1) / 2);
+  const lap = (x: number) => 0.5 * Math.exp(-Math.abs(x));
+  const logi = (x: number) => Math.exp(-x) / (1 + Math.exp(-x)) ** 2;
+  const are = (f: (x: number) => number, v: number) => 12 * v * integ((x) => f(x) ** 2, -200, 200) ** 2;
+  const rows = [
+    { name: '正規分布', v: are(normPdf, 1) },
+    { name: 'ロジスティック分布', v: are(logi, Math.PI ** 2 / 3) },
+    { name: 'ラプラス分布', v: are(lap, 2) },
+    { name: '自由度3の t 分布', v: are(tPdf(3), 3) },
+  ];
+  const x0 = 130, xw = 200, xmax = 2;
+  const X = (v: number) => x0 + (v / xmax) * xw;
+  const bars = rows.map((r, i) => {
+    const y = 30 + i * 36;
+    const c = r.v < 1 ? SLATE : ROSE;
+    return `<text x="${x0 - 8}" y="${y + 15}" text-anchor="end" font-size="12.4" fill="${INK}">${r.name}</text>
+      <rect x="${x0}" y="${y}" width="${f1(X(r.v) - x0)}" height="22" fill="${c}" fill-opacity="0.75" />
+      ${halo(X(r.v) + 4, y + 16, f2(r.v), c, { bold: true })}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `t 検定に対する順位和検定の効率。正規分布 ${f2(rows[0].v)}、ロジスティック分布 ${f2(rows[1].v)}、ラプラス分布 ${f2(rows[2].v)}、自由度3の t 分布 ${f2(rows[3].v)}`)}
+    ${bars}
+    <line x1="${f1(X(1))}" y1="24" x2="${f1(X(1))}" y2="${30 + 4 * 36}" stroke="${INK}" stroke-dasharray="4 3" />
+    <line x1="${x0}" y1="${30 + 4 * 36}" x2="${x0 + xw}" y2="${30 + 4 * 36}" stroke="${SLATE}" />
+    ${[0, 1, 2].map((t) => `<text x="${f1(X(t))}" y="${30 + 4 * 36 + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    ${halo(X(1) + 4, 20, '1＝同じ', INK, {})}
+    ${footLines(W, H, [{ s: 't 検定に要る人数 ÷ 順位和検定に要る人数' }, { s: '（同じ検出力を得るとき・人数が多いときの値）' }])}
+  </svg>`;
+  const cap = `母集団の分布ごとに、同じ検出力を得るのに $t$ 検定が順位和検定の何倍の人数を要するかを示しました。正規分布なら ${f2(rows[0].v)} 倍で、順位和検定の損はわずかです。裾の重い分布では1を大きく超え、順位和検定の方が少ない人数で差を見つけます。`.replace('$t$', '<i>t</i>');
+  return fig(svg, cap);
+}
+
+// ============ 1.20c：スピアマンの順位相関（曲がった関係でも順位にすると一直線） ============
+function spearmanRanks(): string {
+  const W = 350, H = 220;
+  const xs = [1, 2, 3, 4, 5, 6], ys = xs.map((x) => x ** 3);
+  const P1 = plane({ x0: 30, y0: 30, w: 130, h: 130, xMin: 0, xMax: 7, yMin: 0, yMax: 230 });
+  const P2 = plane({ x0: 208, y0: 30, w: 130, h: 130, xMin: 0, xMax: 7, yMin: 0, yMax: 7 });
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  const r = (a: number[], b: number[]) => { const ma = mean(a), mb = mean(b); let sab = 0, saa = 0, sbb = 0; a.forEach((v, i) => { sab += (v - ma) * (b[i] - mb); saa += (v - ma) ** 2; sbb += (b[i] - mb) ** 2; }); return sab / Math.sqrt(saa * sbb); };
+  const pr = r(xs, ys);
+  const svg = `${svgOpen(W, H, `y=x³ の6点。値のままの相関係数は ${f2(pr)}、順位に置き換えると一直線で順位相関は1`)}
+    <text x="95" y="18" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">値のまま（y＝x³）</text>
+    <text x="273" y="18" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">順位に置き換える</text>
+    ${P1.line((x) => x ** 3, SLATE, 1, 0, 6.1, '3 3')}
+    ${xs.map((x, i) => `<circle cx="${f1(P1.X(x))}" cy="${f1(P1.Y(ys[i]))}" r="4" fill="${INDIGO}" />`).join('')}
+    <line x1="${f1(P2.X(0.5))}" y1="${f1(P2.Y(0.5))}" x2="${f1(P2.X(6.5))}" y2="${f1(P2.Y(6.5))}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    ${xs.map((x) => `<circle cx="${f1(P2.X(x))}" cy="${f1(P2.Y(x))}" r="4" fill="${TEAL}" />`).join('')}
+    ${P1.xAxis([1, 3, 6])}${P2.xAxis([1, 3, 6])}
+    ${halo(P1.X(0.3), P1.Y(200), `相関係数 ${f2(pr)}`, INDIGO, { bold: true })}
+    ${halo(P2.X(0.3), P2.Y(6.4), '順位相関 1', TEAL, { bold: true })}
+    ${footLines(W, H, [{ s: '一方が増えると他方も必ず増えれば、順位は一致する' }])}
+  </svg>`;
+  const cap = `左は y＝x³ の6点で、曲がっているので値のままの相関係数は ${f2(pr)} です。右は x と y をそれぞれ順位に置き換えた図で、6点が一直線に並びます。スピアマンの順位相関係数は、この順位どうしの相関係数なので1です。`;
   return fig(svg, cap);
 }
 
@@ -9028,6 +9168,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-rank-ab': rankSum,
   'f-test-choice': testChoice,
   'f-rank-pairs': rankPairs, 'f-rank-u-dist': rankUDist, 'f-rank-vs-t': rankVsT, 'f-perm-dist': permDist,
+  'f-rank-scopes': rankScopes, 'f-rank-shift': rankShift, 'f-rank-eff': rankEfficiency, 'f-spearman-ranks': spearmanRanks,
   'f-interaction': interactionPlot,
   'f-factor-path': () => factorPath(false),
   'f-factor-vs-pca': () => factorPath(true),
