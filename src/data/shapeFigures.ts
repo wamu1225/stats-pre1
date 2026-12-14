@@ -4613,7 +4613,7 @@ function rankScopes(): string {
     ${['1', '2', '3'].map((t, j) => `<text x="${261 + j * 30}" y="44" text-anchor="middle" font-size="12" fill="${gc[j]}">${t}</text>`).join('')}
     ${p1}${p2}${p3}
     ${box(64, 50, 44, 88)}${box(124, 50, 108, 44)}
-    ${[0, 1, 2].map((i) => box(246, 50 + i * 22, 90, 22)).join('')}
+    ${[0, 1, 2].map((i) => box(246, 50 + i * 22 + 4, 90, 14)).join('')}
     ${halo(86, 160, '差の列で', ROSE, { anchor: 'middle', bold: true })}${halo(86, 176, '1〜4', ROSE, { anchor: 'middle', bold: true })}
     ${halo(178, 160, '全員まとめて', ROSE, { anchor: 'middle', bold: true })}${halo(178, 176, '1〜6', ROSE, { anchor: 'middle', bold: true })}
     ${halo(291, 160, '行ごとに', ROSE, { anchor: 'middle', bold: true })}${halo(291, 176, '1〜3', ROSE, { anchor: 'middle', bold: true })}
@@ -4680,7 +4680,7 @@ function rankEfficiency(): string {
     const c = r.v < 1 ? SLATE : ROSE;
     return `<text x="${x0 - 8}" y="${y + 15}" text-anchor="end" font-size="12.4" fill="${INK}">${r.name}</text>
       <rect x="${x0}" y="${y}" width="${f1(X(r.v) - x0)}" height="22" fill="${c}" fill-opacity="0.75" />
-      ${halo(X(r.v) + 4, y + 16, f2(r.v), c, { bold: true })}`;
+      ${halo(Math.max(X(r.v), X(1)) + 4, y + 16, f2(r.v), c, { bold: true })}`;
   }).join('');
   const svg = `${svgOpen(W, H, `t 検定に対する順位和検定の効率。正規分布 ${f2(rows[0].v)}、ロジスティック分布 ${f2(rows[1].v)}、ラプラス分布 ${f2(rows[2].v)}、自由度3の t 分布 ${f2(rows[3].v)}`)}
     ${bars}
@@ -4688,6 +4688,7 @@ function rankEfficiency(): string {
     <line x1="${x0}" y1="${30 + 4 * 36}" x2="${x0 + xw}" y2="${30 + 4 * 36}" stroke="${SLATE}" />
     ${[0, 1, 2].map((t) => `<text x="${f1(X(t))}" y="${30 + 4 * 36 + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
     ${halo(X(1) + 4, 20, '1＝同じ', INK, {})}
+    <text x="8" y="20" font-size="12" fill="${SLATE}">裾：上ほど軽く、下ほど重い</text>
     ${footLines(W, H, [{ s: 't 検定に要る人数 ÷ 順位和検定に要る人数' }, { s: '（同じ検出力を得るとき・人数が多いときの値）' }])}
   </svg>`;
   const cap = `母集団の分布ごとに、同じ検出力を得るのに $t$ 検定が順位和検定の何倍の人数を要するかを示しました。正規分布なら ${f2(rows[0].v)} 倍で、順位和検定の損はわずかです。裾の重い分布では1を大きく超え、順位和検定の方が少ない人数で差を見つけます。`.replace('$t$', '<i>t</i>');
