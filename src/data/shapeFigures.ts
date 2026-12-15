@@ -4924,7 +4924,7 @@ function twoWayFlow(): string {
     ${lines.map((s, i) => `<text x="${x + w / 2}" y="${y + h / 2 + 4 + (i - (lines.length - 1) / 2) * 17}" text-anchor="middle" font-size="12.4" fill="${INK}">${s}</text>`).join('')}`;
   const ar = (x1: number, y1: number, x2: number, y2: number, t: string, tx: number, ty: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2 - 4}" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#tw-flow)" />
     <text x="${tx}" y="${ty}" font-size="12" font-weight="700" fill="${SLATE}">${t}</text>`;
-  const svg = `${svgOpen(W, H, '結論の出し方。反復が無ければ交互作用を誤差に回し主効果だけを検定する。反復があり交互作用が有意なら立地ごとに比べ、有意でなければ主効果で結論する')}
+  const svg = `${svgOpen(W, H, '結論の出し方。反復が無ければ交互作用を誤差に回して主効果だけを検定し、反復があり交互作用が有意なら立地ごとに比べ、有意でなければ主効果で結論する')}
     <defs><marker id="tw-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
     ${box(40, 6, 270, 34, ['各組に2日以上のデータ（反復）がある？'], INK)}
     ${ar(110, 40, 88, 72, 'いいえ', 30, 60)}${ar(240, 40, 262, 72, 'はい', 262, 60)}
