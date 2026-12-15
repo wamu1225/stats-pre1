@@ -4773,7 +4773,7 @@ function interactionPred(): string {
   const arrow = (x: number, from: number, to: number, c: string) => {
     const d = to - from;
     return `<line x1="${x}" y1="${f1(py(from))}" x2="${x}" y2="${f1(py(to) + (d > 0 ? 5 : -5))}" stroke="${c}" stroke-width="1.6" marker-end="url(#tw-ar-${c === INDIGO ? 'i' : 'b'})" />
-      ${halo(x, py(from) + (d > 0 ? 15 : -6), (d > 0 ? '+' : '−') + Math.abs(d), c, { anchor: 'middle', bold: true })}`;
+      ${halo(x, py(to) + (d > 0 ? -9 : 17), (d > 0 ? '+' : '−') + Math.abs(d), c, { anchor: 'middle', bold: true })}`;
   };
   const hollow = (x: number, v: number, c: string, dx: number, below = false) => `<circle cx="${x}" cy="${f1(py(v))}" r="4" fill="#fff" stroke="${c}" stroke-width="1.8" />${halo(x + dx, py(v) + (below ? 16 : -6), String(v), c, { anchor: dx > 0 ? 'start' : 'end' })}`;
   const mk = (id: string, c: string) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}" /></marker>`;
@@ -4790,7 +4790,7 @@ function interactionPred(): string {
     <text x="${xR}" y="${T + PH + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">住宅街</text>
     ${footLines(W, H, [{ s: `破線＝交互作用が無いときの予測（平行）`, color: INK }, { s: '実線＝実際の平均、青＝チャーシュー、橙＝煮玉子' }, { s: `ずれ²×3日×4組＝${(nit[0] - pN[0]) ** 2}×3×4＝${ss}`, color: ROSE }])}
   </svg>`;
-  const cap = `破線は「全体平均${g}＋トッピングの差＋立地の差」で作った予測です。オフィス街のチャーシューなら ${g}＋(56−54)＋(55−54)＝${pC[0]} です。実際の点は4か所とも予測から3ずつずれ、このずれが交互作用です。4つのずれは1つの大きさ3と決まった符号で決まるので、交互作用の自由度は1です。`;
+  const cap = `破線は「全体平均${g}＋トッピングの差＋立地の差」で作った予測です。オフィス街のチャーシューなら ${g}＋(56−54)＋(55−54)＝${pC[0]} です。実際の点は4か所とも予測から3ずつずれ、このずれが交互作用です。`;
   return fig(svg, cap);
 }
 
@@ -4846,7 +4846,7 @@ function twoWayF(): string {
     ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
     ${footLines(W, H, [{ s: '横軸 F／曲線 F(1, 8)：効果が無いときの F の分布' }])}
   </svg>`;
-  const cap = `効果が無いとき（帰無仮説のもと）の F は0の近くに集まり、5.32 を超えるのは5%だけです。立地の3.0は5.32の左で、偶然でもよく出る値です。トッピングの12.0と交互作用の27.0は右の棄却域に入ります。`;
+  const cap = `効果が無いとき（帰無仮説のもと）の F は0の近くに集まり、5.32 を超えるのは5%だけです。立地の3.0は5.32の左で、効果が無くても12%は出る値です。トッピングの12.0と交互作用の27.0は右の棄却域に入ります。`;
   return fig(svg, cap);
 }
 
@@ -4873,7 +4873,7 @@ function twoWayRep(): string {
   };
   const svg = `${svgOpen(W, H, '左は各マスに3日分の点があり、マスの中の散らばりが誤差になる。右は各マス1日だけで、マスの中に散らばりが無く誤差を測れない')}
     <text x="10" y="${top + ch / 4 + 4}" font-size="12" fill="${SLATE}" transform="rotate(-90 10 ${top + ch / 4})" text-anchor="middle">オフィス街</text>
-    <text x="10" y="${top + ch * 0.75 + 4}" font-size="12" fill="${SLATE}" transform="rotate(-90 10 ${top + ch * 0.75})" text-anchor="middle">住宅街</text>
+    <text x="12" y="${top + ch * 0.75 + 4}" font-size="12" fill="${SLATE}" transform="rotate(-90 12 ${top + ch * 0.75})" text-anchor="middle">住宅街</text>
     ${grid(24, '各組3日（反復あり）', true)}
     ${grid(194, '各組1日（反復なし）', false)}
     <text x="94" y="${top + ch + 20}" text-anchor="middle" font-size="12.4" fill="${SLATE}">灰の縦線＝マスの中の幅</text>
@@ -4892,7 +4892,7 @@ function twoWayDev(): string {
   const row = (y0: number, h: number, lo: number, hi: number) => (v: number) => y0 + ((hi - v) / (hi - lo)) * h;
   const base = (Y: (v: number) => number, x1: number, x2: number) => `<line x1="${x1}" y1="${f1(Y(54))}" x2="${x2}" y2="${f1(Y(54))}" stroke="${SLATE}" stroke-dasharray="4 3" />${halo(x1 - 4, Y(54) + 4, '54', SLATE, { anchor: 'end', size: 12 })}`;
   const arr = (x: number, Y: (v: number) => number, v: number, c: string, t: string) => `<line x1="${x}" y1="${f1(Y(54))}" x2="${x}" y2="${f1(Y(v))}" stroke="${c}" stroke-width="1.6" />
-    <circle cx="${x}" cy="${f1(Y(v))}" r="4.5" fill="${c}" />${halo(x + 8, (Y(54) + Y(v)) / 2 + 4, t, c, { bold: true })}`;
+    <circle cx="${x}" cy="${f1(Y(v))}" r="4.5" fill="${c}" />${halo(x + 8, Y(v) + (v > 54 ? -2 : 10), t, c, { bold: true })}`;
   const right = (y: number, a: string, b: string, c: string) => `<text x="${xRt}" y="${y}" font-size="12.4" fill="${INK}">${a}</text><text x="${xRt}" y="${y + 18}" font-size="12.4" font-weight="700" fill="${c}">${b}</text>`;
   const Y1 = row(30, 56, 51, 57), Y2 = row(124, 56, 51, 57), Y3 = row(214, 64, 47, 63);
   const cells = [{ v: [48, 50, 52], c: TW_BROWN, t: 'オ煮' }, { v: [58, 60, 62], c: INDIGO, t: 'オチ' }, { v: [52, 54, 56], c: TW_BROWN, t: '住煮' }, { v: [50, 52, 54], c: INDIGO, t: '住チ' }];
@@ -4935,6 +4935,31 @@ function twoWayFlow(): string {
     ${box(112, 214, 232, 46, ['主効果で結論：チャーシュー +4', '交互作用を誤差に足して検定し直す'], AMBER, '#fffbeb')}
   </svg>`;
   const cap = 'この例は反復があり、交互作用が有意なので、赤い枠の「立地ごとに比べる」に進みます。立地を平均したチャーシューの +4 で結論するのは、交互作用が有意でないときです。そのときは交互作用の平方和と自由度を誤差に足して検定し直すこともあり、これを<strong>プーリング</strong>と呼びます。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21c：交互作用の自由度が1になる理由（ずれは行・列ごとに足すと0） ============
+function twoWayDf(): string {
+  const W = 340, H = 196, x0 = 110, y0 = 30, cw = 74, ch = 46;
+  const d = [[-3, 3], [3, -3]];
+  const cell = (r: number, c: number) => {
+    const v = d[r][c], x = x0 + c * cw, y = y0 + r * ch, first = r === 0 && c === 0;
+    return `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${first ? '#fff1f2' : '#fff'}" stroke="${first ? ROSE : SLATE}" stroke-width="${first ? 2.6 : 1}" />
+      <text x="${x + cw / 2}" y="${y + ch / 2 + 6}" text-anchor="middle" font-size="16" font-weight="700" fill="${v > 0 ? INDIGO : TW_BROWN}">${v > 0 ? '+' : '−'}${Math.abs(v)}</text>`;
+  };
+  const svg = `${svgOpen(W, H, '交互作用のずれを2×2のマスに並べると、オフィス街は−3と+3、住宅街は+3と−3で、行も列も足すと0。左上の1マスが決まれば残り3つも決まるので自由度は1')}
+    <text x="${x0 + cw / 2}" y="22" text-anchor="middle" font-size="12.4" fill="${TW_BROWN}">煮玉子</text>
+    <text x="${x0 + cw * 1.5}" y="22" text-anchor="middle" font-size="12.4" fill="${INDIGO}">チャーシュー</text>
+    <text x="${x0 - 8}" y="${y0 + ch / 2 + 4}" text-anchor="end" font-size="12.4" fill="${SLATE}">オフィス街</text>
+    <text x="${x0 - 8}" y="${y0 + ch * 1.5 + 4}" text-anchor="end" font-size="12.4" fill="${SLATE}">住宅街</text>
+    ${cell(0, 0)}${cell(0, 1)}${cell(1, 0)}${cell(1, 1)}
+    <text x="${x0 + 2 * cw + 8}" y="${y0 + ch / 2 + 4}" font-size="12.4" fill="${SLATE}">和 0</text>
+    <text x="${x0 + 2 * cw + 8}" y="${y0 + ch * 1.5 + 4}" font-size="12.4" fill="${SLATE}">和 0</text>
+    <text x="${x0 + cw / 2}" y="${y0 + 2 * ch + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">和 0</text>
+    <text x="${x0 + cw * 1.5}" y="${y0 + 2 * ch + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">和 0</text>
+    ${footLines(W, H, [{ s: '赤枠の1マスが決まると、和0から残り3つも決まる', color: ROSE }, { s: '→ 交互作用の自由度は1＝(2−1)(2−1)', color: INK }])}
+  </svg>`;
+  const cap = '予測からのずれを、表と同じ並びのマスに入れました。予測は行と列の平均を使って作るので、ずれは行ごとにも列ごとにも足すと0になります。自由に決められるのは1マスだけで、これが交互作用の自由度1です。';
   return fig(svg, cap);
 }
 
@@ -9358,7 +9383,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-test-choice': testChoice,
   'f-rank-pairs': rankPairs, 'f-rank-u-dist': rankUDist, 'f-rank-vs-t': rankVsT, 'f-perm-dist': permDist,
   'f-rank-scopes': rankScopes, 'f-rank-shift': rankShift, 'f-rank-eff': rankEfficiency, 'f-spearman-ranks': spearmanRanks,
-  'f-interaction': interactionPlot, 'f-interaction-pred': interactionPred, 'f-twoway-ss': twoWaySS, 'f-twoway-f': twoWayF, 'f-twoway-rep': twoWayRep, 'f-twoway-dev': twoWayDev, 'f-twoway-flow': twoWayFlow,
+  'f-interaction': interactionPlot, 'f-interaction-pred': interactionPred, 'f-twoway-ss': twoWaySS, 'f-twoway-f': twoWayF, 'f-twoway-rep': twoWayRep, 'f-twoway-dev': twoWayDev, 'f-twoway-flow': twoWayFlow, 'f-twoway-df': twoWayDf,
   'f-factor-path': () => factorPath(false),
   'f-factor-vs-pca': () => factorPath(true),
   'f-factor-rotation': factorRotation,
