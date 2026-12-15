@@ -4788,7 +4788,7 @@ function interactionPred(): string {
     ${hollow(xO, pC[0], INDIGO, 8)}${hollow(xO, pN[0], TW_BROWN, 8)}${hollow(xR, pC[1], INDIGO, -8)}${hollow(xR, pN[1], TW_BROWN, -8, true)}
     <text x="${xO}" y="${T + PH + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">オフィス街</text>
     <text x="${xR}" y="${T + PH + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">住宅街</text>
-    ${footLines(W, H, [{ s: `破線＝交互作用が無いときの予測（平行）`, color: INK }, { s: '青＝チャーシュー、橙＝煮玉子' }, { s: `ずれ²×3日×4組＝${(nit[0] - pN[0]) ** 2}×3×4＝${ss}`, color: ROSE }])}
+    ${footLines(W, H, [{ s: `破線＝交互作用が無いときの予測（平行）`, color: INK }, { s: '実線＝実際の平均、青＝チャーシュー、橙＝煮玉子' }, { s: `ずれ²×3日×4組＝${(nit[0] - pN[0]) ** 2}×3×4＝${ss}`, color: ROSE }])}
   </svg>`;
   const cap = `破線は「全体平均${g}＋トッピングの差＋立地の差」で作った予測です。オフィス街のチャーシューなら ${g}＋(56−54)＋(55−54)＝${pC[0]} です。実際の点は4か所とも予測から3ずつずれ、このずれが交互作用です。4つのずれは1つの大きさ3と決まった符号で決まるので、交互作用の自由度は1です。`;
   return fig(svg, cap);
@@ -4822,7 +4822,7 @@ function twoWaySS(): string {
     <text x="${x0 + 18}" y="72" font-size="12" fill="${SLATE}">要因</text><text x="${x0 + 104}" y="72" font-size="12" fill="${SLATE}">平方和÷自由度＝平均平方</text>
     ${rows}
   </svg>`;
-  const cap = `棒の長さが平方和で、4つを足すと全体の200に戻ります。トッピング・立地・交互作用の自由度は1ずつ、誤差は 12日−4組の平均＝8 です。誤差の平均平方4を物差しにして、各要因の平均平方を割ったものが F です。`;
+  const cap = `棒の長さが平方和で、4つを足すと全体の200に戻ります。自由度はトッピング・立地が 2−1＝1、交互作用が (2−1)(2−1)＝1、誤差が 12日−4組＝8 です。各要因の平均平方を、誤差の平均平方4で割ったものが F です。`;
   return fig(svg, cap);
 }
 
@@ -4844,9 +4844,9 @@ function twoWayF(): string {
     ${halo(PX(b, 13), b.y + 118, '5.32 より右＝棄却域', ROSE, { bold: true })}
     ${ps.map(vl).join('')}
     ${axes(b, [0, 5, 10, 15, 20, 25, 30])}
-    ${footLines(W, H, [{ s: '横軸 F／曲線 F(1, 8)：差が無いときの F の分布' }])}
+    ${footLines(W, H, [{ s: '横軸 F／曲線 F(1, 8)：効果が無いときの F の分布' }])}
   </svg>`;
-  const cap = `差が無いときの F は0の近くに集まり、5.32 を超えるのは5%だけです。立地の3.0は5.32の左で、偶然でもよく出る値です。トッピングの12.0と交互作用の27.0は右の棄却域に入ります。`;
+  const cap = `効果が無いとき（帰無仮説のもと）の F は0の近くに集まり、5.32 を超えるのは5%だけです。立地の3.0は5.32の左で、偶然でもよく出る値です。トッピングの12.0と交互作用の27.0は右の棄却域に入ります。`;
   return fig(svg, cap);
 }
 
@@ -4919,7 +4919,7 @@ function twoWayDev(): string {
 
 // ============ 1.21c：結論の出し方（反復の有無と交互作用の有意で分かれる） ============
 function twoWayFlow(): string {
-  const W = 350, H = 264;
+  const W = 350, H = 266;
   const box = (x: number, y: number, w: number, h: number, lines: string[], c: string, fill = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${c}" stroke-width="1.4" />
     ${lines.map((s, i) => `<text x="${x + w / 2}" y="${y + h / 2 + 4 + (i - (lines.length - 1) / 2) * 17}" text-anchor="middle" font-size="12.4" fill="${INK}">${s}</text>`).join('')}`;
   const ar = (x1: number, y1: number, x2: number, y2: number, t: string, tx: number, ty: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2 - 4}" stroke="${SLATE}" stroke-width="1.4" marker-end="url(#tw-flow)" />
@@ -4932,9 +4932,9 @@ function twoWayFlow(): string {
     ${box(180, 72, 164, 52, ['交互作用の F は有意？', '（この例 27.0）'], ROSE)}
     ${ar(240, 124, 200, 156, 'はい', 168, 146)}${ar(300, 124, 300, 214, 'いいえ', 306, 176)}
     ${box(6, 156, 200, 48, ['立地ごとに比べる', 'オフィス街 +10・住宅街 −2'], ROSE, '#fff1f2')}
-    ${box(112, 214, 232, 42, ['主効果で結論：チャーシュー +4'], AMBER, '#fffbeb')}
+    ${box(112, 214, 232, 46, ['主効果で結論：チャーシュー +4', '交互作用を誤差に足して検定し直す'], AMBER, '#fffbeb')}
   </svg>`;
-  const cap = 'この例は反復があり、交互作用が有意なので、赤い枠の「立地ごとに比べる」に進みます。立地を平均したチャーシューの +4 だけで結論するのは、交互作用が有意でないときです。';
+  const cap = 'この例は反復があり、交互作用が有意なので、赤い枠の「立地ごとに比べる」に進みます。立地を平均したチャーシューの +4 で結論するのは、交互作用が有意でないときです。そのときは交互作用の平方和と自由度を誤差に足して検定し直すこともあり、これを<strong>プーリング</strong>と呼びます。';
   return fig(svg, cap);
 }
 
