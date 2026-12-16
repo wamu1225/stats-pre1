@@ -9624,7 +9624,7 @@ function l4Alias(): string {
 // ============ 1.21b 節1：畑と肥料が重なる比べ方（交絡）と用語 ============
 function confoundFields(): string {
   const W = 344, H = 250;
-  const svg = `${svgOpen(W, H, '土の良い畑に新しい肥料、やせた畑に今の肥料を1枚ずつ使うと、収量の差に肥料の違いと畑の違いの両方の矢印が向かい、どちらのせいか分からない。下に、因子＝肥料の種類、水準＝新しい・今の、実験単位＝1枚の畑、処理＝そこに置く肥料と注記')}
+  const svg = `${svgOpen(W, H, '土の良い畑に新しい肥料、やせた畑に今の肥料を1枚ずつ使うと、収量の差に肥料の違いと畑の違いの両方の矢印が向かい、どちらのせいか分からない様子。下に、因子＝肥料の種類、水準＝新しい・今の、実験単位＝1枚の畑、処理＝そこに置く肥料と注記')}
     <rect x="16" y="20" width="140" height="78" rx="6" fill="${TEAL}" fill-opacity="0.35" stroke="${TEAL}" stroke-width="2" />
     <text x="86" y="44" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">土の良い畑</text>
     <text x="86" y="66" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">新しい肥料</text>
