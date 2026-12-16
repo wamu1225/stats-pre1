@@ -2486,17 +2486,17 @@ function rcbdSS(): string {
     }).join('');
   };
   const e1 = 206.3 + 4.7;
-  const svg = `${svgOpen(W, H, '平方和の分け方。畑を無視すると畑の違い206.3が誤差に入り誤差は211.0、畑をブロックにすると誤差は4.7だけになる')}
+  const svg = `${svgOpen(W, H, '平方和の分け方。畑を無視すると畑の違い206.3が誤差に入り誤差は211.0、畑をブロックにすると誤差は4.7だけになる。肥料の平均平方はどちらも32.7÷2＝16.3で、誤差の平均平方は211.0÷9＝23.4と4.7÷6＝0.78、Fは0.70と21.0')}
     <text x="${x0}" y="18" font-size="12.4" font-weight="700" fill="${INK}">畑を無視した一元配置</text>
     ${bar(26, [{ v: 32.7, c: AMBER, t: '肥料' }, { v: e1, c: SLATE, t: '誤差' }])}
-    <text x="${x0}" y="80" font-size="12.4" fill="${SLATE}">肥料（橙）32.7、誤差の平均平方 ${num(e1)}÷9＝23.4 → F＝0.70</text>
+    <text x="${x0}" y="80" font-size="12.4" fill="${SLATE}">肥料 32.7÷2＝16.3、誤差 ${num(e1)}÷9＝23.4 → F＝0.70</text>
     <text x="${x0}" y="122" font-size="12.4" font-weight="700" fill="${INK}">畑をブロックにした二元配置</text>
     ${bar(130, [{ v: 32.7, c: AMBER, t: '肥料' }, { v: 206.3, c: TEAL, t: '畑' }, { v: 4.7, c: SLATE, t: '誤差' }])}
     <line x1="${f1(x0 + bw - sx(4.7) / 2)}" y1="166" x2="${f1(x0 + bw - 10)}" y2="180" stroke="${SLATE}" stroke-width="1" />
     <text x="${x0 + bw}" y="192" text-anchor="end" font-size="12.4" fill="${SLATE}">誤差 4.7</text>
-    <text x="${x0}" y="214" font-size="12.4" fill="${SLATE}">肥料（橙）32.7、誤差の平均平方 4.7÷6＝0.78 → F＝21.0</text>
+    <text x="${x0}" y="214" font-size="12.4" fill="${SLATE}">肥料 32.7÷2＝16.3、誤差 4.7÷6＝0.78 → F＝21.0</text>
   </svg>`;
-  const cap = `棒の長さは平方和で、どちらも合計 243.7 です。肥料の分（橙）は同じなのに、畑を無視すると畑の違い（緑）が誤差（灰）に入り、肥料の差が埋もれます。`;
+  const cap = `棒の長さは平方和で、どちらも合計 243.7 です。肥料の分（橙）は同じなのに、畑を無視すると畑の違い（緑）が誤差（灰）に入ります。÷の右は自由度で、ブロックにすると誤差の自由度は 9 から 6 に減りますが、誤差の平均平方は 23.4 から 0.78 へ約30分の1になります。`;
   return fig(svg, cap);
 }
 
@@ -9352,7 +9352,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-cauchy-mean': cauchyMean,
   'f-mean-narrow': meanNarrow,
   'f-dist-family': distFamily,
-  'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-f-tail': fTail,
+  'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-rep-repeat': repVsRepeat, 'f-rcbd-fields': rcbdDots, 'f-bibd': bibdGrid, 'f-latin': latinSquare, 'f-split-plot': splitPlot, 'f-l4-balance': l4Balance, 'f-l4-alias': l4Alias, 'f-confound': confoundFields, 'f-design-choice': designChoice, 'f-half-cube': halfCube, 'f-f-spread': fRatioSpread, 'f-runs-growth': runsGrowth, 'f-ln-df': lnDf, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
   'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-welch-df': welchDf, 'f-pool-pull': poolPull, 'f-pool-coverage': poolCoverage, 'f-paired-indep': pairedIndep, 'f-ci-diff-choose': ciDiffChoose, 'f-pool-cases': poolCases, 'f-paired-var': pairedVar, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias, 'f-sumsq-min': sumSqMin,
@@ -9425,6 +9425,344 @@ function enforceMinFont(svg: string): string {
   const need = (MIN_EFFECTIVE_PX * +vb[1]) / DRAW_WIDTH;
   return svg.replace(/font-size="([\d.]+)"/g, (m, v) => (+v < need ? `font-size="${need.toFixed(1)}"` : m));
 }
+// ============ 1.21b 節1：反復と繰り返し測定（別々の3区画を1回ずつ／1区画を3回） ============
+function repVsRepeat(): string {
+  const W = 344, H = 240;
+  const b: Box = { x: 40, y: 34, w: 290, h: 140, xMin: 0, xMax: 2, yMax: 30 };
+  const yMin = 18;
+  const py = (v: number) => b.y + b.h - ((v - yMin) / (b.yMax - yMin)) * b.h;
+  const left = [20, 26, 27], right = [26.8, 27.0, 27.3];
+  const ticks = [18, 20, 22, 24, 26, 28, 30];
+  const xL = PX(b, 0.5), xR = PX(b, 1.5);
+  const dots = (xs: number[], x: number, c: string) => xs.map((v, i) => `<circle cx="${f1(x - 14 + i * 14)}" cy="${f1(py(v))}" r="5" fill="${c}" />`).join('');
+  const span = (xs: number[], x: number, c: string) => `<line x1="${f1(x + 30)}" y1="${f1(py(Math.max(...xs)))}" x2="${f1(x + 30)}" y2="${f1(py(Math.min(...xs)))}" stroke="${c}" stroke-width="2" />
+    <line x1="${f1(x + 25)}" y1="${f1(py(Math.max(...xs)))}" x2="${f1(x + 35)}" y2="${f1(py(Math.max(...xs)))}" stroke="${c}" stroke-width="2" />
+    <line x1="${f1(x + 25)}" y1="${f1(py(Math.min(...xs)))}" x2="${f1(x + 35)}" y2="${f1(py(Math.min(...xs)))}" stroke="${c}" stroke-width="2" />`;
+  const svg = `${svgOpen(W, H, '肥料Aの収量。左は別々の3区画を1回ずつ測り20・26・27kgと7kgの幅で散らばる。右は1区画を3回測り26.8・27.0・27.3kgと0.5kgの幅にしか散らばらない')}
+    <text x="${b.x}" y="${b.y - 12}" font-size="12.4" fill="${SLATE}">肥料 A の収量（kg）</text>
+    ${ticks.map((t) => `<line x1="${b.x}" y1="${f1(py(t))}" x2="${b.x + b.w}" y2="${f1(py(t))}" stroke="#e2e8f0" stroke-width="1" /><text x="${b.x - 6}" y="${f1(py(t) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    ${dots(left, xL, INDIGO)}${span(left, xL, INDIGO)}
+    <text x="${f1(xL + 40)}" y="${f1(py(23.5) + 4)}" font-size="12.4" font-weight="700" fill="${INDIGO}">幅 7</text>
+    ${dots(right, xR, AMBER)}
+    <text x="${f1(xR + 30)}" y="${f1(py(27) + 4)}" font-size="12.4" font-weight="700" fill="#b45309">幅 0.5</text>
+    <text x="${f1(xL)}" y="${b.y + b.h + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">反復：別々の3区画</text>
+    <text x="${f1(xL)}" y="${b.y + b.h + 34}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">を1回ずつ</text>
+    <text x="${f1(xR)}" y="${b.y + b.h + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#b45309">繰り返し測定：</text>
+    <text x="${f1(xR)}" y="${b.y + b.h + 34}" text-anchor="middle" font-size="12.4" fill="#b45309">1区画を3回</text>
+  </svg>`;
+  const cap = '左の3点は次の節の畑1〜3の肥料 A です。この散らばりには、区画どうしの土の違いが入ります。右は同じ区画を測り直しただけで、測るときの揺れしか入りません。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節2：畑ごとの3つの肥料の収量（畑の段差と肥料の差） ============
+function rcbdDots(): string {
+  const W = 344, H = 270;
+  const data = [[20, 23, 23], [26, 27, 29], [27, 30, 33], [31, 34, 35]];
+  const yMin = 18, yMax = 36;
+  const b = { x: 40, y: 30, w: 290, h: 170 };
+  const py = (v: number) => b.y + b.h - ((v - yMin) / (yMax - yMin)) * b.h;
+  const col = [INDIGO, AMBER, ROSE];
+  const cx = (i: number) => b.x + (i + 0.5) * (b.w / 4);
+  const tm = [0, 1, 2].map((j) => data.reduce((a, r) => a + r[j], 0) / 4);
+  const g = (tm[0] + tm[1] + tm[2]) / 3;
+  const ticks = [18, 21, 24, 27, 30, 33, 36];
+  const body = data.map((r, i) => {
+    const m = (r[0] + r[1] + r[2]) / 3;
+    return `<line x1="${f1(cx(i) - 26)}" y1="${f1(py(m))}" x2="${f1(cx(i) + 26)}" y2="${f1(py(m))}" stroke="${TEAL}" stroke-width="3" />
+      <text x="${f1(cx(i))}" y="${f1(py(Math.max(...r)) - 10)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">${num(m)}</text>
+      <polyline points="${r.map((v, j) => `${f1(cx(i) - 16 + j * 16)},${f1(py(v))}`).join(' ')}" fill="none" stroke="#94a3b8" stroke-width="1.4" />
+      <polyline points="${tm.map((t, j) => `${f1(cx(i) - 16 + j * 16)},${f1(py(m + t - g))}`).join(' ')}" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 3" />
+      ${r.map((v, j) => `<circle cx="${f1(cx(i) - 16 + j * 16)}" cy="${f1(py(v))}" r="5" fill="${col[j]}" />`).join('')}
+      <text x="${f1(cx(i))}" y="${b.y + b.h + 16}" text-anchor="middle" font-size="12.4" fill="${INK}">畑${i + 1}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '横に畑1から4、縦に収量。畑の平均（緑の横棒）は22.0・27.3・30.0・33.3と11kg以上違う。どの畑でもAが最も低く、肥料の平均の差は最大4kg')}
+    <text x="${b.x}" y="${b.y - 14}" font-size="12.4" fill="${SLATE}">収量（kg）</text>
+    ${ticks.map((t) => `<line x1="${b.x}" y1="${f1(py(t))}" x2="${b.x + b.w}" y2="${f1(py(t))}" stroke="#e2e8f0" stroke-width="1" /><text x="${b.x - 6}" y="${f1(py(t) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    ${body}
+    <circle cx="70" cy="${H - 34}" r="5" fill="${INDIGO}" /><text x="80" y="${H - 30}" font-size="12.4" fill="${INDIGO}">A</text>
+    <circle cx="110" cy="${H - 34}" r="5" fill="${AMBER}" /><text x="120" y="${H - 30}" font-size="12.4" fill="#b45309">B</text>
+    <circle cx="150" cy="${H - 34}" r="5" fill="${ROSE}" /><text x="160" y="${H - 30}" font-size="12.4" fill="${ROSE}">C</text>
+    <line x1="190" y1="${H - 34}" x2="214" y2="${H - 34}" stroke="${TEAL}" stroke-width="3" /><text x="220" y="${H - 30}" font-size="12.4" fill="${TEAL}">畑の平均</text>
+    <line x1="70" y1="${H - 12}" x2="94" y2="${H - 12}" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 3" /><text x="100" y="${H - 8}" font-size="12.4" fill="${INK}">平行な予測（畑の平均＋肥料の差）</text>
+  </svg>`;
+  const cap = '畑の平均（緑）は 22.0 から 33.3 まで 11kg 以上違い、肥料の平均（A 26.0・B 28.5・C 30.0）の差の最大 4kg よりずっと大きい段差です。点線は「畑の平均＋肥料の差」で作った平行な予測で、実際の点とのずれ（2乗和が誤差 4.7）はどの畑でも小さく済んでいます。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節3：釣合い型不完備ブロック計画（3日×2種類） ============
+function bibdGrid(): string {
+  const W = 340, H = 214, x0 = 56, y0 = 34, cw = 44, ch = 38;
+  const days = [['A', 'B'], ['A', 'C'], ['B', 'C']];
+  const col: Record<string, string> = { A: INDIGO, B: AMBER, C: ROSE };
+  const trts = ['A', 'B', 'C'];
+  const cells = days.map((d, i) => trts.map((t, j) => {
+    const x = x0 + j * cw, y = y0 + i * ch, on = d.includes(t);
+    return `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${on ? col[t] : '#fff'}" fill-opacity="${on ? 0.85 : 1}" stroke="${SLATE}" stroke-width="1" />` +
+      (on ? `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${t}</text>` : `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="12.4" fill="#cbd5e1">−</text>`);
+  }).join('') + `<text x="${x0 - 8}" y="${y0 + i * ch + ch / 2 + 4}" text-anchor="end" font-size="12.4" fill="${INK}">${i + 1}日目</text>`).join('');
+  const pairs = [['A-B', '1日目'], ['A-C', '2日目'], ['B-C', '3日目']];
+  const tx = x0 + 3 * cw + 14;
+  const svg = `${svgOpen(W, H, '縦に1日目から3日目、横にA・B・C。1日目はAとB、2日目はAとC、3日目はBとCを試す。どの2種類も同じ日に1回ずつ並ぶ')}
+    ${trts.map((t, j) => `<text x="${x0 + j * cw + cw / 2}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${col[t]}">${t}</text>`).join('')}
+    ${cells}
+    <text x="${tx}" y="${y0 - 8}" font-size="12.4" font-weight="700" fill="${INK}">同じ日に並ぶ回数</text>
+    ${pairs.map(([p, d], i) => `<text x="${tx}" y="${y0 + i * ch + ch / 2 + 4}" font-size="12.4" fill="${INK}">${p}：1回（${d}）</text>`).join('')}
+    ${footLines(W, H, [{ s: '各日に2種類だけ。どの組も同じ日に1回ずつ', color: INK }])}
+  </svg>`;
+  const cap = '色の付いたマスがその日に試食する種類です。1日に全部は入りませんが、どの2種類も同じ日に並ぶ回数が1回ずつそろっているので、どの組の比較も同じ精度になります。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節3：ラテン方格（3×3）と自由度の分け方 ============
+function latinSquare(): string {
+  const W = 340, H = 250, x0 = 74, y0 = 30, cw = 56, ch = 36;
+  const sq = [['A', 'B', 'C'], ['B', 'C', 'A'], ['C', 'A', 'B']];
+  const col: Record<string, string> = { A: INDIGO, B: AMBER, C: ROSE };
+  const grid = sq.map((r, i) => r.map((t, j) => {
+    const x = x0 + j * cw, y = y0 + i * ch;
+    return `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${col[t]}" fill-opacity="0.18" stroke="${col[t]}" stroke-width="1.6" />
+      <text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${col[t]}">${t}</text>`;
+  }).join('') + `<text x="${x0 - 8}" y="${y0 + i * ch + ch / 2 + 4}" text-anchor="end" font-size="12.4" fill="${INK}">行${i + 1}</text>`).join('');
+  const heads = [0, 1, 2].map((j) => `<text x="${x0 + j * cw + cw / 2}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" fill="${INK}">列${j + 1}</text>`).join('');
+  const parts = [{ t: '行', v: 2, c: TEAL }, { t: '列', v: 2, c: SLATE }, { t: '肥料', v: 2, c: AMBER }, { t: '誤差', v: 2, c: ROSE }];
+  const bx = 14, by = 176, bw = 312;
+  let x = bx;
+  const bar = parts.map((p) => { const w = (p.v / 8) * bw; const s = `<rect x="${f1(x)}" y="${by}" width="${f1(w)}" height="30" fill="${p.c}" fill-opacity="0.8" /><text x="${f1(x + w / 2)}" y="${by + 20}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t} ${p.v}</text>`; x += w; return s; }).join('');
+  const svg = `${svgOpen(W, H, '3×3のラテン方格。どの行にもどの列にもA・B・Cが1回ずつ入る。9区画の自由度8を、行2・列2・肥料2・誤差2に分ける')}
+    ${heads}${grid}
+    <text x="${x0 + 3 * cw + 8}" y="${y0 + ch / 2 + 4}" font-size="12.4" fill="${SLATE}">行＝南北</text><text x="${x0 + 3 * cw + 8}" y="${y0 + ch / 2 + 22}" font-size="12.4" fill="${SLATE}">列＝東西</text>
+    <text x="${bx}" y="${by - 8}" font-size="12.4" font-weight="700" fill="${INK}">9区画の自由度 8 の分け方</text>
+    ${bar}
+    ${footLines(W, H, [{ s: '誤差の自由度は (3−1)(3−2)＝2 と小さい', color: ROSE }])}
+  </svg>`;
+  const cap = 'どの行にもどの列にも A・B・C が1回ずつ入るので、南北の違いも東西の違いも、どの肥料にも同じだけ乗ります。誤差は、行・列・肥料で説明できない残りです。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節3：分割法の配置（大区画4枚に水やり、小区画に肥料） ============
+function splitPlot(): string {
+  const W = 344, H = 440;
+  const big = [
+    { w: 'W1', order: ['B', 'A', 'C'] },
+    { w: 'W2', order: ['C', 'B', 'A'] },
+    { w: 'W2', order: ['A', 'C', 'B'] },
+    { w: 'W1', order: ['C', 'A', 'B'] },
+  ];
+  const col: Record<string, string> = { A: INDIGO, B: AMBER, C: ROSE };
+  const wcol: Record<string, string> = { W1: TEAL, W2: '#7c3aed' };
+  const bw = 156, bh = 84, gx = 12, gy = 30, x0 = 10, y0 = 26;
+  const body = big.map((p, k) => {
+    const x = x0 + (k % 2) * (bw + gx), y = y0 + Math.floor(k / 2) * (bh + gy);
+    const sw = (bw - 16) / 3;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${wcol[p.w]}" fill-opacity="0.16" stroke="${wcol[p.w]}" stroke-width="2.4" />
+      <text x="${x + 8}" y="${y + 17}" font-size="12.4" font-weight="700" fill="${wcol[p.w]}">大区画${k + 1}：水やり ${p.w}</text>
+      ${p.order.map((t, j) => `<rect x="${f1(x + 8 + j * sw)}" y="${y + 26}" width="${f1(sw - 4)}" height="${bh - 34}" rx="3" fill="#fff" stroke="${col[t]}" stroke-width="1.8" /><text x="${f1(x + 8 + j * sw + (sw - 4) / 2)}" y="${y + 26 + (bh - 34) / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${col[t]}">${t}</text>`).join('')}`;
+  }).join('');
+  const ty = y0 + 2 * (bh + gy) - 8;
+  const dfRow = (y: number, title: string, parts: { t: string; v: number; c: string }[]) => {
+    const tot = parts.reduce((a, p) => a + p.v, 0), bw2 = 324;
+    let x = x0;
+    return `<text x="${x0}" y="${y + 12}" font-size="12.4" fill="${SLATE}">${title}</text>` + parts.map((p) => { const w = (p.v / tot) * bw2; const r = `<rect x="${f1(x)}" y="${y + 18}" width="${f1(w)}" height="28" fill="${p.c}" fill-opacity="0.85" /><text x="${f1(x + w / 2)}" y="${y + 37}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t}</text>`; x += w; return r; }).join('');
+  };
+  const svg = `${svgOpen(W, H, '大区画4枚のうち2枚に水やりW1、2枚にW2をくじで割り当て、各大区画を3つの小区画に分けて肥料A・B・Cをくじで割り当てた配置。下の帯で全体の自由度11を、大区画どうし3（水やり1・1次誤差2）と大区画の中8（肥料2・交互作用2・2次誤差4）に分ける')}
+    <text x="${x0}" y="16" font-size="12.4" fill="${SLATE}">太枠＝大区画（1次単位）、中の3マス＝小区画（2次単位）</text>
+    ${body}
+    <text x="${x0}" y="${ty}" font-size="12.4" font-weight="700" fill="${TEAL}">水やりと比べるばらつき＝1次誤差</text>
+    <text x="${x0}" y="${ty + 16}" font-size="12.4" fill="${INK}">離れた大区画どうし：土の違いが大きい（4枚）</text>
+    <text x="${x0}" y="${ty + 40}" font-size="12.4" font-weight="700" fill="${ROSE}">肥料・交互作用と比べるばらつき＝2次誤差</text>
+    <text x="${x0}" y="${ty + 56}" font-size="12.4" fill="${INK}">隣り合う小区画どうし：土が似ている（12区画）</text>
+    <text x="${x0}" y="${ty + 86}" font-size="12.4" font-weight="700" fill="${INK}">全体の自由度 11 の分け方</text>
+    ${dfRow(ty + 94, '大区画どうし 3', [{ t: '水やり 1', v: 1, c: TEAL }, { t: '1次誤差 2', v: 2, c: '#115e59' }])}
+    ${dfRow(ty + 150, '大区画の中 8', [{ t: '肥料 2', v: 2, c: AMBER }, { t: '交互作用 2', v: 2, c: SLATE }, { t: '2次誤差 4', v: 4, c: ROSE }])}
+  </svg>`;
+  const cap = '水やりは大区画ごとにしか変えられず、比べられるのは4枚の大区画どうしです。離れた大区画どうしには土の違いも入るので、1次誤差は隣り合う小区画どうしの2次誤差より大きくなりやすくなります。下の帯は自由度 11 の分け方で、1次誤差は2、2次誤差は4です。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節4：直交配列 L4（因子1の水準で分けた2つの箱） ============
+const L4 = [[1, 1, 1], [1, 2, 2], [2, 1, 2], [2, 2, 1]];
+function l4Table(x0: number, y0: number, cw: number, ch: number, extra?: number[]) {
+  const lc = (v: number) => (v === 1 ? TEAL : AMBER);
+  const heads = ['因子1', '因子2', '因子3'];
+  const h = heads.map((t, j) => `<text x="${x0 + 50 + j * cw + cw / 2}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${t}</text>`).join('');
+  const rows = L4.map((r, i) => {
+    const y = y0 + i * ch + (i >= 2 ? 10 : 0);
+    return `<text x="${x0 + 44}" y="${y + ch / 2 + 5}" text-anchor="end" font-size="12.4" fill="${INK}">${i + 1}回目</text>` +
+      r.map((v, j) => `<rect x="${x0 + 50 + j * cw}" y="${y}" width="${cw}" height="${ch}" fill="${lc(v)}" fill-opacity="${j === 0 ? 0.1 : 0.3}" stroke="#cbd5e1" stroke-width="1" /><text x="${x0 + 50 + j * cw + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${lc(v)}">${v}</text>`).join('') +
+      (extra ? `<rect x="${x0 + 50 + 3 * cw + 10}" y="${y}" width="${cw + 14}" height="${ch}" fill="${lc(extra[i])}" fill-opacity="0.3" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="4 3" /><text x="${x0 + 50 + 3 * cw + 10 + (cw + 14) / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${lc(extra[i])}">${extra[i]}</text>` : '');
+  }).join('');
+  return h + rows;
+}
+function l4Balance(): string {
+  const W = 340, H = 240, x0 = 10, y0 = 34, cw = 56, ch = 32;
+  const boxY1 = y0 - 2, boxY2 = y0 + 2 * ch + 8;
+  const svg = `${svgOpen(W, H, '直交配列L4。因子1が1の1・2回目と、2の3・4回目の2つの箱に分けると、どちらの箱にも因子2と因子3の1と2が1回ずつ入る')}
+    <rect x="${x0 + 48}" y="${boxY1}" width="${3 * cw + 4}" height="${2 * ch + 4}" rx="4" fill="none" stroke="${TEAL}" stroke-width="2.4" />
+    <rect x="${x0 + 48}" y="${boxY2}" width="${3 * cw + 4}" height="${2 * ch + 4}" rx="4" fill="none" stroke="${AMBER}" stroke-width="2.4" />
+    ${l4Table(x0, y0, cw, ch)}
+    <text x="${x0 + 50 + 3 * cw + 10}" y="${y0 + ch + 4}" font-size="12.4" fill="${TEAL}">因子1＝1 の箱</text>
+    <text x="${x0 + 50 + 3 * cw + 10}" y="${y0 + 3 * ch + 14}" font-size="12.4" fill="#b45309">因子1＝2 の箱</text>
+    ${footLines(W, H, [{ s: 'どちらの箱にも因子2・因子3の 1 と 2 が1回ずつ', color: INK }, { s: '→ 箱の平均の差に因子2・3の効果は残らない', color: INK }])}
+  </svg>`;
+  const cap = '因子1の効果は、上の箱（1・2回目）と下の箱（3・4回目）の平均の差で読みます。どちらの箱にも因子2と因子3の水準1・2が1回ずつ入るので、その効果は両方の箱に同じだけ乗り、差をとると消えます。';
+  return fig(svg, cap);
+}
+function l4Alias(): string {
+  const W = 340, H = 232, x0 = 10, y0 = 50, cw = 52, ch = 32;
+  const inter = L4.map((r) => (r[0] === r[1] ? 1 : 2));
+  const svg = `${svgOpen(W, H, '直交配列L4の右に、因子1と因子2が同じ水準なら1、違えば2の列を足すと、1・2・2・1となり因子3の列と同じ並びになる')}
+    ${l4Table(x0, y0, cw, ch, inter)}
+    <text x="${x0 + 50 + 3 * cw + 10 + (cw + 14) / 2}" y="${y0 - 26}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">1×2 の</text>
+    <text x="${x0 + 50 + 3 * cw + 10 + (cw + 14) / 2}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">交互作用</text>
+    <rect x="${x0 + 50 + 2 * cw}" y="${y0 - 1}" width="${cw}" height="${4 * ch + 12}" fill="none" stroke="${ROSE}" stroke-width="2.4" />
+    ${footLines(W, H, [{ s: '同じ水準→1、違う→2 の並び 1,2,2,1 ＝ 因子3の列', color: ROSE }])}
+  </svg>`;
+  const cap = '右の点線の列は「因子1と因子2が同じ水準なら1、違えば2」で、交互作用の効き方を表します。並びが因子3の列（赤枠）と同じなので、因子3の効果と見分けがつきません。L8 でも、2列の交互作用は決まった別の列に出ます。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節1：畑と肥料が重なる比べ方（交絡）と用語 ============
+function confoundFields(): string {
+  const W = 344, H = 250;
+  const svg = `${svgOpen(W, H, '土の良い畑に新しい肥料、やせた畑に今の肥料を1枚ずつ使うと、収量の差に肥料の違いと畑の違いの両方の矢印が向かい、どちらのせいか分からない。下に、因子＝肥料の種類、水準＝新しい・今の、実験単位＝1枚の畑、処理＝そこに置く肥料と注記')}
+    <rect x="16" y="20" width="140" height="78" rx="6" fill="${TEAL}" fill-opacity="0.35" stroke="${TEAL}" stroke-width="2" />
+    <text x="86" y="44" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">土の良い畑</text>
+    <text x="86" y="66" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">新しい肥料</text>
+    <text x="86" y="86" text-anchor="middle" font-size="12.4" fill="${INK}">収量 30 kg</text>
+    <rect x="188" y="20" width="140" height="78" rx="6" fill="${TEAL}" fill-opacity="0.08" stroke="${TEAL}" stroke-width="2" />
+    <text x="258" y="44" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">やせた畑</text>
+    <text x="258" y="66" text-anchor="middle" font-size="12.4" font-weight="700" fill="${AMBER}">今の肥料</text>
+    <text x="258" y="86" text-anchor="middle" font-size="12.4" fill="${INK}">収量 24 kg</text>
+    <rect x="112" y="150" width="120" height="34" rx="6" fill="#fff1f2" stroke="${ROSE}" stroke-width="2" />
+    <text x="172" y="172" text-anchor="middle" font-size="13.2" font-weight="700" fill="${ROSE}">差 6 kg</text>
+    <text x="30" y="128" font-size="12.4" font-weight="700" fill="${INDIGO}">肥料のせい？</text>
+    <text x="314" y="128" text-anchor="end" font-size="12.4" font-weight="700" fill="${TEAL}">畑のせい？</text>
+    <line x1="80" y1="134" x2="126" y2="152" stroke="${INDIGO}" stroke-width="2" /><polygon points="126,152 116,153 121,145" fill="${INDIGO}" />
+    <line x1="264" y1="134" x2="218" y2="152" stroke="${TEAL}" stroke-width="2" /><polygon points="218,152 223,145 228,153" fill="${TEAL}" />
+    ${footLines(W, H, [{ s: '因子＝肥料の種類、水準＝新しい・今の', color: INK }, { s: '実験単位＝1枚の畑、処理＝そこに置く肥料', color: INK }])}
+  </svg>`;
+  const cap = '2つの原因が同じ差に重なり、どちらの効果か分けられません。図の下に、この例の因子・水準・実験単位・処理を書きました。各肥料が1枚だけなので、同じ肥料どうしの散らばり（誤差）も測れません。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節3：乱塊法が合わないときの選び方 ============
+function designChoice(): string {
+  const W = 344, H = 300;
+  const q = (y: number, t: string) => `<rect x="10" y="${y}" width="196" height="40" rx="6" fill="#fff" stroke="${SLATE}" stroke-width="1.4" /><text x="108" y="${y + 25}" text-anchor="middle" font-size="12.4" fill="${INK}">${t}</text>`;
+  const a = (y: number, t: string, s: string, c: string) => `<rect x="226" y="${y - 4}" width="110" height="48" rx="6" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="1.8" /><text x="281" y="${y + 15}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${t}</text><text x="281" y="${y + 33}" text-anchor="middle" font-size="12.4" fill="${INK}">${s}</text>
+    <line x1="206" y1="${y + 20}" x2="226" y2="${y + 20}" stroke="${SLATE}" stroke-width="1.4" /><text x="214" y="${y + 14}" text-anchor="middle" font-size="11" fill="${SLATE}">はい</text>`;
+  const down = (y: number) => `<line x1="108" y1="${y}" x2="108" y2="${y + 22}" stroke="${SLATE}" stroke-width="1.4" /><text x="114" y="${y + 15}" font-size="11" fill="${SLATE}">いいえ</text>`;
+  const svg = `${svgOpen(W, H, '乱塊法が合わないときの選び方。1ブロックに全部の処理が入らなければ釣合い型不完備ブロック計画、ばらつきの元が2つならラテン方格法、変えにくい因子があれば分割法、どれでもなければ乱塊法')}
+    ${q(10, '1ブロックに全部の処理が入らない？')}${a(10, '不完備型', '例：1日2種類', ROSE)}${down(50)}
+    ${q(72, 'ばらつきの元が2つある？')}${a(72, 'ラテン方格法', '例：南北と東西', AMBER)}${down(112)}
+    ${q(134, '変えにくい因子がある？')}${a(134, '分割法', '例：水やり', '#7c3aed')}${down(174)}
+    <rect x="10" y="196" width="196" height="40" rx="6" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.8" /><text x="108" y="221" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">乱塊法（完備型）</text>
+    ${footLines(W, H, [{ s: '上から順に当てはまるかを見る（この節の3つの小見出し）', color: SLATE }])}
+  </svg>`;
+  const cap = '乱塊法は、1つのブロックに全部の処理が入り、ばらつきの元が1つのときの計画です。条件が崩れる所ごとに、下の3つの型があります。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節4：2^3 の8通りから L4 の4通りを選ぶ ============
+function halfCube(): string {
+  const W = 344, H = 250;
+  const P = (a: number, b: number, c: number) => ({ x: 70 + a * 120 + c * 50, y: 190 - b * 120 - c * 50 + 20 });
+  const pts: [number, number, number][] = [];
+  for (const a of [0, 1]) for (const b of [0, 1]) for (const c of [0, 1]) pts.push([a, b, c]);
+  const chosen = (p: [number, number, number]) => (p[0] === p[1] ? 0 : 1) === p[2];
+  const edges: string[] = [];
+  for (const p of pts) for (let k = 0; k < 3; k++) if (p[k] === 0) {
+    const q = [...p] as [number, number, number]; q[k] = 1;
+    const A = P(...p), B = P(...q);
+    edges.push(`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#cbd5e1" stroke-width="1.4" />`);
+  }
+  const lab = (p: [number, number, number]) => `${p[0] + 1}${p[1] + 1}${p[2] + 1}`;
+  const nodes = pts.map((p) => { const A = P(...p), on = chosen(p);
+    return `<circle cx="${A.x}" cy="${A.y}" r="${on ? 9 : 6}" fill="${on ? ROSE : '#fff'}" stroke="${on ? ROSE : SLATE}" stroke-width="1.6" /><text x="${A.x + 12}" y="${A.y - 8}" font-size="12.4" fill="${on ? ROSE : SLATE}" font-weight="${on ? 700 : 400}">${lab(p)}</text>`; }).join('');
+  const svg = `${svgOpen(W, H, '因子1・2・3の水準の組み合わせ8通りを立方体の頂点に置き、L4の4通り（111・122・212・221）を赤で塗る。赤い頂点はどれも辺で隣り合わない')}
+    ${edges.join('')}${nodes}
+    <text x="10" y="16" font-size="12.4" fill="${SLATE}">頂点の3桁＝因子1・2・3の水準</text>
+    ${footLines(W, H, [{ s: '全8通り → 赤の4通り（L4）＝半分（p＝1）', color: ROSE }])}
+  </svg>`;
+  const cap = '赤い4つの頂点が L4 の4回の実験です。どの因子の水準1の面にも水準2の面にも赤が2つずつあり、残りの4通りは実験しません。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 冒頭：平均の差が同じでも、誤差が小さいと F が大きい ============
+function fRatioSpread(): string {
+  const W = 344, H = 236;
+  const data = [[20, 23], [26, 29], [27, 33], [31, 35]];
+  const fm = data.map((r, i) => [[20, 23, 23], [26, 27, 29], [27, 30, 33], [31, 34, 35]][i].reduce((a, v) => a + v, 0) / 3);
+  const g = 338 / 12;
+  const adj = data.map((r, i) => r.map((v) => v - fm[i] + g));
+  const xMin = 18, xMax = 36, x0 = 44, w = 286;
+  const px = (v: number) => x0 + ((v - xMin) / (xMax - xMin)) * w;
+  const panel = (top: number, title: string, rows: number[][], fval: string) => {
+    const A = rows.map((r) => r[0]), C = rows.map((r) => r[1]);
+    const mA = A.reduce((a, v) => a + v, 0) / 4, mC = C.reduce((a, v) => a + v, 0) / 4;
+    return `<text x="4" y="${top}" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>
+      <text x="${W - 4}" y="${top}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">F＝${fval}</text>
+      <text x="4" y="${top + 24}" font-size="12.4" font-weight="700" fill="${INDIGO}">A</text>
+      <text x="4" y="${top + 50}" font-size="12.4" font-weight="700" fill="${ROSE}">C</text>
+      ${A.map((v) => `<circle cx="${f1(px(v))}" cy="${top + 20}" r="5" fill="${INDIGO}" fill-opacity="0.8" />`).join('')}
+      ${C.map((v) => `<circle cx="${f1(px(v))}" cy="${top + 46}" r="5" fill="${ROSE}" fill-opacity="0.8" />`).join('')}
+      <line x1="${f1(px(mA))}" y1="${top + 10}" x2="${f1(px(mA))}" y2="${top + 30}" stroke="${INDIGO}" stroke-width="2.4" />
+      <line x1="${f1(px(mC))}" y1="${top + 36}" x2="${f1(px(mC))}" y2="${top + 56}" stroke="${ROSE}" stroke-width="2.4" />`;
+  };
+  const ticks = [18, 21, 24, 27, 30, 33, 36];
+  const svg = `${svgOpen(W, H, '肥料AとCの収量。上は畑の違いが入ったままで点が大きく重なりFは0.70。下は畑の違いを除いた値で、平均の差は同じ4kgのまま点が重ならずFは21.0')}
+    ${panel(16, '畑の違いが入ったまま', data, '0.70')}
+    ${panel(108, '畑の違いを除くと', adj, '21.0')}
+    ${ticks.map((t) => `<text x="${f1(px(t))}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+    <line x1="${x0}" y1="${H - 36}" x2="${x0 + w}" y2="${H - 36}" stroke="${SLATE}" stroke-width="1" />
+    ${footLines(W, H, [{ s: '横軸＝収量（kg）、縦の線＝平均（差はどちらも4）', color: SLATE }])}
+  </svg>`;
+  const cap = '第2節の畑の例の肥料 A と C です。平均の差はどちらも 4kg ですが、下は散らばりが小さく、差がはっきり見えます。F は B も入れた3種類で分析した値です。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節4：全部の組み合わせと直交配列の実験回数（対数の目盛り） ============
+function runsGrowth(): string {
+  const W = 344, H = 232;
+  const rows = [{ k: 3, full: 8, oa: 4, n: 'L4' }, { k: 7, full: 128, oa: 8, n: 'L8' }, { k: 10, full: 1024, oa: 16, n: 'L16' }];
+  const x0 = 64, w = 266, lx = (v: number) => x0 + (Math.log2(v) / 10) * w;
+  const body = rows.map((r, i) => {
+    const y = 34 + i * 56;
+    return `<text x="4" y="${y + 22}" font-size="12.4" font-weight="700" fill="${INK}">因子${r.k}個</text>
+      <rect x="${x0}" y="${y}" width="${f1(lx(r.full) - x0)}" height="18" fill="${SLATE}" fill-opacity="0.75" />
+      <text x="${f1(Math.min(lx(r.full) + 4, W - 70))}" y="${y + 14}" font-size="12.4" fill="${lx(r.full) + 4 > W - 70 ? '#fff' : INK}" ${lx(r.full) + 4 > W - 70 ? '' : ''}>${r.full}回</text>
+      <rect x="${x0}" y="${y + 22}" width="${f1(lx(r.oa) - x0)}" height="18" fill="${ROSE}" fill-opacity="0.85" />
+      <text x="${f1(lx(r.oa) + 4)}" y="${y + 36}" font-size="12.4" fill="${ROSE}">${r.n}：${r.oa}回</text>`;
+  }).join('');
+  const ticks = [1, 4, 16, 64, 256, 1024];
+  const svg = `${svgOpen(W, H, '2水準の因子が3個・7個・10個のとき、全部の組み合わせは8回・128回・1024回、直交配列ならL4の4回・L8の8回・L16の16回。横軸は対数の目盛り')}
+    <text x="${x0}" y="16" font-size="12.4" fill="${SLATE}">灰＝全部の組み合わせ 2ᵏ、赤＝直交配列</text>
+    ${body}
+    <line x1="${x0}" y1="${H - 30}" x2="${x0 + w}" y2="${H - 30}" stroke="${SLATE}" stroke-width="1" />
+    ${ticks.map((t) => `<text x="${f1(lx(t))}" y="${H - 14}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}
+  </svg>`;
+  const cap = '横軸は目盛りが4倍ずつの対数です。全部の組み合わせは因子が1つ増えるたびに2倍になりますが、直交配列なら因子10個でも16回で済みます。';
+  return fig(svg, cap);
+}
+
+// ============ 1.21b 節4：L4・L8 の自由度のマス（平均1＋因子1つにつき1） ============
+function lnDf(): string {
+  const W = 344, H = 200, x0 = 40, cw = 36, chh = 34;
+  const row = (y: number, n: number, name: string) => {
+    const cells = Array.from({ length: n }, (_, i) => {
+      const x = x0 + i * cw, avg = i === 0;
+      return `<rect x="${x}" y="${y}" width="${cw - 3}" height="${chh}" rx="3" fill="${avg ? SLATE : ROSE}" fill-opacity="${avg ? 0.5 : 0.8}" /><text x="${x + (cw - 3) / 2}" y="${y + 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${avg ? '平均' : i}</text>`;
+    }).join('');
+    return `<text x="4" y="${y + 22}" font-size="12.4" font-weight="700" fill="${INK}">${name}</text>${cells}<text x="${x0 + cw}" y="${y + chh + 16}" font-size="12.4" fill="${ROSE}">残り${n - 1}マス＝因子${n - 1}個まで</text>`;
+  };
+  const svg = `${svgOpen(W, H, 'L4は4マスのうち1マスを全体の平均に使い、残り3マスに2水準の因子を1つずつ入れる。L8は8マスのうち平均に1、残り7マスに因子7個')}
+    ${row(14, 4, 'L4')}${row(88, 8, 'L8')}
+    ${footLines(W, H, [{ s: '1マス＝自由度1。2水準の因子1つで1マス使う', color: INK }])}
+  </svg>`;
+  const cap = '実験の回数だけマスがあり、1マスは全体の平均に使います。残りの n−1 マスに、2水準の因子を1つずつ入れられます。';
+  return fig(svg, cap);
+}
+
 export const SHAPE_FIGS: Record<string, () => string> = Object.fromEntries(
   Object.entries(SHAPE_FIGS_RAW).map(([k, fn]) => [k, () => enforceMinFont(fn())]),
 );
