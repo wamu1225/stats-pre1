@@ -5793,7 +5793,333 @@ function predInterval(): string {
     ${pl.xAxis([15, 20, 25, 30, 35], 25)}
     ${footLines(W, H, [{ s: '横軸＝気温（度）、縦軸＝売上（万円）' }, { s: '週末でイベントのない日（点はその日の売上）' }])}
   </svg>`;
-  const cap = `細い帯は、その気温の日の平均の売上の95%信頼区間です。広い帯は、1日の売上の95%予測区間で、点のほとんどがこの中に入ります。`;
+  const cap = `細い帯は、その気温の日の平均の売上の95%信頼区間です。広い帯は、1日の売上の95%予測区間で、点のほとんどがこの中に入ります。25度はデータの中心で、細い帯はここがいちばん細くなります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 共通：t 分布の上側の点（コーニッシュ・フィッシャー展開。ν≥10 で誤差 0.001 未満） ============
+function tQuant975(nu: number): number {
+  const z = 1.959964;
+  return z + (z ** 3 + z) / (4 * nu) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * nu ** 2) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * nu ** 3);
+}
+// 2.1e 用の決まった乱数（毎回同じ図になるように）
+function seededNormals(seed: number, n: number): number[] {
+  let s = seed >>> 0;
+  const u = () => { s = (s * 1664525 + 1013904223) >>> 0; return (s + 0.5) / 4294967296; };
+  const out: number[] = [];
+  while (out.length < n) { const a = u(), b = u(); out.push(Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b)); }
+  return out;
+}
+
+// ============ 2.1e 節1：残差と ±s の帯（30日分。残差平方和 74.3 にそろえた模擬の点） ============
+function residBand(): string {
+  const W = 344, H = 244, s = Math.sqrt(74.3 / 26);
+  const P = plane({ x0: 40, y0: 24, w: 252, h: 160, xMin: 18, xMax: 34, yMin: -4.5, yMax: 4.5 });
+  const z = seededNormals(21, 30);
+  const m = z.reduce((a, v) => a + v, 0) / 30;
+  const c = z.map((v) => v - m);
+  const k = Math.sqrt(74.3 / c.reduce((a, v) => a + v * v, 0));
+  const r = c.map((v) => v * k);
+  const yhat = seededNormals(7, 30).map((v) => 26 + 3.2 * v).map((v) => Math.max(19, Math.min(33, v)));
+  const inside = r.filter((v) => Math.abs(v) <= s).length;
+  const svg = `${svgOpen(W, H, `30日分の残差を予測値に対して描いた図。0の線の上下に ±${f2(s)} の帯があり、${inside}点が帯の中`)}
+    <rect x="${P.X(18)}" y="${f1(P.Y(s))}" width="${P.X(34) - P.X(18)}" height="${f1(P.Y(-s) - P.Y(s))}" fill="${INDIGO}" fill-opacity="0.13" />
+    ${P.yTicks([-4, -2, 0, 2, 4])}
+    <line x1="${P.X(18)}" y1="${f1(P.Y(0))}" x2="${P.X(34)}" y2="${f1(P.Y(0))}" stroke="${INK}" stroke-width="1.2" />
+    ${r.map((v, i) => `<circle cx="${f1(P.X(yhat[i]))}" cy="${f1(P.Y(v))}" r="3" fill="${Math.abs(v) <= s ? INK : ROSE}" />`).join('')}
+    <text x="296" y="${f1(P.Y(s) + 4)}" font-size="12.4" font-weight="700" fill="${INDIGO}">＋${f2(s)}</text>
+    <text x="296" y="${f1(P.Y(-s) + 4)}" font-size="12.4" font-weight="700" fill="${INDIGO}">−${f2(s)}</text><text x="296" y="${f1(P.Y(0) + 4)}" font-size="12.4" fill="${INDIGO}">±s</text>
+    ${halo(P.X(18.2), P.Y(4.1), `帯の中 ${inside}点・外 ${30 - inside}点（赤）`, INK)}
+    ${P.xAxis([18, 22, 26, 30, 34])}
+    ${footLines(W, H, [{ s: '横軸＝式の予測（万円）、縦軸＝残差（万円）' }, { s: '説明用の模擬データ30日（残差平方和 74.3）' }])}
+  </svg>`;
+  const cap = `点は1日ごとの残差（実際の売上−式の予測）です。多くの日が ±${f2(s)} 万円の帯に入ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節2：x の散らばりと傾きの揺れ（同じ誤差で、データを取り直した直線を20本ずつ） ============
+function seSpread(): string {
+  const W = 344, H = 384, s = 1.69, n = 10, reps = 20;
+  const panel = (top: number, lo: number, hi: number, title: string, seed: number, color: string, id: string) => {
+    const P = plane({ x0: 40, y0: top + 20, w: 292, h: 112, xMin: 12, xMax: 38, yMin: 16, yMax: 34 });
+    // 範囲の外へ出る直線は端に止めず、枠で切る（張り付いて見えないように）
+    const raw = (fn: (x: number) => number) => { const pts: string[] = []; for (let i = 0; i <= 40; i++) { const x = 12 + (26 * i) / 40; pts.push(`${f1(P.X(x))},${f1(top + 20 + 112 - ((fn(x) - 16) / 18) * 112)}`); } return `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1" />`; };
+    const xs = Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
+    const xb = xs.reduce((a, v) => a + v, 0) / n, sxx = xs.reduce((a, v) => a + (v - xb) ** 2, 0);
+    const z = seededNormals(seed, n * reps);
+    let lines = '';
+    for (let r = 0; r < reps; r++) {
+      const ys = xs.map((x, i) => 18.5 + 0.3 * x + s * z[r * n + i]);
+      const yb = ys.reduce((a, v) => a + v, 0) / n;
+      const b1 = xs.reduce((a, x, i) => a + (x - xb) * (ys[i] - yb), 0) / sxx;
+      lines += raw((x) => yb + b1 * (x - xb));
+    }
+    const se = s / Math.sqrt(sxx);
+    return `<text x="4" y="${top + 12}" font-size="12.4" font-weight="700" fill="${color}">${title}：傾きの標準誤差 ${f2(se)}</text>
+      <rect x="${f1(P.X(lo))}" y="${top + 20}" width="${f1(P.X(hi) - P.X(lo))}" height="112" fill="${color}" fill-opacity="0.08" />
+      ${P.yTicks([20, 25, 30])}
+      <clipPath id="${id}"><rect x="40" y="${top + 20}" width="292" height="112" /></clipPath><g stroke-opacity="0.55" clip-path="url(#${id})">${lines}</g>
+      ${P.line((x) => 18.5 + 0.3 * x, INK, 2, 12, 38, '5 3')}
+      ${P.xAxis([15, 20, 25, 30, 35])}`;
+  };
+  const svg = `${svgOpen(W, H, 'x が22〜28度に集まったデータと、15〜35度に広がったデータで、取り直した直線を20本ずつ重ねた図。狭い方は扇形に大きく開き、広い方はほぼ重なる')}
+    ${panel(0, 22, 28, '気温が22〜28度に集まる', 3, ROSE, 'clip-se-narrow')}
+    ${panel(166, 15, 35, '気温が15〜35度に広がる', 3, INDIGO, 'clip-se-wide')}
+    ${footLines(W, H, [{ s: '横軸＝気温（度）、縦軸＝売上（万円）' }, { s: '色の帯＝データの範囲、黒の点線＝本当の直線' }, { s: '各10日・誤差 s＝1.69 で20回作り直した' }])}
+  </svg>`;
+  const cap = `本文の30日とは別に、10日ずつ作り直した例です。誤差の大きさが同じでも、気温が狭い範囲に集まると、データを取り直すたびに直線の傾きが大きく変わります。広く散らばっていれば、傾きはほとんど変わりません。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節2：t(26) と係数の t（±2.056 の外が棄却域） ============
+function coefT(): string {
+  const W = 344, H = 250, c = 2.056;
+  const b: Box = { x: 14, y: 44, w: 316, h: 140, xMin: -3.5, xMax: 5.5, yMax: 0.42 };
+  const f = tPdf(26);
+  const mark = (v: number, color: string, lab: string, dy: number, anchor: 'start' | 'end' | 'middle') =>
+    `<line x1="${f1(PX(b, v))}" y1="${b.y - 2 + dy}" x2="${f1(PX(b, v))}" y2="${b.y + b.h}" stroke="${color}" stroke-width="2" />${halo(PX(b, v) + (anchor === 'end' ? -3 : anchor === 'start' ? 3 : 0), b.y - 6 + dy, lab, color, { anchor, bold: true })}`;
+  const svg = `${svgOpen(W, H, '自由度26のt分布。±2.056より外を棄却域として塗り、気温4.69と週末4.86は外、イベント2.02は境のすぐ内側')}
+    ${area(b, f, -3.5, -c, ROSE, 0.35)}${area(b, f, c, 5.5, ROSE, 0.35)}
+    ${curve(b, f, INDIGO, -3.5, 5.5, 2.2)}
+    <line x1="${f1(PX(b, -c))}" y1="${b.y + 40}" x2="${f1(PX(b, -c))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    <line x1="${f1(PX(b, c))}" y1="${b.y + 40}" x2="${f1(PX(b, c))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    ${mark(2.02, AMBER, 'イベント 2.02＜2.056', 46, 'end')}
+    ${mark(4.69, TEAL, '気温 4.69', 0, 'end')}
+    ${mark(4.86, TEAL, '週末 4.86', 22, 'end').replace(/<text x="[\d.]+"/, `<text x="${f1(PX(b, 4.69) - 3)}"`)}
+    ${halo(PX(b, -c) - 3, PY(b, 0.06), '2.5%', ROSE, { anchor: 'end', bold: true })}
+    ${halo(PX(b, 3.15), PY(b, 0.06), '2.5%', ROSE, { anchor: 'middle', bold: true })}
+    ${axes(b, [-2.056, 0, 2.056, 4])}
+    ${footLines(W, H, [{ s: 'H₀（係数＝0）のもとでの t の分布：t(26)' }, { s: '赤＝棄却域（外に出たら H₀ を棄却）' }])}
+  </svg>`;
+  const cap = `赤い棄却域に落ちたのは気温と週末の t で、イベントの 2.02 は境の 2.056 のわずかに内側です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節2：係数の95%信頼区間と0の位置 ============
+function coefCI(): string {
+  const W = 344, H = 262, t = 2.056;
+  const rows = [
+    { name: '気温', est: 0.3, se: 0.064, lo: -0.1, hi: 0.5, ticks: [0, 0.2, 0.4], unit: '1度あたり' },
+    { name: '週末', est: 3.5, se: 0.72, lo: -1, hi: 5.5, ticks: [0, 2, 4], unit: '上乗せ' },
+    { name: 'イベント', est: 2.1, se: 1.04, lo: -1, hi: 5.5, ticks: [0, 2, 4], unit: '上乗せ' },
+  ];
+  const x0 = 84, w = 248;
+  const body = rows.map((r, i) => {
+    const top = 14 + i * 72, y = top + 26;
+    const X = (v: number) => x0 + ((v - r.lo) / (r.hi - r.lo)) * w;
+    const a = r.est - t * r.se, z = r.est + t * r.se, hit = a <= 0;
+    const col = hit ? AMBER : TEAL;
+    return `<text x="4" y="${y + 4}" font-size="12.4" font-weight="700" fill="${INK}">${r.name}</text>
+      <text x="4" y="${y + 20}" font-size="11" fill="${SLATE}">${r.unit}</text>
+      <line x1="${x0}" y1="${y + 18}" x2="${x0 + w}" y2="${y + 18}" stroke="${SLATE}" />
+      ${r.ticks.map((v) => `<text x="${f1(X(v))}" y="${y + 32}" text-anchor="middle" font-size="12" fill="${v === 0 ? ROSE : SLATE}">${v}</text>`).join('')}
+      <line x1="${f1(X(0))}" y1="${top + 4}" x2="${f1(X(0))}" y2="${y + 18}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+      <line x1="${f1(X(a))}" y1="${y}" x2="${f1(X(z))}" y2="${y}" stroke="${col}" stroke-width="5" stroke-linecap="round" />
+      <circle cx="${f1(X(r.est))}" cy="${y}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2" />
+      ${halo(X(a) + (a < 0 ? -4 : 0), y - 9, a < 0 ? '−' + f2(-a) : f2(a), col, { anchor: a < 0 ? 'end' : 'middle' })}${halo(X(z), y - 9, f2(z), col, { anchor: 'middle' })}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '係数の95%信頼区間。気温0.17〜0.43、週末2.02〜4.98は0を含まず、イベント−0.04〜4.24は0をわずかに含む')}
+    ${body}
+    ${footLines(W, H, [{ s: '白丸＝係数、棒＝95%信頼区間、赤の点線＝0' }, { s: '行ごとに目盛りが違う（単位は万円）', color: SLATE }])}
+  </svg>`;
+  const cap = `気温と週末の区間は0より右にあり、イベントの区間だけが0をわずかに含みます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節3：F(3,26) と回帰全体の F＝23.6 ============
+function regF(): string {
+  const W = 344, H = 230, c = 2.975;
+  const b: Box = { x: 14, y: 30, w: 300, h: 140, xMin: 0, xMax: 6, yMax: 0.75 };
+  const f = fPdf(3, 26);
+  const svg = `${svgOpen(W, H, '自由度3と26のF分布。2.975より右の5%を塗り、観測したF＝23.6はずっと右（図の外）')}
+    ${area(b, f, c, 6, ROSE, 0.4)}${curve(b, f, INDIGO, 0, 6, 2.2)}
+    <line x1="${f1(PX(b, c))}" y1="${b.y + 30}" x2="${f1(PX(b, c))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    ${halo(PX(b, c) + 3, b.y + 42, '5%の点 2.975', SLATE)}
+    ${halo(PX(b, 3.6), PY(b, 0.08), '5%', ROSE, { bold: true })}
+    <line x1="${f1(PX(b, 4.6))}" y1="${b.y + 6}" x2="${f1(PX(b, 6) + 22)}" y2="${b.y + 6}" stroke="${ROSE}" stroke-width="2" />
+    <polygon points="${f1(PX(b, 6) + 26)},${b.y + 6} ${f1(PX(b, 6) + 18)},${b.y + 1} ${f1(PX(b, 6) + 18)},${b.y + 11}" fill="${ROSE}" />
+    ${halo(PX(b, 6) + 26, b.y + 24, 'F＝23.6 は', ROSE, { anchor: 'end', bold: true })}
+    ${halo(PX(b, 6) + 26, b.y + 40, 'ずっと右', ROSE, { anchor: 'end', bold: true })}
+    ${axes(b, [0, 1, 2, 3, 4, 5, 6])}
+    ${footLines(W, H, [{ s: 'H₀（係数がどれも0）のもとでの F の分布：F(3, 26)' }])}
+  </svg>`;
+  const cap = `係数がどれも0なら、F はたいてい 0〜3 に収まります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節4：データを増やしたときの2つの区間の半幅 ============
+function predByN(): string {
+  const W = 344, H = 262, s = 1.69, se30 = 0.48;
+  const P = plane({ x0: 40, y0: 24, w: 290, h: 170, xMin: 1, xMax: 3, yMin: 0, yMax: 4.5 });
+  const ci = (n: number) => tQuant975(n - 4) * se30 * Math.sqrt(30 / n);
+  const pi = (n: number) => tQuant975(n - 4) * Math.sqrt(s * s + se30 * se30 * 30 / n);
+  const lim = 1.96 * s;
+  const L = (fn: (n: number) => number) => (u: number) => fn(10 ** u);
+  const svg = `${svgOpen(W, H, `データの数を10から1000に増やしたときの区間の半幅。平均の売上の信頼区間は30日で${f2(ci(30))}から0へ下がり、予測区間は30日で${f2(pi(30))}、${f2(lim)}の線で止まる`)}
+    ${P.yTicks([0, 1, 2, 3, 4])}
+    <line x1="${P.X(1)}" y1="${f1(P.Y(lim))}" x2="${P.X(3)}" y2="${f1(P.Y(lim))}" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="5 3" />
+    ${P.line(L(pi), AMBER, 2.6, Math.log10(12), 3)}
+    ${P.line(L(ci), INDIGO, 2.6, Math.log10(12), 3)}
+    <circle cx="${f1(P.X(Math.log10(30)))}" cy="${f1(P.Y(pi(30)))}" r="4.5" fill="${AMBER}" />
+    <circle cx="${f1(P.X(Math.log10(30)))}" cy="${f1(P.Y(ci(30)))}" r="4.5" fill="${INDIGO}" />
+    ${halo(P.X(Math.log10(30)) + 7, P.Y(pi(30)) - 8, `30日：±${f2(pi(30))}`, '#b45309', { bold: true })}
+    ${halo(P.X(Math.log10(30)) + 7, P.Y(ci(30)) - 8, `30日：±${f2(ci(30))}`, INDIGO, { bold: true })}
+    ${halo(P.X(3) - 2, P.Y(lim) + 16, `1.96×1.69＝${f2(lim)} で止まる`, SLATE, { anchor: 'end' })}
+    ${halo(P.X(3) - 2, P.Y(pi(1000)) - 8, '予測区間', '#b45309', { anchor: 'end', bold: true })}
+    ${halo(P.X(1.8), P.Y(ci(60)) - 10, '平均の売上の信頼区間 → 0', INDIGO, { anchor: 'start', bold: true })}
+    <line x1="40" y1="194" x2="330" y2="194" stroke="${SLATE}" />
+    ${[10, 30, 100, 300, 1000].map((v) => `<text x="${f1(P.X(Math.log10(v)))}" y="209" text-anchor="middle" font-size="12" fill="${v === 30 ? ROSE : SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝データの日数（目盛りは対数）、縦軸＝半幅（万円）' }, { s: '明日と同じ条件（25度・週末・イベントなし）' }])}
+  </svg>`;
+  const cap = `同じ条件のデータを増やすと、平均の売上の信頼区間（藍）は0へ縮み続けます。予測区間（橙）は点線の ±${f2(lim)} より狭くなりません。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節3：1日のずれを「説明できた分」と「残差」に分け、平方和を自由度で割って F へ ============
+function regSSSplit(): string {
+  const W = 344, H = 360;
+  const P = plane({ x0: 40, y0: 22, w: 140, h: 150, xMin: 14, xMax: 36, yMin: 18, yMax: 34 });
+  const ybar = 25.6, fit = (x: number) => 18.5 + 0.3 * x - 0.5, x1 = 32, y1 = 31.6;
+  const yh = fit(x1);
+  const left = `${P.yTicks([20, 25, 30])}
+    <line x1="${P.X(14)}" y1="${f1(P.Y(ybar))}" x2="${P.X(36)}" y2="${f1(P.Y(ybar))}" stroke="${SLATE}" stroke-dasharray="4 3" />
+    ${P.line(fit, INDIGO, 2, 14, 36)}
+    <line x1="${f1(P.X(x1) + 4)}" y1="${f1(P.Y(ybar))}" x2="${f1(P.X(x1) + 4)}" y2="${f1(P.Y(yh))}" stroke="${TEAL}" stroke-width="4" />
+    <line x1="${f1(P.X(x1) + 4)}" y1="${f1(P.Y(yh))}" x2="${f1(P.X(x1) + 4)}" y2="${f1(P.Y(y1))}" stroke="${ROSE}" stroke-width="4" />
+    <circle cx="${f1(P.X(x1))}" cy="${f1(P.Y(y1))}" r="4" fill="${INK}" />
+    ${halo(P.X(14.5), P.Y(ybar) - 5, '平均 ȳ', SLATE)}
+    ${halo(P.X(20), P.Y(fit(20)) + 18, '式の予測 ŷ', INDIGO)}
+    ${P.xAxis([15, 25, 35])}
+    <text x="190" y="${f1(P.Y((y1 + yh) / 2) + 4)}" font-size="12.4" font-weight="700" fill="${ROSE}">y−ŷ：残差</text>
+    <text x="190" y="${f1(P.Y((yh + ybar) / 2) + 4)}" font-size="12.4" font-weight="700" fill="${TEAL}">ŷ−ȳ：説明できた分</text>
+    <text x="190" y="${f1(P.Y(ybar) + 30)}" font-size="12" fill="${SLATE}">1日のずれ y−ȳ ＝ 2本の和</text>
+    <text x="190" y="${f1(P.Y(ybar) + 46)}" font-size="12" fill="${SLATE}">30日分を2乗して足す ↓</text>`;
+  const bx = 8, bw = 328, by = 222, tot = 276.7, reg = 202.4;
+  const wr = (bw * reg) / tot;
+  const bar = `<text x="${bx}" y="${by - 8}" font-size="12.4" font-weight="700" fill="${INK}">総平方和 276.7（自由度 29）</text>
+    <rect x="${bx}" y="${by}" width="${f1(wr)}" height="26" fill="${TEAL}" fill-opacity="0.75" />
+    <rect x="${f1(bx + wr)}" y="${by}" width="${f1(bw - wr)}" height="26" fill="${ROSE}" fill-opacity="0.75" />
+    <text x="${f1(bx + wr / 2)}" y="${by + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">回帰 202.4</text>
+    <text x="${f1(bx + wr + (bw - wr) / 2)}" y="${by + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">残差 74.3</text>
+    <text x="${f1(bx + wr / 2)}" y="${by + 46}" text-anchor="middle" font-size="12.4" fill="${TEAL}">÷ 自由度 3 ＝ 67.5</text>
+    <text x="${f1(bx + wr + (bw - wr) / 2)}" y="${by + 46}" text-anchor="middle" font-size="12.4" fill="${ROSE}">÷ 26 ＝ 2.858</text>
+    <text x="${W / 2}" y="${by + 72}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">F ＝ 67.5 ÷ 2.858 ≈ 23.6</text>`;
+  const svg = `${svgOpen(W, H, '上：1日の売上の平均からのずれを、式で説明できた分と残差の2本に分ける図。下：総平方和276.7を回帰202.4と残差74.3に分け、自由度3と26で割って67.5と2.858、比がF＝23.6')}
+    ${left}${bar}
+    ${footLines(W, H, [{ s: '上の横軸＝気温（度）、縦軸＝売上（万円）' }])}
+  </svg>`;
+  const cap = `1日ごとの平均からのずれは、式で説明できた分（緑）と残差（赤）の和です。30日分を2乗して足すと、総平方和が回帰と残差に分かれます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節3：1つの係数の部分 F は t の2乗（t(26) の両側と F(1,26) の右側が対応） ============
+function partialFt(): string {
+  const W = 344, H = 344, c = 2.056, c2 = c * c;
+  const bt: Box = { x: 14, y: 34, w: 316, h: 90, xMin: -4, xMax: 4, yMax: 0.42 };
+  const bf: Box = { x: 14, y: 210, w: 316, h: 90, xMin: 0, xMax: 8, yMax: 0.6 };
+  const ft = tPdf(26), ff = fPdf(1, 26);
+  const svg = `${svgOpen(W, H, '上：t(26) の ±2.056 の外とイベントの t＝2.02。下：F(1,26) の 4.23 より右とイベントの部分F＝4.08。2.02の2乗が4.08、2.056の2乗が4.23')}
+    <text x="4" y="16" font-size="12.4" font-weight="700" fill="${INDIGO}">t(26)：イベントの t ＝ 2.02、境 ±2.056</text>
+    ${area(bt, ft, -4, -c, ROSE, 0.35)}${area(bt, ft, c, 4, ROSE, 0.35)}${curve(bt, ft, INDIGO, -4, 4, 2)}
+    <line x1="${f1(PX(bt, 2.02))}" y1="${bt.y + 20}" x2="${f1(PX(bt, 2.02))}" y2="${bt.y + bt.h}" stroke="${AMBER}" stroke-width="2.2" />
+    ${axes(bt, [-2.056, 0, 2.02])}
+    <text x="4" y="${bf.y - 22}" font-size="12.4" font-weight="700" fill="${INDIGO}">F(1, 26)：部分 F ＝ 2.02² ≈ 4.08、境 2.056² ≈ ${f2(c2)}</text>
+    ${area(bf, ff, c2, 8, ROSE, 0.35)}${curve(bf, ff, INDIGO, 0.08, 8, 2)}
+    <line x1="${f1(PX(bf, 4.08))}" y1="${bf.y + 10}" x2="${f1(PX(bf, 4.08))}" y2="${bf.y + bf.h}" stroke="${AMBER}" stroke-width="2.2" />
+    ${halo(PX(bf, c2) + 16, PY(bf, 0.05) - 4, '5%（両側の2.5%＋2.5%）', ROSE, { bold: true })}
+    ${axes(bf, [0, 2, 4.08, 6, 8])}
+    <text x="${W / 2}" y="${bt.y + bt.h + 36}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${AMBER}">↓ t を2乗する（左右の裾が右に重なる）</text>
+    ${footLines(W, H, [{ s: 'どちらもイベントは境のわずかに内側＝同じ結論' }])}
+  </svg>`;
+  const cap = `t を2乗すると、左右の裾（赤）が F(1, 26) の右の裾1つに重なります。イベントは t でも F でも境のわずかに内側です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節4：予測区間の幅は2つの揺れを2乗して足す（直角三角形） ============
+function predTriangle(): string {
+  const W = 344, H = 250, se = 0.48, s = 1.69, t = 2.056, k = 80;
+  const ox = 70, oy = 196;
+  const hyp = Math.sqrt(se * se + s * s);
+  const svg = `${svgOpen(W, H, `直角三角形。底辺0.48は係数の揺れ、高さ1.69は1日の誤差 s、斜辺は ${f2(hyp)}。2.056を掛けると平均の区間は ±0.99、予測区間は ±3.61`)}
+    <polygon points="${ox},${oy} ${f1(ox + se * k)},${oy} ${ox},${f1(oy - s * k)}" fill="${AMBER}" fill-opacity="0.12" />
+    <line x1="${ox}" y1="${oy}" x2="${f1(ox + se * k)}" y2="${oy}" stroke="${INDIGO}" stroke-width="5" />
+    <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${f1(oy - s * k)}" stroke="${ROSE}" stroke-width="5" />
+    <line x1="${f1(ox + se * k)}" y1="${oy}" x2="${ox}" y2="${f1(oy - s * k)}" stroke="${AMBER}" stroke-width="3" />
+    <rect x="${ox}" y="${oy - 10}" width="10" height="10" fill="none" stroke="${SLATE}" />
+    ${halo(ox + (se * k) / 2, oy + 18, '0.48', INDIGO, { anchor: 'middle', bold: true })}
+    ${halo(ox - 8, oy - (s * k) / 2, '1.69', ROSE, { anchor: 'end', bold: true })}
+
+    <text x="150" y="${oy - 92}" font-size="12.4" fill="${INDIGO}">底辺＝係数の揺れ</text>
+    <text x="150" y="${oy - 76}" font-size="12.4" fill="${INDIGO}">×2.056 ＝ ±0.99（平均の区間）</text>
+    <text x="150" y="${oy - 54}" font-size="12.4" fill="#b45309">斜辺＝√(0.48²＋1.69²) ≈ ${f2(hyp)}</text>
+    <text x="150" y="${oy - 38}" font-size="12.4" fill="#b45309">×2.056 ＝ ±3.61（予測区間）</text>
+    <text x="150" y="${oy - 16}" font-size="12.4" fill="${ROSE}">高さ＝1日の誤差 s（データを</text>
+    <text x="150" y="${oy}" font-size="12.4" fill="${ROSE}">増やしても縮まない）</text>
+    ${footLines(W, H, [{ s: '単位は万円。底辺は0.48、高さは1.69' }])}
+  </svg>`;
+  const cap = `2つの揺れは独立なので、分散（長さの2乗）を足します。斜辺の大部分は高さ 1.69 が占め、底辺 0.48 が0に縮んでも 1.69 は残ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節2：別の30日で求め直した気温の係数の散らばり（標準誤差 0.064） ============
+function coefSampling(): string {
+  const W = 344, H = 230, se = 0.064, est = 0.3, N = 200;
+  const z = seededNormals(11, N);
+  const xMin = -0.05, xMax = 0.55, x0 = 14, w = 316, base = 150;
+  const X = (v: number) => x0 + ((v - xMin) / (xMax - xMin)) * w;
+  const bw = 0.02, cnt: Record<number, number> = {};
+  const dots = z.map((v) => { const b = Math.round((est + se * v) / bw); cnt[b] = (cnt[b] || 0) + 1; return `<circle cx="${f1(X(b * bw))}" cy="${base - 4 - (cnt[b] - 1) * 4.2}" r="2" fill="${INDIGO}" fill-opacity="0.75" />`; }).join('');
+  const svg = `${svgOpen(W, H, '模擬の30日を200回取り直して求めた気温の係数の点。0.30を中心に±0.064ほど散らばり、0からは標準誤差の約4.7個分離れている')}
+    ${dots}
+    <line x1="${x0}" y1="${base}" x2="${x0 + w}" y2="${base}" stroke="${SLATE}" />
+    ${[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((v) => `<text x="${f1(X(v))}" y="${base + 15}" text-anchor="middle" font-size="12" fill="${v === 0 ? ROSE : SLATE}">${v}</text>`).join('')}
+    <line x1="${f1(X(0))}" y1="${base - 100}" x2="${f1(X(0))}" y2="${base}" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="4 3" />
+    <line x1="${f1(X(est - se))}" y1="${base + 26}" x2="${f1(X(est + se))}" y2="${base + 26}" stroke="${AMBER}" stroke-width="3" />
+    ${halo(X(est + se) + 4, base + 30, '±0.064＝標準誤差', '#b45309', { bold: true })}
+    ${halo(X(0) + 4, base - 90, '0（効果なし）', ROSE, { bold: true })}
+    ${halo(X(0.02), base - 66, '0.30 は0から', INK)}
+    ${halo(X(0.02), base - 50, '0.064 の約4.7個分', INK)}
+    ${footLines(W, H, [{ s: '1点＝別の30日で求め直した気温の係数（模擬で200回）' }])}
+  </svg>`;
+  const cap = `データを取り直すたびに、気温の係数は0.30のまわりで揺れます。この揺れの大きさが標準誤差 0.064 です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節1：残差平方和は本当の誤差の2乗和より小さく出る（30σ² と 26σ²） ============
+function dfShrink(): string {
+  const W = 344, H = 200, s2 = 74.3 / 26;
+  const a = 30 * s2, b = 26 * s2, x0 = 118, k = 2.5;
+  const svg = `${svgOpen(W, H, `本当の式からのずれの2乗和は平均して30σ²（約${num(a)}）、当てはめた式からの残差平方和は平均して26σ²（74.3）。差は係数4個分の約${num(a - b)}`)}
+    <text x="4" y="40" font-size="12.4" fill="${INK}">本当の式からの</text><text x="4" y="56" font-size="12.4" fill="${INK}">ずれ²の和</text>
+    <rect x="${x0}" y="30" width="${f1(a * k)}" height="26" fill="${SLATE}" fill-opacity="0.55" />
+    ${halo(x0 + a * k - 4, 48, `平均 30σ² ≈ ${num(a)}`, INK, { anchor: 'end', bold: true })}
+    <text x="4" y="98" font-size="12.4" fill="${INK}">当てはめた式の</text><text x="4" y="114" font-size="12.4" fill="${INK}">残差平方和</text>
+    <rect x="${x0}" y="88" width="${f1(b * k)}" height="26" fill="${INDIGO}" fill-opacity="0.7" />
+    ${halo(x0 + b * k - 4, 106, `平均 26σ² ＝ 74.3`, '#fff', { anchor: 'end', bold: true }).replace('stroke="#fff"', `stroke="${INDIGO}"`)}
+    <rect x="${f1(x0 + b * k)}" y="88" width="${f1((a - b) * k)}" height="26" fill="none" stroke="${ROSE}" stroke-dasharray="4 3" />
+    ${halo(W - 4, 136, `係数4個分（4σ² ≈ ${num(a - b)}）小さい`, ROSE, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: '式が点に寄る分だけ残差は縮む→26で割るとσ²に合う' }])}
+  </svg>`;
+  const cap = `当てはめた式はデータに寄るので、残差平方和は本当の誤差の2乗和より、係数の数ぶん小さく出ます。だから 30 でなく 26 で割ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節5：明日の売上の答え（2つの区間を1本の数直線に） ============
+function answerLine(): string {
+  const W = 344, H = 160, xMin = 21, xMax = 31, x0 = 16, w = 312;
+  const X = (v: number) => x0 + ((v - xMin) / (xMax - xMin)) * w;
+  const svg = `${svgOpen(W, H, '明日の売上の予測26万円、平均の売上の信頼区間25.0〜27.0、1日の売上の予測区間22.4〜29.6を1本の数直線に描いた図')}
+    <rect x="${f1(X(22.4))}" y="40" width="${f1(X(29.6) - X(22.4))}" height="30" rx="4" fill="${AMBER}" fill-opacity="0.25" />
+    <rect x="${f1(X(25.0))}" y="46" width="${f1(X(27.0) - X(25.0))}" height="18" rx="3" fill="${INDIGO}" fill-opacity="0.45" />
+    <circle cx="${f1(X(26))}" cy="55" r="4.5" fill="${ROSE}" />
+    ${halo(X(26), 32, '予測 26', ROSE, { anchor: 'middle', bold: true })}
+    ${halo(X(22.4), 88, '22.4', '#b45309', { anchor: 'middle', bold: true })}${halo(X(29.6), 88, '29.6', '#b45309', { anchor: 'middle', bold: true })}
+    ${halo(X(25.0), 88, '25.0', INDIGO, { anchor: 'middle', bold: true })}${halo(X(27.0), 88, '27.0', INDIGO, { anchor: 'middle', bold: true })}
+    <line x1="${x0}" y1="100" x2="${x0 + w}" y2="100" stroke="${SLATE}" />
+    ${[22, 24, 26, 28, 30].map((v) => `<text x="${f1(X(v))}" y="115" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '藍＝平均の売上の信頼区間（万円）' }, { s: '橙＝1日の売上の予測区間' }])}
+  </svg>`;
+  const cap = `同じ予測26万円でも、この条件の日の平均なら幅は狭く、明日1日の売上なら広い幅を見込みます。`;
   return fig(svg, cap);
 }
 
@@ -9360,7 +9686,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
   'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-z-to-chi2': zToChi2, 'f-three-converge': threeConverge, 'f-var-two-points': varTwoPoints, 'f-wald-ci': waldCi, 'f-wald-size': waldSize, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
-  'f-pred-interval': predInterval,
+  'f-pred-interval': predInterval, 'f-resid-band': residBand, 'f-se-spread': seSpread, 'f-coef-t': coefT, 'f-coef-ci': coefCI, 'f-reg-f': regF, 'f-pred-n': predByN, 'f-reg-ss': regSSSplit, 'f-t-square-f': partialFt, 'f-pred-tri': predTriangle, 'f-coef-sampling': coefSampling, 'f-df-shrink': dfShrink, 'f-answer-line': answerLine,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
   'f-joint-density-grid': jointDensityGrid,
@@ -9648,15 +9974,15 @@ function confoundFields(): string {
 // ============ 1.21b 節3：乱塊法が合わないときの選び方 ============
 function designChoice(): string {
   const W = 344, H = 300;
-  const q = (y: number, t: string) => `<rect x="10" y="${y}" width="196" height="40" rx="6" fill="#fff" stroke="${SLATE}" stroke-width="1.4" /><text x="108" y="${y + 25}" text-anchor="middle" font-size="12.4" fill="${INK}">${t}</text>`;
-  const a = (y: number, t: string, s: string, c: string) => `<rect x="226" y="${y - 4}" width="110" height="48" rx="6" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="1.8" /><text x="281" y="${y + 15}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${t}</text><text x="281" y="${y + 33}" text-anchor="middle" font-size="12.4" fill="${INK}">${s}</text>
-    <line x1="206" y1="${y + 20}" x2="226" y2="${y + 20}" stroke="${SLATE}" stroke-width="1.4" /><text x="214" y="${y + 14}" text-anchor="middle" font-size="11" fill="${SLATE}">はい</text>`;
-  const down = (y: number) => `<line x1="108" y1="${y}" x2="108" y2="${y + 22}" stroke="${SLATE}" stroke-width="1.4" /><text x="114" y="${y + 15}" font-size="11" fill="${SLATE}">いいえ</text>`;
+  const q = (y: number, t: string) => `<rect x="4" y="${y}" width="214" height="40" rx="6" fill="#fff" stroke="${SLATE}" stroke-width="1.4" /><text x="111" y="${y + 25}" text-anchor="middle" font-size="12" fill="${INK}">${t}</text>`;
+  const a = (y: number, t: string, s: string, c: string) => `<rect x="242" y="${y - 4}" width="98" height="48" rx="6" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="1.8" /><text x="291" y="${y + 15}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${t}</text><text x="291" y="${y + 33}" text-anchor="middle" font-size="12.4" fill="${INK}">${s}</text>
+    <line x1="218" y1="${y + 20}" x2="242" y2="${y + 20}" stroke="${SLATE}" stroke-width="1.4" /><text x="230" y="${y + 14}" text-anchor="middle" font-size="11" fill="${SLATE}">はい</text>`;
+  const down = (y: number) => `<line x1="111" y1="${y}" x2="111" y2="${y + 22}" stroke="${SLATE}" stroke-width="1.4" /><text x="117" y="${y + 15}" font-size="11" fill="${SLATE}">いいえ</text>`;
   const svg = `${svgOpen(W, H, '乱塊法が合わないときの選び方。1ブロックに全部の処理が入らなければ釣合い型不完備ブロック計画、ばらつきの元が2つならラテン方格法、変えにくい因子があれば分割法、どれでもなければ乱塊法')}
     ${q(10, '1ブロックに全部の処理が入らない？')}${a(10, '不完備型', '例：1日2種類', ROSE)}${down(50)}
     ${q(72, 'ばらつきの元が2つある？')}${a(72, 'ラテン方格法', '例：南北と東西', AMBER)}${down(112)}
     ${q(134, '変えにくい因子がある？')}${a(134, '分割法', '例：水やり', '#7c3aed')}${down(174)}
-    <rect x="10" y="196" width="196" height="40" rx="6" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.8" /><text x="108" y="221" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">乱塊法（完備型）</text>
+    <rect x="4" y="196" width="214" height="40" rx="6" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.8" /><text x="111" y="221" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">乱塊法（完備型）</text>
     ${footLines(W, H, [{ s: '上から順に当てはまるかを見る（この節の3つの小見出し）', color: SLATE }])}
   </svg>`;
   const cap = '乱塊法は、1つのブロックに全部の処理が入り、ばらつきの元が1つのときの計画です。条件が崩れる所ごとに、下の3つの型があります。';
