@@ -10020,15 +10020,15 @@ function confoundFields(): string {
 // ============ 1.21b 節3：乱塊法が合わないときの選び方 ============
 function designChoice(): string {
   const W = 344, H = 300;
-  const q = (y: number, t: string) => `<rect x="4" y="${y}" width="214" height="40" rx="6" fill="#fff" stroke="${SLATE}" stroke-width="1.4" /><text x="111" y="${y + 25}" text-anchor="middle" font-size="12" fill="${INK}">${t}</text>`;
+  const q = (y: number, t: string) => `<rect x="4" y="${y}" width="204" height="40" rx="6" fill="#fff" stroke="${SLATE}" stroke-width="1.4" /><text x="106" y="${y + 25}" text-anchor="middle" font-size="11.6" fill="${INK}">${t}</text>`;
   const a = (y: number, t: string, s: string, c: string) => `<rect x="242" y="${y - 4}" width="98" height="48" rx="6" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="1.8" /><text x="291" y="${y + 15}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${t}</text><text x="291" y="${y + 33}" text-anchor="middle" font-size="12.4" fill="${INK}">${s}</text>
-    <line x1="218" y1="${y + 20}" x2="242" y2="${y + 20}" stroke="${SLATE}" stroke-width="1.4" /><text x="230" y="${y + 14}" text-anchor="middle" font-size="11" fill="${SLATE}">はい</text>`;
-  const down = (y: number) => `<line x1="111" y1="${y}" x2="111" y2="${y + 22}" stroke="${SLATE}" stroke-width="1.4" /><text x="117" y="${y + 15}" font-size="11" fill="${SLATE}">いいえ</text>`;
+    <line x1="208" y1="${y + 20}" x2="242" y2="${y + 20}" stroke="${SLATE}" stroke-width="1.4" /><text x="225" y="${y + 14}" text-anchor="middle" font-size="11" fill="${SLATE}">はい</text>`;
+  const down = (y: number) => `<line x1="106" y1="${y}" x2="106" y2="${y + 22}" stroke="${SLATE}" stroke-width="1.4" /><text x="112" y="${y + 15}" font-size="11" fill="${SLATE}">いいえ</text>`;
   const svg = `${svgOpen(W, H, '乱塊法が合わないときの選び方。1ブロックに全部の処理が入らなければ釣合い型不完備ブロック計画、ばらつきの元が2つならラテン方格法、変えにくい因子があれば分割法、どれでもなければ乱塊法')}
     ${q(10, '1ブロックに全部の処理が入らない？')}${a(10, '不完備型', '例：1日2種類', ROSE)}${down(50)}
     ${q(72, 'ばらつきの元が2つある？')}${a(72, 'ラテン方格法', '例：南北と東西', AMBER)}${down(112)}
     ${q(134, '変えにくい因子がある？')}${a(134, '分割法', '例：水やり', '#7c3aed')}${down(174)}
-    <rect x="4" y="196" width="214" height="40" rx="6" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.8" /><text x="111" y="221" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">乱塊法（完備型）</text>
+    <rect x="4" y="196" width="204" height="40" rx="6" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.8" /><text x="106" y="221" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">乱塊法（完備型）</text>
     ${footLines(W, H, [{ s: '上から順に当てはまるかを見る（この節の3つの小見出し）', color: SLATE }])}
   </svg>`;
   const cap = '乱塊法は、1つのブロックに全部の処理が入り、ばらつきの元が1つのときの計画です。条件が崩れる所ごとに、下の3つの型があります。';
