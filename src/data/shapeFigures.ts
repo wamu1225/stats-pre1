@@ -5999,7 +5999,7 @@ function regSSSplit(): string {
   const bar = `<text x="${bx}" y="${by - 8}" font-size="12.4" font-weight="700" fill="${INK}">総平方和 276.7（自由度 29）</text>
     <rect x="${bx}" y="${by}" width="${f1(wr)}" height="26" fill="${TEAL}" fill-opacity="0.75" />
     <rect x="${f1(bx + wr)}" y="${by}" width="${f1(bw - wr)}" height="26" fill="${ROSE}" fill-opacity="0.75" />
-    <text x="${f1(bx + wr / 2)}" y="${by + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">回帰 202.4</text>
+    <text x="${f1(bx + wr / 2)}" y="${by + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">回帰 202.4（73%）</text>
     <text x="${f1(bx + wr + (bw - wr) / 2)}" y="${by + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">残差 74.3</text>
     <text x="${f1(bx + wr / 2)}" y="${by + 46}" text-anchor="middle" font-size="12.4" fill="${TEAL}">÷ 自由度 3 ＝ 67.5</text>
     <text x="${f1(bx + wr + (bw - wr) / 2)}" y="${by + 46}" text-anchor="middle" font-size="12.4" fill="${ROSE}">÷ 26 ＝ 2.858</text>
@@ -6120,6 +6120,50 @@ function answerLine(): string {
     ${footLines(W, H, [{ s: '藍＝平均の売上の信頼区間（万円）' }, { s: '橙＝1日の売上の予測区間' }])}
   </svg>`;
   const cap = `同じ予測26万円でも、この条件の日の平均なら幅は狭く、明日1日の売上なら広い幅を見込みます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節2：区間が0を含む ⇔ t が境の内側（標準誤差の個数で並べる） ============
+function ciTLink(): string {
+  const W = 344, H = 200, c = 2.056, tv = 2.1 / 1.04;
+  const xMin = -2.6, xMax = 4.6, x0 = 16, w = 316;
+  const X = (v: number) => x0 + ((v - xMin) / (xMax - xMin)) * w;
+  const row = (y: number, lo: number, hi: number, col: string, dot: number, lab: string) => `
+    <line x1="${f1(X(lo))}" y1="${y}" x2="${f1(X(hi))}" y2="${y}" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-opacity="0.75" />
+    <circle cx="${f1(X(dot))}" cy="${y}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2" />
+    ${halo(4, y - 12, lab, col === SLATE ? INK : '#b45309', { bold: true })}`;
+  const svg = `${svgOpen(W, H, 'イベントについて、上は0を中心に±2.056の幅とt＝2.02、下は2.02を中心に±2.056の区間。どちらも距離2.02と幅2.056を比べている')}
+    <line x1="${f1(X(0))}" y1="20" x2="${f1(X(0))}" y2="140" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
+    ${row(52, -c, c, SLATE, 0, '検定：0のまわり ±2.056 に t は入るか')}
+    <line x1="${f1(X(tv))}" y1="40" x2="${f1(X(tv))}" y2="64" stroke="${AMBER}" stroke-width="2.4" />
+    ${halo(X(tv) + 5, 72, 't＝2.02（内側）', '#b45309', { bold: true })}
+    ${row(118, tv - c, tv + c, AMBER, tv, '区間：2.02 のまわり ±2.056 に0は入るか')}
+    ${halo(X(tv - c) - 2, 138, '左端 −0.04（0を含む）', ROSE, { bold: true })}
+    <line x1="${x0}" y1="156" x2="${x0 + w}" y2="156" stroke="${SLATE}" />
+    ${[-2, 0, 2, 4].map((v) => `<text x="${f1(X(v))}" y="171" text-anchor="middle" font-size="12" fill="${v === 0 ? ROSE : SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝標準誤差1.04の何個分か（イベントの係数）' }])}
+  </svg>`;
+  const cap = `どちらも「0と2.02の距離」と「幅2.056」を比べています。t が境の内側なら、区間は必ず0を含みます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1e 節3：部分 F の中身（イベントを除くと残差平方和が増える） ============
+function partialSS(): string {
+  const W = 344, H = 190, s2 = 74.3 / 26, inc = 2.02 ** 2 * s2, full = 74.3, red = full + inc;
+  const x0 = 120, k = 2.2;
+  const svg = `${svgOpen(W, H, `全部入りの式の残差平方和74.3、イベントを除いた式は約${num(red)}。増えた約${num(inc)}を自由度1で割り、誤差の分散2.858で割るとF＝4.08`)}
+    <text x="4" y="40" font-size="12.4" fill="${INK}">3変数の式</text>
+    <rect x="${x0}" y="26" width="${f1(full * k)}" height="24" fill="${ROSE}" fill-opacity="0.75" />
+    ${halo(x0 + full * k - 4, 43, '残差 74.3', '#fff', { anchor: 'end', bold: true }).replace('stroke="#fff"', `stroke="${ROSE}"`)}
+    <text x="4" y="86" font-size="12.4" fill="${INK}">イベントを除く</text>
+    <rect x="${x0}" y="72" width="${f1(full * k)}" height="24" fill="${ROSE}" fill-opacity="0.75" />
+    <rect x="${f1(x0 + full * k)}" y="72" width="${f1(inc * k)}" height="24" fill="${AMBER}" fill-opacity="0.35" stroke="${AMBER}" stroke-dasharray="4 3" />
+    ${halo(x0 + full * k - 4, 89, `約 ${num(red)}`, '#fff', { anchor: 'end', bold: true }).replace('stroke="#fff"', `stroke="${ROSE}"`)}
+    ${halo(W - 4, 116, `増えた分 ${num(inc)}`, '#b45309', { anchor: 'end', bold: true })}
+    <text x="${W / 2}" y="146" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">F ＝ (${num(inc)} ÷ 1) ÷ 2.858 ≈ 4.08</text>
+    ${footLines(W, H, [{ s: '÷1＝除いた係数の数、÷2.858＝3変数の式の誤差の分散' }])}
+  </svg>`;
+  const cap = `イベントを除くと、説明できなくなった分だけ残差平方和が増えます。増えた分が誤差の分散の何倍かが部分 F です。`;
   return fig(svg, cap);
 }
 
@@ -9686,7 +9730,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
   'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-z-to-chi2': zToChi2, 'f-three-converge': threeConverge, 'f-var-two-points': varTwoPoints, 'f-wald-ci': waldCi, 'f-wald-size': waldSize, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
-  'f-pred-interval': predInterval, 'f-resid-band': residBand, 'f-se-spread': seSpread, 'f-coef-t': coefT, 'f-coef-ci': coefCI, 'f-reg-f': regF, 'f-pred-n': predByN, 'f-reg-ss': regSSSplit, 'f-t-square-f': partialFt, 'f-pred-tri': predTriangle, 'f-coef-sampling': coefSampling, 'f-df-shrink': dfShrink, 'f-answer-line': answerLine,
+  'f-pred-interval': predInterval, 'f-resid-band': residBand, 'f-se-spread': seSpread, 'f-coef-t': coefT, 'f-coef-ci': coefCI, 'f-reg-f': regF, 'f-pred-n': predByN, 'f-reg-ss': regSSSplit, 'f-t-square-f': partialFt, 'f-pred-tri': predTriangle, 'f-coef-sampling': coefSampling, 'f-df-shrink': dfShrink, 'f-answer-line': answerLine, 'f-ci-t-link': ciTLink, 'f-drop-ss': partialSS,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
   'f-joint-density-grid': jointDensityGrid,
