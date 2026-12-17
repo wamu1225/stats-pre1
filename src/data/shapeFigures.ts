@@ -5883,7 +5883,7 @@ function coefT(): string {
     ${curve(b, f, INDIGO, -3.5, 5.5, 2.2)}
     <line x1="${f1(PX(b, -c))}" y1="${b.y + 40}" x2="${f1(PX(b, -c))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="3 3" />
     <line x1="${f1(PX(b, c))}" y1="${b.y + 40}" x2="${f1(PX(b, c))}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-dasharray="3 3" />
-    ${mark(2.02, AMBER, 'イベント 2.02＜2.056', 46, 'end')}
+    ${mark(2.02, AMBER, 'イベント 2.02＜2.056', 100, 'end')}
     ${mark(4.69, TEAL, '気温 4.69', 0, 'end')}
     ${mark(4.86, TEAL, '週末 4.86', 22, 'end').replace(/<text x="[\d.]+"/, `<text x="${f1(PX(b, 4.69) - 3)}"`)}
     ${halo(PX(b, -c) - 3, PY(b, 0.06), '2.5%', ROSE, { anchor: 'end', bold: true })}
@@ -6016,7 +6016,7 @@ function regSSSplit(): string {
 function partialFt(): string {
   const W = 344, H = 344, c = 2.056, c2 = c * c;
   const bt: Box = { x: 14, y: 34, w: 316, h: 90, xMin: -4, xMax: 4, yMax: 0.42 };
-  const bf: Box = { x: 14, y: 210, w: 316, h: 90, xMin: 0, xMax: 8, yMax: 0.6 };
+  const bf: Box = { x: 14, y: 210, w: 316, h: 90, xMin: 0, xMax: 8, yMax: 1.6 };
   const ft = tPdf(26), ff = fPdf(1, 26);
   const svg = `${svgOpen(W, H, '上：t(26) の ±2.056 の外とイベントの t＝2.02。下：F(1,26) の 4.23 より右とイベントの部分F＝4.08。2.02の2乗が4.08、2.056の2乗が4.23')}
     <text x="4" y="16" font-size="12.4" font-weight="700" fill="${INDIGO}">t(26)：イベントの t ＝ 2.02、境 ±2.056</text>
@@ -6026,7 +6026,9 @@ function partialFt(): string {
     <text x="4" y="${bf.y - 22}" font-size="12.4" font-weight="700" fill="${INDIGO}">F(1, 26)：部分 F ＝ 2.02² ≈ 4.08、境 2.056² ≈ ${f2(c2)}</text>
     ${area(bf, ff, c2, 8, ROSE, 0.35)}${curve(bf, ff, INDIGO, 0.08, 8, 2)}
     <line x1="${f1(PX(bf, 4.08))}" y1="${bf.y + 10}" x2="${f1(PX(bf, 4.08))}" y2="${bf.y + bf.h}" stroke="${AMBER}" stroke-width="2.2" />
-    ${halo(PX(bf, c2) + 16, PY(bf, 0.05) - 4, '5%（両側の2.5%＋2.5%）', ROSE, { bold: true })}
+    ${halo(PX(bf, c2) + 30, PY(bf, 0.12) - 4, '5%（2.5%×2）', ROSE, { bold: true })}
+    <line x1="${f1(PX(bt, c))}" y1="${bt.y + 30}" x2="${f1(PX(bt, c))}" y2="${bt.y + bt.h}" stroke="${SLATE}" stroke-dasharray="3 3" />${halo(PX(bt, c) + 4, bt.y + 40, '2.056', SLATE)}
+    <line x1="${f1(PX(bf, c2))}" y1="${bf.y + 20}" x2="${f1(PX(bf, c2))}" y2="${bf.y + bf.h}" stroke="${SLATE}" stroke-dasharray="3 3" />${halo(PX(bf, c2) + 4, bf.y + 30, f2(c2), SLATE)}
     ${axes(bf, [0, 2, 4.08, 6, 8])}
     <text x="${W / 2}" y="${bt.y + bt.h + 36}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${AMBER}">↓ t を2乗する（左右の裾が右に重なる）</text>
     ${footLines(W, H, [{ s: 'どちらもイベントは境のわずかに内側＝同じ結論' }])}
@@ -6095,7 +6097,7 @@ function dfShrink(): string {
     ${halo(x0 + a * k - 4, 48, `平均 30σ² ≈ ${num(a)}`, INK, { anchor: 'end', bold: true })}
     <text x="4" y="98" font-size="12.4" fill="${INK}">当てはめた式の</text><text x="4" y="114" font-size="12.4" fill="${INK}">残差平方和</text>
     <rect x="${x0}" y="88" width="${f1(b * k)}" height="26" fill="${INDIGO}" fill-opacity="0.7" />
-    ${halo(x0 + b * k - 4, 106, `平均 26σ² ＝ 74.3`, '#fff', { anchor: 'end', bold: true }).replace('stroke="#fff"', `stroke="${INDIGO}"`)}
+    ${halo(x0 + b * k - 8, 106, `平均 26σ²（今回 74.3）`, '#fff', { anchor: 'end', bold: true }).replace('stroke="#fff"', `stroke="${INDIGO}"`)}
     <rect x="${f1(x0 + b * k)}" y="88" width="${f1((a - b) * k)}" height="26" fill="none" stroke="${ROSE}" stroke-dasharray="4 3" />
     ${halo(W - 4, 136, `係数4個分（4σ² ≈ ${num(a - b)}）小さい`, ROSE, { anchor: 'end', bold: true })}
     ${footLines(W, H, [{ s: '式が点に寄る分だけ残差は縮む→26で割るとσ²に合う' }])}
