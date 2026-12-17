@@ -700,6 +700,11 @@
   padding: 0.5rem 0.75rem;
   text-align: left;
 }
+/* スマホ幅では左右の余白を詰め、5列の表で行の名前（例「イベント」）が語の途中で割れないようにする（12-17） */
+@media (max-width: 480px) {
+  .content-table th,
+  .content-table td { padding: 0.5rem 0.45rem; }
+}
 .content-table th {
   background: var(--bg-warm);
   font-weight: 600;

@@ -5966,7 +5966,7 @@ function predByN(): string {
     ${halo(P.X(Math.log10(30)) + 7, P.Y(ci(30)) - 8, `30日：±${f2(ci(30))}`, INDIGO, { bold: true })}
     ${halo(P.X(3) - 2, P.Y(lim) + 16, `1.96×1.69＝${f2(lim)} で止まる`, SLATE, { anchor: 'end' })}
     ${halo(P.X(3) - 2, P.Y(pi(1000)) - 8, '予測区間', '#b45309', { anchor: 'end', bold: true })}
-    ${halo(P.X(1.8), P.Y(ci(60)) - 10, '平均の売上の信頼区間 → 0', INDIGO, { anchor: 'start', bold: true })}
+    ${halo(P.X(3) - 2, P.Y(ci(1000)) - 18, '平均の売上の信頼区間 → 0', INDIGO, { anchor: 'end', bold: true })}
     <line x1="40" y1="194" x2="330" y2="194" stroke="${SLATE}" />
     ${[10, 30, 100, 300, 1000].map((v) => `<text x="${f1(P.X(Math.log10(v)))}" y="209" text-anchor="middle" font-size="12" fill="${v === 30 ? ROSE : SLATE}">${v}</text>`).join('')}
     ${footLines(W, H, [{ s: '横軸＝データの日数（目盛りは対数）、縦軸＝半幅（万円）' }, { s: '明日と同じ条件（25度・週末・イベントなし）' }])}
