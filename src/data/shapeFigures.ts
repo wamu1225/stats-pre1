@@ -1312,7 +1312,7 @@ function overfitData() {
   const sd = 0.25;
   const xs = Array.from({ length: 10 }, (_, i) => -0.9 + 0.2 * i);
   const ys = xs.map((x) => truth(x) + sd * g());
-  const tx = Array.from({ length: 10 }, (_, i) => -0.95 + 0.2 * i);
+  const tx = Array.from({ length: 10 }, (_, i) => -0.85 + (1.7 * i) / 9); // 新しいデータも手元と同じ範囲の中（範囲の外の1点で誤差が決まらないように）
   const ty = tx.map((x) => truth(x) + sd * g());
   return { truth, xs, ys, tx, ty };
 }
@@ -1337,8 +1337,8 @@ function overfit(): string {
       segs[segs.length - 1].push(`${f1(PX(b, x))},${f1(py(y))}`);
     }
     const col = r.te > r.tr * 2.5 ? ROSE : INDIGO;
-    return `<text x="${b.x}" y="${b.y - 18}" font-size="13.2" font-weight="700" fill="${INK}">${r.name}</text>
-      <text x="${b.x}" y="${b.y - 4}" font-size="12.4" fill="${SLATE}">学習データの誤差 ${f2(r.tr)}　テストの誤差 <tspan font-weight="700" fill="${col}">${f2(r.te)}</tspan></text>
+    return `<text x="${b.x}" y="${b.y - 21}" font-size="13.2" font-weight="700" fill="${INK}">${r.name}</text>
+      <text x="${b.x}" y="${b.y - 4}" font-size="12.4" fill="${SLATE}">手元の誤差 ${f2(r.tr)}　新しいデータの誤差 <tspan font-weight="700" fill="${col}">${f2(r.te)}</tspan></text>
       <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#e2e8f0" />
       ${segs.filter((g) => g.length > 1).map((g) => `<polyline points="${g.join(' ')}" fill="none" stroke="${col}" stroke-width="2" />`).join('')}
       ${xs.map((x, k) => `<circle cx="${f1(PX(b, x))}" cy="${f1(py(ys[k]))}" r="3.4" fill="${INK}" />`).join('')}
@@ -1346,11 +1346,12 @@ function overfit(): string {
   };
   const svg = `${svgOpen(W, H, '同じ10点に直線・2次式・9次式を当てはめると、9次式は学習データを完全に通るがテストデータで大きく外れる')}
     ${rows.map(panel).join('')}
-    <circle cx="40" cy="${H - 14}" r="3.4" fill="${INK}" /><text x="48" y="${H - 10}" font-size="12.4" fill="${INK}">学習データ（当てはめに使う）</text>
-    <circle cx="232" cy="${H - 14}" r="3.4" fill="#fff" stroke="${AMBER}" stroke-width="1.6" /><text x="240" y="${H - 10}" font-size="12.4" fill="${INK}">テスト用の10点</text>
+    <circle cx="40" cy="${H - 14}" r="3.4" fill="${INK}" /><text x="48" y="${H - 10}" font-size="12.4" fill="${INK}">手元の10点（当てはめる）</text>
+    <circle cx="212" cy="${H - 14}" r="3.4" fill="#fff" stroke="${AMBER}" stroke-width="1.6" /><text x="220" y="${H - 10}" font-size="12.4" fill="${INK}">新しいデータの10点</text>
   </svg>`;
   const [r1, r2, r9] = rows;
-  const cap = `真の関係が2次式のデータ（黒の10点）に、3通りの式を最小二乗法で当てはめました。誤差は各点のずれの二乗平均の平方根です。直線は曲がりを表せず、学習データでも ${f2(r1.tr)} ずれます。2次式は学習 ${f2(r2.tr)}、テスト ${f2(r2.te)} と、どちらも小さく収まります。9次式は10点すべてを通るので学習データの誤差は ${f2(r9.tr)} ですが、点と点の間や両端で大きく波打ち（枠の外へ出る所は線を切っています）、同じ仕組みで作った別の10点（白抜きの丸）では誤差が ${f2(r9.te)} と、2次式の約 ${Math.round(r9.te / r2.te)} 倍になります。手元のデータへの当てはまりだけでモデルを選ぶと、この9次式を選んでしまいます。`;
+  const cap = `真の関係が2次式の10点（黒）に3つの式を当てはめました。誤差は各点のずれの二乗平均の平方根で、枠の外へ出る線は切っています。2次式は手元 ${f2(r2.tr)}・新しいデータ ${f2(r2.te)} とどちらも小さく、9次式は手元 ${f2(r9.tr)} でも新しいデータ（橙の白抜き）では ${f2(r9.te)} と、2次式の約 ${Math.round(r9.te / r2.te)} 倍外れます。`;
+  void r1;
   return fig(svg, cap);
 }
 
@@ -6169,6 +6170,262 @@ function partialSS(): string {
   return fig(svg, cap);
 }
 
+// ============ 2.1c 共通：変数増加法の道（30日の模擬データ。総平方和 276.7） ============
+const SEL = (() => {
+  const n = 30, tss = 276.7;
+  // 気温・週末の 85.95 は、2.1e の部分 F（イベントを除くと 74.3＋11.65）と同じ値
+  const rss = [276.7, 30 * Math.exp((56.4 - 4) / 30), 85.95, 74.3, 73.05];
+  const names = ['なし', '気温', '＋週末', '＋イベント', '＋湿度'];
+  return rss.map((r, p) => {
+    const r2 = 1 - r / tss, k = p + 1, fitT = n * Math.log(r / n);
+    return { p, k, name: names[p], rss: r, r2, adj: 1 - (1 - r2) * (n - 1) / (n - p - 1), fitT, aic: fitT + 2 * k, bic: fitT + k * Math.log(n) };
+  });
+})();
+const f3 = (x: number) => x.toFixed(3);
+
+// ============ 2.1c 節1：変数を足すと R² は上がるだけ（湿度でも 0.731→0.736） ============
+function r2Steps(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 40, y0: 34, w: 284, h: 160, xMin: -0.5, xMax: 4.5, yMin: 0, yMax: 0.85 });
+  const pts = SEL.map((s) => `${f1(P.X(s.p))},${f1(P.Y(s.r2))}`);
+  const svg = `${svgOpen(W, H, `変数増加法の順に変数を足したときの決定係数。0、${f3(SEL[1].r2)}、${f3(SEL[2].r2)}、${f3(SEL[3].r2)}、${f3(SEL[4].r2)} と上がるだけで、関係の無い湿度でも下がらない`)}
+    ${P.yTicks([0, 0.2, 0.4, 0.6, 0.8])}
+    <polyline points="${SEL.map((s) => `${f1(P.X(s.p))},${f1(P.Y(s.adj))}`).join(' ')}" fill="none" stroke="${SLATE}" stroke-width="1.8" stroke-dasharray="5 3" />
+    <polyline points="${pts.slice(0, 4).join(' ')}" fill="none" stroke="${INDIGO}" stroke-width="2.4" />
+    <polyline points="${pts.slice(3).join(' ')}" fill="none" stroke="${ROSE}" stroke-width="2.4" />
+    ${SEL.map((s, i) => `<circle cx="${f1(P.X(s.p))}" cy="${f1(P.Y(s.r2))}" r="4.5" fill="${i === 4 ? ROSE : INDIGO}" />`).join('')}
+    ${SEL.slice(1, 4).map((s) => halo(P.X(s.p) - 2, P.Y(s.r2) - 11, f3(s.r2), INDIGO, { anchor: 'end', bold: true })).join('')}
+    ${halo(P.X(4) + 4, P.Y(SEL[4].r2) - 11, f3(SEL[4].r2), ROSE, { anchor: 'end', bold: true })}
+    ${halo(P.X(4) + 4, P.Y(SEL[4].r2) + 34, '湿度でも下がらない', ROSE, { anchor: 'end' })}
+    <line x1="40" y1="194" x2="324" y2="194" stroke="${SLATE}" />
+    ${SEL.map((s) => `<text x="${f1(P.X(s.p))}" y="210" text-anchor="middle" font-size="12" fill="${s.p === 4 ? ROSE : SLATE}">${s.name}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝式に入れた変数（左から1つずつ足す）' }, { s: '実線＝決定係数 R²、灰の点線＝自由度調整済み（第2節）' }])}
+  </svg>`;
+  const cap = `気温を入れると ${f3(SEL[1].r2)}、週末を足すと ${f3(SEL[2].r2)}、イベントで ${f3(SEL[3].r2)} です。売上に関係しない湿度を足しても、${f3(SEL[4].r2)} とわずかに上がります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節2：自由度調整済み R² が下がる理由（1−R² の減りと、掛ける数の増え） ============
+function adjR2Why(): string {
+  const W = 344, H = 244, x0 = 14, sc = 700;
+  const row = (y: number, s: (typeof SEL)[number], title: string) => {
+    const u = 1 - s.r2, v = 1 - s.adj, fac = 29 / (29 - s.p);
+    return `<text x="${x0}" y="${y}" font-size="13" font-weight="700" fill="${INK}">${title}</text>
+      ${halo(W - 4, y, `調整済み ${f3(s.adj)}`, ROSE, { anchor: 'end', bold: true })}
+      <rect x="${x0}" y="${y + 8}" width="${f1(u * sc)}" height="16" fill="${TEAL}" fill-opacity="0.75" />
+      ${halo(x0 + u * sc + 5, y + 21, `1−R²＝${f3(u)}`, TEAL, { bold: true })}
+      <text x="${x0 + 4}" y="${y + 42}" font-size="12.4" fill="${SLATE}">× (30−1)/(30−${s.p}−1)＝29/${29 - s.p}（＝${f3(fac)}）</text>
+      <rect x="${x0}" y="${y + 50}" width="${f1(v * sc)}" height="16" fill="${ROSE}" fill-opacity="0.75" />
+      ${halo(x0 + v * sc + 5, y + 63, f3(v), ROSE, { bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, `湿度を足すと、説明できない割合 1−R² は ${f3(1 - SEL[3].r2)} から ${f3(1 - SEL[4].r2)} へ少し減るが、掛ける数が 29/26 から 29/25 に増え、自由度調整済み決定係数は ${f3(SEL[3].adj)} から ${f3(SEL[4].adj)} に下がる`)}
+    ${row(18, SEL[3], '気温・週末・イベント（p＝3）')}
+    ${row(118, SEL[4], '＋湿度（p＝4）')}
+    ${footLines(W, H, [{ s: '緑＝説明できない割合 1−R²、赤＝掛けた後' }, { s: '調整済み＝1−（赤の長さ）。n＝30' }])}
+  </svg>`;
+  const cap = `湿度で緑の棒は ${f3(1 - SEL[3].r2)} から ${f3(1 - SEL[4].r2)} へ約2%縮みますが、掛ける数は ${f3(29 / 26)} から ${f3(29 / 25)} へ約4%増えます。赤の棒は長くなり、調整済みの値は下がります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節2：AIC＝当てはまりの項＋罰則 2k（係数4つで最小） ============
+function aicParts(): string {
+  const W = 344, H = 290;
+  const P = plane({ x0: 40, y0: 30, w: 290, h: 180, xMin: -0.5, xMax: 4.5, yMin: 0, yMax: 75 });
+  const bw = 34;
+  const best = SEL.reduce((a, s) => (s.aic < a.aic ? s : a));
+  const bars = SEL.map((s) => {
+    const x = P.X(s.p) - bw / 2;
+    return `<rect x="${f1(x)}" y="${f1(P.Y(s.fitT))}" width="${bw}" height="${f1(P.Y(0) - P.Y(s.fitT))}" fill="${INDIGO}" fill-opacity="0.7" />
+      <rect x="${f1(x)}" y="${f1(P.Y(s.aic))}" width="${bw}" height="${f1(P.Y(s.fitT) - P.Y(s.aic))}" fill="${AMBER}" fill-opacity="0.85" />
+      ${halo(P.X(s.p), P.Y(s.aic) - 6, num(s.aic), s === best ? TEAL : INK, { anchor: 'middle', bold: true })}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `AIC を当てはまりの項と罰則 2k に分けた積み上げ棒。当てはまりの項は ${SEL.map((s) => num(s.fitT)).join('・')} と下がり、罰則は 2 ずつ増え、合計の AIC は ${SEL.map((s) => num(s.aic)).join('・')} で係数4つが最小`)}
+    ${P.yTicks([0, 20, 40, 60])}
+    ${bars}
+    <rect x="${f1(P.X(best.p) - bw / 2 - 4)}" y="${f1(P.Y(best.aic) - 22)}" width="${bw + 8}" height="${f1(P.Y(0) - P.Y(best.aic) + 22)}" fill="none" stroke="${TEAL}" stroke-width="1.6" stroke-dasharray="4 3" />
+    ${halo(P.X(4) + 20, P.Y(52), `紫 −${num(SEL[3].fitT - SEL[4].fitT)}`, INDIGO, { anchor: 'end', bold: true })}
+    ${halo(P.X(4) + 20, P.Y(46), '橙 +2', '#b45309', { anchor: 'end', bold: true })}
+    <line x1="40" y1="210" x2="330" y2="210" stroke="${SLATE}" />
+    ${SEL.map((s) => `<text x="${f1(P.X(s.p))}" y="226" text-anchor="middle" font-size="12" fill="${s === best ? TEAL : SLATE}">${s.name}</text>`).join('')}
+    <rect x="30" y="${H - 52}" width="12" height="12" fill="${INDIGO}" fill-opacity="0.7" /><text x="46" y="${H - 42}" font-size="12.4" fill="${INK}">当てはまりの項</text>
+    <rect x="160" y="${H - 52}" width="12" height="12" fill="${AMBER}" fill-opacity="0.85" /><text x="176" y="${H - 42}" font-size="12.4" fill="${INK}">罰則 2×係数の数</text>
+    ${footLines(W, H, [{ s: '棒の上の数＝AIC（低いほど良い）。点線の枠＝最小' }])}
+  </svg>`;
+  const cap = `紫は当てはまりの項 n log(残差平方和/n)、橙は罰則です。湿度を足すと紫は ${num(SEL[3].fitT - SEL[4].fitT)} しか縮まず、罰則の増える 2 に届きません。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節3：候補4つの16通りと、変数増加法がたどる道 ============
+function selectLattice(): string {
+  const W = 344, H = 404;
+  const aic: Record<string, number> = { '': 68.7, 気: 56.4, 週: 58.8, イ: 58.8, 湿: 70.4, 気週: 37.6, 気イ: 52.6, 気湿: 58.2, 気週イ: 35.2, 気週湿: 39.1, 気週イ湿: 36.7 };
+  const levels = [[''], ['気', '週', 'イ', '湿'], ['気週', '気イ', '気湿', '週イ', '週湿', 'イ湿'], ['気週イ', '気週湿', '気イ湿', '週イ湿'], ['気週イ湿']];
+  const path = ['', '気', '気週', '気週イ'];
+  const pos: Record<string, [number, number]> = {};
+  const bw = 50, bh = 36, bwOf = (c: string) => (c.length >= 4 ? 60 : bw);
+  levels.forEach((lv, i) => lv.forEach((c, j) => { pos[c] = [W / 2 + (j - (lv.length - 1) / 2) * 56, 22 + i * 66]; }));
+  const sub = (a: string, b: string) => [...a].every((ch) => b.includes(ch)) && b.length === a.length + 1;
+  let edges = '';
+  for (let i = 0; i < 4; i++) for (const a of levels[i]) for (const b of levels[i + 1]) if (sub(a, b)) {
+    const on = path.includes(a) && path.includes(b);
+    const rej = a === '気週イ' && b === '気週イ湿';
+    const [x1, y1] = pos[a], [x2, y2] = pos[b];
+    edges += `<line x1="${f1(x1)}" y1="${y1 + bh}" x2="${f1(x2)}" y2="${y2}" stroke="${on ? INDIGO : rej ? ROSE : SLATE}" stroke-width="${on ? 3.2 : rej ? 2 : 0.8}" stroke-opacity="${on || rej ? 1 : 0.3}"${rej ? ' stroke-dasharray="4 3"' : ''} />`;
+  }
+  const nodes = Object.entries(pos).map(([c, [x, y]]) => {
+    const has = c in aic, on = path.includes(c);
+    const fill = on ? '#e0e7ff' : '#fff', stroke = on ? INDIGO : has ? SLATE : '#cbd5e1';
+    return `<rect x="${f1(x - bwOf(c) / 2)}" y="${y}" width="${bwOf(c)}" height="${bh}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 2 : 1}"${has ? '' : ' stroke-dasharray="3 2"'} />
+      <text x="${f1(x)}" y="${y + 15}" text-anchor="middle" font-size="12" font-weight="${on ? 700 : 400}" fill="${has ? INK : '#94a3b8'}">${c === '' ? 'なし' : c}</text>
+      <text x="${f1(x)}" y="${y + 30}" text-anchor="middle" font-size="12" font-weight="${on ? 700 : 400}" fill="${on ? INDIGO : c === '気週イ湿' ? ROSE : has ? SLATE : '#94a3b8'}">${has ? aic[c].toFixed(1) : '—'}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '候補4つの組み合わせ16通りを、入れた変数の数で段に並べた図。変数増加法は、なし68.7→気温56.4→気温・週末37.6→気温・週末・イベント35.2と下り、湿度を足すと36.7に上がるので止まる。計算したのは11通り')}
+    ${edges}${nodes}
+    <text x="${W / 2 + 34}" y="38" font-size="12" font-weight="700" fill="${INDIGO}">増加法：ここから下へ ↓</text>
+    <text x="${W / 2 + 34}" y="${22 + 4 * 66 + 24}" font-size="12" font-weight="700" fill="#b45309">減少法：ここから上へ ↑</text>
+    ${footLines(W, H, [{ s: '気＝気温 週＝週末 イ＝イベント 湿＝湿度' }, { s: '数＝AIC、太線＝変数増加法の道' }, { s: '— と点線の枠＝変数増加法では計算しない組み合わせ' }])}
+  </svg>`;
+  const cap = `上から1段ずつ、AIC が最も下がる変数を足していきます。各段で計算するのは、今の式に1つ足した組み合わせだけです。最後に湿度を足すと 36.7 に上がる（赤の点線）ので、気温・週末・イベントで止まります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節3：湿度を足すと、3つの物差しはどちらを向くか ============
+function humidThree(): string {
+  const W = 344, H = 262;
+  const a = SEL[3], b = SEL[4];
+  const panel = (x0: number, title: string, v0: number, v1: number, lo: number, hi: number, d: (v: number) => string, goodUp: boolean) => {
+    const y = (v: number) => 64 + (1 - (v - lo) / (hi - lo)) * 110;
+    const better = goodUp ? v1 > v0 : v1 < v0;
+    const col = better ? TEAL : ROSE;
+    const xa = x0 + 22, xb = x0 + 84;
+    return `<text x="${x0 + 53}" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${title}</text>
+      <text x="${x0 + 53}" y="36" text-anchor="middle" font-size="12" fill="${SLATE}">${goodUp ? '高いほど良い ↑' : '低いほど良い ↓'}</text>
+      <line x1="${xa}" y1="${f1(y(v0))}" x2="${xb}" y2="${f1(y(v1))}" stroke="${col}" stroke-width="2.6" />
+      <circle cx="${xa}" cy="${f1(y(v0))}" r="4.5" fill="${INK}" /><circle cx="${xb}" cy="${f1(y(v1))}" r="4.5" fill="${col}" />
+      ${halo(xa, y(v0) + (v1 > v0 ? 20 : -10), d(v0), INK, { anchor: 'middle', bold: true })}
+      ${halo(xb, y(v1) + (v1 > v0 ? -10 : 20), d(v1), col, { anchor: 'middle', bold: true })}
+      <text x="${xa}" y="206" text-anchor="middle" font-size="12" fill="${SLATE}">3変数</text>
+      <text x="${xb}" y="206" text-anchor="middle" font-size="12" fill="${SLATE}">＋湿度</text>
+      <text x="${x0 + 53}" y="228" text-anchor="middle" font-size="12.4" font-weight="700" fill="${col}">${better ? '良くなる' : '悪くなる'}</text>`;
+  };
+  const svg = `${svgOpen(W, H, `湿度を足したときの3つの物差し。決定係数は ${f3(a.r2)} から ${f3(b.r2)} へ上がり良く見えるが、自由度調整済み決定係数は ${f3(a.adj)} から ${f3(b.adj)} へ下がり、AIC は ${num(a.aic)} から ${num(b.aic)} へ上がって、どちらも悪くなる`)}
+    ${panel(0, 'R²', a.r2, b.r2, 0.725, 0.742, f3, true)}
+    ${panel(118, '調整済み R²', a.adj, b.adj, 0.688, 0.706, f3, true)}
+    ${panel(236, 'AIC', a.aic, b.aic, 34.5, 37.4, num, false)}
+    <line x1="114" y1="10" x2="114" y2="230" stroke="#e2e8f0" /><line x1="232" y1="10" x2="232" y2="230" stroke="#e2e8f0" />
+    ${footLines(W, H, [{ s: '縦軸は図ごとに拡大（差の向きを見る図）' }])}
+  </svg>`;
+  const cap = `R² だけが良くなったように見えます。変数の数に罰をつけた2つは、どちらも湿度を入れると悪くなります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節3：AIC と BIC の罰則（2k と k log 30） ============
+function penaltyLines(): string {
+  const W = 344, H = 250, L30 = Math.log(30);
+  const P = plane({ x0: 40, y0: 24, w: 238, h: 160, xMin: 1, xMax: 5, yMin: 0, yMax: 18 });
+  const svg = `${svgOpen(W, H, `係数の数を1から5に増やしたときの罰則。AIC は 2k で 2 から 10、BIC は k log 30 で約 3.4 から 17.0。係数1つあたり BIC の方が約1.7倍重い`)}
+    ${P.yTicks([0, 5, 10, 15])}
+    ${P.line((k) => 2 * k, INDIGO, 2.4)}
+    ${P.line((k) => k * L30, AMBER, 2.4)}
+    ${[1, 2, 3, 4, 5].map((k) => `<circle cx="${f1(P.X(k))}" cy="${f1(P.Y(2 * k))}" r="3.6" fill="${INDIGO}" /><circle cx="${f1(P.X(k))}" cy="${f1(P.Y(k * L30))}" r="3.6" fill="${AMBER}" />`).join('')}
+    ${halo(P.X(5) + 6, P.Y(5 * L30) + 4, `BIC ${num(5 * L30)}`, '#b45309', { bold: true })}
+    ${halo(P.X(5) + 6, P.Y(10) + 4, 'AIC 10', INDIGO, { bold: true })}
+    ${halo(P.X(1.05), P.Y(13.5), '1つ増えるごとに +3.4', '#b45309')}
+    ${halo(P.X(3.2), P.Y(6.4) + 22, '1つ増えるごとに +2', INDIGO, { anchor: 'start' })}
+    ${P.xAxis([1, 2, 3, 4, 5])}
+    ${footLines(W, H, [{ s: '横軸＝係数の数（切片を含む）、縦軸＝罰則' }, { s: 'n＝30 のとき log 30 ≒ 3.4' }])}
+  </svg>`;
+  const cap = `係数を1つ増やすたびに、AIC の罰則は 2、BIC の罰則は約 3.4 上がります。この例の BIC は ${SEL.map((s) => num(s.bic)).join('・')} で、AIC と同じく気温・週末・イベントの3つ（係数4つ）が最小です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節1：R² が下がらない理由（湿度の係数を動かしたときの残差平方和。0 の点が湿度なしの式） ============
+function rssProfile(): string {
+  const W = 344, H = 262, r0 = SEL[3].rss, rmin = SEL[4].rss, bh = 1;
+  const P = plane({ x0: 40, y0: 30, w: 290, h: 160, xMin: -1.2, xMax: 2.6, yMin: 72.5, yMax: 78.5 });
+  const f = (b: number) => rmin + (r0 - rmin) * ((b - bh) / bh) ** 2;
+  const svg = `${svgOpen(W, H, `湿度の係数を横軸に、ほかの係数を選び直したときの残差平方和を描いた下に凸の曲線。係数0の点が湿度なしの式で ${num(r0)}、曲線の底が湿度ありの最小二乗の式で ${f2(rmin)}。底は0の点より高くなれない`)}
+    ${P.yTicks([73, 74, 75, 76, 77, 78])}
+    ${P.line(f, INDIGO, 2.4, -1.05, 2.6)}
+    <line x1="${f1(P.X(0))}" y1="30" x2="${f1(P.X(0))}" y2="190" stroke="${SLATE}" stroke-dasharray="3 3" />
+    <circle cx="${f1(P.X(0))}" cy="${f1(P.Y(r0))}" r="5" fill="${INK}" />
+    <circle cx="${f1(P.X(bh))}" cy="${f1(P.Y(rmin))}" r="5" fill="${ROSE}" />
+    ${halo(P.X(0) + 10, P.Y(r0) - 10, `係数0＝湿度なし ${num(r0)}`, INK, { bold: true })}
+    ${halo(P.X(bh), P.Y(rmin) - 12, `底＝湿度あり ${f2(rmin)}`, ROSE, { anchor: 'middle', bold: true })}
+    <line x1="40" y1="190" x2="330" y2="190" stroke="${SLATE}" />
+    <text x="${f1(P.X(0))}" y="206" text-anchor="middle" font-size="12" fill="${INK}">0</text>
+    ${footLines(W, H, [{ s: '横軸＝湿度の係数（0 以外の目盛りは省略）' }, { s: '縦軸＝ほかの係数を選び直した残差平方和' }])}
+  </svg>`;
+  const cap = `湿度を入れた式は、係数を0にすれば湿度なしの式（黒の点）になります。最小二乗法は曲線の底（赤）を選ぶので、底が黒の点より高くなることはありません。残差平方和が増えないので、R² も下がりません。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1c 節3：選んだ変数の t は大きく出る（関係の無い候補5つから選ぶシミュレーション） ============
+function selectedT(): string {
+  const W = 344, H = 330, n = 30, m = 5, reps = 2000, crit = tQuant975(n - 2);
+  const g = gaussFrom(mulberry32(20261218));
+  const tOf = (x: number[], y: number[]) => {
+    const xb = x.reduce((a, v) => a + v, 0) / n, yb = y.reduce((a, v) => a + v, 0) / n;
+    let sxx = 0, sxy = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sxx += (x[i] - xb) ** 2; sxy += (x[i] - xb) * (y[i] - yb); syy += (y[i] - yb) ** 2; }
+    const b = sxy / sxx, rss = syy - b * sxy;
+    return Math.abs(b / Math.sqrt(rss / (n - 2) / sxx));
+  };
+  const fixed: number[] = [], chosen: number[] = [];
+  for (let r = 0; r < reps; r++) {
+    const y = Array.from({ length: n }, () => g());
+    const ts = Array.from({ length: m }, () => tOf(Array.from({ length: n }, () => g()), y));
+    fixed.push(ts[0]); chosen.push(Math.max(...ts));
+  }
+  const top = 4, bins = 16, bwid = crit / 8; // 境 crit をちょうど区間の端にする
+  const panel = (vals: number[], y0: number, title: string, col: string) => {
+    const cnt = Array(bins).fill(0);
+    vals.forEach((v) => { cnt[Math.min(bins - 1, Math.floor(v / bwid))]++; });
+    const mx = 420, bw = (bwid / top) * 290, hh = 78;
+    const over = vals.filter((v) => v > crit).length / reps;
+    return `<text x="40" y="${y0 - 8}" font-size="13" font-weight="700" fill="${INK}">${title}</text>
+      ${halo(330, y0 - 8, `境の外 ${Math.round(over * 100)}%`, ROSE, { anchor: 'end', bold: true })}
+      ${cnt.map((c, i) => { const h = (Math.min(c, mx) / mx) * hh, x = 40 + i * bw; const out = i >= 8; return `<rect x="${f1(x + 1)}" y="${f1(y0 + hh - h)}" width="${f1(bw - 2)}" height="${f1(h)}" fill="${out ? ROSE : col}" fill-opacity="0.75" />`; }).join('')}
+      <line x1="40" y1="${y0 + hh}" x2="330" y2="${y0 + hh}" stroke="${SLATE}" />
+      <line x1="${f1(40 + (crit / top) * 290)}" y1="${y0 - 2}" x2="${f1(40 + (crit / top) * 290)}" y2="${y0 + hh}" stroke="${ROSE}" stroke-dasharray="4 3" />
+      ${[0, 1, 2, 3, 4].map((v) => `<text x="${f1(40 + (v / top) * 290)}" y="${y0 + hh + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}`;
+  };
+  const pf = fixed.filter((v) => v > crit).length / reps, pc = chosen.filter((v) => v > crit).length / reps;
+  const svg = `${svgOpen(W, H, `売上と関係の無い候補5つから |t| の最も大きいものを選ぶシミュレーション2000回。先に決めた1つなら境 ${f2(crit)} の外は約${Math.round(pf * 100)}%、選んだものでは約${Math.round(pc * 100)}%`)}
+    ${panel(fixed, 34, '先に決めた1つの |t|', INDIGO)}
+    ${panel(chosen, 168, '5つから選んだ1つの |t|', AMBER)}
+    ${footLines(W, H, [{ s: `横軸＝|t|、赤の点線＝5%の境 ${f2(crit)}（自由度28）` }, { s: '30日・関係の無い候補5つ・2000回のシミュレーション' }])}
+  </svg>`;
+  const cap = `どの候補も売上と関係が無いのに、|t| の大きいものを選んでから検定すると、5%の境を超える割合は約${Math.round(pf * 100)}%から約${Math.round(pc * 100)}%に増えます。選ぶ段階で、偶然大きく出たものを拾っているからです。`;
+  return fig(svg, cap);
+}
+
+
+// ============ 2.1c 節3：AIC の境 |t|≈1.34 と検定の境 2.056（イベント 2.02 はその間） ============
+function aicTBorder(): string {
+  const W = 344, H = 270, df = 26, b = Math.sqrt(df * (Math.exp(1 / 15) - 1)), c = 2.056;
+  const P = plane({ x0: 40, y0: 40, w: 290, h: 150, xMin: 0, xMax: 3, yMin: -7.2, yMax: 3 });
+  const d = (t: number) => 2 - 30 * Math.log(1 + (t * t) / df);
+  const tE = 2.02, tH = Math.sqrt(((SEL[3].rss - SEL[4].rss) / SEL[4].rss) * 25);
+  const svg = `${svgOpen(W, H, `足す変数の |t| と AIC の変化。|t| が約${f2(b)}を超えると AIC は下がり、検定の境は2.056。イベント2.02はその間で AIC は約−${num(SEL[2].aic - SEL[3].aic)}、湿度${f2(tH)}では +${num(SEL[4].aic - SEL[3].aic)}`)}
+    <rect x="${f1(P.X(b))}" y="40" width="${f1(P.X(c) - P.X(b))}" height="150" fill="${TEAL}" fill-opacity="0.12" />
+    ${P.yTicks([-6, -4, -2, 0, 2])}
+    <line x1="40" y1="${f1(P.Y(0))}" x2="330" y2="${f1(P.Y(0))}" stroke="${SLATE}" />
+    ${P.line(d, INDIGO, 2.4)}
+    <line x1="${f1(P.X(b))}" y1="40" x2="${f1(P.X(b))}" y2="190" stroke="${TEAL}" stroke-dasharray="4 3" />
+    <line x1="${f1(P.X(c))}" y1="40" x2="${f1(P.X(c))}" y2="190" stroke="${ROSE}" stroke-dasharray="4 3" />
+    ${halo(P.X(b) - 3, 34, `AIC の境 ${f2(b)}`, TEAL, { anchor: 'end', bold: true })}
+    ${halo(P.X(c) + 3, 34, `検定の境 ${c}`, ROSE, { bold: true })}
+    <circle cx="${f1(P.X(tH))}" cy="${f1(P.Y(SEL[4].aic - SEL[3].aic))}" r="4.5" fill="${ROSE}" />
+    ${halo(P.X(tH) + 8, P.Y(SEL[4].aic - SEL[3].aic) - 8, `湿度 +${num(SEL[4].aic - SEL[3].aic)}`, ROSE, { bold: true })}
+    <circle cx="${f1(P.X(tE))}" cy="${f1(P.Y(SEL[3].aic - SEL[2].aic))}" r="4.5" fill="${INK}" />
+    ${halo(P.X(tE) - 8, P.Y(SEL[3].aic - SEL[2].aic) + 18, `イベント −${num(SEL[2].aic - SEL[3].aic)}`, INK, { anchor: 'end', bold: true })}
+    ${[0, 1, 2, 3].map((v) => `<text x="${f1(P.X(v))}" y="206" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝足す変数の |t|、縦軸＝足したときの AIC の変化' }, { s: '緑の帯＝AIC は残すが、検定では有意でない' }])}
+  </svg>`;
+  const cap = `0より下なら AIC は下がり、その変数を足します。イベントの |t|＝2.02 は緑の帯に入り、AIC は ${num(SEL[2].aic)} から ${num(SEL[3].aic)} に下がります。湿度の |t|＝${f2(tH)} では上がります。`;
+  return fig(svg, cap);
+}
 // ============ 1.4c：天気と遅れのモザイク（横幅＝天気の周辺確率、縦＝遅れの条件付き確率、面積＝同時確率） ============
 function jointMosaic(): string {
   const W = 340, H = 220, x0 = 20, y0 = 34, w = 300, h = 160;
@@ -9732,7 +9989,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-reject': rejectRegion,
   'f-ci-test': ciVsTest,
   'f-ttest-one': tTestOne, 'f-mh-path': mhPath, 'f-gibbs-path': gibbsPath, 'f-signed-rank': signedRank, 'f-kw-ranks': kwRanks, 'f-rank-scatter': rankScatter, 'f-chi2-test': chi2Test, 'f-np-three': npThree, 'f-np-swap': npSwap, 'f-np-budget': npBudget, 'f-ump-lines': umpLines, 'f-wald-parabola': waldParabola, 'f-wald-two-axes': waldTwoAxes, 'f-five-tests-p': fiveTestsP, 'f-binom-exact': binomExact, 'f-z-to-chi2': zToChi2, 'f-three-converge': threeConverge, 'f-var-two-points': varTwoPoints, 'f-wald-ci': waldCi, 'f-wald-size': waldSize, 'f-var-ci-sides': varCiSides, 'f-chi2-both-tails': chi2BothTails, 'f-var-kurtosis': varKurtosis, 'f-f-recip': fRecip, 'f-f-ratio-ci': fRatioCi, 'f-var-pretest': varPretest, 'f-f-test': fTest,
-  'f-pred-interval': predInterval, 'f-resid-band': residBand, 'f-se-spread': seSpread, 'f-coef-t': coefT, 'f-coef-ci': coefCI, 'f-reg-f': regF, 'f-pred-n': predByN, 'f-reg-ss': regSSSplit, 'f-t-square-f': partialFt, 'f-pred-tri': predTriangle, 'f-coef-sampling': coefSampling, 'f-df-shrink': dfShrink, 'f-answer-line': answerLine, 'f-ci-t-link': ciTLink, 'f-drop-ss': partialSS,
+  'f-pred-interval': predInterval, 'f-resid-band': residBand, 'f-se-spread': seSpread, 'f-coef-t': coefT, 'f-coef-ci': coefCI, 'f-reg-f': regF, 'f-pred-n': predByN, 'f-reg-ss': regSSSplit, 'f-t-square-f': partialFt, 'f-pred-tri': predTriangle, 'f-coef-sampling': coefSampling, 'f-df-shrink': dfShrink, 'f-answer-line': answerLine, 'f-ci-t-link': ciTLink, 'f-drop-ss': partialSS, 'f-r2-steps': r2Steps, 'f-adjr2-why': adjR2Why, 'f-aic-parts': aicParts, 'f-select-lattice': selectLattice, 'f-humid-three': humidThree, 'f-penalty': penaltyLines, 'f-rss-profile': rssProfile, 'f-selected-t': selectedT, 'f-aic-t-border': aicTBorder,
   'f-joint-mosaic': jointMosaic,
   'f-joint-mosaic-indep': jointMosaicIndep,
   'f-joint-density-grid': jointDensityGrid,
