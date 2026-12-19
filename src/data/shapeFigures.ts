@@ -105,7 +105,7 @@ function plane(pl: Plane) {
     ${ticks.map((v) => `<text x="${f1(X(v))}" y="${pl.y0 + pl.h + 15}" text-anchor="middle" font-size="12" fill="${v === hi ? hiColor : SLATE}">${v}</text>`).join('')}`;
   // 縦軸の目盛り（左に数字、grid が true なら薄い横線）
   const yTicks = (ticks: number[], grid = true) => ticks.map((v) => `<text x="${pl.x0 - 6}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>${grid ? `<line x1="${pl.x0}" y1="${f1(Y(v))}" x2="${pl.x0 + pl.w}" y2="${f1(Y(v))}" stroke="${SLATE}" stroke-opacity="0.18" />` : ''}`).join('');
-  return { X, Y, line, xAxis, yTicks };
+  return { X, Y, line, xAxis, yTicks, y0: pl.y0, h: pl.h };
 }
 // halo：線や塗りの上に置いても読める文字（白い縁取り）。曲線の近くに置くラベルはこれを使う
 const halo = (x: number, y: number, s: string, color: string, o: { anchor?: 'start' | 'middle' | 'end'; bold?: boolean; size?: number } = {}) =>
@@ -3646,6 +3646,176 @@ function lassoRidge(): string {
   return fig(svg, cap);
 }
 
+
+// ============ 2.1d 節1：部屋の広さと家賃（40件）。家賃そのままと対数で残差を比べ、l を尤度で選ぶ ============
+function rentData() {
+  const xs = Array.from({ length: 40 }, (_, i) => 15 + Math.round((85 * i) / 39));
+  const ys = [3.1, 4, 3.5, 3.4, 4.2, 4.7, 5.4, 4.8, 5.7, 6, 6.5, 5.3, 6.2, 5.4, 8.2, 8.6, 8.7, 8.8, 7.7, 8.7, 8, 10.1, 9.1, 6.7, 8.6, 10.4, 13.6, 9.1, 11.8, 9.8, 12, 13.8, 15.9, 15.3, 12.6, 18.3, 16.5, 25.1, 19.6, 21.4];
+  const n = xs.length, mx = xs.reduce((a, v) => a + v, 0) / n, sxx = xs.reduce((a, v) => a + (v - mx) ** 2, 0);
+  const bc = (y: number, l: number) => (Math.abs(l) < 1e-9 ? Math.log(y) : (y ** l - 1) / l);
+  const fitL = (l: number) => {
+    const z = ys.map((y) => bc(y, l)), mz = z.reduce((a, v) => a + v, 0) / n;
+    const b = xs.reduce((a, x, i) => a + (x - mx) * (z[i] - mz), 0) / sxx, a0 = mz - b * mx;
+    const fit = xs.map((x) => a0 + b * x), e = z.map((v, i) => v - fit[i]);
+    const rss = e.reduce((s, v) => s + v * v, 0);
+    const ll = (-n / 2) * Math.log(rss / n) + (l - 1) * ys.reduce((s, y) => s + Math.log(y), 0);
+    const sd = (a: number[]) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+    return { b, fit, e, ll, ratio: sd(e.slice(n / 2)) / sd(e.slice(0, n / 2)) };
+  };
+  const grid = Array.from({ length: 201 }, (_, k) => -1 + k / 100), lls = grid.map((l) => fitL(l).ll);
+  const top = Math.max(...lls), lBest = grid[lls.indexOf(top)];
+  const inside = grid.filter((_, k) => lls[k] > top - 1.92);
+  return { xs, ys, n, fitL, grid, lls, top, lBest, lo: inside[0], hi: inside[inside.length - 1] };
+}
+
+function boxcoxResid(): string {
+  const mn = (v: number, d = 2) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const W = 344, H = 414, d = rentData(), r1 = d.fitL(1), r0 = d.fitL(0);
+  const panel = (r: ReturnType<typeof d.fitL>, y0: number, lim: number, tick: number, t: string, c: string) => {
+    const lo = Math.min(...r.fit), hi = Math.max(...r.fit), pad = (hi - lo) * 0.04;
+    const P = plane({ x0: 36, y0, w: 290, h: 70, xMin: lo - pad, xMax: hi + pad, yMin: -lim, yMax: lim });
+    for (const v of r.e) if (Math.abs(v) > lim) throw new Error(`f-boxcox-resid：点が枠の外（${v}）`);
+    return `<text x="14" y="${y0 - 8}" font-size="12.6" font-weight="700" fill="${c}">${t}</text>
+      <rect x="36" y="${y0}" width="290" height="70" fill="none" stroke="#e2e8f0" />
+      <line x1="36" y1="${f1(P.Y(0))}" x2="326" y2="${f1(P.Y(0))}" stroke="${SLATE}" stroke-dasharray="4 3" />
+      ${[-tick, 0, tick].map((v) => `<text x="30" y="${f1(P.Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')}
+      ${r.e.map((v, i) => `<circle cx="${f1(P.X(r.fit[i]))}" cy="${f1(P.Y(v))}" r="2.8" fill="${c}" />`).join('')}
+      ${halo(40, y0 + 15, `右半分の幅は左の ${f1(r.ratio)} 倍`, c, { bold: true })}`;
+  };
+  const L = plane({ x0: 40, y0: 262, w: 286, h: 96, xMin: -1, xMax: 1, yMin: -24, yMax: 1 });
+  const rel = (l: number) => d.fitL(l).ll - d.top;
+  const band = `<rect x="${f1(L.X(d.lo))}" y="262" width="${f1(L.X(d.hi) - L.X(d.lo))}" height="96" fill="${TEAL}" fill-opacity="0.12" />`;
+  const svg = `${svgOpen(W, H, `部屋の広さと家賃40件の残差プロット2段と、l の尤度の曲線。家賃そのままでは右へ広がり右半分の幅が左の${f1(r1.ratio)}倍、対数をとると${f1(r0.ratio)}倍にそろう。尤度は l＝${mn(d.lBest)} で最大で、0 はその近くの範囲に入り、0.5 と 1 は外れる`)}
+    ${panel(r1, 26, 9, 5, '① 家賃そのまま（l＝1）：右へ広がり、曲がる', ROSE)}
+    ${panel(r0, 132, 0.5, 0.3, '② 家賃の対数（l＝0）：幅がそろう', TEAL)}
+    <text x="${W / 2}" y="222" text-anchor="middle" font-size="12" fill="${SLATE}">横軸＝予測値（右ほど大きい）、縦軸＝残差</text>
+    <text x="14" y="252" font-size="12.6" font-weight="700" fill="${INK}">③ どの l がよいか：尤度の曲線（頂上との差）</text>
+    ${band}
+    ${L.yTicks([0, -10, -20])}
+    ${L.line(rel, INDIGO, 2.4)}
+    ${[0, 0.5, 1].map((l) => `<circle cx="${f1(L.X(l))}" cy="${f1(L.Y(rel(l)))}" r="4" fill="${l === 0 ? TEAL : ROSE}" />`).join('')}
+    ${halo(L.X(0) - 10, L.Y(rel(0)) + 30, `頂上 l＝${mn(d.lBest)}`, INDIGO, { anchor: 'end', bold: true })}
+    ${halo(L.X(0.5) - 8, L.Y(rel(0.5)) + 4, `0.5：${mn(rel(0.5), 1)}`, ROSE, { anchor: 'end' })}
+    ${halo(L.X(1) - 10, L.Y(rel(1)) + 4, `1：${mn(rel(1), 1)}`, ROSE, { anchor: 'end' })}
+    ${L.xAxis([-1, -0.5, 0, 0.5, 1], 0, TEAL)}
+    ${footLines(W, H, [{ s: `横軸＝l、塗り＝頂上から 1.92 以内（${mn(d.lo)}〜${mn(d.hi)}）` }])}
+  </svg>`;
+  const cap = `模擬データです（家賃は広さとともに何割ずつ増え、揺れも何割ずつ）。①は家賃をそのまま直線で表した残差で、右へ広がり、両端が上に曲がります。②は対数をとった残差で、幅がそろい曲がりも消えます。③の尤度は l＝${mn(d.lBest)} で最大です。塗りは頂上から 1.92 以内、つまり尤度比検定で「l はこの値」としても5%で棄却されない範囲で、解釈しやすい 0（対数）はこの中に入ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節1：Box-Cox 変換の曲線。どれも (1, 0) を傾き1で通り、l が小さいほど大きい y を強く縮める ============
+function boxcoxCurves(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 40, y0: 18, w: 220, h: 180, xMin: 0, xMax: 4, yMin: -3, yMax: 3.2 });
+  const bc = (l: number) => (y: number) => (y <= 0 ? NaN : Math.abs(l) < 1e-9 ? Math.log(y) : (y ** l - 1) / l);
+  const ls = [{ l: 1, c: SLATE, t: 'l＝1' }, { l: 0.5, c: TEAL, t: 'l＝0.5' }, { l: 0, c: INDIGO, t: 'l＝0' }, { l: -0.5, c: ROSE, t: 'l＝−0.5' }];
+  const svg = `${svgOpen(W, H, 'Box-Cox 変換の4本の曲線。l＝1 は y−1 の直線、0.5、0（対数）、−0.5 の順に大きい y を強く縮める。4本とも y＝1 で0になり、そこでの傾きは1。y＝4 での値は 3、2、1.39、1')}
+    ${P.yTicks([-3, -2, -1, 0, 1, 2, 3])}
+    <line x1="${f1(P.X(1))}" y1="${P.y0}" x2="${f1(P.X(1))}" y2="${P.y0 + P.h}" stroke="${SLATE}" stroke-dasharray="3 3" stroke-opacity="0.6" />
+    ${ls.map((o) => P.line(bc(o.l), o.c, o.l === 1 ? 1.8 : 2.4, 0.17, 4, o.l === 1 ? '5 4' : '')).join('')}
+    <circle cx="${f1(P.X(1))}" cy="${f1(P.Y(0))}" r="4.2" fill="${INK}" />
+    ${halo(P.X(1) + 7, P.Y(0) + 16, '(1, 0) で傾き1', INK, { bold: true })}
+    ${ls.map((o) => halo(P.X(4) + 5, P.Y(bc(o.l)(4)) + (o.l === -0.5 ? 9 : o.l === 0 ? 1 : 4), `${o.t}：${f2(bc(o.l)(4)).replace(/\.?0+$/, '')}`, o.c, { size: 12 })).join('')}
+    ${P.xAxis([0, 1, 2, 3, 4])}
+    ${footLines(W, H, [{ s: '横軸＝元の値 y、縦軸＝変換後 y^(l)、右端は y＝4 の値' }])}
+  </svg>`;
+  const cap = '1を引いて l で割るので、どの l でも y＝1 で0、そこでの傾きは1にそろいます。l＝1 は1を引くだけで形は変わりません。l が小さいほど大きい y を強く縮め、l を0に近づけると曲線は対数 log y に重なります。';
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節2：振れ幅で割ると誤差の幅がそろう（f-wls と同じ40店） ============
+function wlsScaled(): string {
+  const W = 344, H = 330;
+  const xs = Array.from({ length: 40 }, (_, i) => 10 + Math.round((90 * i) / 39));
+  const ys = [7.8, 9.1, 9.4, 10.3, 13.5, 10.8, 10.9, 17, 18.4, 17.9, 20, 13.2, 21.9, 23.4, 20.1, 25.4, 22.6, 29.3, 28.3, 25.3, 30, 29.7, 36.1, 41.3, 37.9, 45.2, 33.3, 34.1, 41.2, 45.1, 45, 56.2, 43, 41.5, 45.3, 41.4, 50.1, 50.3, 59, 47.1];
+  const sig = xs.map((x) => 0.08 * x), w = sig.map((s) => 1 / (s * s));
+  let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+  xs.forEach((x, i) => { sw += w[i]; sx += w[i] * x; sy += w[i] * ys[i]; sxx += w[i] * x * x; sxy += w[i] * x * ys[i]; });
+  const b1 = (sw * sxy - sx * sy) / (sw * sxx - sx * sx), b0 = (sy - b1 * sx) / sw;
+  const e = xs.map((x, i) => ys[i] - (b0 + b1 * x)), z = e.map((v, i) => v / sig[i]);
+  const panel = (vals: number[], y0: number, lim: number, ticks: number[], bandHalf: (x: number) => number, t: string, c: string) => {
+    const P = plane({ x0: 36, y0, w: 290, h: 92, xMin: 0, xMax: 100, yMin: -lim, yMax: lim });
+    for (const v of vals) if (Math.abs(v) > lim) throw new Error(`f-wls-scaled：点が枠の外（${v}）`);
+    const poly = [...xs.map((x) => `${f1(P.X(x))},${f1(P.Y(bandHalf(x)))}`), ...[...xs].reverse().map((x) => `${f1(P.X(x))},${f1(P.Y(-bandHalf(x)))}`)].join(' ');
+    return `<text x="14" y="${y0 - 8}" font-size="12.6" font-weight="700" fill="${c}">${t}</text>
+      <polygon points="${poly}" fill="${c}" fill-opacity="0.1" />
+      <rect x="36" y="${y0}" width="290" height="92" fill="none" stroke="#e2e8f0" />
+      <line x1="36" y1="${f1(P.Y(0))}" x2="326" y2="${f1(P.Y(0))}" stroke="${SLATE}" stroke-dasharray="4 3" />
+      ${ticks.map((v) => `<text x="30" y="${f1(P.Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')}
+      ${vals.map((v, i) => `<circle cx="${f1(P.X(xs[i]))}" cy="${f1(P.Y(v))}" r="2.8" fill="${c}" />`).join('')}`;
+  };
+  const svg = `${svgOpen(W, H, '40店の残差を店の広さに対して描いた2段の図。上は残差そのままで、薄い帯（標準偏差2つ分）が右へ広がる。下は各残差をその店の振れ幅 σᵢ（広さの0.08倍）で割ったもので、帯の幅が ±2 で一定になる')}
+    ${panel(e, 26, 15, [-10, 0, 10], (x) => 2 * 0.08 * x, '① 残差そのまま（万円）：右へ広がる', AMBER)}
+    ${panel(z, 166, 3, [-2, 0, 2], () => 2, '② 残差 ÷ σᵢ：幅がそろう', TEAL)}
+    ${(() => { const P = plane({ x0: 36, y0: 166, w: 290, h: 92, xMin: 0, xMax: 100, yMin: 0, yMax: 1 }); return P.xAxis([0, 20, 40, 60, 80, 100]); })()}
+    ${footLines(W, H, [{ s: '横軸＝店の広さ（㎡）、帯＝標準偏差2つ分' }, { s: 'σᵢ＝その店の誤差の標準偏差（広さの0.08倍）' }])}
+  </svg>`;
+  const cap = '①の幅は広さに比例して広がります。②のように各店の残差をその店の振れ幅で割ると、どの店も同じ幅に収まり、最小二乗法の前提（分散が同じ）に戻ります。';
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節3：Ridge で係数を縮めると、偏り²は増えるが分散がそれ以上に減る ============
+function ridgeBiasVar(): string {
+  const W = 344, H = 262, n = 30, r = 0.95, beta = [1, 1], sig = 0.7;
+  const ev = [n * (1 + r), n * (1 - r)], proj = [(beta[0] + beta[1]) / Math.SQRT2, (beta[0] - beta[1]) / Math.SQRT2];
+  const parts = (l: number) => { let b2 = 0, v = 0; for (let k = 0; k < 2; k++) { b2 += ((ev[k] / (ev[k] + l) - 1) * proj[k]) ** 2; v += (sig * sig * ev[k]) / (ev[k] + l) ** 2; } return { b2, v, m: b2 + v }; };
+  let lB = 0, mB = Infinity; for (let l = 0; l <= 40; l += 0.05) { const m = parts(l).m; if (m < mB) { mB = m; lB = l; } }
+  const P = plane({ x0: 44, y0: 22, w: 282, h: 170, xMin: 0, xMax: 40, yMin: 0, yMax: 0.36 });
+  const m0 = parts(0).m;
+  const svg = `${svgOpen(W, H, `横軸 λ、縦軸 係数の推定の誤差。分散は λ＝0 の ${f2(m0)} から急に下がり、偏りの2乗はゆっくり上がる。和の平均二乗誤差は λ＝${f1(lB)} で最小 ${mB.toFixed(3)}`)}
+    ${P.yTicks([0, 0.1, 0.2, 0.3])}
+    ${P.line((l) => parts(l).v, TEAL, 2, 0, 40, '5 4')}
+    ${P.line((l) => parts(l).b2, AMBER, 2, 0, 40, '5 4')}
+    ${P.line((l) => parts(l).m, INDIGO, 2.8)}
+    <line x1="${f1(P.X(lB))}" y1="${f1(P.Y(mB))}" x2="${f1(P.X(lB))}" y2="${P.y0 + P.h}" stroke="${INDIGO}" stroke-dasharray="2 3" />
+    <circle cx="${f1(P.X(lB))}" cy="${f1(P.Y(mB))}" r="4.4" fill="${INDIGO}" />
+    <circle cx="${f1(P.X(0))}" cy="${f1(P.Y(m0))}" r="4.4" fill="${INK}" />
+    ${halo(P.X(0) + 8, P.Y(m0) + 4, `最小二乗法（λ＝0） ${m0.toFixed(3)}`, INK, { bold: true })}
+    ${halo(P.X(lB) + 6, P.Y(mB) - 10, `最小 λ≈${Math.round(lB)}：${mB.toFixed(3)}`, INDIGO, { bold: true })}
+    ${halo(P.X(31), P.Y(parts(31).b2) + 20, '偏り²', '#b45309')}
+    ${halo(P.X(24), P.Y(parts(24).v) - 6, '分散', TEAL)}
+    ${halo(P.X(17), P.Y(0.26), '平均二乗誤差＝偏り²＋分散', INDIGO, { anchor: 'middle' })}
+    ${P.xAxis([0, 10, 20, 30, 40])}
+    ${footLines(W, H, [{ s: '横軸＝罰則の強さ λ、縦軸＝係数2つの推定の誤差' }])}
+  </svg>`;
+  const cap = `模擬の例です（説明変数2つの相関 0.95、データ30個、真の係数はどちらも1、誤差の標準偏差 0.7）。λ を少し大きくするだけで分散が大きく減り、偏り²の増え方はそれより小さいので、平均二乗誤差は λ≈${Math.round(lB)} で最小二乗法の約${Math.round(m0 / mB)}分の1になります。大きくしすぎると偏りが勝ちます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節3：λ を大きくしたときの係数の道（f-lasso-ridge と同じ例） ============
+function regPath(): string {
+  const W = 344, H = 330, rho = 0.5, bh = [2, 0.4];
+  const ridge = (l: number) => { const a = 1 + l, v = [bh[0] + rho * bh[1], rho * bh[0] + bh[1]], det = a * a - rho * rho; return [(a * v[0] - rho * v[1]) / det, (-rho * v[0] + a * v[1]) / det]; };
+  const st = (z: number, t: number) => Math.sign(z) * Math.max(Math.abs(z) - t, 0);
+  const lasso = (l: number) => { const b = [0, 0]; for (let it = 0; it < 300; it++) for (let j = 0; j < 2; j++) { const k = 1 - j; b[j] = st(bh[j] - rho * (b[k] - bh[k]), l / 2); } return b; };
+  const find = (j: number) => { for (let l = 0; l <= 6; l += 0.001) if (Math.abs(lasso(l)[j]) < 1e-9) return l; return NaN; };
+  const z2 = find(1), z1 = find(0);
+  const panel = (fn: (l: number) => number[], y0: number, t: string, c: string) => {
+    const P = plane({ x0: 40, y0, w: 286, h: 100, xMin: 0, xMax: 6, yMin: 0, yMax: 2.1 });
+    return { P, s: `<text x="14" y="${y0 - 8}" font-size="12.6" font-weight="700" fill="${c}">${t}</text>
+      ${P.yTicks([0, 1, 2])}
+      ${P.line((l) => fn(l)[0], INDIGO, 2.4)}${P.line((l) => fn(l)[1], AMBER, 2.4)}
+      ${halo(P.X(0.1), P.Y(fn(0)[0]) + 16, 'β₁', INDIGO, { bold: true })}${halo(P.X(0.1), P.Y(fn(0)[1]) - 8, 'β₂', '#b45309', { bold: true })}` };
+  };
+  const R = panel(ridge, 26, 'Ridge：2つとも0へ近づくが、0にはならない', TEAL);
+  const L = panel(lasso, 168, 'Lasso：β₂ が先にちょうど0、続いて β₁ も0', INDIGO);
+  const p14 = lasso(1.4);
+  const svg = `${svgOpen(W, H, `罰則の強さ λ を0から6まで大きくしたときの係数。Ridge は λ＝6 でも (${f2(ridge(6)[0])}, ${f2(ridge(6)[1])}) で0にならない。Lasso は λ＝${f1(z2)} で β₂ がちょうど0、λ＝${f1(z1)} で β₁ も0。λ＝1.4 で (${f2(p14[0])}, 0) になり、上の図の答えと同じ`)}
+    ${R.s}${R.P.xAxis([0, 1, 2, 3, 4, 5, 6])}
+    ${halo(R.P.X(6) - 2, R.P.Y(ridge(6)[0]) - 8, f2(ridge(6)[0]), INDIGO, { anchor: 'end' })}
+    ${L.s}
+    ${[z2, z1].map((z) => `<line x1="${f1(L.P.X(z))}" y1="${L.P.y0}" x2="${f1(L.P.X(z))}" y2="${L.P.y0 + L.P.h}" stroke="${ROSE}" stroke-dasharray="3 3" />`).join('')}
+    ${halo(L.P.X(z2) + 4, L.P.Y(0) - 6, `λ＝${f1(z2)} で β₂＝0`, ROSE, { bold: true })}
+    ${halo(L.P.X(6) - 2, L.P.Y(1.6), `λ＝${f1(z1)} で β₁＝0`, ROSE, { anchor: 'end', bold: true })}
+    <circle cx="${f1(L.P.X(1.4))}" cy="${f1(L.P.Y(p14[0]))}" r="4.2" fill="${INK}" />
+    ${halo(L.P.X(1.4) + 7, L.P.Y(p14[0]) - 6, `λ＝1.4：(${f2(p14[0])}, 0)`, INK)}
+    ${L.P.xAxis([0, 1, 2, 3, 4, 5, 6])}
+    ${footLines(W, H, [{ s: '横軸＝罰則の強さ λ、縦軸＝係数' }, { s: 'λ＝0 は最小二乗法の答え (2, 0.4)' }])}
+  </svg>`;
+  const cap = `上の図と同じ例です。Ridge の β₂ は最初わずかに増えます（相関のある2つの係数を互いに近づけるため）が、λ を大きくすると2つとも0へ近づき、ちょうど0にはなりません。Lasso の黒い点は上の図のひし形の答えと同じで、λ を決めることは、ひし形の大きさを決めることに当たります。`;
+  return fig(svg, cap);
+}
 
 // ============ 2.6：年齢と発症の確率（シグモイドと、直線で当てはめた場合） ============
 function logitAge(): string {
@@ -10238,7 +10408,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-qda': qdaBoundary,
   'f-cook': cookLeverage,
   'f-resid': residPatterns,
-  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree,
+  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree, 'f-boxcox-resid': boxcoxResid, 'f-boxcox-curves': boxcoxCurves, 'f-wls-scaled': wlsScaled, 'f-ridge-biasvar': ridgeBiasVar, 'f-reg-path': regPath,
   'f-pca-scree': pcaScree,
   'f-pca-loading': pcaLoading,
   'f-cv-grid': cvGrid,
