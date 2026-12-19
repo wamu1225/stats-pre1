@@ -3801,7 +3801,7 @@ function regPath(): string {
   const R = panel(ridge, 26, 'Ridge：2つとも0へ近づくが、0にはならない', TEAL);
   const L = panel(lasso, 168, 'Lasso：β₂ が先にちょうど0、続いて β₁ も0', INDIGO);
   const p14 = lasso(1.4);
-  const svg = `${svgOpen(W, H, `罰則の強さ λ を0から6まで大きくしたときの係数。Ridge は λ＝6 でも (${f2(ridge(6)[0])}, ${f2(ridge(6)[1])}) で0にならない。Lasso は λ＝${f1(z2)} で β₂ がちょうど0、λ＝${f1(z1)} で β₁ も0。λ＝1.4 で (${f2(p14[0])}, 0) になり、上の図の答えと同じ`)}
+  const svg = `${svgOpen(W, H, `罰則の強さ λ を0から6まで大きくしたときの係数。Ridge は λ＝6 でも (${f2(ridge(6)[0])}, ${f2(ridge(6)[1])}) で、0にはなりません。Lasso は λ＝${f1(z2)} で β₂ がちょうど0、λ＝${f1(z1)} で β₁ も0。λ＝1.4 で (${f2(p14[0])}, 0) になり、上の図の答えと同じ`)}
     ${R.s}${R.P.xAxis([0, 1, 2, 3, 4, 5, 6])}
     ${halo(R.P.X(6) - 2, R.P.Y(ridge(6)[0]) - 8, f2(ridge(6)[0]), INDIGO, { anchor: 'end' })}
     ${L.s}
