@@ -7849,7 +7849,7 @@ function cookLeverage(): string {
     <line x1="14" y1="272" x2="40" y2="272" stroke="${SLATE}" stroke-width="1.8" stroke-dasharray="5 4" /><text x="46" y="276" font-size="12.4" fill="${INK}">A を除いた回帰直線</text>
     <text x="14" y="294" font-size="12.3" fill="${SLATE}">横軸＝説明変数 x、縦軸＝目的変数 y</text>
   </svg>`;
-  const cap = `A は説明変数の端にあり（てこ比 ${f2(hA)}、平均 ${f2(p / all.n)} の約${(hA / (p / all.n)).toFixed(1)}倍）、A を除くと傾きが ${f2(all.b1)} から ${f2(noA.b1)} に変わります。クックの距離 ${f2(dA)} は 1 を超えるので、まず入力の誤りを疑い、除く前と後の結果を並べて示します。B は残差が大きくても中央にあり（てこ比 ${f2(hB)}）、除いても傾きは ${f2(noB.b1)} とほぼ変わらず、クックの距離は ${f2(dB)} です。`;
+  const cap = `A は説明変数の端にあり（てこ比 ${f2(hA)}、平均 ${f2(p / all.n)} の約${(hA / (p / all.n)).toFixed(1)}倍）、A を除くと傾きが ${f2(all.b1)} から ${f2(noA.b1)} に変わります。B は残差が大きくても中央にあり（てこ比 ${f2(hB)}）、除いても傾きは ${f2(noB.b1)} とほぼ変わらず、クックの距離は ${f2(dB)} です。`;
   return fig(svg, cap);
 }
 
@@ -7875,6 +7875,222 @@ function residPatterns(): string {
     ${footLines(W, H, [{ s: '横軸＝予測値（右ほど大きい）、縦軸＝残差' }])}
   </svg>`;
   const cap = '②は直線では表せない曲がりが残差に残った形で、2乗の項を足すなど式の形を見直します。③は予測値が大きいほどズレも大きい形で、y の尺度を変える Box-Cox 変換か、y はそのままで点に重みを付ける重み付き最小二乗法（次の「回帰の改善」の第2節）で扱います。';
+  return fig(svg, cap);
+}
+
+// ============ 2.1b 節1：多重共線性で係数が揺れる理由（気温と最高気温。相関0と約0.95で、取り直した係数200組） ============
+// 説明のための模擬：30日、気温の標準偏差 4.82 度・誤差の標準偏差 1.69（2.1e と同じ s）。真の式は 気温 0.30・最高気温 0。
+// 2つの説明変数の標本相関がちょうど r になるように作るので、気温の係数の標準誤差は 0.064 と 0.064×√10。
+function collinearCoefs(): string {
+  const W = 344, H = 288, n = 30, sd = 4.82, sig = 1.69, g = gaussFrom(mulberry32(20261219));
+  const center = (v: number[]) => { const m = v.reduce((a, b) => a + b, 0) / n; return v.map((x) => x - m); };
+  const scale = (v: number[]) => { const s = Math.sqrt(v.reduce((a, b) => a + b * b, 0) / n); return v.map((x) => x / s); };
+  const u = scale(center(Array.from({ length: n }, () => g())));
+  let z = center(Array.from({ length: n }, () => g()));
+  const uz = z.reduce((a, b, i) => a + b * u[i], 0) / n; z = scale(z.map((v, i) => v - uz * u[i]));
+  const panel = (r: number) => {
+    const x1 = u.map((v) => sd * v), x2 = u.map((v, i) => sd * (r * v + Math.sqrt(1 - r * r) * z[i]));
+    const s11 = x1.reduce((a, b) => a + b * b, 0), s22 = x2.reduce((a, b) => a + b * b, 0), s12 = x1.reduce((a, b, i) => a + b * x2[i], 0), det = s11 * s22 - s12 * s12;
+    const draws = Array.from({ length: 200 }, () => {
+      const e = Array.from({ length: n }, () => sig * g());
+      const y = x1.map((v, i) => 0.30 * v + e[i]), m = y.reduce((a, b) => a + b, 0) / n, yc = y.map((v) => v - m);
+      const c1 = x1.reduce((a, b, i) => a + b * yc[i], 0), c2 = x2.reduce((a, b, i) => a + b * yc[i], 0);
+      return [(s22 * c1 - s12 * c2) / det, (s11 * c2 - s12 * c1) / det];
+    });
+    return { draws, se: sig * Math.sqrt(s22 / det) };
+  };
+  const p0 = panel(0), p1 = panel(Math.sqrt(0.9));
+  const box = (x0: number, title: string, col: string, p: typeof p0) => {
+    const P = plane({ x0, y0: 40, w: 132, h: 168, xMin: -0.4, xMax: 1.0, yMin: -0.7, yMax: 0.7 });
+    for (const d of p.draws) if (d[0] < -0.4 || d[0] > 1.0 || d[1] < -0.7 || d[1] > 0.7) throw new Error(`f-collinear：点が枠の外（${d}）＝種を変える`);
+    return `<text x="${x0 + 66}" y="18" text-anchor="middle" font-size="12.6" font-weight="700" fill="${col}">${title}</text>
+      <rect x="${x0}" y="40" width="132" height="168" fill="none" stroke="#e2e8f0" />
+      <line x1="${f1(P.X(0))}" y1="40" x2="${f1(P.X(0))}" y2="208" stroke="${SLATE}" stroke-dasharray="3 3" />
+      <line x1="${x0}" y1="${f1(P.Y(0))}" x2="${x0 + 132}" y2="${f1(P.Y(0))}" stroke="${SLATE}" stroke-dasharray="3 3" />
+      ${p.draws.map((d) => `<circle cx="${f1(P.X(d[0]))}" cy="${f1(P.Y(d[1]))}" r="2.2" fill="${col}" fill-opacity="0.55" />`).join('')}
+      <circle cx="${f1(P.X(0.30))}" cy="${f1(P.Y(0))}" r="4" fill="none" stroke="${INK}" stroke-width="1.6" />
+      ${[0, 0.5].map((v) => `<text x="${f1(P.X(v))}" y="224" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+      <text x="${x0 + 66}" y="34" text-anchor="middle" font-size="12.2" fill="${INK}">SE ${p.se.toFixed(3)}・t ${(0.30 / p.se).toFixed(2)}</text>`;
+  };
+  const svg = `${svgOpen(W, H, `気温と最高気温の2つを説明変数にして、データを200回取り直したときの2つの係数の点。相関0では点は丸く集まり、気温の係数の標準誤差は ${p0.se.toFixed(3)}。相関約0.95では点が右下がりの細長い帯になり、標準誤差は ${p1.se.toFixed(3)}`)}
+    ${box(36, '相関 0', TEAL, p0)}${box(196, '相関 約0.95', ROSE, p1)}
+    ${[0.5, 0, -0.5].map((v) => `<text x="30" y="${f1(40 + 168 * (0.7 - v) / 1.4 + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v < 0 ? '−0.5' : v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝気温の係数、縦軸＝最高気温の係数' }, { s: '○＝真の値（気温 0.30・最高気温 0）' }, { s: '30日・200回取り直した模擬データ' }])}
+  </svg>`;
+  const cap = `2つの変数がほぼ同じ動きをすると、「気温で上がった分」と「最高気温で上がった分」を分けられません。足した効果は約0.30に決まりますが、その分け方が取り直すたびに大きく変わり、点は右下がりの帯に伸びます。気温の係数の標準誤差は ${p0.se.toFixed(3)} から ${p1.se.toFixed(3)} へ約${(p1.se / p0.se).toFixed(1)}倍になり、t は 0.30÷${p1.se.toFixed(3)}≒${(0.30 / p1.se).toFixed(1)} で、5%の境（約2.05）を下回ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1b 節1：VIF＝1/(1−R_j²)。R_j² が1に近づくと急に跳ね上がる ============
+function vifCurve(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 40, y0: 20, w: 286, h: 170, xMin: 0, xMax: 1, yMin: 0, yMax: 22 });
+  const marks = [{ r: 0.5, c: TEAL }, { r: 0.8, c: AMBER }, { r: 0.9, c: ROSE }];
+  const svg = `${svgOpen(W, H, 'VIF を R_j² の関数として描いた曲線。R_j² が 0 のとき 1、0.5 で 2、0.8 で 5、0.9 で 10 になり、1 に近づくと急に跳ね上がる。VIF＝10 に目安の線')}
+    ${P.yTicks([0, 5, 10, 15, 20])}
+    <line x1="${P.X(0)}" y1="${f1(P.Y(10))}" x2="${P.X(1)}" y2="${f1(P.Y(10))}" stroke="${ROSE}" stroke-dasharray="5 4" />
+    ${halo(P.X(0.03), P.Y(10) - 6, '目安 VIF＝10', ROSE)}
+    ${P.line((r) => 1 / (1 - r), INDIGO, 2.4, 0, 0.955)}
+    ${marks.map((m) => `<circle cx="${f1(P.X(m.r))}" cy="${f1(P.Y(1 / (1 - m.r)))}" r="4.2" fill="${m.c}" />`).join('')}
+    ${halo(P.X(0.5), P.Y(2) - 10, '0.5 → 2', TEAL, { anchor: 'middle', bold: true })}
+    ${halo(P.X(0.8) - 8, P.Y(5) + 4, '0.8 → 5', '#b45309', { anchor: 'end', bold: true })}
+    ${halo(P.X(0.9) - 8, P.Y(10) - 24, '0.9 → 10', ROSE, { anchor: 'end', bold: true })}
+    ${halo(P.X(0.9) - 8, P.Y(10) - 8, '（SE 0.064→0.202、3.2倍）', ROSE, { anchor: 'end' })}
+    ${P.xAxis([0, 0.2, 0.4, 0.6, 0.8, 1])}
+    ${footLines(W, H, [{ s: '横軸＝R_j²（ほかの説明変数で説明できる割合）' }, { s: '縦軸＝VIF＝1/(1−R_j²)' }])}
+  </svg>`;
+  const cap = '説明できない残り 1−R_j² が半分、5分の1、10分の1と減るたびに、係数の分散は 2倍、5倍、10倍になります。';
+  return fig(svg, cap);
+}
+
+// 2.1b 節2 の10点（f-cook と同じ点）。てこ比 h、残差 e、s、クックの距離 D をまとめて返す
+function cookPts() {
+  const base: number[][] = [[1, 2.4], [2, 3.1], [3, 3.3], [4, 4.1], [5, 4.4], [6, 5.2], [7, 5.4], [8, 6.1]];
+  const pts = [...base, [14, 4.0], [4.5, 7.6]], n = pts.length, p = 2;
+  const mx = pts.reduce((s, q) => s + q[0], 0) / n, my = pts.reduce((s, q) => s + q[1], 0) / n;
+  const sxx = pts.reduce((s, q) => s + (q[0] - mx) ** 2, 0), b1 = pts.reduce((s, q) => s + (q[0] - mx) * (q[1] - my), 0) / sxx, b0 = my - b1 * mx;
+  const e = pts.map((q) => q[1] - (b0 + b1 * q[0])), s = Math.sqrt(e.reduce((a, v) => a + v * v, 0) / (n - p));
+  const hOf = (x: number) => 1 / n + (x - mx) ** 2 / sxx;
+  const h = pts.map((q) => hOf(q[0])), D = pts.map((_, i) => (e[i] ** 2 / (p * s * s)) * (h[i] / (1 - h[i]) ** 2));
+  return { pts, n, p, mx, hOf, h, e, s, D };
+}
+
+// ============ 2.1b 節2：てこ比は x だけで決まる。平均からの距離の2乗で増える放物線 ============
+function hatByX(): string {
+  const W = 344, H = 250, c = cookPts();
+  const P = plane({ x0: 40, y0: 20, w: 286, h: 160, xMin: 0, xMax: 15, yMin: 0, yMax: 0.8 });
+  const iA = 8, iB = 9;
+  const svg = `${svgOpen(W, H, `10点のてこ比を説明変数 x の位置に描いた図。てこ比は x の平均 ${f2(c.mx)} で最小になり、離れるほど大きくなる。右端の点Aは ${f2(c.h[iA])} で、平均 0.20 の2倍 0.40 を超える。点Bは ${f2(c.h[iB])}`)}
+    ${P.yTicks([0, 0.2, 0.4, 0.6, 0.8])}
+    <line x1="${P.X(0)}" y1="${f1(P.Y(0.4))}" x2="${P.X(15)}" y2="${f1(P.Y(0.4))}" stroke="${ROSE}" stroke-dasharray="5 4" />
+    <line x1="${P.X(0)}" y1="${f1(P.Y(0.6))}" x2="${P.X(15)}" y2="${f1(P.Y(0.6))}" stroke="${ROSE}" stroke-opacity="0.5" stroke-dasharray="2 3" />
+    ${halo(P.X(0.3), P.Y(0.4) - 6, '平均 0.20 の2倍 0.40', ROSE)}${halo(P.X(0.3), P.Y(0.6) - 6, '3倍 0.60', ROSE)}
+    ${P.line(c.hOf, SLATE, 1.6, 0, 15, '4 3')}
+    ${c.pts.map((q, i) => `<circle cx="${f1(P.X(q[0]))}" cy="${f1(P.Y(c.h[i]))}" r="${i >= 8 ? 5.5 : 3.6}" fill="${i === iA ? AMBER : i === iB ? TEAL : INDIGO}" />`).join('')}
+    ${halo(P.X(14) - 8, P.Y(c.h[iA]) + 4, `A ${f2(c.h[iA])}`, '#b45309', { anchor: 'end', bold: true })}
+    ${halo(P.X(4.5), P.Y(c.h[iB]) - 10, `B ${f2(c.h[iB])}`, TEAL, { anchor: 'middle', bold: true })}
+    ${P.xAxis([0, 5, 10, 15])}
+    ${footLines(W, H, [{ s: '横軸＝説明変数 x、縦軸＝てこ比 h（y は使わない）' }])}
+  </svg>`;
+  const cap = `てこ比は x だけで決まり、x の平均 ${f2(c.mx)} から離れるほど2乗で大きくなります。10個のてこ比の和（ハット行列の対角の和）は係数の数 2 に等しいので、平均は 2/10＝0.20 です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1b 節2：てこ比＝自分の y にかかる重み。A の y を3上げると予測値は 3×0.69、B なら 3×0.11 ============
+function hatWeight(): string {
+  const W = 344, H = 330, c = cookPts(), up = 3;
+  const fitLine = (ps: number[][]) => {
+    const n = ps.length, mx = ps.reduce((s, q) => s + q[0], 0) / n, my = ps.reduce((s, q) => s + q[1], 0) / n;
+    const b1 = ps.reduce((s, q) => s + (q[0] - mx) * (q[1] - my), 0) / ps.reduce((s, q) => s + (q[0] - mx) ** 2, 0);
+    return (x: number) => my + b1 * (x - mx);
+  };
+  const f0 = fitLine(c.pts);
+  const panel = (i: number, y0: number, col: string, txt: string, name: string) => {
+    const P = plane({ x0: 36, y0, w: 290, h: 104, xMin: 0, xMax: 15, yMin: 0, yMax: 11 });
+    const moved = c.pts.map((q, k) => (k === i ? [q[0], q[1] + up] : q)), f1n = fitLine(moved), x = c.pts[i][0];
+    const d = f1n(x) - f0(x);
+    if (Math.abs(d - up * c.h[i]) > 1e-9) throw new Error('f-hat-weight：予測値の動きがてこ比×3と合わない');
+    return `<text x="14" y="${y0 - 8}" font-size="12.6" font-weight="700" fill="${col}">${name}</text>
+      <rect x="36" y="${y0}" width="290" height="104" fill="none" stroke="#e2e8f0" />
+      ${P.line(f0, SLATE, 1.6, 0, 15, '5 4')}${P.line(f1n, col, 2.2)}
+      ${c.pts.map((q, k) => k === i ? '' : `<circle cx="${f1(P.X(q[0]))}" cy="${f1(P.Y(q[1]))}" r="3" fill="${INDIGO}" fill-opacity="0.6" />`).join('')}
+      <circle cx="${f1(P.X(x))}" cy="${f1(P.Y(c.pts[i][1]))}" r="4.5" fill="#fff" stroke="${col}" stroke-width="1.8" />
+      <circle cx="${f1(P.X(x))}" cy="${f1(P.Y(c.pts[i][1] + up))}" r="5" fill="${col}" />
+      <line x1="${f1(P.X(x) + 9)}" y1="${f1(P.Y(f0(x)))}" x2="${f1(P.X(x) + 9)}" y2="${f1(P.Y(f1n(x)))}" stroke="${INK}" stroke-width="2.4" />
+      ${halo(P.X(x) + (i === 8 ? -10 : 16), P.Y(1.2), txt.replace('D', f2(d)), INK, { anchor: i === 8 ? 'end' : 'start', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, `点Aの y を3上げると、回帰直線が回って A の位置の予測値が ${f2(up * c.h[8])} 上がる。点Bの y を3上げても、B の位置の予測値は ${f2(up * c.h[9])} しか上がらない`)}
+    ${panel(8, 26, '#b45309', '予測値 +D（3×0.693）', 'A の y を3上げる（x が端）')}
+    ${panel(9, 168, TEAL, '予測値 +D（3×0.107）', 'B の y を3上げる（x が中央）')}
+    ${footLines(W, H, [{ s: '点線＝元の直線、実線＝y を上げた後の直線' }, { s: '白丸＝元の位置、黒い縦線＝その x での予測値の動き' }])}
+  </svg>`;
+  const cap = `予測値は y の重み付きの和で、その点自身の y にかかる重みがてこ比です。A の y を3上げると A の予測値は 3×${c.h[8].toFixed(3)}＝${f2(up * c.h[8])} 上がり、B では 3×${c.h[9].toFixed(3)}＝${f2(up * c.h[9])} です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1b 節2：クックの距離はてこ比と残差の掛け算。D＝1 の線の外に出るのは両方が大きい点 ============
+function cookMap(): string {
+  const W = 344, H = 276, c = cookPts();
+  const P = plane({ x0: 40, y0: 20, w: 286, h: 180, xMin: 0, xMax: 0.8, yMin: 0, yMax: 2.5 });
+  const rOn = (D: number) => (hh: number) => Math.sqrt((D * c.p * (1 - hh) ** 2) / hh);
+  const svg = `${svgOpen(W, H, `横軸にてこ比、縦軸に残差の大きさ（s で割った値）をとった10点。右上ほどクックの距離が大きい。D＝1 の実線と D＝4/n＝0.4 の点線の両方の外にあるのは点Aだけで ${f2(c.D[8])}。点Bは残差が最も大きいが、てこ比が小さく ${f2(c.D[9])}。白抜きの A′ は A と同じ x で直線の上に乗る仮の点で、てこ比は同じでも D は0`)}
+    ${P.yTicks([0, 0.5, 1, 1.5, 2, 2.5])}
+    ${P.line(rOn(1), ROSE, 2.2, 0.205, 0.8)}
+    ${P.line(rOn(4 / c.n), ROSE, 1.4, 0.13, 0.8, '4 3')}
+    ${halo(P.X(0.3), P.Y(2.3), '点線 D＝4/n＝0.4', ROSE)}
+    <circle cx="${f1(P.X(c.h[8]))}" cy="${f1(P.Y(0))}" r="5.5" fill="#fff" stroke="#b45309" stroke-width="2" />
+    ${halo(P.X(c.h[8]) - 10, P.Y(0) - 8, 'A′：直線の上、D＝0', '#b45309', { anchor: 'end' })}
+    ${halo(P.X(0.36) + 6, P.Y(rOn(1)(0.36)) + 4, 'D＝1', ROSE, { bold: true })}
+    ${c.pts.map((_, i) => `<circle cx="${f1(P.X(c.h[i]))}" cy="${f1(P.Y(Math.abs(c.e[i]) / c.s))}" r="${i >= 8 ? 5.5 : 3.6}" fill="${i === 8 ? AMBER : i === 9 ? TEAL : INDIGO}" />`).join('')}
+    ${halo(P.X(c.h[8]) - 8, P.Y(Math.abs(c.e[8]) / c.s) - 10, `A：D＝${f2(c.D[8])}`, '#b45309', { anchor: 'middle', bold: true })}
+    ${halo(P.X(c.h[9]) + 10, P.Y(Math.abs(c.e[9]) / c.s) + 4, `B：D＝${f2(c.D[9])}`, TEAL, { bold: true })}
+    ${P.xAxis([0, 0.2, 0.4, 0.6, 0.8])}
+    ${footLines(W, H, [{ s: '横軸＝てこ比 h、縦軸＝|残差|÷s' }, { s: '赤い線より右上＝クックの距離が1を超える' }])}
+  </svg>`;
+  const cap = `B は残差が10点で最も大きい（s の ${f2(Math.abs(c.e[9]) / c.s)} 倍）のに、てこ比が小さいので D は ${f2(c.D[9])} です。式の前半は B が ${(c.e[9] ** 2 / (c.p * c.s * c.s)).toFixed(3)}、A が ${(c.e[8] ** 2 / (c.p * c.s * c.s)).toFixed(3)} です。A の残差が小さいのは、直線を自分の方へ引き寄せた後の残差だからです。後半 h/(1−h)² は A が ${f2(c.h[8] / (1 - c.h[8]) ** 2)}、B が ${(c.h[9] / (1 - c.h[9]) ** 2).toFixed(3)} なので（h を3桁で計算）、積の D は A が ${f2(c.D[8])}、B が ${f2(c.D[9])} です。A′ のように直線の上に乗れば、てこ比が高くても D は0です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1b 節2：残差の幅 ±2s√(1−h) は x の端ほど細い。A は細い所、B は太い所 ============
+function stdResid(): string {
+  const W = 344, H = 262, c = cookPts();
+  const P = plane({ x0: 40, y0: 20, w: 286, h: 170, xMin: 0, xMax: 15, yMin: -4, yMax: 4 });
+  const band = (sg: number) => P.line((x) => sg * 2 * c.s * Math.sqrt(1 - c.hOf(x)), ROSE, 1.6, 0, 15, '5 4');
+  const z = (i: number) => c.e[i] / (c.s * Math.sqrt(1 - c.h[i]));
+  const svg = `${svgOpen(W, H, `10点の残差を x の位置に描き、±2s√(1−h) の帯を重ねた図。帯は x の平均で太く、端で細い。点Aの残差 ${f2(c.e[8])} は細い所にあり標準化残差 ${f2(z(8))}、点Bの残差 ${f2(c.e[9])} は太い所にあり ${f2(z(9))}`)}
+    ${P.yTicks([-4, -2, 0, 2, 4])}
+    ${band(1)}${band(-1)}
+    ${c.pts.map((q, i) => `<circle cx="${f1(P.X(q[0]))}" cy="${f1(P.Y(c.e[i]))}" r="${i >= 8 ? 5.5 : 3.4}" fill="${i === 8 ? AMBER : i === 9 ? TEAL : INDIGO}" />`).join('')}
+    ${halo(P.X(14) - 8, P.Y(c.e[8]) + 22, `A：標準化 ${z(8) < 0 ? '−' + f2(-z(8)) : f2(z(8))}`, '#b45309', { anchor: 'end', bold: true })}
+    ${halo(P.X(4.5) + 10, P.Y(c.e[9]) - 6, `B：標準化 ${f2(z(9))}`, TEAL, { bold: true })}
+    ${halo(P.X(10.5), P.Y(2 * c.s * Math.sqrt(1 - c.hOf(10.5))) + 18, '+2s√(1−h)', ROSE, { anchor: 'middle' })}
+    ${P.xAxis([0, 5, 10, 15])}
+    ${footLines(W, H, [{ s: '横軸＝説明変数 x、縦軸＝残差 e' }, { s: '赤い点線＝±2s√(1−h)（標準化残差 ±2 の境）' }])}
+  </svg>`;
+  const cap = `残差の分散は σ²(1−h) なので、てこ比の高い A では帯が細くなります。A の残差 ${f2(Math.abs(c.e[8]))} は B の ${f2(c.e[9])} の約半分ですが、s√(1−h) で割った標準化残差は ${f2(Math.abs(z(8)))} と ${f2(z(9))} で、ほぼ同じだけ外れています。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1b 節3：ダービン・ワトソン比の3つの場合（30日の残差を日付順に）。下に 0—2—4 の数直線 ============
+function dwThree(): string {
+  const W = 344, H = 396;
+  const series = (phi: number, seed: number) => {
+    const g = gaussFrom(mulberry32(seed)); let prev = 0;
+    const e0 = Array.from({ length: 30 }, () => (prev = phi * prev + Math.sqrt(1 - phi * phi) * g()));
+    const m = e0.reduce((a, b) => a + b, 0) / 30, e = e0.map((v) => v - m);
+    const ss = e.reduce((s, v) => s + v * v, 0), dw = e.slice(1).reduce((s, v, i) => s + (v - e[i]) ** 2, 0) / ss;
+    return { e, dw, r: e.slice(1).reduce((s, v, i) => s + v * e[i], 0) / ss };
+  };
+  const rows = [
+    { t: '正の系列相関：ゆっくり波打つ', c: INDIGO, ...series(0.8, 2) },
+    { t: '相関なし：でたらめに散る', c: TEAL, ...series(0, 1) },
+    { t: '負の系列相関：1日おきに上下', c: ROSE, ...series(-0.8, 1) },
+  ];
+  const panel = (r: typeof rows[number], i: number) => {
+    const y0 = 26 + i * 88, P = plane({ x0: 36, y0, w: 290, h: 56, xMin: 0.5, xMax: 30.5, yMin: -2.7, yMax: 2.7 });
+    for (const v of r.e) if (Math.abs(v) > 2.7) throw new Error(`f-dw：点が枠の外（${v}）＝種を変える`);
+    const pts = r.e.map((v, t) => `${f1(P.X(t + 1))},${f1(P.Y(v))}`).join(' ');
+    return `<text x="14" y="${y0 - 8}" font-size="12.6" font-weight="700" fill="${r.c}">${r.t}</text>
+      <text x="326" y="${y0 - 8}" text-anchor="end" font-size="12.6" font-weight="700" fill="${r.c}">r ${r.r < 0 ? '−' + f2(-r.r) : f2(r.r)}・DW ${f2(r.dw)}</text>
+      <rect x="36" y="${y0}" width="290" height="56" fill="none" stroke="#e2e8f0" />
+      <line x1="36" y1="${f1(P.Y(0))}" x2="326" y2="${f1(P.Y(0))}" stroke="${SLATE}" stroke-dasharray="4 3" />
+      <text x="30" y="${f1(P.Y(0) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">0</text>
+      <polyline points="${pts}" fill="none" stroke="${r.c}" stroke-opacity="0.45" stroke-width="1.2" />
+      ${r.e.map((v, t) => `<circle cx="${f1(P.X(t + 1))}" cy="${f1(P.Y(v))}" r="2.6" fill="${r.c}" />`).join('')}`;
+  };
+  const L = { x0: 36, w: 290 }, LX = (v: number) => L.x0 + (v / 4) * L.w, ly = 300;
+  const svg = `${svgOpen(W, H, `30日分の残差を日付順に並べた3段の図。ゆっくり波打つ残差は DW ${f2(rows[0].dw)}、でたらめに散る残差は ${f2(rows[1].dw)}、1日おきに上下する残差は ${f2(rows[2].dw)}。下の0から4の数直線に3つの値を置き、その下に逆向きの r の目盛り（DW 0 が r＝1、2 が r＝0、4 が r＝−1）`)}
+    ${rows.map(panel).join('')}
+    <line x1="${LX(0)}" y1="${ly}" x2="${LX(4)}" y2="${ly}" stroke="${SLATE}" stroke-width="1.6" />
+    ${[0, 1, 2, 3, 4].map((v) => `<line x1="${f1(LX(v))}" y1="${ly - 5}" x2="${f1(LX(v))}" y2="${ly + 5}" stroke="${SLATE}" /><text x="${f1(LX(v))}" y="${ly + 20}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${[[0, 'r＝1'], [2, 'r＝0'], [4, 'r＝−1']].map(([v, t]) => `<text x="${f1(LX(v as number))}" y="${ly + 36}" text-anchor="${v === 0 ? 'start' : v === 4 ? 'end' : 'middle'}" font-size="12" fill="${INK}">${t}</text>`).join('')}
+    ${rows.map((r) => `<circle cx="${f1(LX(r.dw))}" cy="${ly}" r="5.5" fill="${r.c}" />`).join('')}
+    ${halo(LX(0), ly - 12, '正の相関', INDIGO, { bold: true })}
+    ${halo(LX(2), ly - 12, '相関なし', TEAL, { anchor: 'middle', bold: true })}
+    ${halo(LX(4), ly - 12, '負の相関', ROSE, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: '上3段：横軸＝日付（1〜30日目）、縦軸＝残差' }, { s: '下：ダービン・ワトソン比（0〜4）と隣の残差の相関 r' }])}
+  </svg>`;
+  const cap = `DW の分子は隣どうしの残差の差の2乗の和です。ゆっくり波打つ残差は隣と近いので差が小さく、DW は ${f2(rows[0].dw)} と0に近くなります。1日おきに上下する残差は隣と反対側にあるので差が大きく、${f2(rows[2].dw)} と4に近くなります。`;
   return fig(svg, cap);
 }
 
@@ -10022,6 +10238,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-qda': qdaBoundary,
   'f-cook': cookLeverage,
   'f-resid': residPatterns,
+  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree,
   'f-pca-scree': pcaScree,
   'f-pca-loading': pcaLoading,
   'f-cv-grid': cvGrid,
