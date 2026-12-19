@@ -3574,7 +3574,7 @@ function wls(): string {
   const PYv = (v: number) => b.y + b.h - (v / 70) * b.h;
   const band = [...xs.map((x) => `${f1(PX(b, x))},${f1(PYv(2 + 0.5 * x + 0.16 * x))}`), ...[...xs].reverse().map((x) => `${f1(PX(b, x))},${f1(PYv(2 + 0.5 * x - 0.16 * x))}`)].join(' ');
   const line = (c: number[], col: string, dash = '') => `<line x1="${f1(PX(b, 5))}" y1="${f1(PYv(c[0] + c[1] * 5))}" x2="${f1(PX(b, 100))}" y2="${f1(PYv(c[0] + c[1] * 100))}" stroke="${col}" stroke-width="2.2"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
-  const svg = `${svgOpen(W, H, '店の広さ10から100平方メートルの40店の売上。広い店ほど点の散らばりが大きい。最小二乗法と重み付き最小二乗法の直線はほぼ重なる')}
+  const svg = `${svgOpen(W, H, '店の広さ10から100平方メートルの40店の売上。広い店ほど点の散らばりが大きい。最小二乗法と重み付き最小二乗法の直線はほぼ重なる。下段は作り直したときの傾きの分布で、標準偏差は最小二乗法 0.0311、重み付き 0.0207')}
     ${[0, 20, 40, 60].map((v) => `<line x1="${b.x}" y1="${f1(PYv(v))}" x2="${b.x + b.w}" y2="${f1(PYv(v))}" stroke="#e2e8f0" /><text x="${b.x - 6}" y="${f1(PYv(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
     <polygon points="${band}" fill="${INDIGO}" fill-opacity="0.07" />
     ${xs.map((x, i) => `<circle cx="${f1(PX(b, x))}" cy="${f1(PYv(ys[i]))}" r="${f1(1.6 + 30 / x)}" fill="${INDIGO}" fill-opacity="0.7" />`).join('')}
@@ -3814,6 +3814,90 @@ function regPath(): string {
     ${footLines(W, H, [{ s: '横軸＝罰則の強さ λ、縦軸＝係数' }, { s: 'λ＝0 は最小二乗法の答え (2, 0.4)' }])}
   </svg>`;
   const cap = `上の図と同じ例です。Ridge の β₂ は最初わずかに増えます（相関のある2つの係数を互いに近づけるため）が、λ を大きくすると2つとも0へ近づき、ちょうど0にはなりません。Lasso の黒い点は上の図のひし形の答えと同じで、λ を決めることは、ひし形の大きさを決めることに当たります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節1：対数で当てはめた式を家賃に戻す。10㎡ごとに ×1.22 ============
+function rentFit(): string {
+  const W = 344, H = 262, d = rentData(), n = d.n;
+  const mx = d.xs.reduce((a, v) => a + v, 0) / n, my = d.ys.reduce((a, v) => a + v, 0) / n;
+  const b1 = d.xs.reduce((a, x, i) => a + (x - mx) * (d.ys[i] - my), 0) / d.xs.reduce((a, x) => a + (x - mx) ** 2, 0), a1 = my - b1 * mx;
+  const lz = d.ys.map(Math.log), mz = lz.reduce((a, v) => a + v, 0) / n;
+  const b = d.xs.reduce((a, x, i) => a + (x - mx) * (lz[i] - mz), 0) / d.xs.reduce((a, x) => a + (x - mx) ** 2, 0), a = mz - b * mx;
+  const g = (x: number) => Math.exp(a + b * x);
+  const P = plane({ x0: 40, y0: 20, w: 286, h: 186, xMin: 10, xMax: 100, yMin: 0, yMax: 27 });
+  const steps = [50, 60, 70, 80];
+  const svg = `${svgOpen(W, H, `部屋の広さ15から100平方メートルと家賃40件の散布図。灰色の直線は家賃をそのまま当てはめた線、青い曲線は対数で当てはめた式を家賃に戻した曲線 e^(${f2(a)}+${b.toFixed(3)}×広さ)。曲線は10平方メートルごとに${f2(Math.exp(10 * b))}倍になる`)}
+    ${P.yTicks([0, 5, 10, 15, 20, 25])}
+    ${d.xs.map((x, i) => `<circle cx="${f1(P.X(x))}" cy="${f1(P.Y(d.ys[i]))}" r="3" fill="${SLATE}" fill-opacity="0.55" />`).join('')}
+    ${P.line((x) => a1 + b1 * x, SLATE, 1.8, 15, 100, '5 4')}
+    ${P.line(g, INDIGO, 2.6, 15, 100)}
+    ${steps.map((x) => `<line x1="${f1(P.X(x))}" y1="${f1(P.Y(g(x)))}" x2="${f1(P.X(x + 10))}" y2="${f1(P.Y(g(x)))}" stroke="${ROSE}" stroke-width="1.4" />
+      <line x1="${f1(P.X(x + 10))}" y1="${f1(P.Y(g(x)))}" x2="${f1(P.X(x + 10))}" y2="${f1(P.Y(g(x + 10)))}" stroke="${ROSE}" stroke-width="1.4" />
+      ${halo(P.X(x + 10) + 3, (P.Y(g(x)) + P.Y(g(x + 10))) / 2 + 4, `×${f2(Math.exp(10 * b))}`, ROSE, { size: 12 })}`).join('')}
+    ${halo(P.X(13), P.Y(25), `${b.toFixed(3)}×10＝${f2(10 * b)} → e^${f2(10 * b)}≈${f2(Math.exp(10 * b))}`, INK, { bold: true })}
+    ${halo(P.X(13), P.Y(22.4), '実線＝対数の式を家賃に戻した曲線', INDIGO)}
+    ${halo(P.X(13), P.Y(19.8), '点線＝家賃をそのまま当てはめた直線', SLATE)}
+    ${P.xAxis([20, 40, 60, 80, 100])}
+    <text x="${P.X(10)}" y="14" font-size="12" fill="${SLATE}">家賃（万円）</text>
+    ${footLines(W, H, [{ s: '横軸＝部屋の広さ（㎡）' }, { s: '予測は対数の尺度で行い、e の何乗かに戻して家賃にする' }])}
+  </svg>`;
+  const cap = `係数 ${b.toFixed(3)} は、広さが1㎡増えると対数が ${b.toFixed(3)} 増える、つまり家賃が e^${b.toFixed(3)}≈${(Math.exp(b)).toFixed(3)} 倍になるという意味です。10㎡なら ${f2(Math.exp(10 * b))} 倍、約${Math.round((Math.exp(10 * b) - 1) * 100)}%増えます。曲線は狭い部屋でも家賃が負にならず、広い部屋ほど急に増えます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節3：相関 0.95 の2変数では残差平方和の谷が細長く、推定値は谷に沿って散らばる ============
+function collinearValley(): string {
+  const W = 344, H = 250, n = 30, sig = 0.7, beta = [1, 1];
+  const g = gaussFrom(mulberry32(20261219));
+  const panel = (x0: number, r: number, t: string, c: string) => {
+    const S = 140, lo = -0.4, hi = 2.4, top = 44;
+    const X = (v: number) => x0 + ((v - lo) / (hi - lo)) * S, Y = (v: number) => top + S - ((v - lo) / (hi - lo)) * S;
+    const sp = sig / Math.sqrt(n * (1 + r)), sm = sig / Math.sqrt(n * (1 - r)); // 等高線と推定値の散らばりの半径（(1,1) 方向と (1,−1) 方向）
+    const ell = (k: number) => Array.from({ length: 73 }, (_, i) => { const s = (2 * Math.PI * i) / 72, u = k * sp * Math.cos(s), v = k * sm * Math.sin(s); return `${f1(X(beta[0] + (u + v) / Math.SQRT2))},${f1(Y(beta[1] + (u - v) / Math.SQRT2))}`; }).join(' ');
+    const pts = Array.from({ length: 40 }, () => { const u = sp * g(), v = sm * g(); return [beta[0] + (u + v) / Math.SQRT2, beta[1] + (u - v) / Math.SQRT2]; });
+    for (const p of pts) if (p[0] < lo || p[0] > hi || p[1] < lo || p[1] > hi) throw new Error('f-collinear-valley：点が枠の外＝種を変える');
+    const se = sig / Math.sqrt(n * (1 - r * r));
+    return { se, s: `<text x="${x0 + S / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${t}</text>
+      <rect x="${x0}" y="${top}" width="${S}" height="${S}" fill="none" stroke="#e2e8f0" />
+      ${[0, 1, 2].map((v) => `<text x="${f1(X(v))}" y="${top + S + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text><text x="${x0 - 4}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+      ${[1, 2, 3].map((k) => `<polygon points="${ell(k)}" fill="none" stroke="${AMBER}" stroke-width="1.3" stroke-opacity="${1.1 - k * 0.25}" />`).join('')}
+      ${pts.map((p) => `<circle cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="2.6" fill="${c}" fill-opacity="0.75" />`).join('')}
+      <circle cx="${f1(X(1))}" cy="${f1(Y(1))}" r="4.4" fill="${INK}" />
+      <text x="${x0 + S / 2}" y="${top + S + 32}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">β₁ の標準誤差 ${f2(se)}</text>` };
+  };
+  const A = panel(30, 0, '相関 0：丸い谷', TEAL), B = panel(194, 0.95, '相関 0.95：細長い谷', ROSE);
+  const svg = `${svgOpen(W, H, `横軸 β₁、縦軸 β₂。オレンジの線は残差平方和の等高線、点はデータを40回作り直したときの最小二乗推定値、黒い点は真の値 (1, 1)。相関0では等高線が丸く点が固まり、標準誤差 ${f2(A.se)}。相関0.95では等高線が右下がりに細長く、点が谷に沿って散らばり、標準誤差 ${f2(B.se)}（${f1(B.se / A.se)}倍）`)}
+    <text x="${W / 2}" y="34" text-anchor="middle" font-size="12" fill="${SLATE}">● 真の値 (1, 1)　◯ 残差平方和の等高線</text>
+    ${A.s}${B.s}
+    ${footLines(W, H, [{ s: `横軸 β₁・縦軸 β₂、点＝作り直した推定値40回` }])}
+  </svg>`;
+  const cap = `この節の後の「偏り²と分散」の図と同じ設定です（データ30個、真の係数はどちらも1、誤差の標準偏差 0.7）。相関 0.95 では VIF＝${f1(1 / (1 - 0.95 ** 2))} で、標準誤差は相関0のときの約${f1(B.se / A.se)}倍（√VIF）です。谷の底では β₁＋β₂ がほぼ一定で、片方を大きく、もう片方を小さくしても残差平方和がほとんど変わりません。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節2：誤差の分散共分散行列 Σ の3つの形。①は②の、②は③の特別な場合 ============
+function glsMatrices(): string {
+  const W = 344, H = 206, cs = 32;
+  const cell = (x: number, y: number, s: string, op: number, col: string) => `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${col}" fill-opacity="${op}" stroke="#cbd5e1" />
+    <text x="${x + cs / 2}" y="${y + cs / 2 + 4}" text-anchor="middle" font-size="11" fill="${INK}">${s}</text>`;
+  const mats = [
+    { t: '① σ²I', sub: '最小二乗法', c: SLATE, v: (i: number, j: number) => (i === j ? ['σ²', 0.45] : ['0', 0]) },
+    { t: '② 対角だけ', sub: 'WLS：wᵢ＝1/σᵢ²', c: TEAL, v: (i: number, j: number) => (i === j ? [['σ₁²', 'σ₂²', 'σ₃²'][i], 0.2 + 0.25 * i] : ['0', 0]) },
+    { t: '③ 対角の外も', sub: 'GLS：相関も入る', c: INDIGO, v: (i: number, j: number) => { const k = Math.abs(i - j); return [['σ²', 'ρσ²', 'ρ²σ²'][k], [0.6, 0.32, 0.12][k]]; } },
+  ];
+  const body = mats.map((m, q) => {
+    const x0 = 14 + q * 112, y0 = 30;
+    let s = `<text x="${x0 + 48}" y="20" text-anchor="middle" font-size="12.4" font-weight="700" fill="${m.c}">${m.t}</text>`;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const [t, op] = m.v(i, j) as [string, number]; s += cell(x0 + j * cs, y0 + i * cs, t, op, m.c); }
+    return s + `<text x="${x0 + 48}" y="${y0 + 3 * cs + 18}" text-anchor="middle" font-size="12" fill="${m.c}">${m.sub}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '3つの3行3列の行列。①は対角がすべて σ² で外は0、通常の最小二乗法。②は対角が σ₁²・σ₂²・σ₃² と違い外は0、重み付き最小二乗法。③は対角の外にも隣どうしの相関 ρσ² と2つ離れた ρ²σ² が入り、一般化最小二乗法。①は②の、②は③の特別な場合')}
+    ${body}
+    <text x="${W / 2}" y="${H - 38}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">① ⊂ ② ⊂ ③</text>
+    ${footLines(W, H, [{ s: '誤差の分散共分散行列 Σ（データ3個の例）' }, { s: '色が濃いほど値が大きい。対角＝分散、外＝共分散' }])}
+  </svg>`;
+  const cap = '①は②で σᵢ² をすべて同じにした場合、②は③で対角の外をすべて0にした場合です。GLS の式に①を入れると通常の最小二乗推定量、②を入れると重み付き最小二乗法になります。③は日付順のデータで前日の誤差が翌日に残る形です。';
   return fig(svg, cap);
 }
 
@@ -10408,7 +10492,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-qda': qdaBoundary,
   'f-cook': cookLeverage,
   'f-resid': residPatterns,
-  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree, 'f-boxcox-resid': boxcoxResid, 'f-boxcox-curves': boxcoxCurves, 'f-wls-scaled': wlsScaled, 'f-ridge-biasvar': ridgeBiasVar, 'f-reg-path': regPath,
+  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree, 'f-boxcox-resid': boxcoxResid, 'f-boxcox-curves': boxcoxCurves, 'f-wls-scaled': wlsScaled, 'f-ridge-biasvar': ridgeBiasVar, 'f-reg-path': regPath, 'f-rent-fit': rentFit, 'f-collinear-valley': collinearValley, 'f-gls-matrices': glsMatrices,
   'f-pca-scree': pcaScree,
   'f-pca-loading': pcaLoading,
   'f-cv-grid': cvGrid,
