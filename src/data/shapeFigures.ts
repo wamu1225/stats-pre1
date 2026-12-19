@@ -3901,6 +3901,114 @@ function glsMatrices(): string {
   return fig(svg, cap);
 }
 
+// ============ 2.1d 節2：前日の誤差が翌日に残る残差と、e_t − ρ̂e_{t−1} に直した残差 ============
+function arResid(): string {
+  const W = 344, H = 330, T = 40, phi = 0.7;
+  const g = gaussFrom(mulberry32(7)); let prev = 0;
+  const e0 = Array.from({ length: T }, () => (prev = phi * prev + Math.sqrt(1 - phi * phi) * g()));
+  const m = e0.reduce((a, v) => a + v, 0) / T, e = e0.map((v) => v - m);
+  const lag1 = (a: number[]) => { const mm = a.reduce((s, v) => s + v, 0) / a.length; let num = 0, den = 0; a.forEach((v, i) => { den += (v - mm) ** 2; if (i) num += (v - mm) * (a[i - 1] - mm); }); return num / den; };
+  const rh = lag1(e), u = e.slice(1).map((v, i) => v - rh * e[i]), ru = lag1(u);
+  const row = (vals: number[], t0: number, y0: number, t: string, c: string, rr: number) => {
+    const lim = 2.8;
+    for (const v of vals) if (Math.abs(v) > lim) throw new Error(`f-ar-resid：点が枠の外（${v}）＝種を変える`);
+    const P = plane({ x0: 30, y0, w: 196, h: 96, xMin: 0.5, xMax: T + 0.5, yMin: -lim, yMax: lim });
+    const Q = plane({ x0: 240, y0, w: 96, h: 96, xMin: -lim, xMax: lim, yMin: -lim, yMax: lim });
+    const pts = vals.map((v, i) => `${f1(P.X(i + t0))},${f1(P.Y(v))}`).join(' ');
+    return `<text x="12" y="${y0 - 8}" font-size="12.6" font-weight="700" fill="${c}">${t}</text>
+      <rect x="30" y="${y0}" width="196" height="96" fill="none" stroke="#e2e8f0" />
+      <line x1="30" y1="${f1(P.Y(0))}" x2="226" y2="${f1(P.Y(0))}" stroke="${SLATE}" stroke-dasharray="4 3" />
+      <text x="24" y="${f1(P.Y(0) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">0</text>
+      <polyline points="${pts}" fill="none" stroke="${c}" stroke-opacity="0.5" stroke-width="1.2" />
+      ${vals.map((v, i) => `<circle cx="${f1(P.X(i + t0))}" cy="${f1(P.Y(v))}" r="2.3" fill="${c}" />`).join('')}
+      <rect x="240" y="${y0}" width="96" height="96" fill="none" stroke="#e2e8f0" />
+      <line x1="${f1(Q.X(0))}" y1="${y0}" x2="${f1(Q.X(0))}" y2="${y0 + 96}" stroke="#e2e8f0" /><line x1="240" y1="${f1(Q.Y(0))}" x2="336" y2="${f1(Q.Y(0))}" stroke="#e2e8f0" />
+      ${vals.slice(1).map((v, i) => `<circle cx="${f1(Q.X(vals[i]))}" cy="${f1(Q.Y(v))}" r="2.3" fill="${c}" fill-opacity="0.8" />`).join('')}
+      ${halo(288, y0 + 112, `隣の相関 ${rr < 0 ? '−' + f2(-rr) : f2(rr)}`, c, { anchor: 'middle', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, `40日分の残差の2段の図。上は残差そのままで、同じ側に何日も続けて振れ、前日と当日の散布図は右上がり、隣の相関 ${f2(rh)}。下は当日の残差から前日の残差の ${f2(rh)} 倍を引いたもので、でたらめに散り、散布図は丸く、隣の相関 ${f2(ru)}`)}
+    ${row(e, 1, 26, '① 残差そのまま：同じ側に続けて振れる', ROSE, rh)}
+    ${row(u, 2, 176, `② 当日 − ${f2(rh)}×前日：でたらめに散る`, TEAL, ru)}
+    ${footLines(W, H, [{ s: '左＝横軸 日付・縦軸 残差、右＝横軸 前日・縦軸 当日' }])}
+  </svg>`;
+  const cap = `模擬データです。①は前日のずれが翌日に残り、隣の相関が ${f2(rh)} あります。各日の値から前日の値の ${f2(rh)} 倍を引くと（②）、相関が ${ru < 0 ? '−' + f2(-ru) : f2(ru)} とほぼ消え、最小二乗法の前提に戻ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節3：Ridge の前に標準化する理由（単位で縮み方が変わる）と、λI で谷が丸くなる ============
+function ridgeScaleStab(): string {
+  const W = 344, H = 318, n = 30, lam = 5.3;
+  // ① 駅からの距離の標準偏差 0.5 km（＝500 m）。中心化した偏差平方和に λ を足すと、係数は OLS の Sxx/(Sxx+λ) 倍
+  const sxxKm = n * 0.5 ** 2, sxxM = n * 500 ** 2, sxxZ = n;
+  const bars = [{ t: 'km で入れる', v: sxxKm / (sxxKm + lam), c: ROSE }, { t: 'm で入れる', v: sxxM / (sxxM + lam), c: AMBER }, { t: '標準化して入れる', v: sxxZ / (sxxZ + lam), c: TEAL }];
+  const B = plane({ x0: 120, y0: 30, w: 170, h: 90, xMin: 0, xMax: 1, yMin: 0, yMax: 1 });
+  const barSvg = bars.map((b, i) => { const y = 34 + i * 30; return `<text x="114" y="${y + 15}" text-anchor="end" font-size="12" fill="${INK}">${b.t}</text>
+    <rect x="120" y="${y}" width="${f1(B.X(b.v) - 120)}" height="20" fill="${b.c}" fill-opacity="0.75" />
+    ${halo(B.X(b.v) + 4, y + 15, `${Math.round(b.v * 100)}%`, b.c, { bold: true })}`; }).join('');
+  // ② 相関 0.95・30個の X^T X と、λ＝5.3 を足した X^T X＋λI。等高線の縦横比（固有値の比の平方根）
+  const r = 0.95, ev = [n * (1 + r), n * (1 - r)], ev2 = ev.map((v) => v + lam);
+  const ell = (cx: number, e: number[]) => {
+    const k = 62 * Math.sqrt(e[1]); // 長い軸の長さをそろえる
+    return Array.from({ length: 73 }, (_, i) => { const s = (2 * Math.PI * i) / 72, a = (k / Math.sqrt(e[0])) * Math.cos(s), b = (k / Math.sqrt(e[1])) * Math.sin(s); return `${f1(cx + (a + b) / Math.SQRT2)},${f1(222 - (a - b) / Math.SQRT2)}`; }).join(' ');
+  };
+  const ratio = (e: number[]) => Math.sqrt(e[0] / e[1]);
+  const svg = `${svgOpen(W, H, `上は Ridge 回帰の係数が最小二乗法の何%に縮むかの棒。λ＝5.3 で、駅からの距離を km で入れると ${Math.round(bars[0].v * 100)}%、m で入れると ${Math.round(bars[1].v * 100)}%、標準化すると ${Math.round(bars[2].v * 100)}%。下は相関0.95の残差平方和の等高線で、細長さ ${f1(ratio(ev))}倍が、λ＝5.3 を足すと ${f1(ratio(ev2))}倍に丸くなる`)}
+    <text x="12" y="18" font-size="12.6" font-weight="700" fill="${INK}">① 同じ λ＝5.3 で、係数は最小二乗法の何%か</text>
+    ${barSvg}
+    <line x1="${f1(B.X(1))}" y1="30" x2="${f1(B.X(1))}" y2="124" stroke="${SLATE}" stroke-dasharray="3 3" />
+    <text x="12" y="150" font-size="12.6" font-weight="700" fill="${INK}">② λI を足すと、細長い谷が丸くなる</text>
+    <polygon points="${ell(92, ev)}" fill="${ROSE}" fill-opacity="0.08" stroke="${ROSE}" stroke-width="1.8" />
+    <polygon points="${ell(252, ev2)}" fill="${TEAL}" fill-opacity="0.08" stroke="${TEAL}" stroke-width="1.8" />
+    <text x="92" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="${ROSE}">λ＝0：細長さ ${f1(ratio(ev))}倍</text>
+    <text x="252" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="${TEAL}">λ＝5.3：${f1(ratio(ev2))}倍</text>
+    ${footLines(W, H, [{ s: '②の線＝残差平方和（＋罰則）の等高線、横 β₁・縦 β₂' }])}
+  </svg>`;
+  const cap = `①は駅からの距離（標準偏差 0.5 km、つまり 500 m）を入れた模擬の例です。罰則は係数の大きさにかかるので、同じ距離でも m で入れると係数が小さい数になり、ほとんど縮みません。標準化すれば単位によらず同じ縮み方になります。②は相関 0.95・データ30個の場合で、λI を足すと谷の細長さが ${f1(ratio(ev))}倍から ${f1(ratio(ev2))}倍になり、逆行列が安定します。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.1d 節3：λ をクロスバリデーションで選ぶ（f-ridge-biasvar と同じ設定の1組のデータ） ============
+function ridgeCv(): string {
+  const W = 344, H = 344, n = 30, r = 0.95, sig = 0.7, K = 5;
+  const g = gaussFrom(mulberry32(2));
+  const X = Array.from({ length: n }, () => { const a = g(), b = g(); return [a, r * a + Math.sqrt(1 - r * r) * b]; });
+  const y = X.map((x) => x[0] + x[1] + sig * g());
+  const fit = (idx: number[], l: number) => {
+    const m = [0, 1].map((j) => idx.reduce((s, i) => s + X[i][j], 0) / idx.length), my = idx.reduce((s, i) => s + y[i], 0) / idx.length;
+    let a = l, b = 0, c = l, u = 0, v = 0;
+    for (const i of idx) { const p = X[i][0] - m[0], q = X[i][1] - m[1], w = y[i] - my; a += p * p; b += p * q; c += q * q; u += p * w; v += q * w; }
+    const d = a * c - b * b, b1 = (c * u - b * v) / d, b2 = (-b * u + a * v) / d;
+    return (x: number[]) => my + b1 * (x[0] - m[0]) + b2 * (x[1] - m[1]);
+  };
+  const cv = (l: number) => { let e = 0; for (let k = 0; k < K; k++) { const te = [...Array(n).keys()].filter((i) => i % K === k), f = fit([...Array(n).keys()].filter((i) => i % K !== k), l); for (const i of te) e += (y[i] - f(X[i])) ** 2; } return e / n; };
+  let lB = 0, vB = Infinity; for (let l = 0; l <= 6.0001; l += 0.05) { const v = cv(l); if (v < vB) { vB = v; lB = l; } }
+  const cw = 9.6, gx = 30;
+  const grid = Array.from({ length: K }, (_, k) => {
+    const y0 = 30 + k * 18;
+    return `<text x="24" y="${y0 + 11}" text-anchor="end" font-size="12" fill="${SLATE}">${k + 1}</text>` + Array.from({ length: n }, (_, i) => `<rect x="${f1(gx + i * cw)}" y="${y0}" width="${f1(cw - 1.4)}" height="13" fill="${i % K === k ? ROSE : INDIGO}" fill-opacity="${i % K === k ? 0.85 : 0.25}" />`).join('');
+  }).join('');
+  const P = plane({ x0: 44, y0: 166, w: 282, h: 120, xMin: 0, xMax: 6, yMin: 0.42, yMax: 0.48 });
+  const v0 = cv(0);
+  const svg = `${svgOpen(W, H, `上は30個のデータを5組に分け、1組ずつ検証に回す5回の色分け。下は λ を0から6まで変えたときのクロスバリデーションの予測誤差で、λ＝0 の ${v0.toFixed(3)} から下がり、λ＝${f1(lB)} で最小 ${vB.toFixed(3)}、その先は上がる`)}
+    <text x="12" y="18" font-size="12.6" font-weight="700" fill="${INK}">① 5つに分け、1つずつ検証に回す（5回）</text>
+    ${grid}
+    <rect x="${gx}" y="124" width="12" height="10" fill="${ROSE}" fill-opacity="0.85" /><text x="${gx + 16}" y="133" font-size="12" fill="${ROSE}">検証（当てる）</text>
+    <rect x="${gx + 120}" y="124" width="12" height="10" fill="${INDIGO}" fill-opacity="0.25" /><text x="${gx + 136}" y="133" font-size="12" fill="${INDIGO}">学習（式を作る）</text>
+    <text x="12" y="158" font-size="12.6" font-weight="700" fill="${INK}">② 5回の検証の誤差の平均（1個あたり）</text>
+    ${P.yTicks([0.42, 0.44, 0.46, 0.48])}
+    ${P.line(cv, INDIGO, 2.4, 0, 6)}
+    <line x1="${f1(P.X(lB))}" y1="${f1(P.Y(vB))}" x2="${f1(P.X(lB))}" y2="${P.y0 + P.h}" stroke="${INDIGO}" stroke-dasharray="2 3" />
+    <circle cx="${f1(P.X(lB))}" cy="${f1(P.Y(vB))}" r="4.4" fill="${INDIGO}" />
+    <circle cx="${f1(P.X(0))}" cy="${f1(P.Y(v0))}" r="4.4" fill="${INK}" />
+    ${halo(P.X(0) + 8, P.Y(v0) - 6, `λ＝0：${v0.toFixed(3)}`, INK, { bold: true })}
+    ${halo(P.X(lB) + 8, P.Y(vB) + 18, `最小 λ＝${f1(lB)}：${vB.toFixed(3)}`, INDIGO, { bold: true })}
+    ${P.xAxis([0, 1, 2, 3, 4, 5, 6])}
+    ${footLines(W, H, [{ s: '横軸＝罰則の強さ λ' }])}
+  </svg>`;
+  const cap = `偏り²と分散の図と同じ設定で作った1組のデータ（30個）です。λ ごとに5回の検証の誤差を平均し、最小の λ＝${f1(lB)} を選びます。予測の誤差で選ぶので、係数の誤差が最小になる λ≈5 とは一致しません。`;
+  return fig(svg, cap);
+}
+
 // ============ 2.6：年齢と発症の確率（シグモイドと、直線で当てはめた場合） ============
 function logitAge(): string {
   const W = 340, H = 236, b0 = -5, b1 = 0.08;
@@ -10492,7 +10600,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-qda': qdaBoundary,
   'f-cook': cookLeverage,
   'f-resid': residPatterns,
-  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree, 'f-boxcox-resid': boxcoxResid, 'f-boxcox-curves': boxcoxCurves, 'f-wls-scaled': wlsScaled, 'f-ridge-biasvar': ridgeBiasVar, 'f-reg-path': regPath, 'f-rent-fit': rentFit, 'f-collinear-valley': collinearValley, 'f-gls-matrices': glsMatrices,
+  'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree, 'f-boxcox-resid': boxcoxResid, 'f-boxcox-curves': boxcoxCurves, 'f-wls-scaled': wlsScaled, 'f-ridge-biasvar': ridgeBiasVar, 'f-reg-path': regPath, 'f-rent-fit': rentFit, 'f-collinear-valley': collinearValley, 'f-gls-matrices': glsMatrices, 'f-ar-resid': arResid, 'f-ridge-scale-stab': ridgeScaleStab, 'f-ridge-cv': ridgeCv,
   'f-pca-scree': pcaScree,
   'f-pca-loading': pcaLoading,
   'f-cv-grid': cvGrid,
