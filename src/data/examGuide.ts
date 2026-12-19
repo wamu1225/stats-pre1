@@ -2,7 +2,7 @@
 // 試験ガイドの本文（App の ExamGuide.tsx と scripts/static-content.ts の静的HTMLで共用）。
 // 試験の事実は統計検定公式サイトで確かめたものだけを書く（確認日は CHECKED_AT）。
 // 出典を確かめられない数字や評判は書かない（学習時間は、本文を確かめた体験記の数字を出典つきで並べる）
-export const CHECKED_AT = '2026年10月12日';
+export const CHECKED_AT = '2026年12月19日';
 
 export const OFFICIAL = {
   top: 'https://www.toukei-kentei.jp/',

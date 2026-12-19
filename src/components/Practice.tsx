@@ -331,7 +331,7 @@ export const Practice: React.FC<Props> = (props) => {
         <div className="card" style={{ lineHeight: 1.8 }}>
           <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.05rem' }}>模試</h3>
           <p style={{ margin: 0, fontSize: '0.9rem' }}>
-            5つの分野から本番の配分に近い割合で出題します。数値入力と5肢選択が混ざり、時間が来ると自動で採点します。終わったら分野別の結果と、1問ずつの解き方が見られます。
+            5つの分野から、推定と検定をやや多めに出題します（公式の範囲表は配点を示していないので、配分はこのサイトの目安です）。数値入力と5肢選択が混ざり、時間が来ると自動で採点します。終わったら分野別の結果と、1問ずつの解き方が見られます。
           </p>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
             <button className="btn" style={{ width: 'auto' }} onClick={() => { setMockKey(k => k + 1); setMock('full'); }}><Timer size={16} /> 本番と同じ 90分・25問</button>
