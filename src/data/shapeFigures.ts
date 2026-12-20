@@ -4020,20 +4020,21 @@ function logitAge(): string {
   const pts = Array.from({ length: 81 }, (_, i) => xMin + i).map((a) => `${f1(X(a))},${f1(Y(p(a)))}`).join(' ');
   const ages = [30, 40, 50, 60, 70];
   const xOver = 40 + (1 - p(40)) / s, xUnder = 40 - p(40) / s;
-  const svg = `${svgOpen(W, H, `横軸は年齢、縦軸は発症の確率。曲線は −5＋0.08×年齢 から求めた確率で、0と1の間に収まる。灰色の破線は確率をそのまま直線で表した場合で、${Math.round(xUnder)}歳より下で0を下回り、${Math.round(xOver)}歳より上で1を超える`)}
+  const svg = `${svgOpen(W, H, `横軸は年齢、縦軸は発症の確率。曲線は −5＋0.08×年齢 から求めた確率で、0と1の間に収まる。橙の段は10歳ごとの確率の増え方で、30→40歳 +${(p(40) - p(30)).toFixed(3)}、50→60歳 +${(p(60) - p(50)).toFixed(3)}。灰色の破線は確率をそのまま直線で表した場合で、${Math.round(xUnder)}歳より下で0を下回り、${Math.round(xOver)}歳より上で1を超える`)}
     ${[0, 0.5, 1].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="${v === 0.5 ? '#e2e8f0' : '#cbd5e1'}" ${v === 0.5 ? '' : 'stroke-dasharray="3 3"'} /><text x="${bx.x - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
     <line x1="${bx.x}" y1="${bx.y + bx.h}" x2="${bx.x + bx.w}" y2="${bx.y + bx.h}" stroke="${SLATE}" />
     ${[20, 40, 60, 80, 100].map((v) => `<text x="${f1(X(v))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
     <line x1="${f1(X(xMin))}" y1="${f1(Y(line(xMin)))}" x2="${f1(X(xMax))}" y2="${f1(Y(line(xMax)))}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 3" />
     <polyline points="${pts}" fill="none" stroke="${TEAL}" stroke-width="2.4" />
     ${ages.map((a) => `<circle cx="${f1(X(a))}" cy="${f1(Y(p(a)))}" r="3.6" fill="${TEAL}" />`).join('')}
+    ${[[30, 40], [50, 60]].map(([a, z]) => `<polyline points="${f1(X(a))},${f1(Y(p(a)))} ${f1(X(z))},${f1(Y(p(a)))} ${f1(X(z))},${f1(Y(p(z)))}" fill="none" stroke="${AMBER}" stroke-width="1.8" />${halo(X(z) + 4, (Y(p(a)) + Y(p(z))) / 2 + 4, `+${(p(z) - p(a)).toFixed(3)}`, AMBER, { bold: true, size: 12 })}`).join('')}
     <text x="${f1(X(70) + 6)}" y="${f1(Y(p(70)) + 14)}" font-size="12" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">70歳 ${f2(p(70))}</text>
     <text x="${f1(X(30) + 8)}" y="${f1(Y(-0.1) + 4)}" font-size="12" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">30歳 ${f2(p(30))}</text>
     <text x="${f1(X(xMax) - 2)}" y="${f1(Y(1.07) + 2)}" text-anchor="end" font-size="12" fill="#64748b" stroke="#fff" stroke-width="3" paint-order="stroke">直線は1を超える</text>
     <text x="${bx.x + 4}" y="${bx.y - 8}" font-size="12" fill="${SLATE}">確率 p</text>
     <text x="${W / 2 + 10}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">年齢（歳）</text>
   </svg>`;
-  const cap = `点は下の表の5つの年齢です。曲線は確率が0と1の間に収まり、確率が0.5になる62.5歳で最も急に上がります。灰色の破線は、40歳と60歳の確率を通る直線で確率を表した場合で、${Math.round(xUnder)}歳より下で0を下回り、${Math.round(xOver)}歳より上で1を超えてしまいます。`;
+  const cap = `点は下の表の5つの年齢です。どの10歳もオッズは同じ2.23倍ですが、確率の増え方（橙の段）は30→40歳で +${(p(40) - p(30)).toFixed(3)}、50→60歳で +${(p(60) - p(50)).toFixed(3)} と違います。曲線は確率が0と1の間に収まり、確率が0.5になる62.5歳で最も急に上がります。灰色の破線は、40歳と60歳の確率を通る直線で確率を表した場合で、${Math.round(xUnder)}歳より下で0を下回り、${Math.round(xOver)}歳より上で1を超えてしまいます。`;
   return fig(svg, cap);
 }
 
@@ -4090,6 +4091,295 @@ function nnLayers(): string {
     <text x="${(rx + ro) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">重み ${ins.length}×${hid.length}＋${hid.length}＝${nRight} 個</text>
   </svg>`;
   const cap = `線1本が重み1個です（定数項は除く）。右の隠れ層の丸は、それぞれ入力の線形の式を活性化関数に通した値で、出力 p はその4つの値の線形の式をシグモイド関数に通したものです。`;
+  return fig(svg, cap);
+}
+// ============ 2.6 節1：確率 → オッズ → 対数オッズ（3本の数直線） ============
+function oddsLines(): string {
+  const W = 340, H = 250, ps = [0.1, 0.5, 0.9], cols = [ROSE, INK, TEAL];
+  const odds = (p: number) => p / (1 - p), lo = (p: number) => Math.log(odds(p));
+  const x0 = 30, x1 = 322;
+  const rows = [
+    { y: 52, label: '確率 p', min: 0, max: 1, ticks: [0, 0.5, 1], f: (p: number) => p, note: '0〜1' },
+    { y: 136, label: 'オッズ p/(1−p)', min: 0, max: 10, ticks: [0, 1, 5, 10], f: odds, note: '0〜∞（右へ限りなく）' },
+    { y: 220, label: '対数オッズ（ロジット）', min: -3, max: 3, ticks: [-3, -2, -1, 0, 1, 2, 3], f: lo, note: '−∞〜∞（左右対称）' },
+  ];
+  const X = (r: typeof rows[0], v: number) => x0 + ((v - r.min) / (r.max - r.min)) * (x1 - x0);
+  const fmt = (v: number) => (Math.abs(v) < 1e-9 ? '0' : (v < 0 ? '−' : '') + (Math.abs(v) >= 1 && Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.abs(Math.round(v))) : (Math.abs(v) < 1 ? Math.abs(v).toFixed(2) : Math.abs(v).toFixed(1))));
+  const svg = `${svgOpen(W, H, `3本の数直線。確率 0.1・0.5・0.9 は、オッズでは ${fmt(odds(0.1))}・1・${fmt(odds(0.9))} と右に偏って広がり、対数オッズでは ${fmt(lo(0.1))}・0・${fmt(lo(0.9))} と0を中心に左右対称に並ぶ`)}
+    ${rows.map((r) => `<text x="${x0 - 4}" y="${r.y - 30}" font-size="12.4" font-weight="700" fill="${INK}">${r.label}</text><text x="${x1}" y="${r.y - 30}" text-anchor="end" font-size="12" fill="${SLATE}">${r.note}</text>
+      <line x1="${x0}" y1="${r.y}" x2="${x1}" y2="${r.y}" stroke="${SLATE}" />
+      ${r.ticks.map((t) => `<line x1="${f1(X(r, t))}" y1="${r.y - 3}" x2="${f1(X(r, t))}" y2="${r.y + 3}" stroke="${SLATE}" /><text x="${f1(X(r, t))}" y="${r.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t < 0 ? '−' + -t : t}</text>`).join('')}`).join('')}
+    ${ps.map((p, i) => { const pts = rows.map((r) => [X(r, r.f(p)), r.y]); return `<polyline points="${pts.map(([a, b]) => `${f1(a)},${b}`).join(' ')}" fill="none" stroke="${cols[i]}" stroke-width="1.4" stroke-dasharray="4 3" />${pts.map(([a, b]) => `<circle cx="${f1(a)}" cy="${b}" r="4.4" fill="${cols[i]}" />`).join('')}${rows.map((r) => halo(X(r, r.f(p)) + (r.max === 10 && i === 0 ? -2 : r.max === 10 && i === 1 ? 4 : 0), r.y - 9, fmt(r.f(p)), cols[i], { anchor: r.max === 10 && i === 0 ? 'end' : r.max === 10 && i === 1 ? 'start' : 'middle', bold: true, size: 12 })).join('')}`; }).join('')}
+  </svg>`;
+  const cap = `確率 0.1・0.5・0.9 の行き先です。オッズにすると 0.9 は ${fmt(odds(0.9))} まで伸びますが 0.1 は ${fmt(odds(0.1))} で0の手前に詰まります。対数をとると ${fmt(lo(0.1))}・0・${fmt(lo(0.9))} と左右対称になり、どんな実数にもなれる直線の式と同じ範囲になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節2：耐性の正規分布の左側の面積が、その量で副作用が出る確率（S 字） ============
+function toleranceS(): string {
+  const W = 340, H = 530, mu = 10, sd = 2, xs = [8, 10, 12];
+  const top = plane({ x0: 40, y0: 40, w: 286, h: 110, xMin: 4, xMax: 16, yMin: 0, yMax: 0.22 });
+  const bot = plane({ x0: 40, y0: 212, w: 286, h: 112, xMin: 4, xMax: 16, yMin: 0, yMax: 1 });
+  const thr = plane({ x0: 40, y0: 392, w: 286, h: 96, xMin: 4, xMax: 16, yMin: -3, yMax: 3 });
+  const dens = (x: number) => normPdf(x, mu, sd), cdf = (x: number) => Phi((x - mu) / sd);
+  const shade = (z: number, op: number) => { const pts = [`${f1(top.X(4))},${f1(top.Y(0))}`]; for (let i = 0; i <= 60; i++) { const x = 4 + ((z - 4) * i) / 60; pts.push(`${f1(top.X(x))},${f1(top.Y(dens(x)))}`); } pts.push(`${f1(top.X(z))},${f1(top.Y(0))}`); return `<polygon points="${pts.join(' ')}" fill="${INDIGO}" fill-opacity="${op}" />`; };
+  const svg = `${svgOpen(W, H, `上は1匹ごとの耐性の分布で、平均 ${mu} mg・標準偏差 ${sd} mg の正規分布。量 8・10・12 mg より左の面積は ${pct(cdf(8), 0)}・${pct(cdf(10), 0)}・${pct(cdf(12), 0)}。下はその面積を縦軸にとった S 字の曲線で、同じ3つの量で高さ ${f2(cdf(8))}・${f2(cdf(10))}・${f2(cdf(12))}`)}
+    <text x="${top.X(4)}" y="16" font-size="12.4" font-weight="700" fill="${INK}">① 耐性の分布（1匹ごとの境目の量）</text>
+    ${shade(12, 0.14)}${shade(10, 0.14)}${shade(8, 0.22)}
+    ${top.line(dens, INDIGO, 2.2)}
+    ${top.xAxis([4, 6, 8, 10, 12, 14, 16])}
+    ${xs.map((x) => `<line x1="${f1(top.X(x))}" y1="${f1(top.Y(dens(x)))}" x2="${f1(top.X(x))}" y2="${f1(top.Y(0))}" stroke="${AMBER}" stroke-width="1.2" stroke-dasharray="3 3" /><line x1="${f1(top.X(x))}" y1="${bot.y0}" x2="${f1(top.X(x))}" y2="${f1(bot.Y(cdf(x)))}" stroke="${AMBER}" stroke-width="1.2" stroke-dasharray="3 3" />`).join('')}
+    ${xs.map((x) => halo(top.X(x) - 3, top.Y(dens(x)) - 5, `${x}以下 ${pct(cdf(x), 0)}`, INDIGO, { anchor: 'end', bold: true, size: 12 })).join('')}
+    <text x="${bot.X(4)}" y="190" font-size="12.4" font-weight="700" fill="${INK}">② 左の面積＝その量で副作用が出る確率</text>
+    ${bot.yTicks([0, 0.5, 1])}
+    ${bot.line(cdf, TEAL, 2.4)}
+    ${bot.xAxis([4, 6, 8, 10, 12, 14, 16])}
+    ${xs.map((x, i) => `<circle cx="${f1(bot.X(x))}" cy="${f1(bot.Y(cdf(x)))}" r="4.2" fill="${TEAL}" />${halo(bot.X(x) + (i === 2 ? -8 : 8), bot.Y(cdf(x)) + (i === 2 ? -6 : 14), f2(cdf(x)), TEAL, { anchor: i === 2 ? 'end' : 'start', bold: true, size: 12 })}`).join('')}
+    <text x="${thr.X(4)}" y="368" font-size="12.4" font-weight="700" fill="${INK}">③ 縦軸を Φ<tspan baseline-shift="super" font-size="9">−1</tspan>(p) に付け替えると直線</text>
+    ${thr.yTicks([-2, 0, 2])}
+    ${thr.line((x) => (x - mu) / sd, ROSE, 2.2)}
+    ${thr.xAxis([4, 6, 8, 10, 12, 14, 16])}
+    ${xs.map((x) => `<line x1="${f1(thr.X(x))}" y1="${thr.y0}" x2="${f1(thr.X(x))}" y2="${f1(thr.Y((x - mu) / sd))}" stroke="${AMBER}" stroke-width="1.2" stroke-dasharray="3 3" /><circle cx="${f1(thr.X(x))}" cy="${f1(thr.Y((x - mu) / sd))}" r="4.2" fill="${ROSE}" />${halo(thr.X(x) + 8, thr.Y((x - mu) / sd) + 14, `p＝${f2(cdf(x))}→${(x - mu) / sd > 0 ? '+' : (x - mu) / sd < 0 ? '−' : ''}${Math.abs((x - mu) / sd)}`, ROSE, { bold: true, size: 12 })}`).join('')}
+    ${halo(thr.X(7.6), thr.Y(2.1), 'Φ<tspan baseline-shift="super" font-size="9">−1</tspan>(p)＝−5＋0.5x', ROSE, { anchor: 'middle', bold: true, size: 12 })}
+    ${footLines(W, H, [{ s: '横軸＝薬の量（mg）' }])}
+  </svg>`;
+  const cap = `耐性を平均 ${mu} mg・標準偏差 ${sd} mg の正規分布とした例です。量を 8・10・12 mg と増やすと、①で塗った左の面積（耐性がその量以下の割合）が ${pct(cdf(8), 0)}・${pct(cdf(10), 0)}・${pct(cdf(12), 0)} と増え、それを高さにとると②の S 字になります。②の高さを標準正規分布の z 値 Φ<sup>−1</sup>(p) に読み替えると −1・0・+1 となり、③の直線 −5＋0.5x に乗ります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節2：標準正規分布とロジスティック分布の山 ============
+function logisNorm(): string {
+  const W = 340, H = 248;
+  const P = plane({ x0: 40, y0: 34, w: 286, h: 160, xMin: -6, xMax: 6, yMin: 0, yMax: 0.44 });
+  const lpdf = (z: number) => Math.exp(-z) / (1 + Math.exp(-z)) ** 2;
+  const n0 = normPdf(0), l0 = lpdf(0), sdL = Math.PI / Math.sqrt(3);
+  const tail = (a: number, z: number) => { const pts: string[] = []; for (let i = 0; i <= 40; i++) { const x = a + ((z - a) * i) / 40; pts.push(`${f1(P.X(x))},${f1(P.Y(lpdf(x)))}`); } for (let i = 40; i >= 0; i--) { const x = a + ((z - a) * i) / 40; pts.push(`${f1(P.X(x))},${f1(P.Y(normPdf(x)))}`); } return `<polygon points="${pts.join(' ')}" fill="${INDIGO}" fill-opacity="0.25" />`; };
+  // ロジスティックの山が正規を上回り始める点
+  let cross = 0; for (let z = 0.5; z < 6; z += 0.001) if (lpdf(z) > normPdf(z)) { cross = z; break; }
+  const svg = `${svgOpen(W, H, `横軸 z、縦軸は密度。標準正規分布の山の高さは ${n0.toFixed(3)}、ロジスティック分布の山は ${l0.toFixed(2)} で、高さの比は ${f2(n0 / l0)}。ロジスティック分布は低く広く、絶対値が ${f1(cross)} を超える裾では正規分布より厚い。標準偏差は 1 と ${f2(sdL)}`)}
+    <text x="${W / 2}" y="16" text-anchor="middle" font-size="12.4"><tspan fill="${TEAL}">‐‐ 標準正規（SD 1）</tspan>　<tspan fill="${INDIGO}">― ロジスティック（SD ${f2(sdL)}）</tspan></text>
+    ${P.yTicks([0, 0.2, 0.4])}
+    ${tail(cross, 6)}${tail(-6, -cross)}
+    ${P.line(normPdf, TEAL, 2.2, -6, 6, '5 3')}
+    ${P.line(lpdf, INDIGO, 2.2)}
+    ${P.xAxis([-6, -4, -2, 0, 2, 4, 6])}
+    ${halo(P.X(0.35), P.Y(n0) + 4, `山 ${n0.toFixed(3)}`, TEAL, { bold: true, size: 12 })}
+    ${halo(P.X(1.4), P.Y(0.27), `山 ${l0.toFixed(2)}`, INDIGO, { bold: true, size: 12 })}
+    ${halo(P.X(4.3), P.Y(0.06), '裾が厚い', INDIGO, { anchor: 'middle', size: 12 })}
+    ${footLines(W, H, [{ s: `高さの比 ${n0.toFixed(3)}÷${l0.toFixed(2)}＝${f2(n0 / l0)}` }])}
+  </svg>`;
+  const cap = `山の高さは、S 字の曲線の真ん中の傾きと同じ値です。ロジスティック分布は山が低く（傾きは ${f2(n0 / l0)} 分の1）、横に広く（標準偏差 π/√3≈${f2(sdL)}）、塗った裾では正規分布より厚くなります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節3：雨の日と雨でない日の期待件数（対数で +0.4 ＝ 元の尺度で ×1.49） ============
+function poisRain(): string {
+  const W = 340, H = 236, b0 = 0.5, b1 = 0.4;
+  const m0 = Math.exp(b0), m1 = Math.exp(b0 + b1);
+  const P = plane({ x0: 40, y0: 30, w: 150, h: 160, xMin: 0, xMax: 2, yMin: 0, yMax: 3 });
+  const bar = (i: number, v: number, col: string, lab: string) => { const x = P.X(i + 0.5), w = 46; return `<rect x="${f1(x - w / 2)}" y="${f1(P.Y(v))}" width="${w}" height="${f1(P.Y(0) - P.Y(v))}" fill="${col}" fill-opacity="0.8" />${halo(x, P.Y(v) - 6, `${f2(v)} 件`, col, { anchor: 'middle', bold: true, size: 12 })}<text x="${f1(x)}" y="${f1(P.Y(0) + 15)}" text-anchor="middle" font-size="12" fill="${SLATE}">${lab}</text>`; };
+  // 右：対数の目盛り
+  const L = { x: 268, y0: 30, h: 160, min: 0, max: Math.log(3) };
+  const LY = (v: number) => L.y0 + L.h - ((v - L.min) / (L.max - L.min)) * L.h;
+  const svg = `${svgOpen(W, H, `左は期待件数の棒で、雨でない日 ${f2(m0)} 件、雨の日 ${f2(m1)} 件。雨の日は ${f2(m1 / m0)} 倍。右は対数の目盛りで、log μ は ${b0} から ${b0 + b1} へ ${b1} だけ上がる`)}
+    <text x="${P.X(1)}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">期待件数 μ</text>
+    ${P.yTicks([0, 1, 2, 3])}
+    ${bar(0, m0, SLATE, '雨でない日')}${bar(1, m1, INDIGO, '雨の日')}
+    <line x1="40" y1="${f1(P.Y(0))}" x2="190" y2="${f1(P.Y(0))}" stroke="${SLATE}" />
+    <text x="${L.x}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">log μ</text>
+    <line x1="${L.x}" y1="${L.y0}" x2="${L.x}" y2="${L.y0 + L.h}" stroke="${SLATE}" />
+    ${[0, 0.5, 1].map((v) => `<line x1="${L.x - 3}" y1="${f1(LY(v))}" x2="${L.x + 3}" y2="${f1(LY(v))}" stroke="${SLATE}" /><text x="${L.x + 8}" y="${f1(LY(v) + 4)}" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    <circle cx="${L.x}" cy="${f1(LY(b0))}" r="4.4" fill="${SLATE}" /><circle cx="${L.x}" cy="${f1(LY(b0 + b1))}" r="4.4" fill="${INDIGO}" />
+    <line x1="${L.x - 14}" y1="${f1(LY(b0) - 4)}" x2="${L.x - 14}" y2="${f1(LY(b0 + b1) + 4)}" stroke="${INDIGO}" stroke-width="1.6" />
+    ${halo(L.x - 18, (LY(b0) + LY(b0 + b1)) / 2 + 4, `＋${b1}`, INDIGO, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: `対数で＋${b1} ＝ 件数で ×exp(${b1})≈${f2(m1 / m0)}`, color: INDIGO }])}
+  </svg>`;
+  const cap = `log μ＝${b0}＋${b1}x の例です。右の対数の目盛りでは雨の日に ${b1} 足すだけですが、元の件数に戻すと左の棒のように e<sup>${b1}</sup>≈${f2(m1 / m0)} 倍になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節3：IRLS の1周（係数→当てはめ値→重み→重み付き最小二乗） ============
+function irlsLoop(): string {
+  const W = 340, H = 268;
+  const box = (x: number, y: number, w: number, t1: string, t2: string, col: string) => `<rect x="${x}" y="${y}" width="${w}" height="44" rx="6" fill="#fff" stroke="${col}" stroke-width="1.8" /><text x="${x + w / 2}" y="${y + 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${t1}</text><text x="${x + w / 2}" y="${y + 35}" text-anchor="middle" font-size="12" fill="${SLATE}">${t2}</text>`;
+  const mk = 'irls-arrow';
+  const ar = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.4" marker-end="url(#${mk})" />`;
+  const w = (p: number) => p * (1 - p);
+  const svg = `${svgOpen(W, H, `IRLS の1周。①係数の今の値から、②各点の当てはめ値 p̂ を計算し、③重み p̂(1−p̂) を作り、④重み付き最小二乗法で係数を更新して①へ戻る。係数が変わらなくなったら止める。p̂ が 0.5 の点の重みは ${w(0.5)}、0.9 の点は ${f2(w(0.9))}`)}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}" /></marker></defs>
+    ${box(10, 14, 150, '① 係数 β の今の値', '最初は適当な値', INDIGO)}
+    ${box(180, 14, 150, '② 当てはめ値 p̂', '各点で β から計算', TEAL)}
+    ${box(180, 120, 150, '③ 重み p̂(1−p̂)', `0.5→${w(0.5)}　0.9→${f2(w(0.9))}`, AMBER)}
+    ${box(10, 120, 150, '④ 重み付き最小二乗', 'β を更新', ROSE)}
+    ${ar(160, 36, 178, 36)}${ar(255, 58, 255, 118)}${ar(180, 142, 162, 142)}${ar(85, 120, 85, 60)}
+    <text x="170" y="98" text-anchor="middle" font-size="12" fill="${SLATE}">くり返す</text>
+    ${ar(85, 164, 85, 204)}
+    <rect x="10" y="206" width="150" height="30" rx="6" fill="#f1f5f9" stroke="${SLATE}" /><text x="85" y="226" text-anchor="middle" font-size="12" fill="${INK}">β が変わらなければ止める</text>
+    <text x="255" y="212" text-anchor="middle" font-size="12" fill="${SLATE}">p̂ が0や1に近い点ほど</text>
+    <text x="255" y="228" text-anchor="middle" font-size="12" fill="${SLATE}">重みが小さい</text>
+  </svg>`;
+  const cap = `二項（ロジスティック回帰）の場合の1周です。④で直線を当てはめる相手は、今の η̂ に残差をロジットの目盛りに換算した (y−p̂)/{p̂(1−p̂)} を足した値です。この値の分散が 1/{p̂(1−p̂)} なので、重みはその逆数の p̂(1−p̂) です（重み付き最小二乗法と同じく、散らばりの大きい点ほど軽い）。当てはめ値が変わるたびに作り直し、止まったときの係数が最尤推定値です。`;
+  return fig(svg, cap);
+}
+// ============ 2.6 節3：リンク関数で期待値の範囲を実数全体へ広げる ============
+function glmLink(): string {
+  const W = 340, H = 270, mk = 'glm-link-arrow';
+  const rows = [
+    { y: 58, name: '連続：平均 μ', range: '−∞〜∞', link: '恒等', ex: [0.5, 0.5], lo: -3, hi: 3, open: [true, true] },
+    { y: 136, name: '二値：確率 p', range: '0〜1', link: 'ロジット', ex: [0.5, 0], lo: 0, hi: 1, open: [false, false] },
+    { y: 214, name: '件数：期待件数 μ', range: '0〜∞', link: '対数', ex: [1.65, 0.5], lo: 0, hi: 3, open: [false, true] },
+  ];
+  const lx0 = 14, lx1 = 128, rx0 = 214, rx1 = 326, eta = (v: number) => rx0 + ((v + 3) / 6) * (rx1 - rx0);
+  const svg = `${svgOpen(W, H, '3つの目的変数の期待値の範囲を左に、線形予測子 η の数直線を右に置き、リンク関数でつなぐ。連続は恒等（−∞〜∞のまま）、二値は確率0〜1をロジットで、件数は0〜∞を対数で実数全体に広げる。p＝0.5 は η＝0、μ＝1.65 は η＝0.5')}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INDIGO}" /></marker></defs>
+    <text x="${(lx0 + lx1) / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">期待値の範囲</text>
+    <text x="${(rx0 + rx1) / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">η（実数全体）</text>
+    ${rows.map((r) => { const X = (v: number) => lx0 + ((v - r.lo) / (r.hi - r.lo)) * (lx1 - lx0); return `<text x="${lx0}" y="${r.y - 24}" font-size="12" fill="${INK}">${r.name}</text>
+      <line x1="${lx0}" y1="${r.y}" x2="${lx1}" y2="${r.y}" stroke="${TEAL}" stroke-width="3" />
+      ${r.open[0] ? '' : `<line x1="${lx0}" y1="${r.y - 5}" x2="${lx0}" y2="${r.y + 5}" stroke="${TEAL}" stroke-width="2" />`}${r.open[1] ? '' : `<line x1="${lx1}" y1="${r.y - 5}" x2="${lx1}" y2="${r.y + 5}" stroke="${TEAL}" stroke-width="2" />`}
+      <text x="${(lx0 + lx1) / 2}" y="${r.y + 17}" text-anchor="middle" font-size="12" fill="${SLATE}">${r.range}</text>
+      <circle cx="${f1(X(r.ex[0]))}" cy="${r.y}" r="4" fill="${INK}" />
+      <line x1="${lx1 + 8}" y1="${r.y}" x2="${rx0 - 8}" y2="${r.y}" stroke="${INDIGO}" stroke-width="1.6" marker-end="url(#${mk})" />
+      ${halo((lx1 + rx0) / 2, r.y - 6, r.link, INDIGO, { anchor: 'middle', bold: true, size: 12 })}
+      <line x1="${rx0}" y1="${r.y}" x2="${rx1}" y2="${r.y}" stroke="${SLATE}" />
+      ${[-2, 0, 2].map((t) => `<line x1="${f1(eta(t))}" y1="${r.y - 3}" x2="${f1(eta(t))}" y2="${r.y + 3}" stroke="${SLATE}" /><text x="${f1(eta(t))}" y="${r.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t < 0 ? '−' + -t : t}</text>`).join('')}
+      <circle cx="${f1(eta(r.ex[1]))}" cy="${r.y}" r="4" fill="${INK}" />
+      ${halo(X(r.ex[0]), r.y - 7, String(r.ex[0]), INK, { anchor: 'middle', size: 12 })}${halo(eta(r.ex[1]) + 6, r.y - 7, String(r.ex[1]), INK, { size: 12 })}`; }).join('')}
+    ${footLines(W, H, [{ s: 'η＝β₀＋β₁x₁＋… と置く。戻すときは逆向き' }])}
+  </svg>`;
+  const cap = `リンク関数 g は、左の期待値の範囲を右の実数全体へ写します。だから η をどんな値にしても、戻した期待値は範囲の中に収まります。点は本文の例です（確率 0.5→η＝0、期待件数 1.65→η＝0.5）。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節4：S 字を2つ重ねると山ができる（隠れ層2ユニット） ============
+function nnHump(): string {
+  const W = 340, H = 300;
+  const sg = (z: number) => 1 / (1 + Math.exp(-z));
+  const h1 = (x: number) => sg(3 * (x - 3)), h2 = (x: number) => sg(3 * (x - 7));
+  const out = (x: number) => 0.1 + 0.8 * (h1(x) - h2(x));
+  const A = plane({ x0: 20, y0: 40, w: 132, h: 80, xMin: -3, xMax: 3, yMin: 0, yMax: 1.5 });
+  const B = plane({ x0: 186, y0: 40, w: 140, h: 80, xMin: 0, xMax: 10, yMin: 0, yMax: 1 });
+  const C = plane({ x0: 40, y0: 180, w: 286, h: 80, xMin: 0, xMax: 10, yMin: 0, yMax: 1 });
+  // 山なりの目標に、S 字1本（単調）で一番近い形の例：0〜10 の格子で二乗誤差が最小の単調ロジスティックを粗く探す
+  let best = { a: 0, b: 0, e: Infinity };
+  for (let a = -3; a <= 3; a += 0.05) for (let b = 0; b <= 10; b += 0.1) { let e = 0; for (let x = 0; x <= 10; x += 0.25) e += (sg(a * (x - b)) - out(x)) ** 2; if (e < best.e) best = { a, b, e }; }
+  const single = (x: number) => sg(best.a * (x - best.b));
+  const svg = `${svgOpen(W, H, '左上は活性化関数の形で、シグモイド関数は0から1へ上がる S 字、ReLU は負の入力で0、正の入力でそのまま。右上は隠れ層の2つのユニットの出力で、x＝3 と x＝7 で上がる S 字。下は2つの差で作った山なりの曲線と、S 字1本では山を表せないことを比べた図')}
+    <text x="${A.X(0)}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">① 活性化関数</text>
+    ${A.line((z) => Math.max(0, z), AMBER, 2.2, -3, 1.45)}${A.line(sg, INDIGO, 2.2, -3, 3, '5 3')}
+    ${A.xAxis([-3, 0, 3])}
+    ${halo(A.X(-2.9), A.Y(1.25), 'シグモイド', INDIGO, { size: 12 })}${halo(A.X(1.4), A.Y(0.35), 'ReLU', AMBER, { size: 12 })}
+    <text x="${B.X(5)}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">② 隠れ層の2ユニット</text>
+    ${B.line(h1, TEAL, 2.2)}${B.line(h2, ROSE, 2.2)}
+    ${B.xAxis([0, 3, 7, 10])}
+    ${halo(B.X(0.2), B.Y(0.82), 'h₁', TEAL, { bold: true, size: 12 })}${halo(B.X(8.6), B.Y(0.7), 'h₂', ROSE, { bold: true, size: 12 })}
+    <text x="${C.X(5)}" y="${C.y0 - 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">③ h₁−h₂ で山ができる（S 字1本では無理）</text>
+    ${C.yTicks([0, 0.5, 1])}
+    ${C.line(single, SLATE, 1.8, 0, 10, '5 3')}${C.line(out, INDIGO, 2.4)}
+    ${C.xAxis([0, 2, 4, 6, 8, 10])}
+    ${halo(C.X(5), C.Y(out(5)) - 6, '隠れ層2ユニット', INDIGO, { anchor: 'middle', bold: true, size: 12 })}
+    ${halo(C.X(9.8), C.Y(single(9.8)) - 6, 'S 字1本', SLATE, { anchor: 'end', size: 12 })}
+    ${footLines(W, H, [{ s: '②③の横軸＝入力 x、③の縦軸＝確率 p' }])}
+  </svg>`;
+  const cap = `②の2つのユニットは、どちらも入力の線形の式をシグモイド関数に通しただけの S 字です。③のように一方から他方を引くと、上がって下がる山になります。隠れ層を置かないロジスティック回帰（S 字1本、破線は最も近いもの）では山は表せません。`;
+  return fig(svg, cap);
+}
+// ============ 2.6 節2：右の裾 1−p を対数の目盛りで比べる ============
+function probitTail(): string {
+  const W = 340, H = 250, k = 1.7;
+  const P = plane({ x0: 52, y0: 30, w: 270, h: 170, xMin: 0, xMax: 3.5, yMin: -3.3, yMax: Math.log10(0.5) });
+  const pr = (z: number) => 1 - Phi(z), lg = (z: number) => 1 / (1 + Math.exp(k * z));
+  const L = (f: (z: number) => number) => (z: number) => Math.log10(f(z));
+  const zs = [1, 2, 3];
+  const fmt = (v: number) => (v >= 0.01 ? v.toFixed(3) : v.toFixed(4));
+  const svg = `${svgOpen(W, H, `横軸 z、縦軸は右の裾 1−p を対数の目盛りで。z＝1 ではプロビット ${fmt(pr(1))} とロジット ${fmt(lg(1))} がほぼ同じだが、z＝2 で ${fmt(pr(2))} と ${fmt(lg(2))}、z＝3 で ${fmt(pr(3))} と ${fmt(lg(3))} と、ロジットの裾が ${f1(lg(3) / pr(3))} 倍厚くなる`)}
+    <text x="${W / 2}" y="16" text-anchor="middle" font-size="12.4"><tspan fill="${TEAL}">‐‐ プロビット 1−Φ(z)</tspan>　<tspan fill="${INDIGO}">― ロジット（×1.7）</tspan></text>
+    ${[0.5, 0.1, 0.01, 0.001].map((v) => `<line x1="${P.X(0)}" y1="${f1(P.Y(Math.log10(v)))}" x2="${P.X(3.5)}" y2="${f1(P.Y(Math.log10(v)))}" stroke="${SLATE}" stroke-opacity="0.18" /><text x="${P.X(0) - 6}" y="${f1(P.Y(Math.log10(v)) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${P.line(L(pr), TEAL, 2.2, 0, 3.5, '5 3')}${P.line(L(lg), INDIGO, 2.2)}
+    ${P.xAxis([0, 1, 2, 3])}
+    ${zs.map((z) => `<circle cx="${f1(P.X(z))}" cy="${f1(P.Y(Math.log10(pr(z))))}" r="3.6" fill="${TEAL}" /><circle cx="${f1(P.X(z))}" cy="${f1(P.Y(Math.log10(lg(z))))}" r="3.6" fill="${INDIGO}" />${halo(P.X(z) + 6, P.Y(Math.log10(lg(z))) - 6, `×${f1(lg(z) / pr(z))}`, INDIGO, { bold: true, size: 12 })}`).join('')}
+    ${footLines(W, H, [{ s: '×の数＝ロジットの裾 ÷ プロビットの裾' }])}
+  </svg>`;
+  const cap = `z＝1・2・3 の右の裾は、プロビット ${fmt(pr(1))}・${fmt(pr(2))}・${fmt(pr(3))}、ロジット ${fmt(lg(1))}・${fmt(lg(2))}・${fmt(lg(3))} です。真ん中ではほぼ同じでも、確率が1に近い端ほど比が開きます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節3：ポアソンの残差は当てはめ値とともに広がり、√μ̂ で割るとそろう ============
+function pearsonResid(): string {
+  const W = 340, H = 236;
+  const rnd = mulberry32(20261220);
+  const poisDraw = (m: number) => { const L0 = Math.exp(-m); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L0); return k - 1; };
+  const pts = Array.from({ length: 60 }, (_, i) => { const m = 0.5 + (9.5 * i) / 59; const y = poisDraw(m); return { m, r: y - m, pr: (y - m) / Math.sqrt(m) }; });
+  const panel = (x0: number, title: string, yMax: number, ticks: number[], val: (q: typeof pts[0]) => number, band: (m: number) => number, col: string) => {
+    const Pn = plane({ x0, y0: 40, w: 128, h: 150, xMin: 0, xMax: 10, yMin: -yMax, yMax });
+    return `<text x="${x0 + 64}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>
+      ${Pn.yTicks(ticks)}
+      ${Pn.line(band, AMBER, 1.4, 0.5, 10, '4 3')}${Pn.line((m) => -band(m), AMBER, 1.4, 0.5, 10, '4 3')}
+      <line x1="${x0}" y1="${f1(Pn.Y(0))}" x2="${x0 + 128}" y2="${f1(Pn.Y(0))}" stroke="${SLATE}" />
+      ${pts.map((q) => `<circle cx="${f1(Pn.X(q.m))}" cy="${f1(Pn.Y(val(q)))}" r="2.6" fill="${col}" fill-opacity="0.75" />`).join('')}
+      ${[0, 5, 10].map((v) => `<text x="${f1(Pn.X(v))}" y="${Pn.y0 + Pn.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}`;
+  };
+  const svg = `${svgOpen(W, H, '横軸は当てはめ値 μ̂（0.5〜10）。左は残差 y−μ̂ で、μ̂ が大きいほど上下に広がり、帯 ±2√μ̂ もラッパ形に開く。右は √μ̂ で割ったピアソン残差で、どの μ̂ でもほぼ ±2 の帯に収まる')}
+    ${panel(36, '① 残差 y−μ̂', 8, [-6, 0, 6], (q) => q.r, (m) => 2 * Math.sqrt(m), ROSE)}
+    ${panel(204, '② ÷√μ̂（ピアソン）', 3.5, [-2, 0, 2], (q) => q.pr, () => 2, TEAL)}
+    ${footLines(W, H, [{ s: '横軸＝当てはめ値 μ̂、破線＝±2×標準偏差' }])}
+  </svg>`;
+  const cap = `ポアソン分布の模擬データ60個です。分散が μ̂ なので、①の残差は μ̂ が大きいほど広がります（標準偏差は μ̂＝1.65 で 1.28、μ̂＝9 で 3）。②のように √μ̂ で割ると幅がそろい、回帰診断と同じ見方ができます。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.6 節3：逸脱度の差＝尤度比検定の統計量 ============
+function devianceDiff(): string {
+  const W = 340, H = 300, lS = -40, lB = -46, lA = -49;
+  const dB = 2 * (lS - lB), dA = 2 * (lS - lA), diff = dA - dB, crit = 3.841;
+  const Yl = (v: number) => 40 + ((lS - v) / (lS - lA)) * 100;
+  const mk = 'dev-arrow';
+  const C = plane({ x0: 30, y0: 196, w: 296, h: 66, xMin: 0, xMax: 10, yMin: 0, yMax: 0.6 });
+  const f = chi2Pdf(1);
+  const svg = `${svgOpen(W, H, `上は対数尤度の目盛りで、飽和モデル ${lS}、変数が多いモデル ${lB}、少ないモデル ${lA}。逸脱度は ${dB} と ${dA} で、差は ${diff}＝2×(${lB}−(${lA}))。下は自由度1のカイ二乗分布で、5%点 3.84 より右を塗り、差 ${diff} はその中にある`)}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INK}" /></marker></defs>
+    <text x="14" y="16" font-size="12.4" font-weight="700" fill="${INK}">① 対数尤度 ℓ の位置</text>
+    <line x1="60" y1="${Yl(lS)}" x2="60" y2="${Yl(lA)}" stroke="${SLATE}" />
+    ${[[lS, '飽和モデル', SLATE], [lB, '変数が多いモデル', INDIGO], [lA, '変数を1つ減らしたモデル', ROSE]].map(([v, t, c]) => `<circle cx="60" cy="${f1(Yl(v as number))}" r="4.4" fill="${c}" /><text x="52" y="${f1(Yl(v as number) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">−${-(v as number)}</text><text x="70" y="${f1(Yl(v as number) + 4)}" font-size="12" fill="${c}">${t}</text>`).join('')}
+    <line x1="236" y1="${Yl(lS)}" x2="236" y2="${Yl(lB)}" stroke="${INDIGO}" stroke-width="1.6" marker-start="url(#${mk})" marker-end="url(#${mk})" />${halo(242, (Yl(lS) + Yl(lB)) / 2 + 4, `D＝2×6＝${dB}`, INDIGO, { size: 12, bold: true })}
+    <line x1="236" y1="${Yl(lB)}" x2="236" y2="${Yl(lA)}" stroke="${ROSE}" stroke-width="1.6" marker-start="url(#${mk})" marker-end="url(#${mk})" />${halo(242, (Yl(lB) + Yl(lA)) / 2 + 4, `差 2×3＝${diff}`, ROSE, { size: 12, bold: true })}
+    <text x="14" y="174" font-size="12.4" font-weight="700" fill="${INK}">② 差 ${diff} を自由度1のカイ二乗分布で見る</text>
+    ${(() => { const pts = [`${f1(C.X(crit))},${f1(C.Y(0))}`]; for (let i = 0; i <= 40; i++) { const x = crit + ((10 - crit) * i) / 40; pts.push(`${f1(C.X(x))},${f1(C.Y(f(x)))}`); } pts.push(`${f1(C.X(10))},${f1(C.Y(0))}`); return `<polygon points="${pts.join(' ')}" fill="${ROSE}" fill-opacity="0.5" />`; })()}
+    ${C.line(f, INK, 2, 0.05, 10)}
+    ${C.xAxis([0, 2, 3.84, 6, 8, 10])}
+    <line x1="${f1(C.X(diff))}" y1="${C.y0}" x2="${f1(C.X(diff))}" y2="${f1(C.Y(0))}" stroke="${ROSE}" stroke-width="2" />
+    ${halo(C.X(diff) + 4, C.y0 + 12, `差 ${diff}`, ROSE, { bold: true, size: 12 })}${halo(C.X(8.6), C.Y(0.1), '5%', ROSE, { anchor: 'middle', size: 12 })}
+  </svg>`;
+  const cap = `数値は説明のための例です。飽和モデルからの距離の2倍が逸脱度で、2つのモデルの逸脱度の差 ${dA}−${dB}＝${diff} は、対数尤度の差の2倍 2×{(−46)−(−49)}＝${diff} と同じです。係数が1つ違うので自由度1で比べ、${diff} は5%点 3.84 を超えるため、変数を減らしてよいという仮説を棄却します。`;
+  return fig(svg, cap);
+}
+// ============ 2.6 節1：オッズ比の信頼区間（係数の区間を指数に戻す） ============
+function orCi(): string {
+  const W = 340, H = 206, b = 0.08, se = 0.02, z = 1.96;
+  const lo = b - z * se, hi = b + z * se, E = Math.exp;
+  const top = { y: 52, min: 0, max: 0.16 }, bot = { y: 140, min: 0.98, max: 1.18 };
+  const x0 = 30, x1 = 322;
+  const X = (r: { min: number; max: number }, v: number) => x0 + ((v - r.min) / (r.max - r.min)) * (x1 - x0);
+  const mk = 'or-ci-arrow';
+  const svg = `${svgOpen(W, H, `上は係数の目盛りで、推定値 ${b} の両側に 1.96×${se}＝${(z * se).toFixed(3)} をとった区間 ${lo.toFixed(3)}〜${hi.toFixed(3)}。下はオッズ比の目盛りで、両端を指数に戻した ${f2(E(lo))}〜${f2(E(hi))}、真ん中は ${E(b).toFixed(3)}。区間は1を含まない`)}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    <text x="${x0}" y="18" font-size="12.4" font-weight="700" fill="${INK}">係数 β（左右対称）</text>
+    <line x1="${x0}" y1="${top.y}" x2="${x1}" y2="${top.y}" stroke="${SLATE}" />
+    ${[0, 0.04, 0.08, 0.12, 0.16].map((t) => `<text x="${f1(X(top, t))}" y="${top.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    <line x1="${f1(X(top, lo))}" y1="${top.y}" x2="${f1(X(top, hi))}" y2="${top.y}" stroke="${INDIGO}" stroke-width="5" />
+    <circle cx="${f1(X(top, b))}" cy="${top.y}" r="4.6" fill="${INK}" />
+    ${halo(X(top, lo), top.y - 9, lo.toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 12 })}${halo(X(top, hi), top.y - 9, hi.toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 12 })}${halo(X(top, b), top.y - 9, `${b}±${(z * se).toFixed(3)}`, INK, { anchor: 'middle', size: 12 })}
+    ${[lo, b, hi].map((v) => `<line x1="${f1(X(top, v))}" y1="${top.y + 22}" x2="${f1(X(bot, E(v)))}" y2="${bot.y - 22}" stroke="${SLATE}" stroke-dasharray="3 3" marker-end="url(#${mk})" />`).join('')}
+    ${halo((X(top, b) + X(bot, E(b))) / 2 + 8, (top.y + bot.y) / 2 + 4, 'e<tspan baseline-shift="super" font-size="9">β</tspan> に戻す', SLATE, { size: 12 })}
+    <line x1="${x0}" y1="${bot.y}" x2="${x1}" y2="${bot.y}" stroke="${SLATE}" />
+    ${[1, 1.05, 1.1, 1.15].map((t) => `<text x="${f1(X(bot, t))}" y="${bot.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    <line x1="${f1(X(bot, 1))}" y1="${bot.y - 10}" x2="${f1(X(bot, 1))}" y2="${bot.y + 4}" stroke="${ROSE}" stroke-width="1.6" />
+    <line x1="${f1(X(bot, E(lo)))}" y1="${bot.y}" x2="${f1(X(bot, E(hi)))}" y2="${bot.y}" stroke="${TEAL}" stroke-width="5" />
+    <circle cx="${f1(X(bot, E(b)))}" cy="${bot.y}" r="4.6" fill="${INK}" />
+    ${halo(X(bot, E(lo)), bot.y - 9, f2(E(lo)), TEAL, { anchor: 'middle', bold: true, size: 12 })}${halo(X(bot, E(hi)), bot.y - 9, f2(E(hi)), TEAL, { anchor: 'middle', bold: true, size: 12 })}
+    ${footLines(W, H, [{ s: 'オッズ比（真ん中から右へ少し長い）', color: TEAL }])}
+  </svg>`;
+  const cap = `年齢の係数 ${b} の標準誤差が ${se} と出たとした例です。係数の区間 ${lo.toFixed(3)}〜${hi.toFixed(3)} の両端を指数に戻すと、オッズ比の95%信頼区間は ${f2(E(lo))}〜${f2(E(hi))} です。1（オッズが変わらない）を含まないので、年齢の効果は5%水準で有意です。`;
   return fig(svg, cap);
 }
 // ============ 1.13：合計3人と分かれば、内訳の確率は λ によらない ============
@@ -10561,7 +10851,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-rep-repeat': repVsRepeat, 'f-rcbd-fields': rcbdDots, 'f-bibd': bibdGrid, 'f-latin': latinSquare, 'f-split-plot': splitPlot, 'f-l4-balance': l4Balance, 'f-l4-alias': l4Alias, 'f-confound': confoundFields, 'f-design-choice': designChoice, 'f-half-cube': halfCube, 'f-f-spread': fRatioSpread, 'f-runs-growth': runsGrowth, 'f-ln-df': lnDf, 'f-f-tail': fTail,
   'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
-  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-welch-df': welchDf, 'f-pool-pull': poolPull, 'f-pool-coverage': poolCoverage, 'f-paired-indep': pairedIndep, 'f-ci-diff-choose': ciDiffChoose, 'f-pool-cases': poolCases, 'f-paired-var': pairedVar, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
+  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-welch-df': welchDf, 'f-pool-pull': poolPull, 'f-pool-coverage': poolCoverage, 'f-paired-indep': pairedIndep, 'f-ci-diff-choose': ciDiffChoose, 'f-pool-cases': poolCases, 'f-paired-var': pairedVar, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-odds-lines': oddsLines, 'f-tolerance-s': toleranceS, 'f-logis-norm': logisNorm, 'f-pois-rain': poisRain, 'f-irls-loop': irlsLoop, 'f-glm-link': glmLink, 'f-nn-hump': nnHump, 'f-probit-tail': probitTail, 'f-pearson-resid': pearsonResid, 'f-deviance-diff': devianceDiff, 'f-or-ci': orCi, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias, 'f-sumsq-min': sumSqMin,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
