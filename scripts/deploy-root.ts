@@ -20,6 +20,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
 import { modules } from '../src/data/modules';
+import { GENERATORS, EXAM_AREAS } from '../src/data/practice/generators';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const PORTAL_DIR = path.resolve(process.cwd(), '../../wamu1225.github.io');
@@ -153,6 +154,24 @@ type Site = {
   priority: string;
 };
 
+// ── ポータルの数字はビルド時に数える（O-2-41。手で書くと古くなる）──
+const PRE1_MODULES = modules.length;
+const PRE1_FIGURES = new Set(modules.flatMap((m: { content: string }) => m.content.match(/\[\[f-[a-z0-9-]+\]\]/g) || [])).size;
+const PRE1_TYPES = GENERATORS.filter(g => EXAM_AREAS.includes(g.area)).length;
+/** 公開中のサイトの sitemap.xml から、ある階層の頁を数える。数えられなければ止める（古い数を出さない）。 */
+function countPages(slug: string, under: string, exclude: string[] = []): number {
+  const xml = execSync(`curl -sf https://study-apps.com/${slug}/sitemap.xml`, { encoding: 'utf-8' });
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(`https://study-apps.com/${slug}/`, ''));
+  const n = locs.filter(l => l.startsWith(under) && l !== under && !exclude.includes(l)).length;
+  if (!n) throw new Error(`countPages: ${slug} の ${under} が0件`);
+  return n;
+}
+const YANAKA_ARTICLES = countPages('yanaka-history', 'articles/', ['articles/faq/']);
+const OJI_ARTICLES = countPages('oji-history', 'articles/', ['articles/faq/']);
+const FUKAGAWA_ARTICLES = countPages('fukagawa-history', 'articles/', ['articles/faq/']);
+const DENSHA_GAMES = countPages('densha_asobi', '', ['about/', 'privacy/']);
+const BEETS_SECTIONS = countPages('beets-info', '', ['about/', 'privacy/', 'glossary/']);
+
 const SITES_REGISTRY: Site[] = [
   {
     id: 'stats-pre1',
@@ -160,12 +179,12 @@ const SITES_REGISTRY: Site[] = [
     shortName: '統計検定 準1級 学習リファレンス',
     tag: '統計検定',
     target: '統計学を体系的に学びたい社会人・大学生',
-    desc: '確率分布から推測統計、多変量解析、ベイズ統計、時系列分析までの全範囲を、71モジュール・192枚の図で解説。本番と同じ CBT 形式の計算問題と模試、試験日から逆算する学習計画で、合格まで進めます。',
+    desc: '確率分布から推測統計、多変量解析、ベイズ統計、時系列分析までの全範囲を、${PRE1_MODULES}モジュール・${PRE1_FIGURES}枚の図で解説。本番と同じ CBT 形式の計算問題と模試、試験日から逆算する学習計画で、合格まで進めます。',
     features: [
-      '本番と同じ5肢選択と数値入力の計算問題（45の型、数値を変えて何度でも）と、90分25問の模試',
+      '本番と同じ5肢選択と数値入力の計算問題（${PRE1_TYPES}の型、数値を変えて何度でも）と、90分25問の模試',
       '解いた問題と公式が、忘れかけたころに戻ってくる「今日の復習」',
       '試験日から逆算する学習計画と、本番の点の見込み',
-      '全71モジュールに192枚の図と確認クイズ、付表1〜4、用語集、公式集',
+      '全${PRE1_MODULES}モジュールに${PRE1_FIGURES}枚の図と確認クイズ、付表1〜4、用語集、公式集',
     ],
     sitemapMeta: '全モジュールのクイズと図／確率分布・推測統計・多変量解析・ベイズ統計・時系列分析',
     sitemapPages: [
@@ -588,13 +607,13 @@ const SITES_REGISTRY: Site[] = [
     name: 'ビーツの基本ガイド',
     shortName: 'ビーツの基本ガイド',
     tag: '食・健康',
-    target: 'ビーツに興味を持った一般家庭・健康志向の方 / 6セクション',
+    target: `ビーツに興味を持った一般家庭・健康志向の方 / ${BEETS_SECTIONS}セクション`,
     desc: 'ビーツ（テーブルビート）の栄養と健康効果、品種、産地、レシピ、選び方、保存方法、注意点まで網羅した総合情報サイト。公開されている情報をもとに、家庭の読者向けに分かりやすく整理しています。',
     features: [
-      '基礎・栄養・栽培・レシピ・保存・注意点の6セクション',
+      `基礎・栄養・栽培・カレンダー・選び方・下ごしらえ・レシピ・保存・注意点の${BEETS_SECTIONS}セクション`,
       '硝酸塩・ベタレインなど機能性成分の作用を平易に解説',
     ],
-    sitemapMeta: '食品・健康情報サイト・6セクション／ビーツの栄養・効能・レシピ・保存方法・注意点',
+    sitemapMeta: `食品・健康情報サイト・${BEETS_SECTIONS}セクション／ビーツの栄養・効能・レシピ・保存方法・注意点`,
     sitemapPages: [
       { label: 'トップ', subpath: '' },
       { label: '基礎知識', subpath: 'basics/' },
@@ -607,7 +626,7 @@ const SITES_REGISTRY: Site[] = [
       { label: 'サイトについて', subpath: 'about/' },
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
-    aboutDesc: 'ビーツ（テーブルビート）の基礎・栄養・産地・レシピ・保存・注意点を6セクションで整理した食品情報サイト。',
+    aboutDesc: `ビーツ（テーブルビート）の基礎・栄養・産地・レシピ・保存・注意点を${BEETS_SECTIONS}セクションで整理した食品情報サイト。`,
     useCaseLabel: 'ビーツや食材情報に興味のある方',
     useCaseDetail: '<a href="/beets-info/">ビーツの基本ガイド</a>でビーツの栄養・効能・選び方・調理・注意点をまとめています。',
     changefreq: 'weekly',
@@ -690,7 +709,7 @@ const SITES_REGISTRY: Site[] = [
     target: '幼稚園〜小学3年生 / ミニゲーム集',
     desc: '電車での移動中の暇つぶし用に作った、ひらがな探し・時計の読み・暗算・記憶ゲームなどのミニゲーム集です。PWA対応でオフラインでも遊べます。',
     features: [
-      '12ゲーム：ひらがな・時計・算数・記憶など',
+      `${DENSHA_GAMES}ゲーム：ひらがな・時計・算数・記憶など`,
       'オフライン対応（PWA）・スマホ／タブレット推奨',
     ],
     sitemapMeta: 'こども向け（幼稚園〜小学3年生）・ミニゲーム／オフライン対応（PWA）',
@@ -843,7 +862,7 @@ const SITES_REGISTRY: Site[] = [
     target: '深川を歩く方、江戸東京の歴史と文化に興味のある方',
     desc: '東京都江東区の深川を、地名の由来から通史、富岡八幡宮の深川八幡祭り、松尾芭蕉と辰巳芸者、木場の材木業と深川めしまで、一次情報で確かめながら紹介します。街路や公園の形に残る運河の痕跡は実座標地図つきでたどれます。',
     features: [
-      '地名の由来・通史・社寺・名物・産業・文化を12記事で通して読める',
+      `地名の由来・通史・社寺・名物・産業・文化を${FUKAGAWA_ARTICLES}記事で通して読める`,
       '油堀川の川幅28m、和倉橋の親柱など、現地で確認できる具体的な数値と実物を明記',
       '江東区公式、深川江戸資料館、首都高速道路株式会社、ROIS-DS人文学オープンデータ共同利用センターなどの一次情報で事実確認',
     ],
@@ -868,7 +887,7 @@ const SITES_REGISTRY: Site[] = [
     target: '谷中を歩く方、東京の下町の歴史と文化に興味のある方',
     desc: '東京都台東区の谷中を、地名の由来から寺町の成り立ち、天王寺や観音寺などの社寺、谷中生姜と羽二重団子、石工や植木職人の生業まで一次情報で紹介します。戦前の木造家屋が残る理由は、関東大震災と東京大空襲の被災境界から読み解きます。',
     features: [
-      '地名の由来・寺町の成立・社寺・名物・産業・災害史を12記事で通して読める',
+      `地名の由来・寺町の成立・社寺・名物・産業・災害史を${YANAKA_ARTICLES}記事で通して読める`,
       '谷中生姜や羽二重団子が実際にどこで作られたか（現・荒川区）まで明記',
       '総務省、台東区公式、JA東京中央会、国立国会図書館レファレンス協同データベースなどの一次情報で事実確認',
     ],
@@ -893,7 +912,7 @@ const SITES_REGISTRY: Site[] = [
     target: '王子を歩く方、近代化産業遺産や東京の下町の歴史に興味のある方',
     desc: '東京都北区の王子を、若一王子勧請による地名の由来から通史、王子神社・王子稲荷神社と中世様式の王子田楽、渋沢栄一の製紙業と軍需産業、装束稲荷の狐火伝承まで一次情報で紹介します。飛鳥山公園から装束稲荷神社までの6地点は実座標地図つきでたどれます。',
     features: [
-      '地名の由来・通史・社寺・名物・産業・文化を10記事で通して読める',
+      `地名の由来・通史・社寺・名物・産業・文化を${OJI_ARTICLES}記事で通して読める`,
       '抄紙会社の出願(1872)・設立(1873)・操業開始(1875)の3年を峻別するなど、年代の混同を避けて記述',
       '北区公式、渋沢史料館、文化庁文化財データベース、国立国会図書館デジタルなどの一次情報で事実確認',
     ],
