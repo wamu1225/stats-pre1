@@ -548,7 +548,7 @@ export const glossary: Record<string, Term> = {
   'kurtosis': {
     id: 'kurtosis',
     term: '尖度 (Kurtosis)',
-    explanation: '分布の裾の重さを表す指標。超過尖度=E[(X−μ)⁴]/σ⁴−3（正規分布基準で0）。正値なら正規分布より裾が重い（レプトクルティック、ファットテール）。金融データは正の超過尖度を示すことが多いです。',
+    explanation: '分布の裾の重さを表す指標。尖度=E[(X−μ)⁴]/σ⁴（正規分布で3）。3を引いた超過尖度は正規分布基準で0。超過尖度が正なら正規分布より裾が重い（レプトクルティック、ファットテール）。金融データは正の超過尖度を示すことが多いです。',
     level: '中級',
     relatedTerms: ['skewness', 'normal-dist']
   },

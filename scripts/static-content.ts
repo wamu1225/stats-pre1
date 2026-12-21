@@ -53,7 +53,7 @@ export function buildCheatsheetHtml(base: string): string {
   <p style="color:#444"><strong>期待値</strong>：E[X] = ΣxP(X=x)（離散型）、∫xf(x)dx（連続型）。線形性：E[aX+b]=aE[X]+b。</p>
   <p style="color:#444"><strong>分散</strong>：Var(X) = E[(X−μ)²] = E[X²]−(E[X])²。Var(aX+b)=a²Var(X)。独立なとき Var(X+Y)=Var(X)+Var(Y)。</p>
   <p style="color:#444"><strong>歪度（わいど）</strong>：E[(X−μ)³]/σ³。正→右裾が重い。ゼロ→対称。</p>
-  <p style="color:#444"><strong>尖度（せんど）</strong>：E[(X−μ)⁴]/σ⁴ − 3（過剰尖度）。正規分布は0。正→裾が重い（ファットテール）。</p>
+  <p style="color:#444"><strong>尖度（せんど）</strong>：E[(X−μ)⁴]/σ⁴（正規分布は3）。3を引いた超過尖度は正規分布で0。正→裾が重い（ファットテール）。</p>
   <p style="color:#444"><strong>モーメント母関数（MGF）</strong>：M_X(t)=E[e^(tX)]。存在すればすべてのモーメントを生成。k次モーメント：M_X^(k)(0)=E[X^k]。独立な和のMGFは積になります。</p>
   <p style="color:#444"><strong>相関係数</strong>：ρ(X,Y)=Cov(X,Y)/(σ_X σ_Y)∈[−1,1]。−1≤ρ≤1、ρ=0は線形無相関（独立は別）。</p>
   <p style="color:#444"><strong>偏相関係数</strong>：r_{XY·Z} = (r_XY − r_XZ·r_YZ) / √((1−r_XZ²)(1−r_YZ²))。第3変数Zを制御した後のXとYの相関。</p>
@@ -91,7 +91,7 @@ export function buildCheatsheetHtml(base: string): string {
   <p style="color:#444"><strong>t検定（母平均・σ²未知）</strong>：T=(X̄−μ₀)/(S/√n)、H₀のもとでt(n−1)に従います。</p>
   <p style="color:#444"><strong>カイ二乗検定（母分散）</strong>：χ²=(n−1)S²/σ₀²、H₀のもとでχ²(n−1)に従います。</p>
   <p style="color:#444"><strong>適合度検定</strong>：χ²=Σ(Oᵢ−Eᵢ)²/Eᵢ。期待度数Eᵢ≥5が条件。自由度はカテゴリ数−1（パラメータを推定した数だけ追加で引く）。</p>
-  <p style="color:#444"><strong>ネイマン・ピアソン定理</strong>：単純仮説の検定では尤度比 L(θ₁)/L(θ₀)&gt;cの棄却域が一様最強力検定（UMP）を与えます。</p>
+  <p style="color:#444"><strong>ネイマン・ピアソン定理</strong>：単純仮説の検定では尤度比 L(θ₁)/L(θ₀)&gt;cの棄却域が最強力検定（MP）を与えます。片側の対立仮説で、範囲のどの値に対しても最強力になる検定が一様最強力検定（UMP）です。</p>
   <p style="color:#444"><strong>尤度比検定統計量</strong>：−2log(L₀/L₁)→χ²(自由度=制約数)（大標本）。複合仮説の検定に使います。</p>
   <p style="color:#444"><strong>ウィルコクソン順位和検定</strong>：2標本の中央値比較のノンパラ版。データを順位に変換して検定統計量を計算します。</p>
 
@@ -102,7 +102,7 @@ export function buildCheatsheetHtml(base: string): string {
 
   <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px;padding-left:10px;border-left:4px solid #2563eb">回帰分析</h2>
   <p style="color:#444"><strong>重回帰モデル</strong>：y = β₀ + β₁x₁ + … + βₚxₚ + ε、ε～N(0,σ²)。OLS推定：β̂=(XᵀX)⁻¹Xᵀy。</p>
-  <p style="color:#444"><strong>決定係数R²</strong>：R²=1−SS_Res/SS_Tot∈[0,1]。変数を増やすと必ず増加するため、自由度調整済みR²を使います。</p>
+  <p style="color:#444"><strong>決定係数R²</strong>：R²=1−SS_Res/SS_Tot∈[0,1]。変数を増やしても減らない（増えるか同じ）ため、自由度調整済みR²を使います。</p>
   <p style="color:#444"><strong>AIC（赤池情報量規準）</strong>：AIC=−2logL+2k（kはパラメータ数）。値が小さいほど良いモデル。BIC=−2logL+k·logn（大標本でペナルティが強い）。</p>
   <p style="color:#444"><strong>多重共線性</strong>：説明変数間の強い相関。VIF（分散拡大因子）≥10が目安で不安定な推定になります。</p>
   <p style="color:#444"><strong>Lasso（L1正則化）</strong>：ペナルティ項λΣ|βⱼ|を加えた最小化。係数を完全にゼロにして変数選択を行います。Ridge（L2正則化）は係数を縮小しますが変数選択はしません。</p>
@@ -115,7 +115,7 @@ export function buildCheatsheetHtml(base: string): string {
   <p style="color:#444"><strong>判別分析（LDA）</strong>：グループ間分散/グループ内分散を最大化する判別関数を求めます。等分散仮定で判別境界は線形（LDA）、各グループ別分散では二次（QDA）。</p>
   <p style="color:#444"><strong>マハラノビス距離</strong>：D²=(x−μ)ᵀΣ⁻¹(x−μ)。共分散構造を考慮した距離。Σが単位行列のときユークリッド距離²に退化。</p>
   <p style="color:#444"><strong>因子分析</strong>：観測変数X=Λf+ε（Λ:因子負荷行列、f:共通因子、ε:独自因子）。共通性=各行の因子負荷量の二乗和。バリマックス回転（直交）・プロマックス回転（斜交）で解釈を容易にします。</p>
-  <p style="color:#444"><strong>モデル選択基準</strong>：AIC（赤池）＝過学習防止・小標本向き。BIC（ベイズ）＝大標本で一致的なモデル選択。クロスバリデーション＝予測誤差の直接推定。</p>
+  <p style="color:#444"><strong>モデル選択基準</strong>：AIC（赤池）＝将来のデータでの予測の良さを重視（小標本向きの補正版は AICc）。BIC（ベイズ）＝大標本で一致的なモデル選択。クロスバリデーション＝予測誤差の直接推定。</p>
 
   <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 10px;padding-left:10px;border-left:4px solid #2563eb">ベイズ統計</h2>
   <p style="color:#444"><strong>ベイズの定理（統計版）</strong>：p(θ|x) ∝ p(x|θ)p(θ)。事後分布∝尤度×事前分布。共役事前分布を使うと事後分布が閉じた形になります。</p>
