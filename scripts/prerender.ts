@@ -32,7 +32,7 @@ const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 // ハイドレーション後との見た目の一致を狙う。renderToStringが失敗した場合のみ元のLaTeX文字列を残す。
 function renderMath(formula: string, block: boolean): string {
   try {
-    const html = katex.renderToString(formula, { displayMode: block, throwOnError: false, output: 'html' });
+    const html = katex.renderToString(formula, { displayMode: block, throwOnError: false, output: 'htmlAndMathml' });
     return block ? `<div class="math-block-container" style="margin:1rem 0"><div class="katex-display">${html}</div></div>` : `<span class="katex-inline">${html}</span>`;
   } catch {
     return escHtml(formula);
@@ -425,9 +425,9 @@ for (let i = 0; i < modules.length; i++) {
 const glossaryTerms = Object.values(glossary);
 const glossaryTermsHtml = glossaryTerms.map((t: { term: string; level: string; explanation: string }) =>
   `<div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
-    <strong style="font-size:1rem;color:#1e3a5f">${t.term}</strong>
+    <strong style="font-size:1rem;color:#1e3a5f">${renderInline(t.term)}</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:${t.level === '基礎' ? '#16a34a' : t.level === '中級' ? '#2563eb' : '#9333ea'};padding:1px 6px;border-radius:4px;margin-left:8px">${t.level}</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">${t.explanation.replace(/\$[^$]+\$/g, '').replace(/\*\*(.*?)\*\*/g, '$1')}</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">${renderInline(t.explanation)}</p>
   </div>`
 ).join('\n');
 
