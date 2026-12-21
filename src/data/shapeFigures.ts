@@ -8418,6 +8418,149 @@ function cvGrid(): string {
 }
 
 
+
+// ============ 1.23b 節1：パラメータ1個あたりの罰則。AIC は 2 のまま、BIC は log n で n とともに重くなる ============
+function bicPenalty(): string {
+  const W = 340, H = 236, L10 = Math.log(10);
+  const P = plane({ x0: 40, y0: 30, w: 284, h: 150, xMin: Math.log10(2), xMax: 3, yMin: 0, yMax: 7.5 });
+  const cross = Math.exp(2);
+  const marks = [30, 100, 1000];
+  const svg = `${svgOpen(W, H, `横軸はデータ数 n（対数の目盛りで 2〜1000）、縦軸はパラメータ1個あたりの罰則。AIC は高さ 2 の水平線、BIC は log n の曲線で、n＝${f1(cross)} で交わる。n＝30 で ${f1(Math.log(30))}、n＝100 で ${f1(Math.log(100))}、n＝1000 で ${f1(Math.log(1000))}`)}
+    ${P.yTicks([0, 2, 4, 6])}
+    ${P.line(() => 2, AMBER, 2.4)}
+    ${P.line((t) => t * L10, INDIGO, 2.4)}
+    <line x1="${f1(P.X(Math.log10(cross)))}" y1="${f1(P.Y(2))}" x2="${f1(P.X(Math.log10(cross)))}" y2="${f1(P.Y(0))}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    <circle cx="${f1(P.X(Math.log10(cross)))}" cy="${f1(P.Y(2))}" r="4" fill="${INK}" />
+    ${halo(P.X(Math.log10(cross)) + 6, P.Y(2) + 16, `e²≈${f1(cross)} で交わる`, INK, { size: 12 })}
+    ${marks.map((n) => `<circle cx="${f1(P.X(Math.log10(n)))}" cy="${f1(P.Y(Math.log(n)))}" r="4" fill="${INDIGO}" />${halo(P.X(Math.log10(n)) - 6, P.Y(Math.log(n)) - 8, f1(Math.log(n)), INDIGO, { anchor: 'end', bold: true, size: 12 })}`).join('')}
+    ${halo(P.X(2.95), P.Y(2) - 8, 'AIC：2', AMBER, { anchor: 'end', bold: true })}
+    ${halo(P.X(1.05), P.Y(1.05 * L10) - 12, 'BIC：log n', INDIGO, { anchor: 'end', bold: true })}
+    <line x1="${P.X(Math.log10(2))}" y1="${P.y0 + P.h}" x2="${f1(P.X(3))}" y2="${P.y0 + P.h}" stroke="${SLATE}" />
+    ${[2, 8, 30, 100, 1000].map((n) => `<text x="${f1(P.X(Math.log10(n)))}" y="${P.y0 + P.h + 15}" text-anchor="middle" font-size="12" fill="${n === 8 ? INK : SLATE}">${n}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝データ数 n（対数の目盛り）' }, { s: '縦軸＝パラメータ1個あたりの罰則' }])}
+  </svg>`;
+  const cap = `AIC の罰則は n によらず1個あたり2です。BIC の罰則 log n は n＝8 から2を超え、n＝100 で ${f1(Math.log(100))}、n＝1000 で ${f1(Math.log(1000))} と重くなり続けます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.23b 節1：余分な1個を足したときの −2ℓ の下がりは χ²₁。境より右に出ると余分なモデルが選ばれる ============
+function bicTail(): string {
+  const W = 340, H = 236, f = chi2Pdf(1);
+  const sf = (c: number) => simpsonInt(f, c, 60, 4000);
+  const lb = Math.log(100), lk = Math.log(1000);
+  const P = plane({ x0: 30, y0: 28, w: 296, h: 150, xMin: 0, xMax: 8, yMin: 0, yMax: 0.5 });
+  const fill = (a: number, col: string, op: number) => { const pts = [`${f1(P.X(a))},${f1(P.Y(0))}`]; for (let i = 0; i <= 60; i++) { const x = a + ((8 - a) * i) / 60; pts.push(`${f1(P.X(x))},${f1(P.Y(f(x)))}`); } pts.push(`${f1(P.X(8))},${f1(P.Y(0))}`); return `<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="${op}" />`; };
+  const mk = 'bic-tail-arrow';
+  const svg = `${svgOpen(W, H, `自由度1のカイ二乗分布。AIC の境 2 より右の面積は ${pct(sf(2))}、BIC の境 log 100＝${f1(lb)} より右は ${pct(sf(lb))}。n＝1000 では BIC の境が ${f1(lk)} へ右に動き、面積は ${pct(sf(lk))}`)}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INDIGO}" /></marker></defs>
+    ${fill(2, AMBER, 0.35)}${fill(lb, INDIGO, 0.45)}
+    ${P.line(f, INK, 2, 0.4, 8)}
+    ${P.xAxis([0, 2, 4, 6, 8])}
+    ${[[2, AMBER], [lb, INDIGO]].map(([c, col]) => `<line x1="${f1(P.X(c as number))}" y1="${f1(P.Y(0.36))}" x2="${f1(P.X(c as number))}" y2="${f1(P.Y(0))}" stroke="${col}" stroke-width="1.8" />`).join('')}
+    ${halo(P.X(2) + 4, P.Y(0.42), `AIC の境 2：右の全部で ${pct(sf(2))}`, AMBER, { bold: true, size: 12 })}
+    ${halo(P.X(lb) + 4, P.Y(0.3), `BIC の境 ${f1(lb)}（n＝100）`, INDIGO, { bold: true, size: 12 })}
+    ${halo(P.X(lb) + 4, P.Y(0.3) + 15, `右に ${pct(sf(lb))}`, INDIGO, { bold: true, size: 12 })}
+    <line x1="${f1(P.X(lk))}" y1="${f1(P.Y(0.12))}" x2="${f1(P.X(lk))}" y2="${f1(P.Y(0))}" stroke="${INDIGO}" stroke-dasharray="3 3" /><line x1="${f1(P.X(lb) + 2)}" y1="${f1(P.Y(0.12))}" x2="${f1(P.X(lk))}" y2="${f1(P.Y(0.12))}" stroke="${INDIGO}" stroke-width="1.6" marker-end="url(#${mk})" />
+    ${halo(P.X(lb) + 6, P.Y(0.12) - 8, `n＝1000：${f1(lk)}、${pct(sf(lk))}`, INDIGO, { size: 12 })}
+    ${footLines(W, H, [{ s: '横軸＝余分な1個を足したときの −2ℓ の下がり' }, { s: '境より右に出ると、余分なモデルが選ばれる' }])}
+  </svg>`;
+  const cap = `AIC は境が2のままなので、n をいくら増やしても約16%の確率で余分なモデルを選びます。BIC は境 log n が右へ動くので、この確率が0に近づきます。必要な変数を落とすと −2ℓ は n にほぼ比例して増えるので、log n の罰則でも落とされません。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.23b 節1：Cp プロット。必要な変数を落とすと Cp＝k の線より大きく上 ============
+function cpPlot(): string {
+  const W = 340, H = 256, n = 50, s2 = 4;
+  const cands = [
+    { t: 'x₁', k: 2, rss: 236 }, { t: 'x₂', k: 2, rss: 260 },
+    { t: 'x₁,x₂', k: 3, rss: 186 }, { t: 'x₁,x₃', k: 3, rss: 228 },
+    { t: 'x₁,x₂,x₃', k: 4, rss: 182 },
+    { t: 'x₁〜x₄', k: 5, rss: 180 },
+  ].map((c) => ({ ...c, cp: c.rss / s2 - n + 2 * c.k }));
+  const P = plane({ x0: 40, y0: 30, w: 284, h: 160, xMin: 1.5, xMax: 5.5, yMin: 0, yMax: 21 });
+  const best = cands[2];
+  const off: Record<string, [number, number, 'start' | 'end']> = { 'x₁': [8, 4, 'start'], 'x₂': [8, 4, 'start'], 'x₁,x₂': [12, 13, 'start'], 'x₁,x₃': [8, 4, 'start'], 'x₁,x₂,x₃': [10, 16, 'start'], 'x₁〜x₄': [-8, -8, 'end'] };
+  const svg = `${svgOpen(W, H, `横軸は係数の数 k、縦軸は Cp。対角の破線は Cp＝k。必要な変数を落とした候補（x₁ だけ ${num(cands[0].cp)}、x₂ だけ ${num(cands[1].cp)}、x₁,x₃ ${num(cands[3].cp)}）は線より大きく上、x₁,x₂ を含む候補は線の近く。線の近くで k が最小の x₁,x₂（k＝3、Cp＝${num(best.cp)}）を選ぶ`)}
+    ${P.yTicks([0, 5, 10, 15, 20])}
+    ${P.xAxis([2, 3, 4, 5])}
+    ${P.line((x) => x, SLATE, 1.6, 1.5, 5.5, '5 4')}
+    ${halo(P.X(1.6), P.Y(1.6) - 8, 'Cp＝k', SLATE, { size: 12 })}
+    <circle cx="${f1(P.X(best.k))}" cy="${f1(P.Y(best.cp))}" r="9" fill="none" stroke="${TEAL}" stroke-width="2" />
+    ${cands.map((c) => { const far = c.cp > c.k + 3; const col = far ? ROSE : TEAL; const [dx, dy, a] = off[c.t]; return `<circle cx="${f1(P.X(c.k))}" cy="${f1(P.Y(c.cp))}" r="4.4" fill="${col}" />${halo(P.X(c.k) + dx, P.Y(c.cp) + dy, `${c.t}（${num(c.cp)}）`, col, { anchor: a, size: 12 })}`; }).join('')}
+    ${footLines(W, H, [{ s: '横軸＝係数の数 k（定数項を含む）、縦軸＝Cp' }, { s: '赤＝必要な変数を落とした候補', color: ROSE }])}
+  </svg>`;
+  const cap = `n＝${n}、全部の変数を入れたモデルから s²＝${s2} とした模擬の例です。x₁ か x₂ を落とした赤の候補は残差平方和が大きく、Cp＝k の線より大きく上に出ます。線の近くか下の候補のうち k が最小の x₁,x₂（Cp＝${num(best.cp)}）を選びます。全部入りのモデルはいつも Cp＝k（ここでは5）になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.23b 節3：AIC と BIC の値と、−2ℓ の下がり 8 と罰則の増え 4・9.2 ============
+function aicBicBars(): string {
+  const W = 340, H = 300, ln = Math.log(100);
+  const ms = [{ t: 'M1', k: 1, m2l: 300 }, { t: 'M2', k: 2, m2l: 260 }, { t: 'M3', k: 4, m2l: 252 }].map((m) => ({ ...m, aic: m.m2l + 2 * m.k, bic: m.m2l + m.k * ln }));
+  const xa = (v: number) => 64 + ((v - 255) / (310 - 255)) * 262;
+  const ry = (i: number) => 46 + i * 30;
+  const aMin = ms.reduce((a, b) => (b.aic < a.aic ? b : a)), bMin = ms.reduce((a, b) => (b.bic < a.bic ? b : a));
+  const drop = ms[1].m2l - ms[2].m2l, pa = 2 * (ms[2].k - ms[1].k), pb = (ms[2].k - ms[1].k) * ln;
+  const bx = (v: number) => 120 + (v / 10) * 200;
+  const bars = [{ t: '−2ℓ の下がり', v: drop, c: INK }, { t: 'AIC の罰則の増え', v: pa, c: AMBER }, { t: 'BIC の罰則の増え', v: pb, c: INDIGO }];
+  const svg = `${svgOpen(W, H, `上は3つのモデルの AIC（橙）と BIC（藍）。AIC は M3 の ${num(aMin.aic)} が最小、BIC は M2 の ${num(bMin.bic)} が最小。下は M2 から M3 への変化で、−2ℓ の下がり ${drop}、AIC の罰則の増え ${pa}、BIC の罰則の増え ${num(pb)} の棒。${drop} は ${pa} より長く ${num(pb)} より短い`)}
+    <text x="14" y="18" font-size="12.4" font-weight="700" fill="${INK}">① 規準の値（丸が最小）</text>
+    ${[260, 280, 300].map((v) => `<line x1="${f1(xa(v))}" y1="34" x2="${f1(xa(v))}" y2="${ry(2) + 10}" stroke="#e2e8f0" /><text x="${f1(xa(v))}" y="${ry(2) + 26}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${ms.map((m, i) => `<text x="54" y="${ry(i) + 4}" text-anchor="end" font-size="12.4" fill="${INK}">${m.t}</text><line x1="${f1(xa(Math.min(m.aic, m.bic)))}" y1="${ry(i)}" x2="${f1(xa(Math.max(m.aic, m.bic)))}" y2="${ry(i)}" stroke="#cbd5e1" stroke-width="2" />
+      <circle cx="${f1(xa(m.aic))}" cy="${ry(i)}" r="4.6" fill="${AMBER}" /><rect x="${f1(xa(m.bic) - 4.4)}" y="${ry(i) - 4.4}" width="8.8" height="8.8" fill="${INDIGO}" />
+      ${m === aMin ? `<circle cx="${f1(xa(m.aic))}" cy="${ry(i)}" r="9" fill="none" stroke="${AMBER}" stroke-width="2" />` : ''}${m === bMin ? `<circle cx="${f1(xa(m.bic))}" cy="${ry(i)}" r="9" fill="none" stroke="${INDIGO}" stroke-width="2" />` : ''}`).join('')}
+    <text x="${W / 2}" y="${ry(2) + 44}" text-anchor="middle" font-size="12"><tspan fill="${AMBER}">● AIC</tspan>　<tspan fill="${INDIGO}">■ BIC</tspan></text>
+    <text x="14" y="176" font-size="12.4" font-weight="700" fill="${INK}">② M2 → M3（パラメータ＋2個）</text>
+    ${bars.map((b, i) => { const y = 192 + i * 28; return `<text x="112" y="${y + 13}" text-anchor="end" font-size="12" fill="${b.c}">${b.t}</text><rect x="120" y="${y}" width="${f1(bx(b.v) - 120)}" height="18" fill="${b.c}" fill-opacity="${b.c === INK ? 0.75 : 0.6}" />${halo(bx(b.v) + 4, y + 13, num(b.v), b.c, { bold: true, size: 12 })}`; }).join('')}
+    <line x1="${f1(bx(drop))}" y1="186" x2="${f1(bx(drop))}" y2="${192 + 3 * 28 - 4}" stroke="${INK}" stroke-dasharray="3 3" />
+    ${footLines(W, H, [{ s: '下がりが罰則の増えより長ければ M3 を採る' }])}
+  </svg>`;
+  const cap = `M2 から M3 へ2個足すと −2ℓ は ${drop} 下がります。AIC の罰則の増え ${pa} より長いので AIC は M3 を、BIC の罰則の増え 2 log 100≈${num(pb)} より短いので BIC は M2 を選びます。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.23b 節1：Cp の2つの項。k を増やすと RSS/s²−n は下がり、2k は上がり、和の Cp は谷になる ============
+function cpParts(): string {
+  const W = 340, H = 256, n = 50, s2 = 4;
+  const path = [{ k: 2, rss: 236, t: 'x₁' }, { k: 3, rss: 186, t: '+x₂' }, { k: 4, rss: 182, t: '+x₃' }, { k: 5, rss: 180, t: '+x₄' }].map((c) => ({ ...c, a: c.rss / s2 - n, b: 2 * c.k, cp: c.rss / s2 - n + 2 * c.k }));
+  const P = plane({ x0: 40, y0: 30, w: 270, h: 160, xMin: 1.7, xMax: 5.3, yMin: -7, yMax: 14 });
+  const poly = (v: (c: typeof path[0]) => number, col: string, w: number, dash = '') => `<polyline points="${path.map((c) => `${f1(P.X(c.k))},${f1(P.Y(v(c)))}`).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} />${path.map((c) => `<circle cx="${f1(P.X(c.k))}" cy="${f1(P.Y(v(c)))}" r="3.8" fill="${col}" />`).join('')}`;
+  const best = path[1];
+  const svg = `${svgOpen(W, H, `横軸は係数の数 k（x₁ から1つずつ足す）。RSS/s²−n は ${path.map((c) => num(c.a).replace('-', '−')).join('・')} と下がり、罰則 2k は ${path.map((c) => c.b).join('・')} と上がる。和の Cp は ${path.map((c) => num(c.cp)).join('・')} で、k＝3 が最小`)}
+    ${P.yTicks([-5, 0, 5, 10])}
+    <line x1="40" y1="${f1(P.Y(0))}" x2="310" y2="${f1(P.Y(0))}" stroke="${SLATE}" />
+    ${[2, 3, 4, 5].map((k) => `<text x="${f1(P.X(k))}" y="${P.y0 + P.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${k}</text>`).join('')}
+    ${poly((c) => c.a, ROSE, 2)}${poly((c) => c.b, AMBER, 2, '5 4')}${poly((c) => c.cp, TEAL, 2.6)}
+    <circle cx="${f1(P.X(best.k))}" cy="${f1(P.Y(best.cp))}" r="9" fill="none" stroke="${TEAL}" stroke-width="2" />
+    ${halo(P.X(2) + 8, P.Y(path[0].a) - 4, `RSS/s²−n`, ROSE, { bold: true, size: 12 })}
+    ${halo(P.X(5) - 4, P.Y(10) - 8, '罰則 2k', AMBER, { anchor: 'end', bold: true, size: 12 })}
+    ${halo(P.X(2) + 8, P.Y(path[0].cp) - 6, `Cp（和）`, TEAL, { bold: true, size: 12 })}
+    ${halo(P.X(best.k) + 10, P.Y(best.cp) + 22, `最小 ${num(best.cp)}`, TEAL, { bold: true, size: 12 })}
+    ${path.map((c) => `<text x="${f1(P.X(c.k))}" y="${P.y0 + P.h + 30}" text-anchor="middle" font-size="12" fill="${INK}">${c.t}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝係数の数 k（下は足した変数）' }])}
+  </svg>`;
+  const cap = `後の Cp プロットと同じ n＝${n}・s²＝${s2} で、x₁ から1つずつ足した例です。x₂ を足すと RSS/s²−n は ${num(path[0].a)} から −${-best.a} へ大きく下がり、その後はほとんど下がりません。罰則 2k は1個ごとに2ずつ上がるので、和の Cp は k＝3 で最小になります。`;
+  return fig(svg, cap);
+}
+
+// ============ 1.23b 節2：AIC と LOOCV は同じ量を、式と実測の2通りで推定する ============
+function cvAicSame(): string {
+  const W = 340, H = 196;
+  const box = (x: number, y: number, w: number, h: number, col: string, lines: string[], bold = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="1.4" />${lines.map((s, i) => `<text x="${x + w / 2}" y="${y + 18 + i * 16}" text-anchor="middle" font-size="12" fill="${INK}"${bold && i === 0 ? ' font-weight="700"' : ''}>${s}</text>`).join('')}`;
+  const mk = 'cv-aic-arrow';
+  const svg = `${svgOpen(W, H, '上の箱は推定したい量「新しいデータでの対数尤度」。左下の AIC は手元の最大対数尤度から k を引く式で、右下の LOOCV は1点ずつ除いて学習し除いた点での対数尤度を足して実際に測る。どちらも上の箱へ矢印が向き、n が大きいと2つの推定はほぼ一致する')}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    ${box(70, 10, 200, 42, TEAL, ['推定したい量', '新しいデータでの対数尤度'], true)}
+    ${box(10, 104, 150, 58, AMBER, ['AIC（式）', '手元の ℓ − k', '1回の学習で済む'], true)}
+    ${box(180, 104, 150, 58, INDIGO, ['LOOCV（実測）', '除いた1点での ℓ の和', 'n 回の学習'], true)}
+    <line x1="85" y1="102" x2="140" y2="56" stroke="${SLATE}" stroke-width="1.6" marker-end="url(#${mk})" />
+    <line x1="255" y1="102" x2="200" y2="56" stroke="${SLATE}" stroke-width="1.6" marker-end="url(#${mk})" />
+    ${halo(170, 88, 'n が大きいとほぼ一致', INK, { anchor: 'middle', bold: true, size: 12 })}
+    ${footLines(W, H, [{ s: 'CV は2乗誤差など、ほかの物差しでも測れる' }])}
+  </svg>`;
+  const cap = `AIC と LOOCV は、同じ「新しいデータでの対数尤度」を推定します。AIC は式で甘さ k を引き、LOOCV は除いた点で実際に測るので、大標本では同じモデルを選ぶ傾向があります（Stone, 1977）。`;
+  return fig(svg, cap);
+}
 // ============ 1.23 節2：手元の対数尤度の甘さは平均で k。k を引くと新しいデータでの値に重なる ============
 function aicOptimism(): string {
   const W = 340, H = 316, n = 30, R = 1000, K = 8;
@@ -10893,7 +11036,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-collinear': collinearCoefs, 'f-vif-curve': vifCurve, 'f-hat-x': hatByX, 'f-cook-map': cookMap, 'f-hat-weight': hatWeight, 'f-std-resid': stdResid, 'f-dw-three': dwThree, 'f-boxcox-resid': boxcoxResid, 'f-boxcox-curves': boxcoxCurves, 'f-wls-scaled': wlsScaled, 'f-ridge-biasvar': ridgeBiasVar, 'f-reg-path': regPath, 'f-rent-fit': rentFit, 'f-collinear-valley': collinearValley, 'f-gls-matrices': glsMatrices, 'f-ar-resid': arResid, 'f-ridge-scale-stab': ridgeScaleStab, 'f-ridge-cv': ridgeCv,
   'f-pca-scree': pcaScree,
   'f-pca-loading': pcaLoading,
-  'f-cv-grid': cvGrid,
+  'f-cv-grid': cvGrid, 'f-bic-penalty': bicPenalty, 'f-bic-tail': bicTail, 'f-cp-plot': cpPlot, 'f-aic-bic-bars': aicBicBars, 'f-cp-parts': cpParts, 'f-cv-aic-same': cvAicSame,
   'f-aic-optimism': aicOptimism,
   'f-roc': rocCurve,
   'f-biasvar': biasVariance,
