@@ -143,15 +143,15 @@
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">P値 (P-value)</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#2563eb;padding:1px 6px;border-radius:4px;margin-left:8px">中級</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">「差がない」という帰無仮説のもとで、観測値以上に極端な結果が偶然生じる確率。P値<α（有意水準）のとき帰無仮説を棄却します。「P値が小さい＝効果が大きい」は誤解で、サンプルサイズにも依存します。</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">「差がない」という帰無仮説のもとで、観測値以上に極端な結果が偶然生じる確率。P値&lt;α（有意水準）のとき帰無仮説を棄却します。「P値が小さい＝効果が大きい」は誤解で、サンプルサイズにも依存します。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
-    <strong style="font-size:1rem;color:#1e3a5f">有意水準 / 第1種の過誤 ($\alpha$)</strong>
+    <strong style="font-size:1rem;color:#1e3a5f">有意水準 / 第1種の過誤 (<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></span>)</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#2563eb;padding:1px 6px;border-radius:4px;margin-left:8px">中級</span>
     <p style="margin:6px 0 0;color:#444;line-height:1.6">「本当は差がないのに、誤って差があると言ってしまう」間違いの許容ライン。裁判で例えると「無実の人を有罪にしてしまう」冤罪のリスク設定です。通常0.05（5%）が使われます。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
-    <strong style="font-size:1rem;color:#1e3a5f">第2種の過誤 ($\beta$)</strong>
+    <strong style="font-size:1rem;color:#1e3a5f">第2種の過誤 (<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span></span>)</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#2563eb;padding:1px 6px;border-radius:4px;margin-left:8px">中級</span>
     <p style="margin:6px 0 0;color:#444;line-height:1.6">「本当は差があるのに、それを見逃してしまう」間違い。病気を見逃すリスクに相当します。これを小さく抑えることが、分析の「見逃し防止能力」を高めます。</p>
   </div>
@@ -198,7 +198,7 @@
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">指数分布 (Exponential Distribution)</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#2563eb;padding:1px 6px;border-radius:4px;margin-left:8px">中級</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">ポアソン過程の待ち時間が従う分布（レートパラメータλ）。期待値1/λ、無記憶性（P(X>s+t|X>s)=P(X>t)）を持つ唯一の連続分布。故障までの時間のモデルに使われます。</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">ポアソン過程の待ち時間が従う分布（レートパラメータλ）。期待値1/λ、無記憶性（P(X&gt;s+t|X&gt;s)=P(X&gt;t)）を持つ唯一の連続分布。故障までの時間のモデルに使われます。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">ガンマ分布 (Gamma Distribution)</strong>
@@ -403,7 +403,7 @@
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">ネイマン・ピアソン補題</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#9333ea;padding:1px 6px;border-radius:4px;margin-left:8px">上級</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">単純仮説H₀:θ=θ₀ vs H₁:θ=θ₁の検定では、尤度比L(θ₁)/L(θ₀)>cの棄却域が最強力検定（同じ有意水準の検定の中で検出力が最大）を与えるという定理。</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">単純仮説H₀:θ=θ₀ vs H₁:θ=θ₁の検定では、尤度比L(θ₁)/L(θ₀)&gt;cの棄却域が最強力検定（同じ有意水準の検定の中で検出力が最大）を与えるという定理。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">尤度比検定統計量</strong>
@@ -418,7 +418,7 @@
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">生存時間解析</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#9333ea;padding:1px 6px;border-radius:4px;margin-left:8px">上級</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">イベント（死亡・故障・回復）が起きるまでの時間を分析する分野。生存関数S(t)=P(T>t)、ハザード関数h(t)=f(t)/S(t)が基本概念。カプラン・マイヤー法（ノンパラ）、コックス比例ハザードモデル（回帰）が代表手法。</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">イベント（死亡・故障・回復）が起きるまでの時間を分析する分野。生存関数S(t)=P(T&gt;t)、ハザード関数h(t)=f(t)/S(t)が基本概念。カプラン・マイヤー法（ノンパラ）、コックス比例ハザードモデル（回帰）が代表手法。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">分割表 (Contingency Table)</strong>
@@ -458,7 +458,7 @@
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">負の二項分布</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#2563eb;padding:1px 6px;border-radius:4px;margin-left:8px">中級</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">ベルヌーイ試行でr回成功するまでの試行回数の分布。期待値r/p、分散r(1−p)/p²。幾何分布（r=1）の一般化。過分散データ（分散>平均）のカウントデータにもよく使われます。</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">ベルヌーイ試行でr回成功するまでの試行回数の分布。期待値r/p、分散r(1−p)/p²。幾何分布（r=1）の一般化。過分散データ（分散&gt;平均）のカウントデータにもよく使われます。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">全確率の定理</strong>
@@ -468,7 +468,7 @@
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">条件付き確率</strong>
     <span style="display:inline-block;font-size:0.75rem;color:#fff;background:#16a34a;padding:1px 6px;border-radius:4px;margin-left:8px">基礎</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">P(B|A)=P(A∩B)/P(A)（P(A)>0）。「Aが起きたという情報のもとでBが起きる確率」。条件付けによって標本空間がAに縮小します。ベイズの定理・全確率の定理の基礎。</p>
+    <p style="margin:6px 0 0;color:#444;line-height:1.6">P(B|A)=P(A∩B)/P(A)（P(A)&gt;0）。「Aが起きたという情報のもとでBが起きる確率」。条件付けによって標本空間がAに縮小します。ベイズの定理・全確率の定理の基礎。</p>
   </div>
 <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
     <strong style="font-size:1rem;color:#1e3a5f">全期待値の法則 / 全分散の法則</strong>
