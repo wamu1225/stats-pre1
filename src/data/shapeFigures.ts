@@ -8510,7 +8510,7 @@ function aicBicBars(): string {
       <circle cx="${f1(xa(m.aic))}" cy="${ry(i)}" r="4.6" fill="${AMBER}" /><rect x="${f1(xa(m.bic) - 4.4)}" y="${ry(i) - 4.4}" width="8.8" height="8.8" fill="${INDIGO}" />
       ${m === aMin ? `<circle cx="${f1(xa(m.aic))}" cy="${ry(i)}" r="9" fill="none" stroke="${AMBER}" stroke-width="2" />` : ''}${m === bMin ? `<circle cx="${f1(xa(m.bic))}" cy="${ry(i)}" r="9" fill="none" stroke="${INDIGO}" stroke-width="2" />` : ''}`).join('')}
     <text x="${W / 2}" y="${ry(2) + 44}" text-anchor="middle" font-size="12"><tspan fill="${AMBER}">● AIC</tspan>　<tspan fill="${INDIGO}">■ BIC</tspan></text>
-    <text x="14" y="176" font-size="12.4" font-weight="700" fill="${INK}">② M2 → M3（パラメータ＋2個）</text>
+    <text x="14" y="176" font-size="12.4" font-weight="700" fill="${INK}">② M2 → M3（係数＋2個）</text>
     ${bars.map((b, i) => { const y = 192 + i * 28; return `<text x="112" y="${y + 13}" text-anchor="end" font-size="12" fill="${b.c}">${b.t}</text><rect x="120" y="${y}" width="${f1(bx(b.v) - 120)}" height="18" fill="${b.c}" fill-opacity="${b.c === INK ? 0.75 : 0.6}" />${halo(bx(b.v) + 4, y + 13, num(b.v), b.c, { bold: true, size: 12 })}`; }).join('')}
     <line x1="${f1(bx(drop))}" y1="186" x2="${f1(bx(drop))}" y2="${192 + 3 * 28 - 4}" stroke="${INK}" stroke-dasharray="3 3" />
     ${footLines(W, H, [{ s: '下がりが罰則の増えより長ければ M3 を採る' }])}
