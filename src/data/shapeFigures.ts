@@ -9765,7 +9765,230 @@ function semPath(): string {
     <text x="8" y="316" font-size="12.3" fill="${INK}">語彙と読解：0.8 × 0.7 ＝ 0.56</text>
     <text x="8" y="340" font-size="12.3" fill="${SLATE}">各四角の誤差（独自因子）は省略</text>
   </svg>`;
-  const cap = `こうしてモデルから求めた相関を、データで測った相関と組ごとに比べます。`;
+  const cap = `青の矢印が測定モデル（因子分析と同じ形）、赤の矢印が構造モデル（回帰）です。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.7b 節1：重みを動かすと相関が変わる。合計点で最大 0.45 ============
+const CCA_RXX = 0.6, CCA_RYY = 0.5, CCA_R_SAME = 0.4, CCA_R_CROSS = 0.3;
+// U＝a1·数学＋a2·理科、V＝b1·国語＋b2·英語 の相関（標準化した得点）
+function ccaCorr(a1: number, a2: number, b1: number, b2: number): number {
+  const cov = a1 * b1 * CCA_R_SAME + a1 * b2 * CCA_R_CROSS + a2 * b1 * CCA_R_CROSS + a2 * b2 * CCA_R_SAME;
+  const vu = a1 * a1 + a2 * a2 + 2 * a1 * a2 * CCA_RXX, vv = b1 * b1 + b2 * b2 + 2 * b1 * b2 * CCA_RYY;
+  return cov / Math.sqrt(vu * vv);
+}
+const ccaRho1 = () => ccaCorr(1, 1, 1, 1);
+const ccaRho2 = () => ccaCorr(1, -1, 1, -1);
+function ccaWeight(): string {
+  const W = 344, H = 280;
+  const r = (deg: number) => { const t = (deg * Math.PI) / 180; return ccaCorr(Math.cos(t), Math.sin(t), 1, 1); };
+  const rV = (deg: number) => { const t = (deg * Math.PI) / 180; return ccaCorr(1, 1, Math.cos(t), Math.sin(t)); };
+  const P = plane({ x0: 42, y0: 52, w: 286, h: 150, xMin: -45, xMax: 135, yMin: 0, yMax: 0.5 });
+  const pts = (deg: number, s: string, color: string, dy: number, anchor: 'start' | 'middle' | 'end' = 'middle') =>
+    `<circle cx="${f1(P.X(deg))}" cy="${f1(P.Y(r(deg)))}" r="4.5" fill="${color}" />${halo(P.X(deg), P.Y(r(deg)) + dy, s, color, { anchor, bold: true, size: 12 })}`;
+  const ticks = [{ d: -45, s: '差' }, { d: 0, s: '数学だけ' }, { d: 45, s: '合計' }, { d: 90, s: '理科だけ' }, { d: 135, s: '差' }];
+  const svg = `${svgOpen(W, H, `国語と英語の合計点 V に対し、数学と理科の重みを変えた U との相関。差の得点で0、数学だけで${f2(r(0))}、合計点で最大の${f2(ccaRho1())}。科目の対の相関の最大0.4を破線で示す`)}
+    <line x1="8" y1="12" x2="30" y2="12" stroke="${INDIGO}" stroke-width="2.4" /><text x="36" y="16" font-size="12" fill="${INK}">V＝合計点、U の重み（数学・理科）を動かす</text>
+    <line x1="8" y1="32" x2="30" y2="32" stroke="${TEAL}" stroke-width="2" stroke-dasharray="5 3" /><text x="36" y="36" font-size="12" fill="${INK}">U＝合計点、V の重み（国語・英語）を動かす</text>
+    ${[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((v) => `<line x1="${P.X(-45)}" y1="${f1(P.Y(v))}" x2="${P.X(135)}" y2="${f1(P.Y(v))}" stroke="#e2e8f0" /><text x="${P.X(-45) - 6}" y="${f1(P.Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v.toFixed(1)}</text>`).join('')}
+    <line x1="${P.X(-45)}" y1="${f1(P.Y(CCA_R_SAME))}" x2="${P.X(135)}" y2="${f1(P.Y(CCA_R_SAME))}" stroke="${AMBER}" stroke-width="1.6" stroke-dasharray="5 4" />
+    ${halo(P.X(135), P.Y(CCA_R_SAME) - 6, '対の最大 0.4', AMBER, { anchor: 'end', size: 12 })}
+    ${P.line(rV, TEAL, 2, -45, 135, '5 3')}
+    ${P.line(r, INDIGO, 2.4)}
+    ${pts(45, `合計点 ${f2(ccaRho1())}`, TEAL, -10)}
+    ${pts(0, r(0).toFixed(3), INDIGO, -10, 'end')}
+    ${pts(-45, '0', ROSE, -9, 'start')}
+    ${ticks.map((t) => `<text x="${f1(P.X(t.d))}" y="${P.y0 + P.h + 16}" text-anchor="middle" font-size="12" fill="${INK}">${t.s}</text>`).join('')}
+    <text x="${P.X(-45)}" y="${P.y0 + P.h + 32}" text-anchor="start" font-size="12" fill="${SLATE}">数学−理科</text>
+    <text x="${P.X(135)}" y="${P.y0 + P.h + 32}" text-anchor="end" font-size="12" fill="${SLATE}">理科−数学</text>
+    ${footLines(W, H, [{ s: '横軸＝動かす側の重みの割合（破線は国語・英語）' }, { s: '両端の 0 は、差の得点ともう一方の合計点の相関' }])}
+  </svg>`;
+  const cap = `縦軸は U と V の相関です。どちらの側の重みを動かしても、合計点（真ん中）で山になります。`;
+  return fig(svg, cap);
+}
+// ============ 2.7b 節1：合計点と差の得点の分散・共分散を、相関の表のマスの和で見せる ============
+function ccaMatrix(): string {
+  const W = 344, H = 286, cs = 31;
+  const names = ['数', '理', '国', '英'];
+  const R = [[1, CCA_RXX, CCA_R_SAME, CCA_R_CROSS], [CCA_RXX, 1, CCA_R_CROSS, CCA_R_SAME], [CCA_R_SAME, CCA_R_CROSS, 1, CCA_RYY], [CCA_R_CROSS, CCA_R_SAME, CCA_RYY, 1]];
+  const blockSum = (w: number[], r0: number, c0: number) => [0, 1].reduce((a, i) => a + [0, 1].reduce((b, j) => b + w[r0 + i] * w[c0 + j] * R[r0 + i][c0 + j], 0), 0);
+  const panel = (x0: number, w: number[], title: string, rho: number, label: string) => {
+    const gx = x0 + 18, gy = 46;
+    const cells = R.map((row, i) => row.map((v, j) => {
+      const sv = w[i] * w[j] * v, x = gx + j * cs, y = gy + i * cs;
+      const s = (sv < 0 ? '−' : w[0] * w[1] < 0 ? '+' : '') + (Math.abs(sv) === 1 ? '1' : Math.abs(sv).toFixed(1));
+      return `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="#fff" stroke="#cbd5e1" /><text x="${x + cs / 2}" y="${y + 20}" text-anchor="middle" font-size="12" fill="${sv < 0 ? ROSE : INK}">${s}</text>`;
+    }).join('')).join('');
+    const hd = names.map((n, k) => `<text x="${gx + k * cs + cs / 2}" y="${gy - 6}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text><text x="${gx - 9}" y="${gy + k * cs + 20}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('');
+    const blk = (r: number, c: number, col: string) => `<rect x="${gx + c * cs}" y="${gy + r * cs}" width="${2 * cs}" height="${2 * cs}" fill="none" stroke="${col}" stroke-width="2.4" />`;
+    const vu = blockSum(w, 0, 0), vv = blockSum(w, 2, 2), cv = blockSum(w, 0, 2), ty = gy + 4 * cs;
+    return `<text x="${x0 + 80}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${title}</text>
+      ${hd}${cells}${blk(0, 0, INDIGO)}${blk(2, 2, AMBER)}${blk(0, 2, TEAL)}
+      <text x="${x0 + 4}" y="${ty + 20}" font-size="12" fill="${INDIGO}">U の分散 ${f1(vu)}</text>
+      <text x="${x0 + 4}" y="${ty + 36}" font-size="12" fill="${AMBER}">V の分散 ${f1(vv)}</text>
+      <text x="${x0 + 4}" y="${ty + 52}" font-size="12" fill="${TEAL}">共分散 ${f1(cv)}</text>
+      <text x="${x0 + 4}" y="${ty + 72}" font-size="12" font-weight="700" fill="${INK}">${label} ${f2(rho)}</text>`;
+  };
+  const svg = `${svgOpen(W, H, `相関の表を4×4のマスに並べ、枠の中の和を見る。合計点では U の分散3.2、V の分散3.0、共分散1.4で相関${f2(ccaRho1())}。差の得点では数学と理科、国語と英語、数学と英語、理科と国語のマスの符号が負になり、分散0.8と1.0、共分散0.2で相関${f2(ccaRho2())}`)}
+    ${panel(4, [1, 1, 1, 1], '合計点（1組目）', ccaRho1(), '相関 1.4/√(3.2×3.0)≈')}
+    ${panel(176, [1, -1, 1, -1], '差の得点（2組目）', ccaRho2(), '相関 0.2/√(0.8×1.0)≈')}
+    ${footLines(W, H, [{ s: '枠の中の数を足す（赤＝差をとると符号が変わるマス）' }])}
+  </svg>`;
+  const cap = `U の分散は青の枠、V の分散は橙の枠、U と V の共分散は緑の枠の和です。差の得点では、片方だけを引く対のマスの符号が反転します。`;
+  return fig(svg, cap);
+}
+// ============ 2.7b 節2：矢印を逆にしたモデルも、モデルの相関は同じ ============
+function semReverse(): string {
+  const W = 344, H = 196;
+  const mk = 'semrev-arrow';
+  const ell = (cx: number, cy: number, s: string) => `<ellipse cx="${cx}" cy="${cy}" rx="32" ry="18" fill="#eef2ff" stroke="${INDIGO}" stroke-width="1.6" /><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${INDIGO}">${s}</text>`;
+  const ar = (x1: number, x2: number, y: number) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ROSE}" stroke-width="2.4" marker-end="url(#${mk})" />`;
+  const svg = `${svgOpen(W, H, '左は学習意欲から学力へ0.5の矢印、右は学力から学習意欲へ0.5の矢印。測定の部分は同じで、どちらも自習時間と語彙の相関は0.32など、モデルの相関10組がすべて同じなので、適合度も同じになる')}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${ROSE}" /></marker></defs>
+    <text x="84" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">仮説A</text>
+    <text x="258" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">仮説B（逆向き）</text>
+    <line x1="172" y1="6" x2="172" y2="112" stroke="#cbd5e1" />
+    ${ell(40, 52, '意欲')}${ell(132, 52, '学力')}${ar(74, 98, 52)}
+    ${ell(212, 52, '意欲')}${ell(304, 52, '学力')}${ar(270, 246, 52)}
+    ${halo(86, 40, '0.5', ROSE, { anchor: 'middle', bold: true, size: 12 })}${halo(258, 40, '0.5', ROSE, { anchor: 'middle', bold: true, size: 12 })}
+    <text x="84" y="96" text-anchor="middle" font-size="12" fill="${INK}">自習時間と語彙 0.32</text>
+    <text x="258" y="96" text-anchor="middle" font-size="12" fill="${INK}">自習時間と語彙 0.32</text>
+    <rect x="16" y="124" width="312" height="30" rx="6" fill="${TEAL}" fill-opacity="0.12" stroke="${TEAL}" stroke-width="1.4" />
+    <text x="172" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">モデルの相関10組がすべて同じ → 適合度も同じ</text>
+    ${footLines(W, H, [{ s: '測定の部分（観測変数への矢印）は両方とも同じ' }])}
+  </svg>`;
+  const cap = `掛け算は矢印の向きによらないので、データからはどちらの向きが正しいかを決められません。`;
+  return fig(svg, cap);
+}
+
+// ============ 2.7b 節1：正準変数の2組（合計点どうし 0.45、差どうし 0.22、組どうしは無相関） ============
+function ccaPairs(): string {
+  const W = 344, H = 280;
+  const mk = 'cca-arrow';
+  const box = (x: number, y: number, w: number, s: string, col = INDIGO) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="3" fill="#fff" stroke="${col}" stroke-width="1.4" /><text x="${x + w / 2}" y="${y + 17.5}" text-anchor="middle" font-size="12" fill="${INK}">${s}</text>`;
+  const ell = (cx: number, cy: number, l1: string, l2: string, col: string) => `<ellipse cx="${cx}" cy="${cy}" rx="58" ry="24" fill="${col}" fill-opacity="0.1" stroke="${col}" stroke-width="1.6" /><text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${l1}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="12" fill="${INK}">${l2}</text>`;
+  const ar = (x1: number, y1: number, x2: number, y2: number, col = SLATE) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.5" marker-end="url(#${mk})" />`;
+  const both = (x1: number, x2: number, y: number, col: string) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="2.4" marker-start="url(#${mk}-${col === TEAL ? 't' : 'r'})" marker-end="url(#${mk}-${col === TEAL ? 't' : 'r'})" />`;
+  const mdef = (id: string, col: string) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}" /></marker>`;
+  const lx = 78, rx = 266, y1 = 104, y2 = 212;
+  const svg = `${svgOpen(W, H, `数学と理科から U、国語と英語から V を重みで作る。1組目は合計点どうしで相関${f2(ccaRho1())}、2組目は差の得点どうしで相関${f2(ccaRho2())}。1組目と2組目は無相関`)}
+    <defs>${mdef(mk, SLATE)}${mdef(mk + '-t', TEAL)}${mdef(mk + '-r', ROSE)}</defs>
+    <text x="${lx}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">X（理系）</text>
+    <text x="${rx}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">Y（文系）</text>
+    ${box(22, 26, 52, '数学')}${box(82, 26, 52, '理科')}${box(210, 26, 52, '国語')}${box(270, 26, 52, '英語')}
+    ${ar(48, 53, lx - 14, y1 - 25)}${ar(108, 53, lx + 14, y1 - 25)}${ar(236, 53, rx - 14, y1 - 25)}${ar(296, 53, rx + 14, y1 - 25)}
+    ${ell(lx, y1, 'U₁', '数学＋理科', TEAL)}${ell(rx, y1, 'V₁', '国語＋英語', TEAL)}
+    ${both(lx + 60, rx - 60, y1, TEAL)}
+    ${halo((lx + rx) / 2, y1 - 8, `相関 ${f2(ccaRho1())}`, TEAL, { anchor: 'middle', bold: true, size: 12 })}
+    <line x1="${lx}" y1="${y1 + 26}" x2="${lx}" y2="${y2 - 26}" stroke="${SLATE}" stroke-width="1.4" stroke-dasharray="4 4" />
+    <line x1="${rx}" y1="${y1 + 26}" x2="${rx}" y2="${y2 - 26}" stroke="${SLATE}" stroke-width="1.4" stroke-dasharray="4 4" />
+    ${halo(lx + 8, (y1 + y2) / 2 + 4, '無相関', SLATE, { size: 12 })}${halo(rx - 8, (y1 + y2) / 2 + 4, '無相関', SLATE, { anchor: 'end', size: 12 })}
+    ${ell(lx, y2, 'U₂', '数学−理科', ROSE)}${ell(rx, y2, 'V₂', '国語−英語', ROSE)}
+    ${both(lx + 60, rx - 60, y2, ROSE)}
+    ${halo((lx + rx) / 2, y2 - 8, `相関 ${f2(ccaRho2())}`, ROSE, { anchor: 'middle', bold: true, size: 12 })}
+    ${footLines(W, H, [{ s: '組は min(2, 2)＝2 組まで' }, { s: '比べる相手：科目の対の相関は 0.3〜0.4' }])}
+  </svg>`;
+  const cap = `1組目（緑）は「理系の総合力」と「文系の総合力」、2組目（赤）は「数学寄りか理科寄りか」と「国語寄りか英語寄りか」の対応です。`;
+  return fig(svg, cap);
+}
+// ============ 2.7b 節1：重回帰は片向き、正準相関は対称 ============
+function ccaVsReg(): string {
+  const W = 344, H = 196;
+  const mk = 'ccareg-arrow';
+  const box = (x: number, y: number, w: number, s: string) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="3" fill="#fff" stroke="${INDIGO}" stroke-width="1.4" /><text x="${x + w / 2}" y="${y + 17.5}" text-anchor="middle" font-size="12" fill="${INK}">${s}</text>`;
+  const svg = `${svgOpen(W, H, '左は重回帰：数学と理科から国語へ片向きの矢印で、目的変数を入れ替えると係数が変わる。右は正準相関：U と V の両向きの矢印で、X と Y を入れ替えても正準相関係数は同じ')}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INDIGO}" /></marker></defs>
+    <text x="84" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">重回帰</text>
+    <text x="258" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">正準相関分析</text>
+    <line x1="172" y1="6" x2="172" y2="150" stroke="#cbd5e1" />
+    ${box(12, 34, 56, '数学')}${box(12, 84, 56, '理科')}${box(112, 59, 56, '国語')}
+    <line x1="70" y1="47" x2="109" y2="68" stroke="${INDIGO}" stroke-width="1.6" marker-end="url(#${mk})" />
+    <line x1="70" y1="97" x2="109" y2="77" stroke="${INDIGO}" stroke-width="1.6" marker-end="url(#${mk})" />
+    <text x="84" y="134" text-anchor="middle" font-size="12" fill="${INK}">説明 → 目的の片向き</text>
+    ${box(188, 59, 44, 'U')}${box(284, 59, 44, 'V')}
+    <line x1="235" y1="72" x2="281" y2="72" stroke="${INDIGO}" stroke-width="2" marker-start="url(#${mk})" marker-end="url(#${mk})" />
+    <text x="258" y="134" text-anchor="middle" font-size="12" fill="${INK}">両向き（対称）</text>
+    ${footLines(W, H, [{ s: '入れ替えると：重回帰は係数が変わる', color: ROSE }, { s: '正準相関は同じ ρ* が出る', color: TEAL }])}
+  </svg>`;
+  const cap = `Y が1変数（q＝1）のときは、第1正準相関が重回帰の重相関係数に一致します。`;
+  return fig(svg, cap);
+}
+// ============ 2.7b 節2：モデルの相関とデータの相関（データは架空）を組ごとに比べる ============
+function semGap(): string {
+  const W = 344, H = 262;
+  const L = { 自習時間: 0.8, 宿題提出: 0.6, 語彙: 0.8, 読解: 0.7, 計算: 0.6 } as const;
+  const B = 0.5;
+  const rows = [
+    { s: '自習時間と宿題提出', m: L.自習時間 * L.宿題提出, d: 0.5 },
+    { s: '語彙と読解', m: L.語彙 * L.読解, d: 0.55 },
+    { s: '自習時間と語彙', m: L.自習時間 * B * L.語彙, d: 0.3 },
+    { s: '宿題提出と計算', m: L.宿題提出 * B * L.計算, d: 0.27 },
+  ];
+  const P = plane({ x0: 20, y0: 40, w: 300, h: 150, xMin: 0, xMax: 0.6, yMin: 0, yMax: 1 });
+  const rowY = (i: number) => 58 + i * 40;
+  const big = rows.reduce((a, r, i) => (Math.abs(r.d - r.m) > Math.abs(rows[a].d - rows[a].m) ? i : a), 0);
+  const svg = `${svgOpen(W, H, `4組の観測変数について、パス図から求めたモデルの相関と、データの相関（架空）を並べる。${rows.map((r) => `${r.s} ${f2(r.m)}と${f2(r.d)}`).join('、')}。宿題提出と計算のずれが最も大きい`)}
+    <circle cx="14" cy="14" r="5" fill="${INDIGO}" /><text x="24" y="18" font-size="12" fill="${INK}">モデル（矢印に沿って掛ける）</text>
+    <rect x="9" y="25" width="10" height="10" fill="${AMBER}" /><text x="24" y="34" font-size="12" fill="${INK}">データ（架空の値）</text>
+    ${[0, 0.2, 0.4, 0.6].map((v) => `<line x1="${f1(P.X(v))}" y1="44" x2="${f1(P.X(v))}" y2="${rowY(3) + 14}" stroke="#e2e8f0" /><text x="${f1(P.X(v))}" y="${rowY(3) + 30}" text-anchor="middle" font-size="12" fill="${SLATE}">${v.toFixed(1)}</text>`).join('')}
+    ${rows.map((r, i) => {
+      const y = rowY(i) + 10, a = Math.min(r.m, r.d), z = Math.max(r.m, r.d);
+      const hot = i === big;
+      return `<text x="${P.X(0)}" y="${rowY(i) - 2}" font-size="12" fill="${INK}">${r.s}</text>
+      <line x1="${f1(P.X(a))}" y1="${y}" x2="${f1(P.X(z))}" y2="${y}" stroke="${hot ? ROSE : SLATE}" stroke-width="${hot ? 3 : 1.6}" />
+      <circle cx="${f1(P.X(r.m))}" cy="${y}" r="5" fill="${INDIGO}" />
+      <rect x="${f1(P.X(r.d) - 5)}" y="${y - 5}" width="10" height="10" fill="${AMBER}" />
+      <text x="${W - 8}" y="${rowY(i) - 2}" text-anchor="end" font-size="12" fill="${hot ? ROSE : SLATE}"${hot ? ' font-weight="700"' : ''}>${f2(r.m)}・${f2(r.d)}${hot ? `（ずれ ${f2(r.d - r.m)}）` : ''}</text>`;
+    }).join('')}
+    ${footLines(W, H, [{ s: '数字はモデル・データの順' }, { s: '全10対のずれをまとめた1つの数で、合い方を判定する' }])}
+  </svg>`;
+  const cap = `どの対でもモデルとデータが近ければ、モデルはデータに合っています。宿題提出と計算のように大きくずれる対があると、合い方の判定が悪くなります。`;
+  return fig(svg, cap);
+}
+// ============ 2.7b 節2：適合度指標の「良い向き」 ============
+function semFitLines(): string {
+  const W = 344, H = 236;
+  const rowsDef = [
+    { name: 'χ² 検定の P 値', min: 0, max: 1, cut: 0.05, good: 'right' as const, ticks: [0.05, 0.5, 1], note: '帰無仮説＝モデルが正しい' },
+    { name: 'CFI', min: 0.8, max: 1, cut: 0.95, good: 'right' as const, ticks: [0.8, 0.9, 0.95, 1], note: '1に近いほど良い' },
+    { name: 'RMSEA', min: 0, max: 0.15, cut: 0.05, good: 'left' as const, ticks: [0, 0.05, 0.1, 0.15], note: '0に近いほど良い' },
+  ];
+  const x0 = 30, w = 284;
+  const X = (r: typeof rowsDef[number], v: number) => x0 + ((v - r.min) / (r.max - r.min)) * w;
+  const svg = `${svgOpen(W, H, 'χ² 検定の P 値は0.05より大きい側、CFI は0.95以上、RMSEA は0.05以下が、モデルがデータに合っている目安')}
+    ${rowsDef.map((r, i) => {
+      const y = 34 + i * 66, c = X(r, r.cut);
+      const gx = r.good === 'right' ? c : x0, gw = r.good === 'right' ? x0 + w - c : c - x0;
+      return `<text x="${x0}" y="${y - 10}" font-size="12" font-weight="700" fill="${INK}">${r.name}</text>
+      <text x="${x0 + w}" y="${y - 10}" text-anchor="end" font-size="12" fill="${SLATE}">${r.note}</text>
+      <rect x="${f1(gx)}" y="${y}" width="${f1(gw)}" height="12" fill="${TEAL}" fill-opacity="0.25" />
+      <line x1="${x0}" y1="${y + 12}" x2="${x0 + w}" y2="${y + 12}" stroke="${SLATE}" stroke-width="1.2" />
+      <line x1="${f1(c)}" y1="${y - 2}" x2="${f1(c)}" y2="${y + 14}" stroke="${TEAL}" stroke-width="2" />
+      ${r.ticks.map((t) => `<text x="${f1(X(r, t))}" y="${y + 28}" text-anchor="middle" font-size="12" fill="${t === r.cut ? TEAL : SLATE}"${t === r.cut ? ' font-weight="700"' : ''}>${t}</text>`).join('')}`;
+    }).join('')}
+    ${footLines(W, H, [{ s: '緑の帯＝モデルがデータに合っている目安' }])}
+  </svg>`;
+  const cap = `CFI と RMSEA は良い向きが逆です。χ² 検定は帰無仮説が「モデルが正しい」なので、棄却されない（P 値が大きい）ほうが良い結果です。`;
+  return fig(svg, cap);
+}
+// ============ 2.7b 節3：3手法の選び方 ============
+function mv3Choose(): string {
+  const W = 344, H = 250;
+  const mk = 'mv3-arrow';
+  const node = (x: number, y: number, w: number, lines: { s: string; b?: boolean; c?: string }[], col: string) => `<rect x="${x}" y="${y}" width="${w}" height="${12 + lines.length * 16}" rx="6" fill="${col}" fill-opacity="0.1" stroke="${col}" stroke-width="1.4" />${lines.map((l, i) => `<text x="${x + w / 2}" y="${y + 19 + i * 16}" text-anchor="middle" font-size="12" fill="${l.c || INK}"${l.b ? ' font-weight="700"' : ''}>${l.s}</text>`).join('')}`;
+  const ar = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SLATE}" stroke-width="1.5" marker-end="url(#${mk})" />`;
+  const svg = `${svgOpen(W, H, 'データが分割表なら対応分析。量的なデータで、2組の変数の関連の強さを知りたいなら正準相関分析、直接測れない概念を含む因果の仮説を確かめたいなら共分散構造分析')}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    ${node(102, 6, 140, [{ s: 'データの形は？', b: true }], INK)}
+    ${ar(140, 34, 70, 62)}${ar(204, 34, 262, 62)}
+    ${halo(84, 44, '分割表', SLATE, { anchor: 'end', size: 12 })}${halo(250, 44, '量的', SLATE, { size: 12 })}
+    ${node(6, 66, 128, [{ s: '対応分析', b: true }, { s: '年代 × 飲み物' }, { s: '構造を探す', c: AMBER }], AMBER)}
+    ${node(196, 66, 142, [{ s: '知りたいことは？', b: true }], INK)}
+    ${ar(236, 94, 120, 144)}${ar(282, 94, 270, 144)}
+    ${node(6, 148, 160, [{ s: '2組の関連の強さ', c: SLATE }, { s: '正準相関分析', b: true }, { s: '理系科目 × 文系科目' }, { s: '構造を探す', c: TEAL }], TEAL)}
+    ${node(178, 148, 160, [{ s: '測れない概念を含む仮説', c: SLATE }, { s: '共分散構造分析', b: true }, { s: '学習意欲 → 学力' }, { s: '仮説を確かめる', c: ROSE }], ROSE)}
+  </svg>`;
+  const cap = `分割表なら対応分析です。量的なデータなら、知りたいことで正準相関分析と SEM に分かれます。`;
   return fig(svg, cap);
 }
 
@@ -11047,6 +11270,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-ca-profile': caProfile,
   'f-mds-steps': mdsSteps,
   'f-sem-path': semPath,
+  'f-cca-weight': ccaWeight, 'f-cca-pairs': ccaPairs, 'f-cca-vs-reg': ccaVsReg, 'f-sem-gap': semGap, 'f-sem-fit': semFitLines, 'f-mv3-choose': mv3Choose, 'f-cca-matrix': ccaMatrix, 'f-sem-reverse': semReverse,
   'f-mv-choose': mvChoose,
   'f-bayes-spam': bayesSpam, 'f-conjugate-coin': betaUpdate, 'f-shrinkage': shrinkage,
   'f-memoryless-geo': memorylessGeo, 'f-negbin-strip': negbinStrip,
