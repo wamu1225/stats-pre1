@@ -303,7 +303,7 @@ export function buildFaqPageHtml(base: string): string {
 
   <div style="margin-bottom:20px">
     <p style="font-weight:600;color:#333">Q. 中心極限定理はなぜ重要ですか？</p>
-    <p style="color:#444;margin-top:4px">A. 中心極限定理（CLT）は「元のデータがどんな分布に従っていても、十分大きな標本の平均の分布は正規分布に近づく」という定理です。これにより、正規分布に関する検定・信頼区間の理論を幅広いデータに適用できます。t検定・z検定などの多くの統計手法の理論的根拠になっています。</p>
+    <p style="color:#444;margin-top:4px">A. 中心極限定理（CLT）は「元のデータがどんな分布に従っていても（分散が有限であれば）、十分大きな標本の平均の分布は正規分布に近づく」という定理です。これにより、正規分布に関する検定・信頼区間の理論を幅広いデータに適用できます。t検定・z検定などの多くの統計手法の理論的根拠になっています。</p>
   </div>
 
   <div style="margin-bottom:20px">
