@@ -20,7 +20,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
 import { modules } from '../src/data/modules';
-import { GENERATORS, EXAM_AREAS } from '../src/data/practice/generators';
+import { GENERATORS } from '../src/data/practice/generators';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const PORTAL_DIR = path.resolve(process.cwd(), '../../wamu1225.github.io');
@@ -157,7 +157,7 @@ type Site = {
 // ── ポータルの数字はビルド時に数える（O-2-41。手で書くと古くなる）──
 const PRE1_MODULES = modules.length;
 const PRE1_FIGURES = new Set(modules.flatMap((m: { content: string }) => m.content.match(/\[\[f-[a-z0-9-]+\]\]/g) || [])).size;
-const PRE1_TYPES = GENERATORS.filter(g => EXAM_AREAS.includes(g.area)).length;
+const PRE1_TYPES = GENERATORS.length; // 演習ページの「○○の型」と同じ数え方
 /** 公開中のサイトの sitemap.xml から、ある階層の頁を数える。数えられなければ止める（古い数を出さない）。 */
 function countPages(slug: string, under: string, exclude: string[] = []): number {
   const xml = execSync(`curl -sf https://study-apps.com/${slug}/sitemap.xml`, { encoding: 'utf-8' });
