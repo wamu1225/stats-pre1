@@ -8342,56 +8342,257 @@ function mdsMap(): string {
   return fig(svg, cap);
 }
 
-// ============ 2.3：線形判別分析（ユークリッド距離の境界とのちがい） ============
-function ldaBoundary(): string {
-  const W = 350, H = 300;
-  const rho = 0.8;
-  const m1 = [-1.2, 0.6], m2 = [1.2, -0.6];
-  const k = 34, cx = 175, cy = 124;
-  const sx = (x: number) => cx + x * k, sy = (y: number) => cy - y * k;
-  // 共分散 [[1,ρ],[ρ,1]] の等確率楕円（マハラノビス距離 r）：主軸は y=x と y=-x、半軸 r√(1±ρ)
-  const r = 1.8;
-  const a = r * Math.sqrt(1 + rho), b = r * Math.sqrt(1 - rho);
-  const ell = (m: number[], color: string) =>
-    `<ellipse cx="${f1(sx(m[0]))}" cy="${f1(sy(m[1]))}" rx="${f1(a * k)}" ry="${f1(b * k)}" transform="rotate(-45 ${f1(sx(m[0]))} ${f1(sy(m[1]))})" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="1.6" />`;
-  // 標本点（シード固定）
-  const rnd = gaussFrom(mulberry32(11));
-  const sample = (m: number[], n: number) => Array.from({ length: n }, () => {
-    const z1 = rnd(), z2 = rnd();
-    return [m[0] + z1, m[1] + rho * z1 + Math.sqrt(1 - rho * rho) * z2];
-  });
-  const pts = (ps: number[][], color: string) => ps.map((p) => `<circle cx="${f1(sx(p[0]))}" cy="${f1(sy(p[1]))}" r="2.8" fill="${color}" fill-opacity="0.85" />`).join('');
-  // 境界線：LDA は w = Σ⁻¹(μ1−μ2) に垂直で中点を通る。ユークリッドは (μ1−μ2) に垂直で中点を通る
-  const det = 1 - rho * rho;
-  const d = [m1[0] - m2[0], m1[1] - m2[1]];
-  const w = [(d[0] - rho * d[1]) / det, (-rho * d[0] + d[1]) / det];
-  const mid = [(m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2];
-  const line = (nv: number[], color: string, dash: string) => {
-    const t = [-nv[1], nv[0]], L = 5 / Math.hypot(t[0], t[1]);
-    const p1 = [mid[0] - t[0] * L, mid[1] - t[1] * L], p2 = [mid[0] + t[0] * L, mid[1] + t[1] * L];
-    return `<line x1="${f1(sx(p1[0]))}" y1="${f1(sy(p1[1]))}" x2="${f1(sx(p2[0]))}" y2="${f1(sy(p2[1]))}" stroke="${color}" stroke-width="2.2" ${dash ? `stroke-dasharray="${dash}"` : ''} />`;
+// ============ 2.3：判別分析のページで通して使う例 ============
+// x1＝「無料」の回数、x2＝本文の長さ（どちらも標準化）。正常の平均 (0,0)、スパムの平均 (2,0)、両群とも標準偏差1・相関0.6
+// w = Σ⁻¹(2,0) ∝ (5,−3)、得点 z = 5x1 − 3x2 は平均 0 と 10・標準偏差4、閾値5。群平均の間のマハラノビス距離は 2.5
+const LDA_RHO = 0.6;
+const ldaMd = (u: number, v: number) => Math.sqrt((u * u - 2 * LDA_RHO * u * v + v * v) / (1 - LDA_RHO ** 2));
+const LDA_NEW = [0.8, -1];
+function ldaPlane(y0 = 14, s = 48) {
+  const xMin = -2.6, xMax = 4.2, yMin = -2.4, yMax = 2.4;
+  const w = (xMax - xMin) * s, h = (yMax - yMin) * s;
+  const P = plane({ x0: 10, y0, w, h, xMin, xMax, yMin, yMax });
+  const ell = (mx: number, d: number, color: string, fill = 0, dash = '', width = 1.6) => {
+    const pts = range(0, 72).map((k) => {
+      const t = (2 * Math.PI * k) / 72, u = d * Math.sqrt(1 + LDA_RHO) * Math.cos(t), v = d * Math.sqrt(1 - LDA_RHO) * Math.sin(t);
+      return `${f1(P.X(mx + (u - v) / Math.SQRT2))},${f1(y0 + h / 2 - ((u + v) / Math.SQRT2) * s)}`;
+    });
+    return `<polygon points="${pts.join(' ')}" fill="${fill ? color : 'none'}" fill-opacity="${fill}" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
   };
-  const ang = (v: number[]) => Math.round((Math.atan2(v[1], v[0]) * 180) / Math.PI);
-  const svg = `${svgOpen(W, H, '線形判別分析の境界：2群が同じ向きの楕円状に広がるとき、LDA の境界は中点の垂直二等分線ではなく、楕円の形に合わせて傾く')}
-    <rect x="8" y="14" width="334" height="220" fill="none" stroke="${SLATE}" stroke-width="1" />
-    ${ell(m1, INDIGO)}${ell(m2, AMBER)}
-    ${pts(sample(m1, 16), INDIGO)}${pts(sample(m2, 16), AMBER)}
-    <clipPath id="lda-clip"><rect x="8" y="14" width="334" height="220" /></clipPath>
-    <g clip-path="url(#lda-clip)">${line(d, SLATE, '5 4')}${line(w, ROSE, '')}</g>
-    <circle cx="${f1(sx(m1[0]))}" cy="${f1(sy(m1[1]))}" r="4.5" fill="#ffffff" stroke="${INDIGO}" stroke-width="2" />
-    <circle cx="${f1(sx(m2[0]))}" cy="${f1(sy(m2[1]))}" r="4.5" fill="#ffffff" stroke="${AMBER}" stroke-width="2" />
-    <text x="14" y="30" font-size="13" font-weight="700" fill="${INDIGO}">グループ 1</text>
-    <text x="336" y="226" text-anchor="end" font-size="13" font-weight="700" fill="#b45309">グループ 2</text>
-    <line x1="14" y1="252" x2="40" y2="252" stroke="${ROSE}" stroke-width="2.2" />
-    <text x="46" y="256" font-size="12.4" fill="${INK}">LDA の境界（楕円の形を考慮）</text>
-    <line x1="14" y1="272" x2="40" y2="272" stroke="${SLATE}" stroke-width="2.2" stroke-dasharray="5 4" />
-    <text x="46" y="276" font-size="12.4" fill="${INK}">2 つの平均の中点で垂直に切る境界</text>
-    <text x="14" y="293" font-size="12.3" fill="${SLATE}">輪＝各群の平均／楕円＝各群の点の大半が入る範囲</text>
-  </svg>`;
-  const cap = `2群は同じ向きの楕円に広がっています（相関 ${rho}）。平均の中点で垂直に切る灰の破線では、楕円の長い向きに伸びた裾が相手側にはみ出します。LDA の境界（赤）は楕円の形に合わせて灰の破線から約 ${Math.abs(ang(w) - ang(d))} 度回り、裾を分けます。`;
-  return fig(svg, cap);
+  const yb = (x: number) => (5 * x - 5) / 3; // 境界 5x1 − 3x2 = 5
+  const border = `<line x1="${f1(P.X(1 + (3 * yMin) / 5))}" y1="${f1(P.Y(yMin))}" x2="${f1(P.X(1 + (3 * yMax) / 5))}" y2="${f1(P.Y(yMax))}" stroke="${INDIGO}" stroke-width="2.4" />`;
+  const frame = `<rect x="10" y="${y0}" width="${f1(w)}" height="${f1(h)}" fill="none" stroke="${SLATE}" stroke-opacity="0.5" />`;
+  const mean = (mx: number, color: string) => `<circle cx="${f1(P.X(mx))}" cy="${f1(P.Y(0))}" r="4.5" fill="#fff" stroke="${color}" stroke-width="2" />`;
+  const ticks = [-2, -1, 0, 1, 2, 3, 4].map((v) => `<text x="${f1(P.X(v))}" y="${f1(y0 + h + 14)}" text-anchor="middle" font-size="12" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')
+    + [-2, -1, 0, 1, 2].map((v) => `<text x="14" y="${f1(P.Y(v) + 4)}" font-size="12" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('');
+  return { P, ell, border, frame, mean, ticks, yb, bottom: y0 + h };
 }
 
+// 節1：散布図。長さの平均は同じでも、同じ「無料」の回数なら短いメールほどスパム側
+function ldaBoundary(): string {
+  const W = 346, L = ldaPlane(), H = L.bottom + 74;
+  const rnd = gaussFrom(mulberry32(11));
+  const pts = (mx: number, color: string) => Array.from({ length: 40 }, () => { const a = rnd(), b = rnd(); return [mx + a, LDA_RHO * a + Math.sqrt(1 - LDA_RHO ** 2) * b]; })
+    .filter(([x, y]) => x > -2.2 && x < 4.1 && Math.abs(y) < 2.3)
+    .map(([x, y]) => `<circle cx="${f1(L.P.X(x))}" cy="${f1(L.P.Y(y))}" r="2.6" fill="${color}" fill-opacity="0.75" />`).join('');
+  const svg = `${svgOpen(W, H, '横軸が「無料」の回数、縦軸が本文の長さの散布図。正常とスパムはどちらも右上がりの楕円に広がり、縦の平均は同じ。「無料」だけで分ける縦の破線より、右上がりに傾いた線の方が2群をよく分ける')}
+    ${L.frame}${L.ell(0, 1.8, TEAL, 0.1)}${L.ell(2, 1.8, ROSE, 0.1)}${pts(0, TEAL)}${pts(2, ROSE)}
+    <line x1="${f1(L.P.X(1))}" y1="14" x2="${f1(L.P.X(1))}" y2="${f1(L.bottom)}" stroke="${SLATE}" stroke-width="2" stroke-dasharray="5 4" />
+    ${L.border}${L.mean(0, TEAL)}${L.mean(2, ROSE)}${L.ticks}
+    ${halo(L.P.X(-2.1), L.P.Y(1.3), '正常', TEAL, { bold: true, size: 13 })}${halo(L.P.X(3.3), L.P.Y(-1.3), 'スパム', ROSE, { bold: true, size: 13, anchor: 'middle' })}
+    ${footLines(W, H, [{ s: '横軸＝「無料」x₁／縦軸＝長さ x₂' }, { s: '灰の破線＝「無料」だけで分ける', color: SLATE }, { s: '藍の線＝長さも使って分ける', color: INDIGO }])}
+  </svg>`;
+  return fig(svg, '輪は各群の平均、楕円は各群の点の大半が入る範囲です（点は模擬）。「無料」の回数が同じなら、短いメールほどスパムの側に入ります。');
+}
+
+// 節1：同じ「無料」1.2 でも、長いメールなら長さから見込まれる分（0.6x2）で説明がつく
+function ldaDiscount(): string {
+  const W = 346, L = ldaPlane(), H = L.bottom + 56;
+  const X = L.P.X, Y = L.P.Y;
+  const mail = (y: number, name: string, color: string) => {
+    const e = LDA_RHO * y, r = 0.9 - e;
+    return `${r > 0.01 ? `<line x1="${f1(X(e))}" y1="${f1(Y(y))}" x2="${f1(X(0.9))}" y2="${f1(Y(y))}" stroke="${ROSE}" stroke-width="5" stroke-opacity="0.75" /><circle cx="${f1(X(e))}" cy="${f1(Y(y))}" r="3.5" fill="${TEAL}" />` : ''}
+      <circle cx="${f1(X(0.9))}" cy="${f1(Y(y))}" r="5" fill="${INK}" />
+      ${halo(X(0.9) + 10, Y(y) + 1, name, INK, { bold: true })}${halo(X(0.9) + 10, Y(y) + 17, `見込みとの差 ${r > 0.01 ? '+' + f1(r) : '0'}`, color)}`;
+  };
+  const svg = `${svgOpen(W, H, '「無料」がどちらも0.9の2通。長さ1.5の長いメールは、長さから見込まれる「無料」が0.9なので差は0。長さ−1の短いメールは見込みが−0.6なので差は1.5')}
+    ${L.frame}${L.ell(0, 1.8, TEAL, 0.1)}
+    <line x1="${f1(X(-1.44))}" y1="${f1(Y(-2.4))}" x2="${f1(X(1.44))}" y2="${f1(Y(2.4))}" stroke="${TEAL}" stroke-width="2" />
+    ${mail(1.5, '長いメール', SLATE)}${mail(-1, '短いメール', ROSE)}${L.ticks}
+    ${halo(X(-2.1), Y(1.3), '正常', TEAL, { bold: true, size: 13 })}
+    ${footLines(W, H, [{ s: '横軸＝「無料」x₁／縦軸＝長さ x₂' }, { s: '緑の線＝正常なら長さから見込まれる「無料」（0.6x₂）', color: TEAL }])}
+  </svg>`;
+  return fig(svg, 'どちらも「無料」は 0.9 です。長いメールは長さから見込まれるとおりですが、短いメールは見込みより 1.5 多く、正常の楕円から外れます。');
+}
+
+// 節1：点を得点 z = 5x1 − 3x2 の軸に落とす。境界は z = 5 で軸と直角。メール A は 7
+function ldaProject(): string {
+  const s = 45, xMin = -3.1, xMax = 4.2, yMin = -4.7, yMax = 1.7, W = 346, x0 = 10, y0 = 10;
+  const h = (yMax - yMin) * s, H = y0 + h + 40;
+  const X = (x: number) => x0 + (x - xMin) * s, Y = (y: number) => y0 + (yMax - y) * s;
+  const n = Math.sqrt(34);
+  // 軸の上の得点 z の位置（z = 5x1 − 3x2 を満たし、群の外側へずらした直線）。off は軸から外側への距離
+  const at = (z: number, off = 0) => { const k = 0.47 + off / n; return [-3 * k + (5 * z) / 34, -5 * k - (3 * z) / 34]; };
+  const p = ([x, y]: number[]) => `${f1(X(x))},${f1(Y(y))}`;
+  const seg = (a: number[], b: number[], c: string, w = 1.5, d = '') => `<line x1="${f1(X(a[0]))}" y1="${f1(Y(a[1]))}" x2="${f1(X(b[0]))}" y2="${f1(Y(b[1]))}" stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''} />`;
+  const ell = (mx: number, color: string) => `<polygon points="${range(0, 72).map((k) => { const t = (2 * Math.PI * k) / 72, u = 1.25 * Math.sqrt(1 + LDA_RHO) * Math.cos(t), v = 1.25 * Math.sqrt(1 - LDA_RHO) * Math.sin(t); return p([mx + (u - v) / Math.SQRT2, (u + v) / Math.SQRT2]); }).join(' ')}" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="1.5" />`;
+  const hill = (m: number, color: string) => `<polygon points="${range(0, 60).map((i) => { const z = m - 11 + (22 * i) / 60; return p(at(z, normPdf(z, m, 4) * 9)); }).join(' ')}" fill="${color}" fill-opacity="0.3" stroke="${color}" stroke-width="1.6" />`;
+  const lab = (z: number, t: string, c: string, dx = 5) => { const [a, b] = at(z); return halo(X(a) + dx, Y(b) - 8, t, c, { bold: true, anchor: dx < 0 ? 'end' : 'start' }); };
+  const top = [1 + (3 * yMax) / 5, yMax];
+  const svg = `${svgOpen(W, H, '平面の点を得点 z=5x1−3x2 の軸へまっすぐ下ろす。正常の平均は0、スパムの平均は10、メールAは7に落ちる。境界は軸と直角に z=5 を通り、Aは境界のスパム側にある')}
+    ${ell(0, TEAL)}${ell(2, ROSE)}${hill(0, TEAL)}${hill(10, ROSE)}
+    ${seg(at(-11), at(21), INK, 1.8)}
+    ${seg([0, 0], at(0), TEAL, 1.4, '4 3')}${seg([2, 0], at(10), ROSE, 1.4, '4 3')}${seg(LDA_NEW, at(7), INK, 1.4, '4 3')}
+    ${seg(top, at(5), INDIGO, 2.4)}
+    ${[[0, TEAL], [5, INDIGO], [7, INK], [10, ROSE]].map(([z, c]) => { const [a, b] = at(z as number); return `<circle cx="${f1(X(a))}" cy="${f1(Y(b))}" r="3.6" fill="${c}" />`; }).join('')}
+    ${lab(0, '0', TEAL, -5)}${lab(5, '5', INDIGO, -5)}${lab(7, '7', INK, 6)}${lab(10, '10', ROSE, 8)}
+    ${[[0, TEAL], [2, ROSE]].map(([m, c]) => `<circle cx="${f1(X(m as number))}" cy="${f1(Y(0))}" r="4.5" fill="#fff" stroke="${c}" stroke-width="2" />`).join('')}
+    <circle cx="${f1(X(0.8))}" cy="${f1(Y(-1))}" r="5" fill="${INK}" />${halo(X(0.8) + 9, Y(-1) + 5, 'A', INK, { bold: true, size: 13 })}
+    ${halo(X(-1.6), Y(1.1), '正常', TEAL, { bold: true, size: 13 })}${halo(X(3.3), Y(1.1), 'スパム', ROSE, { bold: true, size: 13 })}
+    ${halo(X(at(21)[0]) + 6, Y(at(21)[1]) - 4, '得点 z の軸', INK, { bold: true })}
+    ${footLines(W, H, [{ s: '藍の線＝境界（z = 5）。軸と直角に交わる', color: INDIGO }, { s: '破線＝点を軸へ下ろした所が、その点の得点' }])}
+  </svg>`;
+  return fig(svg, '平均は 0 と 10 に、メール A は 7 に落ちます。A は境界よりスパムの側です。軸の外側の山は、各群の得点の分布です。');
+}
+
+// 節4：正常800・スパム200 の通数で山を描くと、2つの山の交点は 5 より右（5 + 1.6 ln 4 ≈ 7.2）
+function priorThreshold(): string {
+  const W = 344, H = 250;
+  const P = plane({ x0: 14, y0: 34, w: 316, h: 146, xMin: -10, xMax: 20, yMin: 0, yMax: 84 });
+  const n0 = (z: number) => 800 * normPdf(z, 0, 4), n1 = (z: number) => 200 * normPdf(z, 10, 4);
+  const cross = 5 + 1.6 * Math.log(4);
+  const area = (fn: (z: number) => number, a: number, z: number, c: string) => `<polygon points="${f1(P.X(a))},${f1(P.Y(0))} ${range(0, 60).map((i) => { const x = a + ((z - a) * i) / 60; return `${f1(P.X(x))},${f1(P.Y(fn(x)))}`; }).join(' ')} ${f1(P.X(z))},${f1(P.Y(0))}" fill="${c}" fill-opacity="0.45" />`;
+  const v = (z: number, c: string, d = '') => `<line x1="${f1(P.X(z))}" y1="${P.y0}" x2="${f1(P.X(z))}" y2="${P.y0 + P.h}" stroke="${c}" stroke-width="1.8"${d ? ` stroke-dasharray="${d}"` : ''} />`;
+  const svg = `${svgOpen(W, H, `正常800通とスパム200通の得点の山を通数の高さで描く。交点は約${f1(cross)}で、中点の5より右にある。誤りの合計は閾値5で106通、7で77通`)}
+    ${area(n0, 7, 20, TEAL)}${area(n1, -10, 7, ROSE)}
+    ${P.line(n0, TEAL)}${P.line(n1, ROSE)}${v(5, SLATE, '4 3')}${v(7, INK)}
+    <circle cx="${f1(P.X(cross))}" cy="${f1(P.Y(n0(cross)))}" r="4" fill="${INDIGO}" />
+    ${halo(P.X(-9.9), P.Y(66), '正常 800通', TEAL, { bold: true })}${halo(P.X(19.5), P.Y(26), 'スパム 200通', ROSE, { bold: true, anchor: 'end' })}
+    ${halo(P.X(7) + 6, P.y0 + 12, '閾値7：誤り 77通', INK, { bold: true })}${halo(P.X(7) + 6, P.y0 + 30, '閾値5：誤り 106通', SLATE)}
+    ${P.xAxis([-5, 0, 5, 7, 10, 15], 7, INK).replace(/>-/g, '>−')}
+    ${footLines(W, H, [{ s: '横軸＝得点 z／山の高さ＝通数' }, { s: '塗り＝閾値7のときの誤り（見逃し45＋誤検知32）' }])}
+  </svg>`;
+  return fig(svg, `正常が4倍多いと、2つの山の高さが並ぶ所（藍の点、約 ${f1(cross)}）は中点の5より右へ動きます。そのあたりを閾値にすると、誤りの合計が最も少なくなります。`);
+}
+
+// 節1：長さの重み c を動かしたときの「平均の差 ÷ 標準偏差」
+function ldaRatio(): string {
+  const W = 344, H = 236;
+  const P = plane({ x0: 34, y0: 26, w: 298, h: 140, xMin: -2, xMax: 1.6, yMin: 0, yMax: 2.8 });
+  const g = (c: number) => 2 / Math.sqrt(1 + 2 * LDA_RHO * c + c * c);
+  const dot = (c: number, color: string) => `<line x1="${f1(P.X(c))}" y1="${f1(P.Y(g(c)))}" x2="${f1(P.X(c))}" y2="${f1(P.Y(0))}" stroke="${color}" stroke-dasharray="4 3" /><circle cx="${f1(P.X(c))}" cy="${f1(P.Y(g(c)))}" r="4.5" fill="${color}" />`;
+  const svg = `${svgOpen(W, H, `得点 x1+c·x2 の、平均の差÷標準偏差。c=0（「無料」だけ）で2.0、c=−0.6 で最大の${g(-0.6).toFixed(1)}、c=1 では${g(1).toFixed(1)}に下がる`)}
+    ${P.yTicks([0, 1, 2])}${P.line(g, INDIGO, 2.2)}
+    ${dot(-0.6, INDIGO)}${dot(0, SLATE)}
+    ${halo(P.X(-0.6), P.Y(2.5) - 9, '長さを0.6引く：2.5（最大）', INDIGO, { anchor: 'middle', bold: true })}
+    ${halo(P.X(0) + 8, P.Y(2) + 2, '「無料」だけ：2.0', SLATE)}
+    ${P.xAxis([-2, -1, 0, 1]).replace(/>-/g, '>−')}
+    <text x="${f1(P.X(-0.6))}" y="${P.y0 + P.h + 15}" text-anchor="middle" font-size="12" font-weight="700" fill="${INDIGO}">−0.6</text>
+    ${footLines(W, H, [{ s: '横軸＝長さの重み c（得点は x₁ + c x₂）' }, { s: '縦軸＝平均の差 ÷ 群の中の標準偏差' }])}
+  </svg>`;
+  return fig(svg, '長さを引く（c が負）と比が上がり、c = −0.6 で最大になります。足すと（c が正）下がります。');
+}
+
+// 節1：得点の分布を2段で。平均の差は同じ2、標準偏差が 1 → 0.8
+function ldaScores(): string {
+  const W = 344, H = 288;
+  const row = (y0: number, sd: number, title: string, tail: number) => {
+    const P = plane({ x0: 14, y0, w: 316, h: 84, xMin: -3, xMax: 5, yMin: 0, yMax: 0.52 });
+    const area = (m: number, a: number, z: number, color: string) => `<polygon points="${f1(P.X(a))},${f1(P.Y(0))} ${range(0, 60).map((i) => { const x = a + ((z - a) * i) / 60; return `${f1(P.X(x))},${f1(P.Y(normPdf(x, m, sd)))}`; }).join(' ')} ${f1(P.X(z))},${f1(P.Y(0))}" fill="${color}" fill-opacity="0.45" />`;
+    return `<text x="4" y="${y0 - 8}" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>
+      ${area(0, 1, 5, TEAL)}${area(2, -3, 1, ROSE)}
+      ${P.line((x) => normPdf(x, 0, sd), TEAL)}${P.line((x) => normPdf(x, 2, sd), ROSE)}
+      <line x1="${f1(P.X(1))}" y1="${y0}" x2="${f1(P.X(1))}" y2="${y0 + 84}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3" />
+      ${halo(P.X(-2.9), y0 + 14, '正常', TEAL, { bold: true })}${halo(P.X(4.9), y0 + 14, 'スパム', ROSE, { bold: true, anchor: 'end' })}
+      ${halo(P.X(4.9), y0 + 31, `誤り 各${pct(tail)}`, INK, { anchor: 'end' })}
+      ${P.xAxis([-2, 0, 1, 2, 4], 1, INK).replace(/>-/g, '>−')}`;
+  };
+  const e1 = 1 - Phi(1), e2 = 1 - Phi(1.25);
+  const svg = `${svgOpen(W, H, `得点の分布を2段で比べる。「無料」だけの得点は標準偏差1で各群の${pct(e1)}を誤り、長さを0.6引いた得点は標準偏差0.8で誤りが${pct(e2)}に減る。平均の差はどちらも2`)}
+    ${row(28, 1, '「無料」だけ：x₁（標準偏差 1）', e1)}
+    ${row(152, 0.8, 'x₁ − 0.6x₂（標準偏差 √(1−0.72+0.36)＝0.8）', e2)}
+    ${footLines(W, H, [{ s: '縦の破線＝閾値（2つの平均の中点）' }])}
+  </svg>`;
+  return fig(svg, '平均の差はどちらも2です。長さを引くと各群の山が細くなり、閾値を越えて相手側に入る部分（塗り）が減ります。');
+}
+
+// 節2：新しいメール A。直線距離では正常に近いが、マハラノビス距離ではスパムに近い
+function ldaMaha(): string {
+  const W = 346, L = ldaPlane(), H = L.bottom + 126;
+  const [ax, ay] = LDA_NEW, d0 = ldaMd(ax, ay), d1 = ldaMd(ax - 2, ay);
+  const seg = (mx: number, color: string) => `<line x1="${f1(L.P.X(mx))}" y1="${f1(L.P.Y(0))}" x2="${f1(L.P.X(ax))}" y2="${f1(L.P.Y(ay))}" stroke="${color}" stroke-width="1.8" />`;
+  const y = L.bottom + 68;
+  const svg = `${svgOpen(W, H, `メールA（0.8, −1）と2群の平均。直線距離は正常${f2(Math.hypot(ax, ay))}、スパム${f2(Math.hypot(ax - 2, ay))}で正常に近い。マハラノビス距離は正常${f2(d0)}、スパム${f2(d1)}でスパムに近い`)}
+    ${L.frame}${L.ell(0, d1, TEAL, 0.14)}${L.ell(2, d1, ROSE, 0.14)}
+    ${L.border}${seg(0, TEAL)}${seg(2, ROSE)}${L.mean(0, TEAL)}${L.mean(2, ROSE)}
+    <circle cx="${f1(L.P.X(ax))}" cy="${f1(L.P.Y(ay))}" r="5" fill="${INK}" />${halo(L.P.X(ax), L.P.Y(ay) + 20, 'メール A', INK, { bold: true, anchor: 'middle' })}
+    ${halo(L.P.X(-1.3), L.P.Y(1.25), '正常', TEAL, { bold: true, size: 13, anchor: 'middle' })}${halo(L.P.X(3.4), L.P.Y(1.5), 'スパム', ROSE, { bold: true, size: 13, anchor: 'middle' })}
+    ${L.ticks}
+    <text x="${W / 2}" y="${f1(L.bottom + 32)}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝「無料」x₁／縦軸＝長さ x₂／藍＝境界</text>
+    <text x="150" y="${y}" font-size="12.4" font-weight="700" fill="${TEAL}">正常まで</text><text x="244" y="${y}" font-size="12.4" font-weight="700" fill="${ROSE}">スパムまで</text>
+    <text x="10" y="${y + 20}" font-size="12.4" fill="${INK}">直線距離</text><text x="150" y="${y + 20}" font-size="12.4" font-weight="700" fill="${INK}">${f2(Math.hypot(ax, ay))}（近い）</text><text x="244" y="${y + 20}" font-size="12.4" fill="${INK}">${f2(Math.hypot(ax - 2, ay))}</text>
+    <text x="10" y="${y + 40}" font-size="12.4" fill="${INK}">マハラノビス距離</text><text x="150" y="${y + 40}" font-size="12.4" fill="${INK}">${f2(d0)}</text><text x="244" y="${y + 40}" font-size="12.4" font-weight="700" fill="${INK}">${f2(d1)}（近い）</text>
+  </svg>`;
+  return fig(svg, `2つの楕円は、平均からのマハラノビス距離が ${f2(d1)} の点の集まりです。A はスパムの楕円の上にあり、同じ大きさの正常の楕円からは外れています。`);
+}
+
+// 節2：同じマハラノビス距離の楕円どうしの交点が、境界の直線に並ぶ
+function ldaEqual(): string {
+  const W = 346, L = ldaPlane(), H = L.bottom + 56;
+  // D(正常)=D(スパム)=d の点：境界上の (1+3t, 5t)。D² = 1.5625 + 25t²（t で検算済み：w に垂直な向きは S⁻¹ の内積で直交）
+  const ds = [1.25, 1.6, 2];
+  const pts = ds.flatMap((d) => { const t = Math.sqrt(Math.max(0, (d * d - 1.5625) / (ldaMd(3, 5) ** 2))); return t < 1e-6 ? [[1, 0]] : [[1 + 3 * t, 5 * t], [1 - 3 * t, -5 * t]]; });
+  const svg = `${svgOpen(W, H, '正常とスパムの平均から、マハラノビス距離 1.25・1.6・2.0 の楕円を描くと、同じ距離どうしの交わる点が、第1節の境界の直線の上に並ぶ')}
+    <clipPath id="lda-eq"><rect x="10" y="14" width="327" height="230" /></clipPath>
+    ${L.frame}<g clip-path="url(#lda-eq)">${ds.map((d, i) => L.ell(0, d, TEAL, 0, ['', '6 3', '2 3'][i], 1.5) + L.ell(2, d, ROSE, 0, ['', '6 3', '2 3'][i], 1.5)).join('')}</g>
+    ${L.border}${pts.map(([x, y]) => `<circle cx="${f1(L.P.X(x))}" cy="${f1(L.P.Y(y))}" r="4.5" fill="${INDIGO}" stroke="#fff" stroke-width="1.2" />`).join('')}
+    ${L.mean(0, TEAL)}${L.mean(2, ROSE)}${L.ticks}
+    ${halo(L.P.X(-1.9), L.P.Y(1.7), '正常に近い', TEAL, { bold: true })}${halo(L.P.X(4.1), L.P.Y(-1.8), 'スパムに近い', ROSE, { bold: true, anchor: 'end' })}
+    ${footLines(W, H, [{ s: '横軸＝「無料」x₁／縦軸＝長さ x₂' }, { s: '楕円は内側からマハラノビス距離 1.25・1.6・2.0' }])}
+  </svg>`;
+  return fig(svg, '藍の点は、2つの平均からのマハラノビス距離が等しい点です。どれも第1節の境界（藍の線）の上にあります。');
+}
+
+// 節3：3つの帯（スパム200・正常800・スパムと判定264）を同じ目盛りで
+function confBars(): string {
+  const W = 344, H = 252, x0 = 10, k = 324 / 800;
+  const seg = (x: number, y: number, n: number, color: string, op: number) => `<rect x="${f1(x0 + x * k)}" y="${y}" width="${f1(n * k)}" height="26" fill="${color}" fill-opacity="${op}" stroke="#fff" />`;
+  const t = (x: number, y: number, s: string, c = '#fff', a = 'middle') => `<text x="${f1(x)}" y="${y}" text-anchor="${a}" font-size="12.4" font-weight="700" fill="${c}">${s}</text>`;
+  const head = (y: number, s: string) => `<text x="${x0}" y="${y}" font-size="12.4" font-weight="700" fill="${INK}">${s}</text>`;
+  const svg = `${svgOpen(W, H, '同じ目盛りの帯3本。本物のスパム200通はTP179とFN21で再現率0.90。正常800通はFP85とTN715で誤りは11%。スパムと判定した264通はTP179とFP85で適合率0.68')}
+    ${head(16, '本物のスパム 200通 → 再現率 179/200 ≈ 0.90')}
+    ${seg(0, 24, 179, ROSE, 0.85)}${seg(179, 24, 21, ROSE, 0.3)}${t(x0 + 89 * k, 42, 'TP 179')}${t(x0 + 204 * k, 42, 'FN 21（見逃し）', ROSE, 'start')}
+    ${head(80, '正常 800通 → 誤ったのは 85/800 ≈ 11%')}
+    ${seg(0, 88, 85, AMBER, 0.95)}${seg(85, 88, 715, TEAL, 0.75)}${t(x0 + 42 * k, 106, '85')}${t(x0 + 440 * k, 106, 'TN 715')}
+    ${head(144, 'スパムと判定 264通 → 適合率 179/264 ≈ 0.68')}
+    ${seg(0, 152, 179, ROSE, 0.85)}${seg(179, 152, 85, AMBER, 0.95)}${t(x0 + 89 * k, 170, 'TP 179')}${t(x0 + 221.5 * k, 170, '85')}
+    ${t(x0 + 270 * k, 170, '約3分の1が誤り', '#b45309', 'start')}
+    <rect x="${x0}" y="196" width="12" height="12" fill="${AMBER}" /><text x="${x0 + 18}" y="206" font-size="12.4" fill="${INK}">FP 85通（誤検知：正常をスパムと判定）</text>
+    ${footLines(W, H, [{ s: '帯の長さ＝通数（3本とも同じ目盛り）' }])}
+  </svg>`;
+  return fig(svg, '橙の85通は、正常800通の中では小さく見えても、スパムと判定した264通の中では約3分の1を占めます。');
+}
+
+// 節4：得点の分布の重なり方と ROC 曲線・AUC
+function aucThree(): string {
+  const W = 344, H = 300;
+  const cs = [{ d: 6, c: SLATE, n: '重ならない', a: '1' }, { d: 2.5, c: INDIGO, n: 'この例', a: '0.96' }, { d: 0, c: AMBER, n: '同じ分布', a: '0.5' }];
+  const minis = cs.map((o, i) => {
+    const P = plane({ x0: 6 + i * 113, y0: 36, w: 104, h: 46, xMin: -3, xMax: 3 + 6, yMin: 0, yMax: 0.42 });
+    const sh = (6 - o.d) / 2;
+    return `<text x="${58 + i * 113}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${o.c === AMBER ? '#b45309' : o.c}">${o.n}</text>
+      ${P.line((x) => normPdf(x, sh), TEAL, 1.8)}${P.line((x) => normPdf(x, sh + o.d), ROSE, 1.8, -3, 9, o.d ? '' : '5 4')}
+      <line x1="${6 + i * 113}" y1="82" x2="${110 + i * 113}" y2="82" stroke="${SLATE}" />
+      <text x="${58 + i * 113}" y="98" text-anchor="middle" font-size="12.4" fill="${o.c === AMBER ? '#b45309' : o.c}">AUC ${o.a}</text>`;
+  }).join('');
+  const r = { x: 104, y: 118, s: 140 }, X = (v: number) => r.x + v * r.s, Y = (v: number) => r.y + r.s - v * r.s;
+  const roc = (d: number) => range(0, 200).map((i) => { const c = 9 - (14 * i) / 200; return `${f1(X(1 - Phi(c)))},${f1(Y(1 - Phi(c - d)))}`; }).join(' ');
+  const svg = `${svgOpen(W, H, '得点の分布と ROC 曲線の対応。2群が重ならなければ曲線は左上の角を通り AUC は1、この例は0.96、2群の分布が同じなら対角線で0.5')}
+    ${minis}<rect x="${r.x}" y="${r.y}" width="${r.s}" height="${r.s}" fill="none" stroke="${SLATE}" stroke-opacity="0.4" />
+    ${cs.map((o) => `<polyline points="${roc(o.d)}" fill="none" stroke="${o.c}" stroke-width="2.6" />`).join('')}
+    ${[0, 1].map((v) => `<text x="${f1(X(v))}" y="${r.y + r.s + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}<text x="${r.x - 6}" y="${r.y + 5}" text-anchor="end" font-size="12" fill="${SLATE}">1</text>
+    ${footLines(W, H, [{ s: '上：緑＝正常、赤＝スパム／下：横 偽陽性率、縦 真陽性率' }])}
+  </svg>`;
+  return fig(svg, '2群の得点が離れるほど曲線は左上へ張り出し、下の面積（AUC）が1に近づきます。');
+}
+
+// 節4：スパム×正常の組のマス。スパムの得点が高いマスの割合が AUC
+function aucPairs(): string {
+  const W = 344, H = 210, neg = [6, 3, 1, -3], pos = [4, 9, 13], x0 = 96, y0 = 44, cw = 56, ch = 36;
+  let win = 0;
+  const cells = pos.flatMap((p, i) => neg.map((n, j) => { const w = p > n; if (w) win++; return `<rect x="${x0 + j * cw}" y="${y0 + i * ch}" width="${cw - 2}" height="${ch - 2}" fill="${w ? ROSE : '#e2e8f0'}" fill-opacity="${w ? 0.75 : 1}" /><text x="${x0 + j * cw + cw / 2 - 1}" y="${y0 + i * ch + 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${w ? '#fff' : SLATE}">${w ? '○' : '×'}</text>`; })).join('');
+  const all = neg.length * pos.length;
+  const svg = `${svgOpen(W, H, `スパム3通（下から13, 9, 4）と正常4通（左から6, 3, 1, −3）の全${all}組のうち、スパムの得点が高いのは${win}組。${win}/${all}＝${f2(win / all)} が AUC`)}
+    <text x="${x0 + 2 * cw}" y="14" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">正常4通の得点</text>
+    ${neg.map((n, j) => `<text x="${x0 + j * cw + cw / 2 - 1}" y="35" text-anchor="middle" font-size="12.4" fill="${TEAL}">${n < 0 ? '−' + -n : n}</text>`).join('')}
+    <text x="4" y="${y0 + 40}" font-size="12.4" font-weight="700" fill="${ROSE}">スパム</text><text x="4" y="${y0 + 57}" font-size="12.4" font-weight="700" fill="${ROSE}">3通の得点</text>
+    ${pos.map((p, i) => `<text x="${x0 - 8}" y="${y0 + i * ch + 22}" text-anchor="end" font-size="12.4" fill="${ROSE}">${p}</text>`).join('')}
+    ${cells}
+    <polyline points="${x0 - 1},${y0 + 3 * ch - 1} ${x0 - 1},${y0 + ch - 1} ${x0 + cw - 1},${y0 + ch - 1} ${x0 + cw - 1},${y0 - 1} ${x0 + 4 * cw - 1},${y0 - 1}" fill="none" stroke="${INDIGO}" stroke-width="3.4" />
+    ${footLines(W, H, [{ s: '○＝スパムの得点の方が高い組／藍の線＝ROC 曲線' }, { s: `AUC ＝ ${win}/${all} ≈ ${f2(win / all)}`, color: ROSE }])}
+  </svg>`;
+  return fig(svg, 'スパム3通・正常4通だけの例です。閾値を下げて、スパムを1通拾うたびに上へ、正常を1通誤るたびに右へ進むと、藍の線＝ROC 曲線になります。○の割合が、その下の面積です。');
+}
 
 // ============ 1.23 節4：K分割交差検証（10点・5分割）。行＝回、列＝塊。各回の検証の塊を色で ============
 function cvGrid(): string {
@@ -9017,32 +9218,32 @@ function rocCurve(): string {
   const r = { x: 96, y: 186, s: 150 };
   const RX = (v: number) => r.x + v * r.s, RY = (v: number) => r.y + r.s - v * r.s;
   const roc = Array.from({ length: 121 }, (_, i) => { const c = 6 - (10 * i) / 120; return `${i ? 'L' : 'M'}${f1(RX(1 - Phi(c)))},${f1(RY(1 - Phi(c - dp)))}`; }).join('');
-  const svg = `${svgOpen(W, H, `上は正常とスパムの判別得点の分布と閾値 ${th}。閾値より右の正常が偽陽性 ${pct(fpr)}、右のスパムが真陽性 ${pct(tpr)}。下は閾値を動かしたときの ROC 曲線で、この閾値は点 (${f2(fp / nN)}, ${f2(tp / nP)})、AUC は ${f2(auc)}`)}
-    <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">判別得点の分布と閾値</text>
+  const svg = `${svgOpen(W, H, `上は正常とスパムの判別得点の分布と閾値 ${th * 4}。閾値より右の正常が偽陽性 ${pct(fpr)}、右のスパムが真陽性 ${pct(tp / nP)}。下は閾値を動かしたときの ROC 曲線で、この閾値は点 (${f2(fp / nN)}, ${f2(tp / nP)})、AUC は ${f2(auc)}`)}
+    <text x="4" y="14" font-size="12.4" font-weight="700" fill="${INK}">得点 z = 5x₁ − 3x₂ の分布と閾値</text>
     <text x="4" y="31" font-size="12"><tspan fill="${TEAL}">■ 正常（陰性）</tspan>　<tspan fill="${ROSE}">■ スパム（陽性）</tspan></text>
     <path d="${curve(dp, th, t.hi, true)}" fill="${ROSE}" fill-opacity="0.25" />
     <path d="${curve(0, th, t.hi, true)}" fill="${TEAL}" fill-opacity="0.45" />
     <path d="${curve(0, t.lo, t.hi, false)}" fill="none" stroke="${TEAL}" stroke-width="1.8" />
     <path d="${curve(dp, t.lo, t.hi, false)}" fill="none" stroke="${ROSE}" stroke-width="1.8" />
     <line x1="${t.x}" y1="${t.y + t.h}" x2="${t.x + t.w}" y2="${t.y + t.h}" stroke="${SLATE}" />
-    ${[-2, 0, 2, 4].map((v) => `<text x="${f1(X(v))}" y="${t.y + t.h + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
+    ${[-5, 0, 5, 10, 15].map((v) => `<text x="${f1(X(v / 4))}" y="${t.y + t.h + 14}" text-anchor="middle" font-size="12" fill="${v === 5 ? INK : SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')}
     <line x1="${f1(X(th))}" y1="${t.y - 4}" x2="${f1(X(th))}" y2="${t.y + t.h}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="4 3" />
-    <text x="${f1(X(th) + 4)}" y="${t.y + 6}" font-size="12" fill="${INK}">閾値</text>
+    ${[3, 7].map((z) => `<line x1="${f1(X(z / 4))}" y1="${t.y + 34}" x2="${f1(X(z / 4))}" y2="${t.y + t.h}" stroke="${INK}" stroke-width="1" stroke-dasharray="2 3" />${halo(X(z / 4), t.y + 30, String(z), INK, { anchor: 'middle' })}`).join('')}
+    <text x="${f1(X(th) + 4)}" y="${t.y + 6}" font-size="12" fill="${INK}">閾値 5</text>
     <text x="${f1(X(th) + 6)}" y="${f1(Yd(0.05))}" font-size="12" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">偽陽性 ${pct(fpr)}</text>
-    <text x="${f1(X(dp) + 12)}" y="${f1(Yd(0.3))}" font-size="12" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">真陽性 ${pct(tpr)}</text>
+    <text x="${f1(X(dp) + 12)}" y="${f1(Yd(0.3))}" font-size="12" fill="${ROSE}" stroke="#fff" stroke-width="3" paint-order="stroke">真陽性 ${pct(tp / nP)}</text>
     <text x="4" y="${r.y - 14}" font-size="12.4" font-weight="700" fill="${INK}">閾値を動かすと → ROC 曲線（AUC ${f2(auc)}）</text>
     <path d="${roc}L${RX(1)},${RY(0)}Z" fill="${INDIGO}" fill-opacity="0.12" />
     <rect x="${r.x}" y="${r.y}" width="${r.s}" height="${r.s}" fill="none" stroke="${SLATE}" />
     <line x1="${RX(0)}" y1="${RY(0)}" x2="${RX(1)}" y2="${RY(1)}" stroke="${SLATE}" stroke-dasharray="4 3" />
     <path d="${roc}" fill="none" stroke="${INDIGO}" stroke-width="2.2" />
-    <circle cx="${f1(RX(fpr))}" cy="${f1(RY(tpr))}" r="5" fill="${INK}" />
-    <text x="${f1(RX(fpr) + 8)}" y="${f1(RY(tpr) + 16)}" font-size="12" fill="${INK}" stroke="#fff" stroke-width="3" paint-order="stroke">第3節の閾値 (${f2(fp / nN)}, ${f2(tp / nP)})</text>
+    ${[3, 5, 7].map((z) => { const x = RX(1 - Phi(z / 4)), y = RY(1 - Phi(z / 4 - dp)); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${z === 5 ? 5 : 4}" fill="${INK}" />${halo(x + 9, y + (z === 3 ? 11 : z === 5 ? 21 : 19), z === 5 ? '閾値5' : String(z), INK, { bold: z === 5 })}`; }).join('')}
     <text x="${f1(RX(0.97))}" y="${f1(RY(0.08))}" text-anchor="end" font-size="12" fill="${SLATE}">破線＝対角線（AUC 0.5）</text>
     ${[0, 0.5, 1].map((v) => `<text x="${f1(RX(v))}" y="${r.y + r.s + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text><text x="${r.x - 4}" y="${f1(RY(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
     <text x="${r.x + r.s / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">横軸 偽陽性率</text>
     <text x="${r.x - 30}" y="${r.y + r.s / 2}" text-anchor="middle" font-size="12" fill="${SLATE}" transform="rotate(-90 ${r.x - 30} ${r.y + r.s / 2})">縦軸 真陽性率</text>
   </svg>`;
-  const cap = `正常 ${nN}通・スパム ${nP}通の得点の分布（模擬）です。閾値より右が「スパムと判定」で、正常の ${pct(fpr)}（約 ${fp}通）と、スパムの ${pct(tpr)}（約 ${tp}通）が入ります。閾値を右へ動かすと、点は ROC 曲線を左下へ進みます。`;
+  const cap = `上の閾値 5 が、下の点 (${f2(fp / nN)}, ${f2(tp / nP)}) になります。閾値を7に上げると点は左下へ、3に下げると右上へ動きます（得点は正規分布とした）。`;
   return fig(svg, cap);
 }
 
@@ -11252,7 +11453,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-factor-rotation': factorRotation,
   'f-strata-cluster': strataVsCluster,
   'f-mds': mdsMap,
-  'f-lda': ldaBoundary,
+  'f-lda': ldaBoundary, 'f-lda-discount': ldaDiscount, 'f-lda-project': ldaProject, 'f-prior-thr': priorThreshold, 'f-lda-ratio': ldaRatio, 'f-lda-scores': ldaScores, 'f-lda-maha': ldaMaha, 'f-lda-equal': ldaEqual, 'f-conf-bars': confBars, 'f-auc-three': aucThree, 'f-auc-pairs': aucPairs,
   'f-qda': qdaBoundary,
   'f-cook': cookLeverage,
   'f-resid': residPatterns,

@@ -115,7 +115,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
   const [degree, setDegree] = useState(1);
   const [corr, setCorr] = useState(0.9);
   const [pcaCorr, setPcaCorr] = useState(0.8);
-  const [ldaCorr, setLdaCorr] = useState(0.8);
+  const [ldaCorr, setLdaCorr] = useState(0.6);
   const [mcmcN, setMcmcN] = useState(50);
   const basePairs = useMemo(() => standardNormalPairs(60, 42), []);
   const mcmcSamples = useMemo(() => runMetropolis(1500, 123), []);
@@ -236,10 +236,10 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       const contribution = (1 + rho) / 2;
       return { points, axis, axis2, contribution, rho };
     } else if (type === 'outlier') {
-      // 判別分析：等分散2群 Σ=[[1,ρ],[ρ,1]]、平均差 μ1-μ2=(-2sep,0) のとき、
+      // 判別分析：等分散2群 Σ=[[1,ρ],[ρ,1]]、平均差 μ1-μ2=(-2sep,0)（本文の例と同じ、差2） のとき、
       // フィッシャーの判別方向は w ∝ Σ^-1(μ1-μ2) ∝ (1, -ρ)。境界（wに直交）は方向 (ρ, 1) を通る。
       const rho = ldaCorr;
-      const sep = 1.4;
+      const sep = 1;
       const transform = (z1: number, z2: number, cx: number) => ({
         x: cx + z1,
         y: rho * z1 + Math.sqrt(1 - rho * rho) * z2,
@@ -367,16 +367,16 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           <ResponsiveContainer width="100%" height={250}>
             <ComposedChart margin={{ top: 10, right: 16, left: 0, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" dataKey="x" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} allowDataOverflow tick={{ fontSize: 11 }} label={{ value: '横軸 変数1・縦軸 変数2', position: 'insideBottom', offset: -12, fontSize: 11 }} />
+              <XAxis type="number" dataKey="x" domain={[-4, 4]} ticks={[-4, -2, 0, 2, 4]} allowDataOverflow tick={{ fontSize: 11 }} label={{ value: '横軸 「無料」x₁（中点を0）・縦軸 長さ x₂', position: 'insideBottom', offset: -12, fontSize: 11 }} />
               <YAxis type="number" dataKey="y" domain={[-3, 3]} ticks={[-3, -2, -1, 0, 1, 2, 3]} allowDataOverflow tick={{ fontSize: 11 }} width={28} />
-              <Scatter data={group1} dataKey="y" fill="#3b82f6" fillOpacity={0.6} isAnimationActive={false} />
-              <Scatter data={group2} dataKey="y" fill="#f59e0b" fillOpacity={0.6} isAnimationActive={false} />
+              <Scatter data={group1} dataKey="y" fill="#0f766e" fillOpacity={0.6} isAnimationActive={false} />
+              <Scatter data={group2} dataKey="y" fill="#be123c" fillOpacity={0.6} isAnimationActive={false} />
               <Line data={[{ x: 0, y: -3 }, { x: 0, y: 3 }]} dataKey="y" stroke="#64748b" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
-              <Line data={boundary} dataKey="y" stroke="#be123c" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+              <Line data={boundary} dataKey="y" stroke="#4338ca" strokeWidth={2.5} dot={false} isAnimationActive={false} />
             </ComposedChart>
           </ResponsiveContainer>
           <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#94a3b8', marginTop: 2 }}>
-            赤: LDA の境界、灰の破線: 中点で垂直に切る境界。相関が強いほど赤が大きく傾き、誤りがはっきり減ります。
+            緑の点: 正常、赤の点: スパム。藍の線: LDA の境界、灰の破線:「無料」だけの境界。
           </div>
           <div style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-secondary, #64748b)', marginTop: 2 }}>
             誤って振り分けた点（{group1.length + group2.length}点中）：LDA の境界 {errLda}点／灰の破線 {errMid}点
