@@ -10709,12 +10709,13 @@ function varTwoX(): string {
 // ============ 1.5b 節1：独立と無相関の関係（包含。12-08 段落点検 低） ============
 function indepUncorr(): string {
   const W = 340, H = 176;
-  const svg = `${svgOpen(W, H, '大きな円が無相関（共分散0）、その中の小さな円が独立。Y＝X² は大きな円の中で小さな円の外にある。同時分布が多変量正規なら2つが一致する')}
+  const svg = `${svgOpen(W, H, '大きな円が無相関（共分散0、E[XY]＝E[X]E[Y]）、その中の小さな円が独立（同時分布が周辺分布の積）。Y＝X² は大きな円の中で小さな円の外にある。同時分布が多変量正規なら2つが一致する')}
     <ellipse cx="170" cy="78" rx="160" ry="66" fill="${INDIGO}" fill-opacity="0.08" stroke="${INDIGO}" stroke-width="1.6" />
-    <text x="170" y="36" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">無相関（Cov＝0、r＝0）</text>
+    <text x="170" y="30" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">無相関（Cov＝0、r＝0）</text>
+    <text x="170" y="46" text-anchor="middle" font-size="12" fill="${INDIGO}">E[XY]＝E[X]E[Y]</text>
     <ellipse cx="112" cy="88" rx="74" ry="38" fill="${TEAL}" fill-opacity="0.14" stroke="${TEAL}" stroke-width="1.6" />
     <text x="112" y="86" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">独立</text>
-    <text x="112" y="103" text-anchor="middle" font-size="12" fill="${TEAL}">E[XY]＝E[X]E[Y]</text>
+    <text x="112" y="103" text-anchor="middle" font-size="12" fill="${TEAL}">同時分布＝周辺の積</text>
     <circle cx="246" cy="92" r="4" fill="${ROSE}" />
     <text x="246" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${ROSE}">Y＝X²</text>
     <text x="246" y="110" text-anchor="middle" font-size="12" fill="${ROSE}">無相関だが</text>
