@@ -7273,208 +7273,413 @@ function anovaDots(): string {
   return fig(svg, cap);
 }
 
-// ============ 2.5：デンドログラム（6人の顧客） ============
-const CLUSTER_PTS: [string, number, number][] = [['A', 1, 1], ['B', 1.5, 1.4], ['C', 1.2, 2.2], ['D', 5, 5], ['E', 5.6, 4.6], ['F', 5.2, 6.2]];
-function dendrogram(): string {
-  const pts = CLUSTER_PTS;
-  type Node = { ids: number[]; h: number; l?: Node; r?: Node; x?: number };
-  let clusters: Node[] = pts.map((_, i) => ({ ids: [i], h: 0 }));
-  const d = (i: number, j: number) => Math.hypot(pts[i][1] - pts[j][1], pts[i][2] - pts[j][2]);
-  const link = (a: Node, b: Node) => { let s = 0; a.ids.forEach((i) => b.ids.forEach((j) => (s += d(i, j)))); return s / (a.ids.length * b.ids.length); };
-  const merges: number[] = [];
-  while (clusters.length > 1) {
-    let best = [0, 1], bd = Infinity;
-    for (let i = 0; i < clusters.length; i++) for (let j = i + 1; j < clusters.length; j++) { const v = link(clusters[i], clusters[j]); if (v < bd) { bd = v; best = [i, j]; } }
-    const [i, j] = best;
-    const nn: Node = { ids: [...clusters[i].ids, ...clusters[j].ids], h: bd, l: clusters[i], r: clusters[j] };
-    merges.push(bd);
-    clusters = clusters.filter((_, k) => k !== i && k !== j).concat(nn);
+// ============ 2.5：クラスター分析。第2〜4節は同じ9人の客（来店回数・購入額）を通して使う ============
+const CL_PTS: [string, number, number][] = [['A', 1, 2], ['B', 2, 1], ['C', 2.5, 2.5], ['D', 7, 1], ['E', 8.5, 2], ['F', 6.5, 3], ['G', 3, 6.5], ['H', 3.5, 8.5], ['I', 5.5, 7]];
+const CL_XY: number[][] = CL_PTS.map(([, x, y]) => [x, y]);
+const CL_COL = [AMBER, TEAL, INDIGO];
+const CL_COLD = ['#b45309', TEAL, INDIGO];
+const clD = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const clCen = (Q: number[][]) => [Q.reduce((s, p) => s + p[0], 0) / Q.length, Q.reduce((s, p) => s + p[1], 0) / Q.length];
+const clNearest = (P: number[][], C: number[][]) => P.map((p) => C.reduce((b, c, k) => (clD(p, c) < clD(p, C[b]) - 1e-12 ? k : b), 0));
+const clW = (P: number[][], C: number[][], a: number[]) => P.reduce((s, p, i) => s + (p[0] - C[a[i]][0]) ** 2 + (p[1] - C[a[i]][1]) ** 2, 0);
+// k-means。1段（割り当て・重心の更新）ごとの重心・割り当て・平方和を残す
+function clKmeans(P: number[][], C0: number[][]) {
+  let C = C0.map((c) => [...c]), a: number[] = [];
+  const log: { kind: 'a' | 'c'; C: number[][]; a: number[]; w: number }[] = [];
+  for (let it = 0; it < 60; it++) {
+    const b = clNearest(P, C);
+    if (a.length && b.every((v, i) => v === a[i])) break;
+    a = b;
+    log.push({ kind: 'a', C, a, w: clW(P, C, a) });
+    C = C.map((c, k) => { const m = P.filter((_, i) => a[i] === k); return m.length ? clCen(m) : c; });
+    log.push({ kind: 'c', C, a, w: clW(P, C, a) });
   }
-  const root = clusters[0];
-  const order: number[] = [];
-  const walk = (n: Node) => { if (!n.l) order.push(n.ids[0]); else { walk(n.l); walk(n.r!); } };
-  walk(root);
-  const W = 350, H = 250;
-  // 左：散布図、右：デンドログラム
-  const S: Box = { x: 16, y: 34, w: 130, h: 130, xMin: 0, xMax: 7, yMax: 7 };
-  const D = { x: 176, y: 34, w: 160, h: 150 };
-  const hMax = root.h * 1.1;
-  const dy = (h: number) => D.y + D.h - (h / hMax) * D.h;
-  const lx = (i: number) => D.x + 10 + (order.indexOf(i) * (D.w - 20)) / (pts.length - 1);
-  const draw = (n: Node): string => {
-    if (!n.l) { n.x = lx(n.ids[0]); return ''; }
-    const a = draw(n.l), c = draw(n.r!);
-    n.x = (n.l.x! + n.r!.x!) / 2;
-    return a + c + `<path d="M${f1(n.l.x!)},${f1(dy(n.l.h))} V${f1(dy(n.h))} H${f1(n.r!.x!)} V${f1(dy(n.r!.h))}" fill="none" stroke="${INDIGO}" stroke-width="1.6" />`;
+  return { C, a, w: clW(P, C, a), log };
+}
+// 初めの重心をデータ点の全組み合わせから選び、平方和が最小の結果を返す
+function clBest(P: number[][], k: number) {
+  let best: ReturnType<typeof clKmeans> | undefined;
+  const rec = (st: number, cur: number[]) => {
+    if (cur.length === k) { const r = clKmeans(P, cur.map((i) => P[i])); if (!best || r.w < best.w - 1e-9) best = r; return; }
+    for (let i = st; i < P.length; i++) rec(i + 1, [...cur, i]);
   };
-  const tree = draw(root);
-  const cut = (root.h + root.l!.h + 0.0) / 2 > Math.max(root.l!.h, root.r!.h) ? (root.h + Math.max(root.l!.h, root.r!.h)) / 2 : root.h * 0.6;
-  const svg = `${svgOpen(W, H, '6人の顧客の散布図と、近い順に併合していくデンドログラム')}
-    <text x="${S.x}" y="${S.y - 12}" font-size="13.2" font-weight="700" fill="${INK}">顧客の位置（2つの指標）</text>
-    <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" fill="none" stroke="#e2e8f0" />
-    ${pts.map(([n, x, y], i) => `<circle cx="${f1(PX(S, x))}" cy="${f1(S.y + S.h - (y / 7) * S.h)}" r="4" fill="${i < 3 ? AMBER : TEAL}" /><text x="${f1(PX(S, x) + (n === 'A' || n === 'D' ? -7 : 7))}" y="${f1(S.y + S.h - (y / 7) * S.h + 4)}"${n === 'A' || n === 'D' ? ' text-anchor="end"' : ''} font-size="13.2" fill="${INK}">${n}</text>`).join('')}
-    <text x="${D.x}" y="${D.y - 12}" font-size="13.2" font-weight="700" fill="${INK}">デンドログラム</text>
-    ${tree}
-    <line x1="${D.x}" y1="${f1(dy(cut))}" x2="${D.x + D.w}" y2="${f1(dy(cut))}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="4 3" />
-    <text x="${D.x + D.w}" y="${f1(dy(cut) - 4)}" text-anchor="end" font-size="12.4" fill="${ROSE}">ここで切ると2群</text>
-    ${pts.map(([n], i) => `<text x="${f1(lx(i))}" y="${D.y + D.h + 14}" text-anchor="middle" font-size="13.2" fill="${INK}">${n}</text>`).join('')}
-    <text x="${D.x - 4}" y="${f1(dy(0) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">0</text>
-    <text x="${D.x - 4}" y="${f1(dy(root.h) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${f1(root.h)}</text>
-    <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="12.4" fill="${SLATE}">縦軸＝群どうしの距離（測り方は下の群平均法）</text>
-  </svg>`;
-  const sm = [...merges].sort((a, b) => a - b);
-  const lowest = (n: Node): Node | undefined => (!n.l ? undefined : n.h === sm[0] ? n : lowest(n.l) ?? lowest(n.r!));
-  const first = (lowest(root)?.ids ?? []).map((i) => pts[i][0]).sort().join(' と ');
-  const cap = `左の6人を、距離の近い組から順に1つずつまとめていった過程が右の樹形図です。最初に結ばれるのは距離 ${f2(sm[0])} の ${first} で、低い位置の横線ほど似ている組です。A・B・C と D・E・F はそれぞれ距離 ${f1(Math.max(root.l!.h, root.r!.h))} 以下でまとまりますが、2つの群どうしは距離 ${f1(root.h)} になってようやく結ばれます。赤い点線の高さで切ると2つのクラスターに分かれます。切る高さを下げるほど、クラスターの数は増えます。`;
-  return fig(svg, cap);
+  rec(0, []);
+  return best!;
+}
+// 凝集型の階層型。併合の記録と、k 群に切ったときの群を返す
+type ClNode = { ids: number[]; h: number; l?: ClNode; r?: ClNode };
+function clAgglo(P: number[][], method: 'single' | 'complete' | 'average' | 'ward', k = 1) {
+  let cs: ClNode[] = P.map((_, i) => ({ ids: [i], h: 0 }));
+  const link = (a: ClNode, b: ClNode) => {
+    if (method === 'ward') return ((a.ids.length * b.ids.length) / (a.ids.length + b.ids.length)) * clD(clCen(a.ids.map((i) => P[i])), clCen(b.ids.map((i) => P[i]))) ** 2;
+    const v = a.ids.flatMap((i) => b.ids.map((j) => clD(P[i], P[j])));
+    return method === 'single' ? Math.min(...v) : method === 'complete' ? Math.max(...v) : v.reduce((s, x) => s + x, 0) / v.length;
+  };
+  while (cs.length > k) {
+    let bi = 0, bj = 1, bd = Infinity;
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const v = link(cs[i], cs[j]); if (v < bd - 1e-12) { bd = v; bi = i; bj = j; } }
+    const nn: ClNode = { ids: [...cs[bi].ids, ...cs[bj].ids], h: bd, l: cs[bi], r: cs[bj] };
+    cs = cs.filter((_, i) => i !== bi && i !== bj).concat(nn);
+  }
+  return cs;
+}
+const clSil = (P: number[][], a: number[]) => P.map((p, i) => {
+  const mean = (g: number) => { const m = P.filter((_, j) => j !== i && a[j] === g); return m.length ? m.reduce((s, q) => s + clD(p, q), 0) / m.length : NaN; };
+  const ai = mean(a[i]);
+  if (isNaN(ai)) return { a: NaN, b: NaN, s: 0 };
+  const bi = Math.min(...[...new Set(a)].filter((g) => g !== a[i]).map(mean));
+  return { a: ai, b: bi, s: (bi - ai) / Math.max(ai, bi) };
+});
+// 9人の散布図の枠（0〜9.5 の正方形）
+function clPanel(x0: number, y0: number, s: number, lim = 9.5) {
+  const X = (x: number) => x0 + (x / lim) * s, Y = (y: number) => y0 + s - (y / lim) * s;
+  const frame = `<rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#fff" stroke="#cbd5e1" />`;
+  const ln = (p: number[], q: number[], c: string, w = 1.2, dash = '', op = 1) => `<line x1="${f1(X(p[0]))}" y1="${f1(Y(p[1]))}" x2="${f1(X(q[0]))}" y2="${f1(Y(q[1]))}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}${op < 1 ? ` stroke-opacity="${op}"` : ''} />`;
+  const dot = (p: number[], c: string, r = 4) => `<circle cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="${r}" fill="${c}" />`;
+  const cross = (p: number[], c: string, r = 5) => `<path d="M${f1(X(p[0]) - r)},${f1(Y(p[1]) - r)} l${2 * r},${2 * r} m0,${-2 * r} l${-2 * r},${2 * r}" stroke="${c}" stroke-width="2.8" fill="none" />`;
+  return { X, Y, frame, ln, dot, cross };
 }
 
-// ============ 2.5：リンク法（2つの群の距離の測り方） ============
+// ---- 節1：同じ3人でも、測り方で「近い方」が変わる ----
+function distFour(): string {
+  const W = 344, H = 440, s = 138;
+  const S = [2, 2], P = [5, 2], Q = [4, 4], rho = 0.8;
+  const mah = (p: number[]) => { const u = p[0] - S[0], v = p[1] - S[1]; return Math.sqrt((u * u - 2 * rho * u * v + v * v) / (1 - rho * rho)); };
+  const cos = (p: number[]) => (p[0] * S[0] + p[1] * S[1]) / (Math.hypot(p[0], p[1]) * Math.hypot(S[0], S[1]));
+  const eu = [clD(S, P), clD(S, Q)], mn = [P, Q].map((p) => Math.abs(p[0] - S[0]) + Math.abs(p[1] - S[1])), mh = [mah(P), mah(Q)], cs = [cos(P), cos(Q)];
+  const panel = (i: number, title: string, draw: (p: ReturnType<typeof clPanel>) => string, v: number[], near: 'P' | 'Q') => {
+    const x0 = 24 + (i % 2) * 172, y0 = 26 + Math.floor(i / 2) * 202;
+    const p = clPanel(x0, y0, s, 6);
+    const id = `df${i}`;
+    return `<text x="${x0}" y="${y0 - 9}" font-size="13" font-weight="700" fill="${INK}">${title}</text>${p.frame}
+      <clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${s}" height="${s}" /></clipPath><g clip-path="url(#${id})">${draw(p)}</g>
+      ${p.dot(S, INK, 4.5)}${p.dot(P, TEAL, 4.5)}${p.dot(Q, ROSE, 4.5)}
+      ${halo(p.X(S[0]) - 7, p.Y(S[1]) + 14, 'S', INK, { anchor: 'middle', bold: true })}${halo(p.X(P[0]) + 8, p.Y(P[1]) + 14, 'P', TEAL, { anchor: 'middle', bold: true })}${halo(p.X(Q[0]) + 7, p.Y(Q[1]) - 7, 'Q', ROSE, { anchor: 'middle', bold: true })}
+      ${i % 2 ? '' : [2, 4, 6].map((t) => `<text x="${x0 - 5}" y="${f1(p.Y(t) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+      ${[0, 2, 4, 6].map((t) => `<text x="${f1(p.X(t))}" y="${y0 + s + 14}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+      <text x="${x0 + s / 2}" y="${y0 + s + 32}" text-anchor="middle" font-size="12.4" fill="${INK}"><tspan fill="${TEAL}"${near === 'P' ? ' font-weight="700"' : ''}>P ${f2(v[0])}</tspan>　<tspan fill="${ROSE}"${near === 'Q' ? ' font-weight="700"' : ''}>Q ${f2(v[1])}</tspan>　→ <tspan font-weight="700">${near}</tspan></text>`;
+  };
+  const poly = (p: ReturnType<typeof clPanel>, pts: number[][]) => `<polygon points="${pts.map((q) => `${f1(p.X(q[0]))},${f1(p.Y(q[1]))}`).join(' ')}" fill="${SLATE}" fill-opacity="0.12" stroke="${SLATE}" stroke-width="1.6" />`;
+  const ring = (fn: (t: number) => number[]) => Array.from({ length: 72 }, (_, i) => fn((i / 72) * 2 * Math.PI));
+  const ell = (t: number) => { const r = mh[1]; return [S[0] + r * Math.cos(t), S[1] + r * (rho * Math.cos(t) + Math.sqrt(1 - rho * rho) * Math.sin(t))]; };
+  const svg = `${svgOpen(W, H, '基準のSから、PとQのどちらが近いか。ユークリッド距離ではQ、マンハッタン距離ではP、相関0.8のマハラノビス距離ではQ、コサイン類似度ではQが近い。灰の線はSから同じ距離の点の集まりで、円、ひし形、傾いた楕円、原点からの直線になる')}
+    ${panel(0, 'ユークリッド：円', (p) => poly(p, ring((t) => [S[0] + eu[1] * Math.cos(t), S[1] + eu[1] * Math.sin(t)])), eu, 'Q')}
+    ${panel(1, 'マンハッタン：ひし形', (p) => poly(p, [[S[0] + mn[0], S[1]], [S[0], S[1] + mn[0]], [S[0] - mn[0], S[1]], [S[0], S[1] - mn[0]]]), mn, 'P')}
+    ${panel(2, 'マハラノビス：楕円', (p) => poly(p, ring(ell)), mh, 'Q')}
+    ${panel(3, 'コサイン：向き', (p) => p.ln([0, 0], [6, 6], SLATE, 1.8) + p.ln([0, 0], [6, 2.4], SLATE, 1.4, '4 3'), cs, 'Q')}
+    ${footLines(W, H, [{ s: '横軸＝商品1の個数／縦軸＝商品2の個数' }, { s: '→＝S に近い方', color: INK }])}
+  </svg>`;
+  return fig(svg, '灰の円・ひし形・楕円は、S からの距離が等しい点の集まりです。コサイン類似度だけは大きいほど似ていて、原点から見た向きが同じ S と Q は1になります（マハラノビス距離は、2商品の標準偏差が1、相関が0.8のとき）。');
+}
+
+// ---- 節1：標準化の前後で近い人が入れ替わる ----
+function scaleStd(): string {
+  const W = 344, H = 250, s = 140, y0 = 46;
+  const raw: [string, number, number, string][] = [['U', 30, 500, INK], ['V', 32, 540, TEAL], ['T', 60, 505, ROSE]];
+  const sd = [15, 200];
+  const z = raw.map(([, a, b]) => [(a - 30) / sd[0], (b - 500) / sd[1]]);
+  const dr = [1, 2].map((i) => Math.hypot(raw[i][1] - 30, raw[i][2] - 500)), dz = [1, 2].map((i) => Math.hypot(...z[i]));
+  const panel = (x0: number, title: string, pts: number[][], span: number, unit: string[], d: number[], fmt: (v: number) => string, near: number) => {
+    const X = (v: number) => x0 + 18 + (v / span) * (s - 36), Y = (v: number) => y0 + s - 18 - (v / span) * (s - 36);
+    const seg = (i: number) => `<line x1="${f1(X(0))}" y1="${f1(Y(0))}" x2="${f1(X(pts[i][0]))}" y2="${f1(Y(pts[i][1]))}" stroke="${raw[i][3]}" stroke-width="2"${i === near ? '' : ' stroke-dasharray="5 3"'} />`;
+    return `<text x="${x0}" y="${y0 - 28}" font-size="13" font-weight="700" fill="${INK}">${title}</text>
+      <text x="${x0}" y="${y0 - 10}" font-size="12.4" fill="${INK}"><tspan fill="${TEAL}"${near === 1 ? ' font-weight="700"' : ''}>UV ${fmt(d[0])}</tspan>　<tspan fill="${ROSE}"${near === 2 ? ' font-weight="700"' : ''}>UT ${fmt(d[1])}</tspan></text>
+      <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#fff" stroke="#cbd5e1" />
+      ${seg(1)}${seg(2)}
+      ${pts.map((p, i) => `<circle cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="4.5" fill="${raw[i][3]}" />${halo(X(p[0]) + (i === 0 ? -9 : 0), Y(p[1]) + (i === 0 ? 14 : -9), raw[i][0], raw[i][3], { anchor: 'middle', bold: true })}`).join('')}
+      <text x="${x0 + s / 2}" y="${y0 + s + 16}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横：${unit[0]}</text>
+      <text x="${x0 + s / 2}" y="${y0 + s + 32}" text-anchor="middle" font-size="12.4" fill="${SLATE}">縦：${unit[1]}</text>`;
+  };
+  const svg = `${svgOpen(W, H, '30歳500万円のU、32歳540万円のV、60歳505万円のT。そのままの数ではUに近いのは30歳離れたT。標準化するとVの方がずっと近い')}
+    ${panel(16, 'そのままの数', raw.map(([, a, b]) => [a - 30, b - 500]), 42, ['年齢（歳）', '年収（万円）'], dr, f1, 2)}
+    ${panel(188, '標準化した後', z, 2.1, ['年齢（標準化）', '年収（標準化）'], dz, f1, 1)}
+    ${footLines(W, H, [{ s: 'U 30歳・500万円、V 32歳・540万円、T 60歳・505万円' }])}
+  </svg>`;
+  return fig(svg, 'そのままの数では、年齢が30歳も離れた T の方が U に近くなります。標準偏差（年齢15歳、年収200万円とした）で割ると、V が近くなります。');
+}
+
+// ---- 節2：9人の距離行列 ----
+function distMatrix(): string {
+  const W = 344, H = 296, c = 33, x0 = 32, y0 = 6, n = 9;
+  const D = CL_XY.map((p) => CL_XY.map((q) => clD(p, q)));
+  let mn = [1, 0];
+  let out = '';
+  for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) if (D[i][j] < D[mn[0]][mn[1]] - 1e-12) mn = [i, j];
+  for (let i = 0; i < n; i++) {
+    out += `<text x="${x0 - 8}" y="${y0 + i * 29 + 19}" text-anchor="end" font-size="13" font-weight="700" fill="${CL_COLD[Math.floor(i / 3)]}">${CL_PTS[i][0]}</text>`;
+    for (let j = 0; j < i; j++) {
+      const near = D[i][j] < 3, hit = i === mn[0] && j === mn[1];
+      out += `<rect x="${x0 + j * c}" y="${y0 + i * 29}" width="${c - 2}" height="27" fill="${near ? CL_COL[Math.floor(i / 3)] : SLATE}" fill-opacity="${near ? 0.28 : 0.08}"${hit ? ` stroke="${ROSE}" stroke-width="2.4"` : ''} /><text x="${x0 + j * c + (c - 2) / 2}" y="${y0 + i * 29 + 18}" text-anchor="middle" font-size="12.4"${near ? ' font-weight="700"' : ''} fill="${INK}">${f1(D[i][j])}</text>`;
+    }
+    out += `<text x="${x0 + i * c + (c - 2) / 2}" y="${y0 + i * 29 + 19}" text-anchor="middle" font-size="13" font-weight="700" fill="${CL_COLD[Math.floor(i / 3)]}">${CL_PTS[i][0]}</text>`;
+  }
+  const svg = `${svgOpen(W, H, `9人の距離行列。最も小さいのは ${CL_PTS[mn[1]][0]} と ${CL_PTS[mn[0]][0]} の ${f1(D[mn[0]][mn[1]])}。A・B・C、D・E・F、G・H・I の中の距離は3より小さく、それ以外は4以上`)}
+    ${out}${footLines(W, H, [{ s: '赤枠＝最も近い組' }])}
+  </svg>`;
+  return fig(svg, `行と列の交わるマスが、その2人のユークリッド距離です。色の付いた9マスは3より小さく、ほかは4以上です。`);
+}
+
+// ---- 節2：散布図とデンドログラム（群平均法） ----
+function dendrogram(): string {
+  const root = clAgglo(CL_XY, 'average')[0];
+  const order: number[] = [];
+  const walk = (n: ClNode) => { if (!n.l) order.push(n.ids[0]); else { walk(n.l); walk(n.r!); } };
+  walk(root);
+  const hs: number[] = [];
+  const all = (n: ClNode) => { if (n.l) { hs.push(n.h); all(n.l); all(n.r!); } };
+  all(root); hs.sort((a, b) => a - b);
+  const W = 344, H = 478, S = clPanel(84, 8, 180);
+  const T = { x: 34, y: 246, w: 300, h: 176 }, hMax = 7;
+  const dy = (h: number) => T.y + T.h - (h / hMax) * T.h;
+  const lx = (i: number) => T.x + 12 + (order.indexOf(i) * (T.w - 78)) / 8;
+  const col = (n: ClNode) => (n.h < 3 ? CL_COL[Math.floor(n.ids[0] / 3)] : INK);
+  const draw = (n: ClNode): { s: string; x: number } => {
+    if (!n.l) return { s: '', x: lx(n.ids[0]) };
+    const a = draw(n.l), b = draw(n.r!);
+    return { s: `${a.s}${b.s}<path d="M${f1(a.x)},${f1(dy(n.l.h))} V${f1(dy(n.h))} H${f1(b.x)} V${f1(dy(n.r!.h))}" fill="none" stroke="${col(n)}" stroke-width="2" />${halo(a.x - 10, dy(n.h) + 10, '①②③④⑤⑥⑦⑧'[hs.indexOf(n.h)], col(n), { anchor: 'middle', bold: true, size: 13 })}`, x: (a.x + b.x) / 2 };
+  };
+  const cut = (h: number, t: string) => `<line x1="${T.x}" y1="${f1(dy(h))}" x2="${T.x + T.w - 50}" y2="${f1(dy(h))}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="5 3" /><text x="${T.x + T.w - 46}" y="${f1(dy(h) + 4)}" font-size="12.4" font-weight="700" fill="${ROSE}">${t}</text>`;
+  const hB = (hs[6] + hs[7]) / 2;
+  const svg = `${svgOpen(W, H, `9人の散布図とデンドログラム。AとBが距離${f2(hs[0])}で最初に結ばれ、3人ずつの群が${f2(hs[5])}までにでき、群どうしは${f2(hs[6])}と${f2(hs[7])}で結ばれる。高さ4で切ると3群、高さ${f1(hB)}で切ると2群`)}
+    ${S.frame}
+    ${[0, 3, 6, 9].map((t) => `<text x="${f1(S.X(t))}" y="203" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>${t ? `<text x="79" y="${f1(S.Y(t) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${t}</text>` : ''}`).join('')}
+    <text x="174" y="219" text-anchor="middle" font-size="12.4" fill="${SLATE}">横＝来店回数（回/月）／縦＝購入額（千円/回）</text>
+    ${CL_PTS.map(([n, x, y], i) => S.dot([x, y], CL_COL[Math.floor(i / 3)], 4.5) + halo(S.X(x) + 8, S.Y(y) + 4, n, INK, { bold: true })).join('')}
+    <text x="4" y="238" font-size="13" font-weight="700" fill="${INK}">デンドログラム</text>
+    ${[0, 2, 4, 6].map((v) => `<text x="${T.x - 6}" y="${f1(dy(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text><line x1="${T.x}" y1="${f1(dy(v))}" x2="${T.x + T.w - 50}" y2="${f1(dy(v))}" stroke="${SLATE}" stroke-opacity="0.15" />`).join('')}
+    ${draw(root).s}
+    ${cut(4, '3群')}${cut(hB, '2群')}
+    ${order.map((i) => `<text x="${f1(lx(i))}" y="${T.y + T.h + 16}" text-anchor="middle" font-size="13" font-weight="700" fill="${CL_COLD[Math.floor(i / 3)]}">${CL_PTS[i][0]}</text>`).join('')}
+    ${footLines(W, H, [{ s: '縦軸＝まとめたときの距離（群平均法）' }, { s: '赤い破線の高さで切ると、線より下のまとまりが群になる', color: ROSE }])}
+  </svg>`;
+  return fig(svg, `横線の高さが、その2つをまとめたときの距離です。①〜⑧はまとめた順番で、群どうしの距離の測り方は次で説明します。距離4で切れば3群、${f1(hB)} で切れば2群になります。`);
+}
+
+// ---- 節2：リンク法（A・B・C の群と D・E・F の群） ----
 function linkage(): string {
-  const pts = CLUSTER_PTS;
+  const W = 344, H = 330;
   const L = [0, 1, 2], R = [3, 4, 5];
-  const d = (i: number, j: number) => Math.hypot(pts[i][1] - pts[j][1], pts[i][2] - pts[j][2]);
-  const pairs = L.flatMap((i) => R.map((j) => ({ i, j, v: d(i, j) })));
+  const pairs = L.flatMap((i) => R.map((j) => ({ i, j, v: clD(CL_XY[i], CL_XY[j]) })));
   const mn = pairs.reduce((a, b) => (b.v < a.v ? b : a)), mx = pairs.reduce((a, b) => (b.v > a.v ? b : a));
   const avg = pairs.reduce((s, p) => s + p.v, 0) / pairs.length;
-  const cen = (g: number[]) => [g.reduce((s, i) => s + pts[i][1], 0) / g.length, g.reduce((s, i) => s + pts[i][2], 0) / g.length];
-  const cL = cen(L), cR = cen(R);
-  const ward = ((L.length * R.length) / (L.length + R.length)) * ((cL[0] - cR[0]) ** 2 + (cL[1] - cR[1]) ** 2);
-  const W = 350, H = 250;
-  const S: Box = { x: 30, y: 16, w: 200, h: 200, xMin: 0, xMax: 7, yMax: 7 };
-  const X = (x: number) => PX(S, x), Y = (y: number) => S.y + S.h - (y / 7) * S.h;
-  const seg = (i: number, j: number, col: string, dash: string) => `<line x1="${f1(X(pts[i][1]))}" y1="${f1(Y(pts[i][2]))}" x2="${f1(X(pts[j][1]))}" y2="${f1(Y(pts[j][2]))}" stroke="${col}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
-  const lx = 246;
-  const svg = `${svgOpen(W, H, '同じ2つの群でも、最も近い組で測るか、最も遠い組で測るかで、群どうしの距離が変わる')}
-    <rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" fill="none" stroke="#e2e8f0" />
-    ${seg(mn.i, mn.j, ROSE, '')}
-    ${seg(mx.i, mx.j, INDIGO, '6 4')}
-    ${pts.map(([n, x, y], i) => `<circle cx="${f1(X(x))}" cy="${f1(Y(y))}" r="4.5" fill="${i < 3 ? AMBER : TEAL}" /><text x="${f1(X(x) + (n === 'A' || n === 'D' ? -7 : 7))}" y="${f1(Y(y) + 4)}"${n === 'A' || n === 'D' ? ' text-anchor="end"' : ''} font-size="13" fill="${INK}">${n}</text>`).join('')}
-    <text x="${lx}" y="40" font-size="12.4" font-weight="700" fill="${ROSE}">単リンク法</text>
-    <text x="${lx}" y="56" font-size="12.4" fill="${INK}">最も近い組 ${pts[mn.i][0]}–${pts[mn.j][0]}</text>
-    <text x="${lx}" y="72" font-size="12.4" fill="${INK}">距離 ${f2(mn.v)}</text>
-    <text x="${lx}" y="100" font-size="12.4" font-weight="700" fill="${INDIGO}">完全リンク法</text>
-    <text x="${lx}" y="116" font-size="12.4" fill="${INK}">最も遠い組 ${pts[mx.i][0]}–${pts[mx.j][0]}</text>
-    <text x="${lx}" y="132" font-size="12.4" fill="${INK}">距離 ${f2(mx.v)}</text>
-    <text x="${lx}" y="160" font-size="12.4" font-weight="700" fill="${INK}">群平均法</text>
-    <text x="${lx}" y="176" font-size="12.4" fill="${INK}">9組の平均 ${f2(avg)}</text>
-    <text x="${lx}" y="204" font-size="12.4" font-weight="700" fill="${INK}">ウォード法</text>
-    <text x="${lx}" y="220" font-size="12.4" fill="${INK}">平方和の増分 ${f1(ward)}</text>
+  const row = (k: number, title: string, desc: string, v: number, c: string, segs: typeof pairs, w: number) => {
+    const y0 = 8 + k * 100, u = 21;
+    const X = (x: number) => 6 + x * u, Y = (y: number) => y0 + 84 - y * u;
+    return `<rect x="4" y="${y0}" width="200" height="88" fill="#fff" stroke="#cbd5e1" />
+      ${segs.map((p) => `<line x1="${f1(X(CL_XY[p.i][0]))}" y1="${f1(Y(CL_XY[p.i][1]))}" x2="${f1(X(CL_XY[p.j][0]))}" y2="${f1(Y(CL_XY[p.j][1]))}" stroke="${c}" stroke-width="${w}" />`).join('')}
+      ${[...L, ...R].map((i) => `<circle cx="${f1(X(CL_XY[i][0]))}" cy="${f1(Y(CL_XY[i][1]))}" r="4.5" fill="${CL_COL[Math.floor(i / 3)]}" />${halo(X(CL_XY[i][0]), Y(CL_XY[i][1]) + (i === 1 || i === 3 ? 17 : -7), CL_PTS[i][0], INK, { anchor: 'middle', bold: true })}`).join('')}
+      <text x="214" y="${y0 + 24}" font-size="13" font-weight="700" fill="${c}">${title}</text>
+      <text x="214" y="${y0 + 44}" font-size="12.4" fill="${INK}">${desc}</text>
+      <text x="214" y="${y0 + 64}" font-size="13" font-weight="700" fill="${INK}">${f1(v)}</text>`;
+  };
+  const nm = (p: { i: number; j: number }) => `${CL_PTS[p.i][0]}–${CL_PTS[p.j][0]}`;
+  const svg = `${svgOpen(W, H, `A・B・Cの群とD・E・Fの群の距離。単リンク法は最も近い組${nm(mn)}の${f1(mn.v)}、完全リンク法は最も遠い組${nm(mx)}の${f1(mx.v)}、群平均法は9組の平均の${f1(avg)}`)}
+    ${row(0, '単リンク法', `最も近い組 ${nm(mn)}`, mn.v, ROSE, [mn], 2.6)}
+    ${row(1, '完全リンク法', `最も遠い組 ${nm(mx)}`, mx.v, '#7c3aed', [mx], 2.6)}
+    ${row(2, '群平均法', '9組の平均', avg, SLATE, pairs, 1)}
+    ${footLines(W, H, [{ s: '線＝距離を測る組' }])}
   </svg>`;
-  const cap = `デンドログラムと同じ6人で、A・B・C の群と D・E・F の群の距離を測ります。赤の実線は最も近い組、青の点線は最も遠い組です。どの組の距離を使うかで ${f2(mn.v)}〜${f2(mx.v)} と変わります。ウォード法だけは距離ではなく、まとめたときに群の中の平方和がどれだけ増えるか（距離の2乗の単位）で比べます。`;
-  return fig(svg, cap);
+  return fig(svg, '同じ2つの群でも、どの組で測るかで距離が変わります。まとめる順番も変わることがあります。');
 }
 
-// ============ 2.5：k-means の手順（割り当てと重心の更新をくり返す） ============
-const KM_PTS: [number, number][] = [[1, 1], [1.6, 2.2], [2.2, 1.2], [2.6, 2.6], [5, 4.2], [5.8, 5], [6.4, 4], [5.4, 3.2]];
+// ---- 節2：ウォード法（まとめたときの平方和の増え方） ----
+function wardMerge(): string {
+  const W = 344, H = 232, s = 106;
+  const G = [[0, 1, 2], [3, 4, 5], [6, 7, 8]];
+  const base = G.reduce((t, g) => { const Q = g.map((i) => CL_XY[i]), c = clCen(Q); return t + Q.reduce((a, p) => a + clD(p, c) ** 2, 0); }, 0);
+  const cand = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => {
+    const gs = [[...G[a], ...G[b]], G[3 - a - b]];
+    const w = gs.reduce((t, g) => { const Q = g.map((i) => CL_XY[i]), c = clCen(Q); return t + Q.reduce((u, p) => u + clD(p, c) ** 2, 0); }, 0);
+    return { a, b, gs, inc: w - base };
+  });
+  const best = cand.reduce((x, y) => (y.inc < x.inc ? y : x));
+  const name = ['ABC', 'DEF', 'GHI'];
+  const body = cand.map((q, k) => {
+    const x0 = 4 + k * 115, p = clPanel(x0, 28, s);
+    const hit = q === best;
+    return `<text x="${x0 + s / 2}" y="18" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${name[q.a]}＋${name[q.b]}</text>${p.frame}
+      ${q.gs.map((g, t) => { const c = clCen(g.map((i) => CL_XY[i])); return g.map((i) => p.ln(CL_XY[i], c, t === 0 ? ROSE : SLATE, 1.2, '', 0.7)).join('') + g.map((i) => p.dot(CL_XY[i], CL_COL[Math.floor(i / 3)], 3.8)).join('') + p.cross(c, t === 0 ? ROSE : SLATE, 4); }).join('')}
+      <text x="${x0 + s / 2}" y="${28 + s + 20}" text-anchor="middle" font-size="12.4" fill="${INK}">平方和の増分</text>
+      <text x="${x0 + s / 2}" y="${28 + s + 40}" text-anchor="middle" font-size="14" font-weight="700" fill="${hit ? ROSE : INK}">＋${f1(q.inc)}${hit ? '（最小）' : ''}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `3つの群のうち2つをまとめる3通り。平方和の増分は ABC＋DEF が ${f1(cand[0].inc)}、ABC＋GHI が ${f1(cand[1].inc)}、DEF＋GHI が ${f1(cand[2].inc)} で、最小の ABC＋DEF をまとめる`)}
+    ${body}
+    ${footLines(W, H, [{ s: '×＝重心／線の長さの2乗の合計＝群の中の平方和' }, { s: `まとめる前の平方和は、3群の合計で ${f1(base)}` }])}
+  </svg>`;
+  return fig(svg, `3群から2群にするときの3つの候補です。平方和の増分が最も小さい ABC と DEF をまとめます。`);
+}
+
+// ---- 節2：リンク法で分かれ方が変わる（帯2本・橋のある2つのかたまり） ----
+function linkShapes(): string {
+  const W = 344, H = 304, w = 106, h = 92;
+  const bands: number[][] = [];
+  for (let i = 0; i < 18; i++) { const x = 0.5 + (9 * i) / 17; bands.push([x, 2.4 + 0.25 * Math.sin(3 * x)], [x, 5.6 + 0.25 * Math.cos(2.7 * x)]); }
+  const r = normals(60, 11), blobs: number[][] = [];
+  for (let i = 0; i < 14; i++) { blobs.push([2 + 0.62 * r[2 * i], 4 + 0.75 * r[2 * i + 1]], [8 + 0.62 * r[28 + 2 * i], 4 + 0.75 * r[29 + 2 * i]]); }
+  [3.5, 4.2, 5, 5.8, 6.5].forEach((x, i) => blobs.push([x, 4 + [0.15, -0.1, 0.1, -0.12, 0.05][i]]));
+  const ms: ['single' | 'complete' | 'ward', string][] = [['single', '単リンク法'], ['complete', '完全リンク法'], ['ward', 'ウォード法']];
+  const row = (P: number[][], y0: number) => ms.map(([m], k) => {
+    const x0 = 4 + k * 115, gs = clAgglo(P, m, 2).sort((a, b) => Math.min(...a.ids) - Math.min(...b.ids));
+    const X = (x: number) => x0 + 3 + (x / 10) * (w - 6), Y = (y: number) => y0 + h - (y / 8) * h;
+    return `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff" stroke="#cbd5e1" />${gs.map((g, t) => g.ids.map((i) => t === 0 ? `<circle cx="${f1(X(P[i][0]))}" cy="${f1(Y(P[i][1]))}" r="3" fill="${AMBER}" />` : `<rect x="${f1(X(P[i][0]) - 2.8)}" y="${f1(Y(P[i][1]) - 2.8)}" width="5.6" height="5.6" fill="${TEAL}" />`).join('')).join('')}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '同じ点を3つのリンク法で2群に分けた結果。上の細長い帯2本は単リンク法だけが帯ごとに分け、下の点の列でつながった2つのかたまりは、単リンク法だと1つにつながり、完全リンク法とウォード法は左右に分ける')}
+    ${ms.map(([, t], k) => `<text x="${4 + k * 115 + w / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${t}</text>`).join('')}
+    <text x="4" y="38" font-size="12.4" fill="${SLATE}">細長い帯が2本あるデータ</text>${row(bands, 46)}
+    <text x="4" y="160" font-size="12.4" fill="${SLATE}">2つのかたまりが、点の列でつながるデータ</text>${row(blobs, 168)}
+    ${footLines(W, H, [{ s: '橙の丸と緑の四角＝2群に分けた結果' }])}
+  </svg>`;
+  return fig(svg, '単リンク法は近い点をたどるので、帯は正しく分けますが、点の列があると2つのかたまりを1つにつなぎ、端の1点だけを別の群にします。');
+}
+
+// ---- 節3：k-means の1段ごとの動きと平方和 ----
 function kmeansSteps(): string {
-  const P = KM_PTS;
-  const d2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
-  let C: number[][] = [[...P[1]], [...P[3]]];
-  const steps: { C: number[][]; a: number[]; w: number }[] = [];
-  for (let it = 0; it < 10; it++) {
-    const a = P.map((p) => (d2(p, C[0]) <= d2(p, C[1]) ? 0 : 1));
-    steps.push({ C: C.map((c) => [...c]), a, w: P.reduce((s, p, i) => s + d2(p, C[a[i]]), 0) });
-    const N = [0, 1].map((k) => { const m = P.filter((_, i) => a[i] === k); return [m.reduce((s, p) => s + p[0], 0) / m.length, m.reduce((s, p) => s + p[1], 0) / m.length]; });
-    if (N.every((c, k) => d2(c, C[k]) < 1e-12)) break;
-    C = N;
-  }
-  const W = 350, pw = 108, gap = 9, top = 34, ph = 108;
-  const H = top + ph + 58;
-  const panel = (k: number, title: string) => {
-    const s = steps[k], x0 = k * (pw + gap) + 2;
-    const X = (x: number) => x0 + 6 + (x / 7) * (pw - 12), Y = (y: number) => top + ph - 6 - (y / 6) * (ph - 12);
-    const col = (g: number) => (g === 0 ? AMBER : TEAL);
-    return `<text x="${x0 + pw / 2}" y="${top - 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>
-      <rect x="${x0}" y="${top}" width="${pw}" height="${ph}" fill="#fff" stroke="#e2e8f0" />
-      ${P.map((p, i) => `<line x1="${f1(X(p[0]))}" y1="${f1(Y(p[1]))}" x2="${f1(X(s.C[s.a[i]][0]))}" y2="${f1(Y(s.C[s.a[i]][1]))}" stroke="${col(s.a[i])}" stroke-opacity="0.45" />`).join('')}
-      ${P.map((p, i) => `<circle cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="4" fill="${col(s.a[i])}" />`).join('')}
-      ${k === 1 ? P.map((p, i) => (steps[0].a[i] !== s.a[i] ? `<circle cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="8.5" fill="none" stroke="${ROSE}" stroke-width="1.8" />` : '')).join('') : ''}
-      ${s.C.map((c, g) => `<path d="M${f1(X(c[0]) - 6)},${f1(Y(c[1]) - 6)} L${f1(X(c[0]) + 6)},${f1(Y(c[1]) + 6)} M${f1(X(c[0]) + 6)},${f1(Y(c[1]) - 6)} L${f1(X(c[0]) - 6)},${f1(Y(c[1]) + 6)}" stroke="${g === 0 ? '#b45309' : TEAL}" stroke-width="3" />`).join('')}
-      <text x="${x0 + pw / 2}" y="${top + ph + 18}" text-anchor="middle" font-size="12.4" fill="${INK}">平方和 ${f1(s.w)}</text>`;
-  };
-  const last = steps.length - 1;
-  const svg = `${svgOpen(W, H, 'k-means の手順：重心に近い方へ割り当て、群の平均へ重心を移すことをくり返すと、平方和が減って止まる')}
-    ${panel(0, '① 初めの重心')}
-    ${panel(1, '② 重心を移す')}
-    ${panel(last, `③ ${last === 2 ? 'もう一度' : '止まる'}`)}
-    <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="12.4" fill="${SLATE}">× ＝重心・線＝割り当て先・平方和＝線の長さの2乗の合計</text>
+  const { log } = clKmeans(CL_XY, [0, 1, 6].map((i) => CL_XY[i]));
+  if (log.length !== 4) throw new Error('f-kmeans-steps：4段でない');
+  const W = 344, H = 454, s = 146;
+  const ttl = ['① 近い重心に割り当てる', '② 重心を平均へ移す', '③ 割り当て直す', '④ 重心を平均へ移す'];
+  const body = log.map((st, k) => {
+    const x0 = 8 + (k % 2) * 176, y0 = 26 + Math.floor(k / 2) * 206, p = clPanel(x0, y0, s);
+    const prev = k > 0 ? log[k - 1] : undefined;
+    return `<text x="${x0}" y="${y0 - 9}" font-size="12.4" font-weight="700" fill="${INK}">${ttl[k]}</text>${p.frame}
+      ${CL_XY.map((q, i) => p.ln(q, st.C[st.a[i]], CL_COL[st.a[i]], 1.3, '', 0.6)).join('')}
+      ${st.kind === 'c' && prev ? st.C.map((c, g) => (clD(c, prev.C[g]) > 0.05 ? p.ln(prev.C[g], c, INK, 1.4, '3 2') : '')).join('') : ''}
+      ${CL_XY.map((q, i) => p.dot(q, CL_COL[st.a[i]], 4)).join('')}
+      ${st.C.map((c, g) => p.cross(c, CL_COLD[g])).join('')}
+      ${k === 0 ? [0, 1, 6].map((i) => halo(p.X(CL_XY[i][0]) - 9, p.Y(CL_XY[i][1]) + (i === 1 ? 14 : -4), CL_PTS[i][0], INK, { anchor: 'middle', bold: true })).join('') : ''}${k === 2 ? halo(p.X(2) + 14, p.Y(1) + 5, 'B', ROSE, { bold: true }) : ''}
+      ${st.kind === 'a' && prev ? CL_XY.map((q, i) => (st.a[i] !== prev.a[i] ? `<circle cx="${f1(p.X(q[0]))}" cy="${f1(p.Y(q[1]))}" r="9" fill="none" stroke="${ROSE}" stroke-width="2" />` : '')).join('') : ''}
+      <rect x="${x0}" y="${y0 + s + 8}" width="${f1((st.w / log[0].w) * 70)}" height="14" fill="${SLATE}" fill-opacity="0.6" />
+      <text x="${f1(x0 + (st.w / log[0].w) * 70 + 5)}" y="${y0 + s + 20}" font-size="12.4" font-weight="700" fill="${INK}">W＝${f1(st.w)}</text>`;
+  }).join('');
+  const moved = CL_PTS.filter((_, i) => log[2].a[i] !== log[1].a[i]).map((q) => q[0]).join('・');
+  const svg = `${svgOpen(W, H, `9人をk＝3で分ける4段。平方和Wは ${log.map((q) => f1(q.w)).join('、')} と、どの段でも減る。③で${moved}が別の群に移る`)}
+    ${body}
+    ${footLines(W, H, [{ s: '×＝重心／実線＝割り当て先まで／点線＝重心の動き' }, { s: '灰の帯＝W（実線の長さの2乗の合計）' }])}
   </svg>`;
-  const moved = steps[0].a.filter((g, i) => g !== steps[1].a[i]).length;
-  const cap = `8人を k＝2 で分けます。① 重心を左下の2人の位置に置くと、右の4人も近い方の重心に割り当てられ、平方和は ${f1(steps[0].w)} です。② 重心をそれぞれの群の平均へ移して割り当て直すと、${moved}人（赤い丸）が群を移り、平方和は ${f1(steps[1].w)} に減ります。③ もう一度移しても割り当てが変わらないので止まり、平方和は ${f1(steps[last].w)} です。`;
-  return fig(svg, cap);
+  return fig(svg, `初めの重心は A・B・G の位置です。③で赤い丸の ${moved} が群を移ります。④の後は割り当て直しても誰も移らないので、ここで止まります。`);
 }
 
-// ============ 2.5：k の決め方（エルボー法とシルエット係数） ============
-const ELBOW_PTS: [number, number][] = [[1, 1.2], [1.6, 0.8], [1.4, 1.8], [2, 1.4], [0.8, 1.6], [5, 1.4], [5.6, 0.8], [6, 1.6], [5.4, 2], [4.8, 0.9], [3.2, 4.6], [3.8, 5.2], [3, 5.4], [3.6, 4.2], [4.2, 4.8]];
-function elbowSilhouette(): string {
-  const P = ELBOW_PTS, n = P.length;
-  const d2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
-  const lloyd = (C0: number[][]) => {
-    let C = C0, a: number[] = [];
-    for (let it = 0; it < 30; it++) {
-      a = P.map((p) => { let b = 0; C.forEach((c, k) => { if (d2(p, c) < d2(p, C[b])) b = k; }); return b; });
-      const N = C.map((c, k) => { const m = P.filter((_, i) => a[i] === k); return m.length ? [m.reduce((s, p) => s + p[0], 0) / m.length, m.reduce((s, p) => s + p[1], 0) / m.length] : c; });
-      if (N.every((c, k) => d2(c, C[k]) < 1e-12)) break;
-      C = N;
-    }
-    return { a, w: P.reduce((s, p, i) => s + d2(p, C[a[i]]), 0) };
-  };
-  // 初めの重心をデータ点の全組み合わせから選び、平方和が最小の結果を使う
-  const best = (k: number) => {
-    let b = { a: [] as number[], w: Infinity };
-    const rec = (st: number, cur: number[]) => {
-      if (cur.length === k) { const r = lloyd(cur.map((i) => [...P[i]])); if (r.w < b.w - 1e-9) b = r; return; }
-      for (let i = st; i < n; i++) rec(i + 1, [...cur, i]);
-    };
-    rec(0, []);
-    return b;
-  };
-  const dist = (i: number, j: number) => Math.sqrt(d2(P[i], P[j]));
-  const sil = (a: number[], k: number) => {
-    let S = 0;
-    for (let i = 0; i < n; i++) {
-      const own = P.map((_, j) => j).filter((j) => j !== i && a[j] === a[i]);
-      if (!own.length) continue;
-      const ai = own.reduce((s, j) => s + dist(i, j), 0) / own.length;
-      let bi = Infinity;
-      for (let c = 0; c < k; c++) {
-        if (c === a[i]) continue;
-        const o = P.map((_, j) => j).filter((j) => a[j] === c);
-        if (o.length) bi = Math.min(bi, o.reduce((s, j) => s + dist(i, j), 0) / o.length);
-      }
-      S += (bi - ai) / Math.max(ai, bi);
-    }
-    return S / n;
-  };
-  const ks = [1, 2, 3, 4, 5];
-  const res = ks.map((k) => { const r = best(k); return { k, w: r.w, s: k > 1 ? sil(r.a, k) : NaN }; });
-  const W = 350, H = 230;
-  const A = { x: 36, y: 34, w: 124, h: 140 }, B = { x: 206, y: 34, w: 118, h: 140 };
-  const wMax = Math.ceil(res[0].w / 20) * 20;
-  const ax = (bx: typeof A, k: number) => bx.x + ((k - 1) / 4) * bx.w;
-  const ay = (v: number) => A.y + A.h - (v / wMax) * A.h;
-  const by = (v: number) => B.y + B.h - (v / 1) * B.h;
-  const xt = (bx: typeof A) => ks.map((k) => `<text x="${f1(ax(bx, k))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${k}</text>`).join('');
-  const sr = res.filter((r) => r.k > 1);
-  const top = sr.reduce((a, b) => (b.s > a.s ? b : a));
-  const svg = `${svgOpen(W, H, '15人のデータで k を1から5まで変えたときの平方和とシルエット係数。平方和は k＝3 で急に減り方が緩くなり、シルエット係数は k＝3 で最大')}
-    <text x="${A.x - 30}" y="${A.y - 16}" font-size="12.4" font-weight="700" fill="${INK}">エルボー法（平方和）</text>
-    <text x="${B.x - 26}" y="${B.y - 16}" font-size="12.4" font-weight="700" fill="${INK}">平均シルエット係数</text>
-    <line x1="${A.x}" y1="${A.y + A.h}" x2="${A.x + A.w}" y2="${A.y + A.h}" stroke="${SLATE}" /><line x1="${A.x}" y1="${A.y}" x2="${A.x}" y2="${A.y + A.h}" stroke="${SLATE}" />
-    <line x1="${B.x}" y1="${B.y + B.h}" x2="${B.x + B.w}" y2="${B.y + B.h}" stroke="${SLATE}" /><line x1="${B.x}" y1="${B.y}" x2="${B.x}" y2="${B.y + B.h}" stroke="${SLATE}" />
-    ${[0, wMax / 2, wMax].map((v) => `<text x="${A.x - 5}" y="${f1(ay(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
-    ${[0, 0.5, 1].map((v) => `<text x="${B.x - 5}" y="${f1(by(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
-    ${xt(A)}${xt(B)}
-    <polyline points="${res.map((r) => `${f1(ax(A, r.k))},${f1(ay(r.w))}`).join(' ')}" fill="none" stroke="${INDIGO}" stroke-width="2" />
-    ${res.map((r) => `<circle cx="${f1(ax(A, r.k))}" cy="${f1(ay(r.w))}" r="${r.k === 3 ? 5.5 : 3.5}" fill="${r.k === 3 ? ROSE : INDIGO}" />`).join('')}
-    <text x="${f1(ax(A, 3) + 4)}" y="${f1(ay(res[2].w) - 10)}" font-size="12.4" fill="${ROSE}">肘 k＝3</text>
-    <polyline points="${sr.map((r) => `${f1(ax(B, r.k))},${f1(by(r.s))}`).join(' ')}" fill="none" stroke="${TEAL}" stroke-width="2" />
-    ${sr.map((r) => `<circle cx="${f1(ax(B, r.k))}" cy="${f1(by(r.s))}" r="${r.k === top.k ? 5.5 : 3.5}" fill="${r.k === top.k ? ROSE : TEAL}" /><text x="${f1(ax(B, r.k))}" y="${f1(by(r.s) + (r.k === top.k ? -10 : 18))}" text-anchor="middle" font-size="12.4" fill="${r.k === top.k ? ROSE : INK}">${f2(r.s)}</text>`).join('')}
-    <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝クラスターの数 k（15人・3つのまとまり）</text>
+// ---- 節3：初めの重心で結果が変わる ----
+function kmeansInit(): string {
+  const W = 344, H = 246, s = 146;
+  const runs = [[0, 1, 6], [1, 6, 7]].map((c) => ({ c, r: clKmeans(CL_XY, c.map((i) => CL_XY[i])) }));
+  const body = runs.map(({ c, r }, k) => {
+    const x0 = 8 + k * 176, y0 = 26, p = clPanel(x0, y0, s);
+    return `<text x="${x0}" y="${y0 - 9}" font-size="12.4" font-weight="700" fill="${INK}">初めの重心 ${c.map((i) => CL_PTS[i][0]).join('・')}</text>${p.frame}
+      ${CL_XY.map((q, i) => p.ln(q, r.C[r.a[i]], CL_COL[r.a[i]], 1.3, '', 0.6)).join('')}
+      ${CL_XY.map((q, i) => p.dot(q, CL_COL[r.a[i]], 4)).join('')}
+      ${c.map((i) => `<circle cx="${f1(p.X(CL_XY[i][0]))}" cy="${f1(p.Y(CL_XY[i][1]))}" r="8" fill="none" stroke="${INK}" stroke-width="1.4" stroke-dasharray="3 2" />${halo(p.X(CL_XY[i][0]) - 13, p.Y(CL_XY[i][1]) + (i === 0 ? -5 : i === 1 ? 10 : 4), CL_PTS[i][0], INK, { anchor: 'middle', bold: true })}`).join('')}
+      ${r.C.map((q, g) => p.cross(q, CL_COLD[g])).join('')}
+      <text x="${x0 + s / 2}" y="${y0 + s + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${k ? ROSE : INK}">止まった所の W＝${f1(r.w)}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `初めの重心をA・B・Gに置くとW＝${f1(runs[0].r.w)}で3つのまとまりに分かれ、B・G・Hに置くとW＝${f1(runs[1].r.w)}で止まり、左下と右下の6人が1つの群のまま残る`)}
+    ${body}
+    ${footLines(W, H, [{ s: '破線の丸＝初めの重心／×＝止まったときの重心' }])}
   </svg>`;
-  const cap = `3つのまとまりがある15人のデータに、k＝1〜5 で k-means を当てはめました。平方和は k＝2 で ${f1(res[1].w)}、k＝3 で ${f1(res[2].w)} と大きく減り、その先は ${f1(res[3].w)}・${f1(res[4].w)} とほとんど減りません。この曲がり目（肘）が k＝3 です。平均シルエット係数も k＝3 の ${f2(res[2].s)} が最も大きく、2つの方法の答えがそろいます。`;
-  return fig(svg, cap);
+  return fig(svg, '右は、上のまとまりに重心が2つ入ったまま止まりました。下の6人は、1つの重心を分け合っています。');
+}
+
+// ---- 節3：k-means が苦手な形（三日月・大きさの違い） ----
+function kmeansShape(): string {
+  const W = 344, H = 232, s = 160;
+  const r = normals(400, 5);
+  const moons: number[][] = [], mt: number[] = [];
+  for (let i = 0; i < 26; i++) {
+    const t = (Math.PI * i) / 25;
+    moons.push([3.6 + 2.6 * Math.cos(t) + 0.14 * r[4 * i], 4.6 + 2.6 * Math.sin(t) + 0.14 * r[4 * i + 1]]); mt.push(0);
+    moons.push([6.2 - 2.6 * Math.cos(t) + 0.14 * r[4 * i + 2], 5.6 - 2.6 * Math.sin(t) + 0.14 * r[4 * i + 3]]); mt.push(1);
+  }
+  const big: number[][] = [], bt: number[] = [];
+  for (let i = 0; i < 70; i++) { const a = i * 2.39996, q = 3 * Math.sqrt((i + 0.5) / 70); big.push([3.5 + q * Math.cos(a), 5 + q * Math.sin(a)]); bt.push(0); }
+  for (let i = 0; i < 12; i++) { const a = i * 2.39996, q = 0.75 * Math.sqrt((i + 0.5) / 12); big.push([8 + q * Math.cos(a), 5 + q * Math.sin(a)]); bt.push(1); }
+  const panel = (k: number, title: string, P: number[][], truth: number[]) => {
+    const x0 = 6 + k * 172, y0 = 26, p = clPanel(x0, y0, s, 10), b = clBest(P, 2);
+    if (b.C[0][0] > b.C[1][0]) { b.C.reverse(); b.a = b.a.map((v) => 1 - v); }
+    const [c0, c1] = b.C, m = [(c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2], d = [-(c1[1] - c0[1]), c1[0] - c0[0]];
+    const id = `ks${k}`;
+    return `<text x="${x0}" y="${y0 - 9}" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>${p.frame}
+      <clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${s}" height="${s}" /></clipPath>
+      ${P.map((q, i) => { const c = b.a[i] ? TEAL : AMBER; return truth[i] ? `<rect x="${f1(p.X(q[0]) - 2.8)}" y="${f1(p.Y(q[1]) - 2.8)}" width="5.6" height="5.6" fill="${c}" />` : `<circle cx="${f1(p.X(q[0]))}" cy="${f1(p.Y(q[1]))}" r="3" fill="${c}" />`; }).join('')}
+      <g clip-path="url(#${id})">${p.ln([m[0] - 9 * d[0], m[1] - 9 * d[1]], [m[0] + 9 * d[0], m[1] + 9 * d[1]], ROSE, 1.8)}</g>
+      ${p.cross(c0, '#b45309')}${p.cross(c1, TEAL)}`;
+  };
+  const svg = `${svgOpen(W, H, 'k-means を k＝2 で当てた結果。左のかみ合った2つの三日月は、2つの重心の真ん中の直線で切られ、どちらの三日月も割れる。右の大きい円と小さい円では、境界が大きい円に食い込む')}
+    ${panel(0, 'かみ合った三日月', moons, mt)}${panel(1, '大きさが違う', big, bt)}
+    ${footLines(W, H, [{ s: '丸と四角＝本当のまとまり／色＝k-means の答え' }, { s: '赤い線＝2つの重心（×）から等しい距離の線', color: ROSE }])}
+  </svg>`;
+  return fig(svg, '近い方の重心に割り当てるので、2群の境目は重心どうしの真ん中を通る直線になります。三日月は両方とも割れ、大きい円は端が小さい円の群に取られます。');
+}
+
+// ---- 節4：エルボー法（k＝1〜5 の平方和と分かれ方） ----
+function elbowCurve(): string {
+  const ks = [1, 2, 3, 4, 5], res = ks.map((k) => clBest(CL_XY, k));
+  const W = 344, H = 366;
+  const P = plane({ x0: 40, y0: 14, w: 290, h: 150, xMin: 0.8, xMax: 5.2, yMin: 0, yMax: 125 });
+  const small = [2, 3, 4].map((k, t) => {
+    const x0 = 4 + t * 115, y0 = 226, p = clPanel(x0, y0, 106), r = res[k - 1];
+    const cols = [AMBER, TEAL, INDIGO, SLATE];
+    // 色は、群の先頭の人の並び順で決める
+    const firsts = [...new Set(r.a)];
+    const pal = k === 2 ? [AMBER, INDIGO] : cols;
+    return `<text x="${x0 + 53}" y="${y0 - 8}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${k === 3 ? ROSE : INK}">k＝${k}</text>${p.frame}
+      ${CL_XY.map((q, i) => p.ln(q, r.C[r.a[i]], pal[firsts.indexOf(r.a[i])], 1.2, '', 0.6)).join('')}${CL_XY.map((q, i) => p.dot(q, pal[firsts.indexOf(r.a[i])], 3.8)).join('')}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `9人のデータの平方和Wは、k＝1から順に ${res.map((r) => f1(r.w)).join('、')}。k＝3までは大きく減り、その後はほとんど減らない`)}
+    ${P.yTicks([0, 50, 100])}
+    <polyline points="${res.map((r, i) => `${f1(P.X(i + 1))},${f1(P.Y(r.w))}`).join(' ')}" fill="none" stroke="${INK}" stroke-width="2" />
+    ${res.map((r, i) => `<circle cx="${f1(P.X(i + 1))}" cy="${f1(P.Y(r.w))}" r="${i === 2 ? 6 : 4}" fill="${i === 2 ? ROSE : INK}" />${halo(P.X(i + 1) + (i < 2 ? 9 : i === 2 ? 4 : 0), P.Y(r.w) - (i < 2 ? 2 : 12), i === 2 ? `肘 ${f1(r.w)}` : f1(r.w), i === 2 ? ROSE : INK, { anchor: i < 3 ? 'start' : 'middle', bold: i === 2 })}`).join('')}
+    ${P.xAxis(ks, 3)}
+    <text x="185" y="196" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝クラスターの数 k／縦軸＝平方和 W</text>
+    ${small}
+    ${footLines(W, H, [{ s: '下＝それぞれの k での分かれ方' }])}
+  </svg>`;
+  return fig(svg, 'k＝3 までは離れたまとまりが分かれるので W が大きく減ります。k＝4 はまとまりの1つを割るだけなので、ほとんど減りません。');
+}
+
+// ---- 節4：シルエット係数の a と b（C さん） ----
+function silAB(): string {
+  const W = 344, H = 258, s = 158;
+  const good = [0, 0, 0, 1, 1, 1, 2, 2, 2], bad = [0, 0, 1, 1, 1, 1, 2, 2, 2];
+  const body = [good, bad].map((a, k) => {
+    const x0 = 6 + k * 173, y0 = 26, p = clPanel(x0, y0, s), v = clSil(CL_XY, a)[2], c = CL_XY[2];
+    const other = a[2] === 0 ? 1 : 0;
+    const chk = [0, 1, 2].filter((g) => g !== a[2]).map((g) => ({ g, m: CL_XY.filter((_, i) => i !== 2 && a[i] === g).reduce((t, q) => t + clD(c, q), 0) / CL_XY.filter((_, i) => i !== 2 && a[i] === g).length })).sort((u, w) => u.m - w.m)[0].g;
+    if (chk !== other) throw new Error('f-sil-ab：隣の群が違う');
+    return `<text x="${x0}" y="${y0 - 9}" font-size="12.4" font-weight="700" fill="${INK}">${k ? 'C を緑の群に入れると' : 'C が橙の群にいるとき'}</text>${p.frame}
+      ${CL_XY.map((q, i) => (i !== 2 && a[i] === a[2] ? p.ln(c, q, INK, 1.8) : a[i] === other ? p.ln(c, q, ROSE, 1.6, '4 3') : '')).join('')}
+      ${CL_XY.map((q, i) => p.dot(q, CL_COL[a[i]], i === 2 ? 6 : 4.2)).join('')}
+      ${halo(p.X(c[0]) + 1, p.Y(c[1]) - 10, 'C', INK, { anchor: 'middle', bold: true })}
+      ${k ? '' : `<text x="${x0 + s - 6}" y="${f1(p.Y(5.2))}" text-anchor="end" font-size="12.4" fill="${INDIGO}">藍までは平均 ${f2([6, 7, 8].reduce((t, j) => t + clD(c, CL_XY[j]), 0) / 3)}</text>`}
+      <text x="${x0}" y="${y0 + s + 18}" font-size="12.4" fill="${INK}">a＝${f2(v.a)}、<tspan fill="${ROSE}">b＝${f2(v.b)}</tspan></text>
+      <text x="${x0}" y="${y0 + s + 36}" font-size="13" font-weight="700" fill="${INK}">s＝${v.s < 0 ? '−' : ''}${f2(Math.abs(v.s))}</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, 'Cさんのシルエット係数。自分の群にいるとaが1.58、bが4.93でs＝0.68。隣の群に入れるとaとbが入れ替わりs＝−0.68')}
+    ${body}
+    ${footLines(W, H, [{ s: '黒い線の平均＝a／赤い破線の平均＝b' }])}
+  </svg>`;
+  return fig(svg, 'a は同じ群の人までの平均、b は最も近い別の群の人までの平均です。右のように、隣の群の方が近いと s は負になります。');
+}
+
+// ---- 節4：1人ずつのシルエット係数と平均（k＝2〜4） ----
+function silK(): string {
+  const W = 344, H = 236;
+  const cols = [[AMBER, INDIGO], [AMBER, TEAL, INDIGO], [AMBER, TEAL, INDIGO, SLATE]];
+  const means: number[] = [];
+  const body = [2, 3, 4].map((k, t) => {
+    const r = clBest(CL_XY, k), v = clSil(CL_XY, r.a), firsts = [...new Set(r.a)];
+    const x0 = 20 + t * 111, w = 90, X = (u: number) => x0 + u * w, m = v.reduce((u, q) => u + q.s, 0) / 9;
+    means.push(m);
+    return `<text x="${x0 + w / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${k === 3 ? ROSE : INK}">k＝${k}：平均 ${f2(m)}</text>
+      ${v.map((q, i) => { const y = 28 + i * 17; return `${t === 0 ? `<text x="10" y="${y + 11}" text-anchor="middle" font-size="12" fill="${INK}">${CL_PTS[i][0]}</text>` : ''}<rect x="${f1(X(0))}" y="${y}" width="${f1(Math.max(0, q.s) * w)}" height="13" fill="${cols[t][firsts.indexOf(r.a[i])]}" fill-opacity="0.75" />`; }).join('')}
+      <line x1="${x0}" y1="24" x2="${x0}" y2="184" stroke="${SLATE}" /><line x1="${x0}" y1="184" x2="${x0 + w}" y2="184" stroke="${SLATE}" />
+      <line x1="${f1(X(m))}" y1="24" x2="${f1(X(m))}" y2="184" stroke="${INK}" stroke-width="1.8" stroke-dasharray="4 3" />
+      ${[0, 0.5, 1].map((u) => `<text x="${f1(X(u))}" y="199" text-anchor="middle" font-size="12" fill="${SLATE}">${u}</text>`).join('')}`;
+  }).join('');
+  const svg = `${svgOpen(W, H, `9人のシルエット係数。平均は k＝2 で ${f2(means[0])}、k＝3 で ${f2(means[1])}、k＝4 で ${f2(means[2])}。k＝3 が最大`)}
+    ${body}
+    ${footLines(W, H, [{ s: '帯＝1人ずつの s（色は群）／破線＝9人の平均' }])}
+  </svg>`;
+  return fig(svg, '平均が最も大きいのは k＝3 です。k＝4 では、2つに割られた群の3人の s が小さくなります（1人だけの群の s は0とします）。');
 }
 
 // ============ 3.2：時系列（トレンドと季節性） ============
@@ -11436,7 +11641,8 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dendrogram': dendrogram,
   'f-linkage': linkage,
   'f-kmeans-steps': kmeansSteps,
-  'f-elbow': elbowSilhouette,
+  'f-elbow': elbowCurve,
+  'f-dist-four': distFour, 'f-scale-std': scaleStd, 'f-dist-matrix': distMatrix, 'f-ward': wardMerge, 'f-link-shapes': linkShapes, 'f-kmeans-init': kmeansInit, 'f-kmeans-shape': kmeansShape, 'f-sil-ab': silAB, 'f-sil-k': silK,
   'f-timeseries': timeSeries, 'f-ts-diff': tsDiff, 'f-ts-acf': tsAcfPacf, 'f-state-space': stateSpace,
   'f-markov-converge': markovConverge, 'f-markov-fail': markovFail, 'f-random-walk': randomWalkPaths,
   'f-periodogram': periodogram,
