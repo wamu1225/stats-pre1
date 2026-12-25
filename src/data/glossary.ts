@@ -349,7 +349,7 @@ export const glossary: Record<string, Term> = {
   'fisher-info': {
     id: 'fisher-info',
     term: 'フィッシャー情報量',
-    explanation: 'データがパラメータθについて持つ情報の量を表す指標。対数尤度の曲率の大きさ。情報量が多いほど不偏推定量の分散の下限は小さくなります。n個の独立なデータでは、クラーメル・ラオの下界は 1/(nI(θ)) です。',
+    explanation: 'データがパラメータθについて持つ情報の量を表す指標。対数尤度の曲率の大きさ。情報量が多いほど不偏推定量の分散の下限は小さくなります。独立で同じ分布に従うn個のデータでは、クラーメル・ラオの下界は 1/(nI(θ)) です。',
     formula: 'I(\\theta) = E \\left[ \\left( \\frac{\\partial}{\\partial \\theta} \\log f(X|\\theta) \\right)^2 \\right]',
     level: '上級',
     relatedTerms: ['mle', 'cr-inequality']
