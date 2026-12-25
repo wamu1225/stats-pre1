@@ -15,16 +15,57 @@
  *   4. ads.txt のみ stats-pre1 ビルドから同期
  *
  * ポータル本体のファイルは wamu1225.github.io リポジトリで直接管理。
+ *
+ * 【一時的に非公開にするサイト（2026-12-26）】
+ * 切り替えは scripts/portal-visibility.json の "hide" だけ（true＝"hiddenSites" を外した版、false＝全サイトの版）。
+ * 手書きの頁の差し替えは scripts/portal-hidden-edits.ts。hide を false に戻すと、差し替えた文も元に戻る。
+ *
+ * 【確認だけする】commit・push をせず、ポータルの repo にも触らない：
+ *   npx tsx scripts/deploy-root.ts --out <フォルダ>              # いまの設定の版を <フォルダ> に書き出す
+ *   npx tsx scripts/deploy-root.ts --out <フォルダ> --as hidden  # 設定に関係なく非公開版（--as public は通常版）
+ *   --from <フォルダ> を足すと、そのフォルダのポータルを元にする（戻し方の確認用）
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
 import { modules } from '../src/data/modules';
 import { GENERATORS } from '../src/data/practice/generators';
+import { applyHiddenEdits } from './portal-hidden-edits';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
-const PORTAL_DIR = path.resolve(process.cwd(), '../../wamu1225.github.io');
+const PORTAL_REPO = path.resolve(process.cwd(), '../../wamu1225.github.io');
 const BASE_URL = 'https://study-apps.com';
+
+// ── 引数。知らない引数は止める（--out の打ち間違いで本番に push しないため）──
+const opts: Record<string, string> = {};
+for (let i = 2; i < process.argv.length; i += 2) {
+  const [key, value] = [process.argv[i], process.argv[i + 1]];
+  if (!['--out', '--as', '--from'].includes(key) || !value || value.startsWith('--')) {
+    console.error(`Error: 引数が正しくない: ${process.argv.slice(2).join(' ')}`);
+    process.exit(1);
+  }
+  opts[key] = value;
+}
+const OUT_DIR = opts['--out'] ? path.resolve(opts['--out']) : null;
+if (!OUT_DIR && (opts['--as'] || opts['--from'])) {
+  console.error('Error: --as と --from は --out と一緒に使う（本番の切り替えは portal-visibility.json）');
+  process.exit(1);
+}
+if (opts['--as'] && !['hidden', 'public'].includes(opts['--as'])) {
+  console.error('Error: --as は hidden か public');
+  process.exit(1);
+}
+/** 生成物の書き出し先。--out のときはポータルの写し */
+const PORTAL_DIR = OUT_DIR ?? PORTAL_REPO;
+
+// ── 公開中／非公開の切り替え（この1ファイルだけ）──
+const visibility: { hide: boolean; hiddenSites: string[] } = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), 'scripts/portal-visibility.json'), 'utf-8')
+);
+if (typeof visibility.hide !== 'boolean') throw new Error('portal-visibility.json: hide は true か false');
+const HIDE = opts['--as'] ? opts['--as'] === 'hidden' : visibility.hide;
+const isHidden = (id: string) => HIDE && visibility.hiddenSites.includes(id);
+console.log(HIDE ? `■ 非公開版（${visibility.hiddenSites.length}サイトを外す）` : '■ 通常版（全サイト）');
 
 console.log('--- Deploying to root domain (study-apps.com portal) ---');
 
@@ -34,31 +75,42 @@ if (!fs.existsSync(DIST_DIR)) {
 }
 
 // ── 0. Portal repo: remote/branch の自己修復 ─────
-const EXPECTED_REMOTE = 'https://github.com/wamu1225/wamu1225.github.io.git';
-
-if (!fs.existsSync(path.join(PORTAL_DIR, '.git'))) {
-  console.error(`Error: ${PORTAL_DIR} is not a git repository.`);
-  process.exit(1);
-}
-
-try {
-  const currentRemote = execSync(`git -C "${PORTAL_DIR}" remote get-url origin`, { encoding: 'utf-8' }).trim();
-  if (currentRemote !== EXPECTED_REMOTE) {
-    console.log(`[fix] Remote was "${currentRemote}" → setting to correct URL`);
-    execSync(`git -C "${PORTAL_DIR}" remote set-url origin ${EXPECTED_REMOTE}`);
+if (OUT_DIR) {
+  // 確認だけ：ポータルの repo には触らず、写しの中で生成する
+  const from = path.resolve(opts['--from'] ?? PORTAL_REPO);
+  if (fs.existsSync(OUT_DIR) && fs.readdirSync(OUT_DIR).length) {
+    console.error(`Error: --out の先が空でない: ${OUT_DIR}`);
+    process.exit(1);
   }
-} catch {
-  execSync(`git -C "${PORTAL_DIR}" remote add origin ${EXPECTED_REMOTE}`);
-}
+  fs.cpSync(from, OUT_DIR, { recursive: true, filter: (src) => path.basename(src) !== '.git' });
+  console.log(`✅ ${from} を ${OUT_DIR} に写した（commit・push はしない）`);
+} else {
+  const EXPECTED_REMOTE = 'https://github.com/wamu1225/wamu1225.github.io.git';
 
-execSync(`git -C "${PORTAL_DIR}" fetch origin`, { stdio: 'inherit' });
-const currentBranch = execSync(`git -C "${PORTAL_DIR}" branch --show-current`, { encoding: 'utf-8' }).trim();
-if (currentBranch !== 'main') {
-  console.log(`[fix] Branch was "${currentBranch}" → switching to main`);
-  execSync(`git -C "${PORTAL_DIR}" checkout main`, { stdio: 'inherit' });
+  if (!fs.existsSync(path.join(PORTAL_DIR, '.git'))) {
+    console.error(`Error: ${PORTAL_DIR} is not a git repository.`);
+    process.exit(1);
+  }
+
+  try {
+    const currentRemote = execSync(`git -C "${PORTAL_DIR}" remote get-url origin`, { encoding: 'utf-8' }).trim();
+    if (currentRemote !== EXPECTED_REMOTE) {
+      console.log(`[fix] Remote was "${currentRemote}" → setting to correct URL`);
+      execSync(`git -C "${PORTAL_DIR}" remote set-url origin ${EXPECTED_REMOTE}`);
+    }
+  } catch {
+    execSync(`git -C "${PORTAL_DIR}" remote add origin ${EXPECTED_REMOTE}`);
+  }
+
+  execSync(`git -C "${PORTAL_DIR}" fetch origin`, { stdio: 'inherit' });
+  const currentBranch = execSync(`git -C "${PORTAL_DIR}" branch --show-current`, { encoding: 'utf-8' }).trim();
+  if (currentBranch !== 'main') {
+    console.log(`[fix] Branch was "${currentBranch}" → switching to main`);
+    execSync(`git -C "${PORTAL_DIR}" checkout main`, { stdio: 'inherit' });
+  }
+  execSync(`git -C "${PORTAL_DIR}" reset --hard origin/main`, { stdio: 'inherit' });
+  console.log('✅ Portal repo: main branch, up to date.');
 }
-execSync(`git -C "${PORTAL_DIR}" reset --hard origin/main`, { stdio: 'inherit' });
-console.log('✅ Portal repo: main branch, up to date.');
 
 // ポータルが管理する、絶対に触ってはいけないトップレベル領域
 const PORTAL_PROTECTED = new Set<string>([
@@ -160,6 +212,7 @@ const PRE1_FIGURES = new Set(modules.flatMap((m: { content: string }) => m.conte
 const PRE1_TYPES = GENERATORS.length; // 演習ページの「○○の型」と同じ数え方
 /** 公開中のサイトの sitemap.xml から、ある階層の頁を数える。数えられなければ止める（古い数を出さない）。 */
 function countPages(slug: string, under: string, exclude: string[] = []): number {
+  if (isHidden(slug)) return 0; // 非公開のサイトは頁が無い。この数はどこにも出さない
   const xml = execSync(`curl -sf https://study-apps.com/${slug}/sitemap.xml`, { encoding: 'utf-8' });
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(`https://study-apps.com/${slug}/`, ''));
   const n = locs.filter(l => l.startsWith(under) && l !== under && !exclude.includes(l)).length;
@@ -957,6 +1010,12 @@ const SITES_REGISTRY: Site[] = [
   },
 ];
 
+for (const id of visibility.hiddenSites) {
+  if (!SITES_REGISTRY.some((s) => s.id === id)) throw new Error(`portal-visibility.json: 登録に無いサイト ${id}`);
+}
+/** ポータルに出すサイト。生成はすべてこれを使う（SITES_REGISTRY は消さない） */
+const SITES = SITES_REGISTRY.filter((s) => !isHidden(s.id));
+
 const PORTAL_PAGES_SITEMAP = [
   { path: '/',                changefreq: 'weekly',  priority: '1.0' },
   { path: '/about/',          changefreq: 'monthly', priority: '0.7' },
@@ -974,7 +1033,7 @@ const today = new Date().toISOString().split('T')[0];
 // ── 5a. portal sitemap.xml の自動生成 ──────────────
 const sitemapEntries = [
   ...PORTAL_PAGES_SITEMAP,
-  ...SITES_REGISTRY.map((s) => ({ path: `/${s.id}/`, changefreq: s.changefreq, priority: s.priority })),
+  ...SITES.map((s) => ({ path: `/${s.id}/`, changefreq: s.changefreq, priority: s.priority })),
 ];
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -996,14 +1055,14 @@ const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
     <loc>${BASE_URL}/sitemap.xml</loc>
     <lastmod>${today}</lastmod>
   </sitemap>
-${SITES_REGISTRY.map((s) => `  <sitemap>
+${SITES.map((s) => `  <sitemap>
     <loc>${BASE_URL}/${s.id}/sitemap.xml</loc>
     <lastmod>${today}</lastmod>
   </sitemap>`).join('\n')}
 </sitemapindex>
 `;
 fs.writeFileSync(path.join(PORTAL_DIR, 'sitemap-index.xml'), sitemapIndexXml);
-console.log(`✅ Portal sitemap-index.xml regenerated (${SITES_REGISTRY.length + 1} sitemaps)`);
+console.log(`✅ Portal sitemap-index.xml regenerated (${SITES.length + 1} sitemaps)`);
 
 // ── 5a-3. portal robots.txt（サイトマップを列挙・自動維持）──
 // index だけを指していた時期（〜2026-08）に、GSC が sitemap-index.xml を
@@ -1016,10 +1075,10 @@ Allow: /
 
 Sitemap: ${BASE_URL}/sitemap-index.xml
 Sitemap: ${BASE_URL}/sitemap.xml
-${SITES_REGISTRY.map((s) => `Sitemap: ${BASE_URL}/${s.id}/sitemap.xml`).join('\n')}
+${SITES.map((s) => `Sitemap: ${BASE_URL}/${s.id}/sitemap.xml`).join('\n')}
 `;
 fs.writeFileSync(path.join(PORTAL_DIR, 'robots.txt'), robotsTxt);
-console.log(`✅ Portal robots.txt regenerated (${SITES_REGISTRY.length + 2} sitemap lines)`);
+console.log(`✅ Portal robots.txt regenerated (${SITES.length + 2} sitemap lines)`);
 
 // ── 5b. portal 404.html の自動生成 ──────────────
 const notFoundHtml = `<!doctype html>
@@ -1075,7 +1134,7 @@ const notFoundHtml = `<!doctype html>
       <h1>ページが見つかりません</h1>
       <p>お探しのページは移動・削除されたか、URL が間違っている可能性があります。</p>
       <ul>
-${SITES_REGISTRY.map((s) => `        <li><a href="/${s.id}/">${s.name}</a></li>`).join('\n')}
+${SITES.map((s) => `        <li><a href="/${s.id}/">${s.name}</a></li>`).join('\n')}
       </ul>
       <a class="home" href="/">study-apps.com トップへ</a>
     </div>
@@ -1083,7 +1142,7 @@ ${SITES_REGISTRY.map((s) => `        <li><a href="/${s.id}/">${s.name}</a></li>`
 </html>
 `;
 fs.writeFileSync(path.join(PORTAL_DIR, '404.html'), notFoundHtml);
-console.log(`✅ Portal 404.html regenerated (${SITES_REGISTRY.length} sites listed)`);
+console.log(`✅ Portal 404.html regenerated (${SITES.length} sites listed)`);
 
 // ── 5b-2. 旧ルート直下URL（stats-pre1 がルート配信だった時代）の実ファイル転送ページ ──
 //
@@ -1174,9 +1233,9 @@ if (fs.existsSync(portalIndexPath)) {
       ids: ['densha_asobi', 'kuku-oukoku', 'todofuken-master', 'capital-quiz'],  // 対象年齢の低い順
     },
   ];
-  const findSite = (id: string) => SITES_REGISTRY.find((s) => s.id === id);
+  const findSite = (id: string) => SITES.find((s) => s.id === id);
   const orderedSites = CATEGORIES.flatMap((c) => c.ids.map(findSite).filter((s): s is Site => !!s));
-  const uncategorized = SITES_REGISTRY.filter((s) => !orderedSites.includes(s));
+  const uncategorized = SITES.filter((s) => !orderedSites.includes(s));
   if (uncategorized.length) console.warn(`⚠️  未分類サイト（カテゴリ順に追加を）: ${uncategorized.map((s) => s.id).join(', ')}`);
 
   // JSON-LD ItemList: カテゴリ順（学習→情報→ゲーム）で position を再生成
@@ -1186,7 +1245,7 @@ if (fs.existsSync(portalIndexPath)) {
   ).join(',\n');
   portalIndex = portalIndex.replace(
     /("itemListElement"\s*:\s*\[)[\s\S]*?(\s*\])/,
-    `$1\n${itemListJson}\n          $2`
+    `$1\n${itemListJson}$2`
   );
   // 3カテゴリになったので JSON-LD name と見出しから「学習」限定を外す（静的部・冪等）
   portalIndex = portalIndex.replace(/"name":\s*"study-apps\.com の学習サイト一覧"/, '"name": "study-apps.com のサイト一覧"');
@@ -1208,16 +1267,17 @@ ${s.features.map(f => `                <li>${f}</li>`).join('\n')}
     `\n            <h3 class="cat-heading" style="grid-column:1/-1;margin:26px 0 2px;padding-bottom:7px;border-bottom:2px solid #cbd5e1;font-size:1.12rem;color:#0f172a;letter-spacing:.02em;">${label} <span style="font-weight:400;color:#64748b;font-size:.78em;">${n}件</span></h3>`;
   const cardsHtml = CATEGORIES.map((c) => {
     const sites = c.ids.map(findSite).filter((s): s is Site => !!s);
+    if (!sites.length) return ''; // 全部が非公開の分野は見出しも出さない
     return catHeading(c.label, sites.length) + '\n' + sites.map(renderCard).join('\n');
-  }).join('\n');
+  }).filter(Boolean).join('\n');
   const cardsBlock = `<div class="cards">\n            <!-- AUTO_SITES_START -->${cardsHtml}\n            <!-- AUTO_SITES_END -->\n          </div>`;
   portalIndex = portalIndex.replace(
     /<div class="cards">[\s\S]*?<\/div>\s*<\/section>/,
     `${cardsBlock}\n        </section>`
   );
 
-  // 使い方ガイド: <ol> ... </ol> の中身を SITES_REGISTRY から自動生成
-  const useCaseHtml = SITES_REGISTRY.map((s) =>
+  // 使い方ガイド: <ol> ... </ol> の中身を SITES から自動生成
+  const useCaseHtml = SITES.map((s) =>
     `              <li><strong>${s.useCaseLabel}</strong>：${s.useCaseDetail}</li>`
   ).join('\n');
   const useCaseBlock = `<ol>\n              <!-- AUTO_USECASE_START -->\n${useCaseHtml}\n              <!-- AUTO_USECASE_END -->\n            </ol>`;
@@ -1227,7 +1287,7 @@ ${s.features.map(f => `                <li>${f}</li>`).join('\n')}
   );
 
   fs.writeFileSync(portalIndexPath, portalIndex);
-  console.log(`✅ Portal index.html regenerated (${SITES_REGISTRY.length} site cards + JSON-LD + use cases)`);
+  console.log(`✅ Portal index.html regenerated (${SITES.length} site cards + JSON-LD + use cases)`);
 } else {
   console.warn(`⚠️  ${portalIndexPath} not found, skipping index.html update`);
 }
@@ -1237,7 +1297,7 @@ const portalAboutPath = path.join(PORTAL_DIR, 'about', 'index.html');
 if (fs.existsSync(portalAboutPath)) {
   let portalAbout = fs.readFileSync(portalAboutPath, 'utf-8');
 
-  const aboutItemsHtml = SITES_REGISTRY.map((s) =>
+  const aboutItemsHtml = SITES.map((s) =>
     `            <div class="item"><strong>${s.name}（/${s.id}/）</strong> — ${s.aboutDesc}</div>`
   ).join('\n');
   const aboutBlock = `<div class="grid">\n            <!-- AUTO_ABOUT_SITES_START -->\n${aboutItemsHtml}\n            <!-- AUTO_ABOUT_SITES_END -->\n          </div>`;
@@ -1248,7 +1308,7 @@ if (fs.existsSync(portalAboutPath)) {
   );
 
   fs.writeFileSync(portalAboutPath, portalAbout);
-  console.log(`✅ Portal about/index.html regenerated (${SITES_REGISTRY.length} sites)`);
+  console.log(`✅ Portal about/index.html regenerated (${SITES.length} sites)`);
 } else {
   console.warn(`⚠️  ${portalAboutPath} not found, skipping about update`);
 }
@@ -1258,7 +1318,7 @@ const portalSitemapPath = path.join(PORTAL_DIR, 'sitemap', 'index.html');
 if (fs.existsSync(portalSitemapPath)) {
   let portalSitemap = fs.readFileSync(portalSitemapPath, 'utf-8');
 
-  const sitemapGroupsHtml = SITES_REGISTRY.map((s) => `
+  const sitemapGroupsHtml = SITES.map((s) => `
           <div class="group">
             <h3><a href="/${s.id}/">${s.name}</a></h3>
             <p class="meta">${s.sitemapMeta}</p>
@@ -1275,17 +1335,19 @@ ${s.sitemapPages.map(p => `              <li><a href="/${s.id}/${p.subpath}">${p
   );
 
   fs.writeFileSync(portalSitemapPath, portalSitemap);
-  console.log(`✅ Portal sitemap/index.html regenerated (${SITES_REGISTRY.length} site groups)`);
+  console.log(`✅ Portal sitemap/index.html regenerated (${SITES.length} site groups)`);
 } else {
   console.warn(`⚠️  ${portalSitemapPath} not found, skipping sitemap update`);
 }
 
 // ── 5b. ポータルの OGP 画像（12-09 監督。共有したときの画像が、ミラー時代の stats-pre1 の画像のまま残っていた） ──
-// ポータルの見出しの青いグラデーションと同じ色で、ポータルの題と、扱う3つの分野、サイトの数を出す。サイトの数は SITES_REGISTRY から数える
+// ポータルの見出しの青いグラデーションと同じ色で、ポータルの題と、扱う3つの分野、サイトの数を出す。サイトの数は SITES から数える
 {
   const sharp = (await import('sharp')).default;
   const F = 'Yu Gothic UI,Yu Gothic,Hiragino Sans,Meiryo,Noto Sans CJK JP,sans-serif';
-  const chips = ['資格試験の対策', '暮らしと健康の情報', '子ども向けの学習ゲーム'];
+  const chips = HIDE ? ['3級', '2級', '準1級'] : ['資格試験の対策', '暮らしと健康の情報', '子ども向けの学習ゲーム'];
+  const [title1, title2] = HIDE ? ['統計検定', '3級・2級・準1級の学習サイト'] : ['資格試験対策と学習支援', 'サイトのポータル'];
+  const count = HIDE ? '無料・登録不要' : `${SITES.length}の無料サイト　初学者目線で「なぜ」を説明`;
   let x = 80;
   const chipSvg = chips.map((c) => {
     const w = 40 + c.length * 28;
@@ -1297,16 +1359,23 @@ ${s.sitemapPages.map(p => `              <li><a href="/${s.id}/${p.subpath}">${p
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="0.55" stop-color="#2563eb"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
   <rect width="1200" height="630" fill="url(#g)"/>
   <text x="80" y="150" font-family="Arial,Helvetica,sans-serif" font-size="34" fill="#dbeafe">study-apps.com</text>
-  <text x="80" y="250" font-family="${F}" font-size="64" font-weight="700" fill="#ffffff">資格試験対策と学習支援</text>
-  <text x="80" y="335" font-family="${F}" font-size="64" font-weight="700" fill="#ffffff">サイトのポータル</text>
+  <text x="80" y="250" font-family="${F}" font-size="64" font-weight="700" fill="#ffffff">${title1}</text>
+  <text x="80" y="335" font-family="${F}" font-size="64" font-weight="700" fill="#ffffff">${title2}</text>
   ${chipSvg}
-  <text x="80" y="560" font-family="${F}" font-size="30" fill="#dbeafe">${SITES_REGISTRY.length}の無料サイト　初学者目線で「なぜ」を説明</text>
+  <text x="80" y="560" font-family="${F}" font-size="30" fill="#dbeafe">${count}</text>
 </svg>`;
   fs.writeFileSync(path.join(PORTAL_DIR, 'ogp.png'), await sharp(Buffer.from(portalOgp)).png().toBuffer());
-  console.log(`✅ Portal ogp.png regenerated (${SITES_REGISTRY.length} sites)`);
+  console.log(`✅ Portal ogp.png regenerated (${SITES.length} sites)`);
 }
 
+// ── 5f. 手書きの頁の文を、公開中／非公開に合わせる ──
+applyHiddenEdits(PORTAL_DIR, HIDE);
+
 // ── 6. git commit & push ─────────────────────────
+if (OUT_DIR) {
+  console.log(`✅ 書き出しだけで終了（commit・push なし）: ${OUT_DIR}`);
+  process.exit(0);
+}
 console.log('--- Committing and pushing to wamu1225.github.io ---');
 
 const statusOutput = execSync(`git -C "${PORTAL_DIR}" status --porcelain`, { encoding: 'utf-8' });

@@ -51,6 +51,8 @@ docs/ROADMAP.md
 # 本番で必要なスクリプトを新設したときだけ、下に ! で1行足す。
 scripts/*
 !scripts/deploy-root.ts
+!scripts/portal-visibility.json
+!scripts/portal-hidden-edits.ts
 !scripts/prerender.ts
 !scripts/static-content.ts
 !scripts/validate-data.js

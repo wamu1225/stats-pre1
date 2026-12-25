@@ -1,0 +1,30 @@
+{
+  "hide": true,
+  "hiddenSites": [
+    "mhm-g3",
+    "bizlaw-g3",
+    "color-g3",
+    "eng-confusables",
+    "color-uc",
+    "kameido-history",
+    "gajumaru-info",
+    "kofun-guide",
+    "sekki-guide",
+    "tide-guide",
+    "macedonia-info",
+    "sprout-info",
+    "beets-info",
+    "monstera-info",
+    "chalk-lab",
+    "densha_asobi",
+    "kuku-oukoku",
+    "butsuzo-guide",
+    "todofuken-master",
+    "snowpark-guide",
+    "capital-quiz",
+    "fukagawa-history",
+    "yanaka-history",
+    "oji-history",
+    "tsukuda-history"
+  ]
+}
