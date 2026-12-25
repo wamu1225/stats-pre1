@@ -11875,7 +11875,51 @@ function abilityAxes(): string {
   return fig(svg, 'R の ability.cov から最尤法で計算しました。直角の軸では集まりから少し離れますが、角度を変えた軸は2つの集まりのそばを通ります。');
 }
 // </f-ability-axes>
+// <f-fpc-enumerate>
+// 2.8 節1：{2,4,6,8,10} から2個。復元25通りと非復元10通りの標本平均
+function fpcEnumerate(): string {
+  const W = 344, H = 238, v = [2, 4, 6, 8, 10], X = (m: number) => 30 + (m - 2) * 35.5;
+  const all: number[] = [], non: number[] = [];
+  v.forEach((a, i) => v.forEach((b, j) => { all.push((a + b) / 2); if (i < j) non.push((a + b) / 2); }));
+  const row = (y: number, m: number[], c: string, t: string) => {
+    const seen: Record<number, number> = {};
+    return `<text x="8" y="${m.length > 10 ? y - 82 : y - 46}" font-size="12.8" font-weight="700" fill="${c}">${t}</text>${m.map((a) => { const n = (seen[a] = (seen[a] || 0) + 1); return `<circle cx="${f1(X(a))}" cy="${f1(y + 6 - n * 14)}" r="6" fill="${c}" />`; }).join('')}
+    <line x1="14" y1="${y}" x2="330" y2="${y}" stroke="${SLATE}" />${[2, 4, 6, 8, 10].map((a) => `<text x="${f1(X(a))}" y="${y + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${a}</text>`).join('')}`;
+  };
+  const svg = `${svgOpen(W, H, '復元では25通りの平均が2から10に散らばり分散4、非復元では10通りの平均が3から9に散らばり分散3')}
+    ${row(98, all, SLATE, '戻す：25通り、分散 4')}${row(194, non, INDIGO, '戻さない：10通り、分散 3')}
+    ${footLines(W, H, [{ s: '丸1つ＝抜き方1通り、横＝2個の平均' }])}
+  </svg>`;
+  return fig(svg, '戻さなければ、2と2、10と10のような組は出ません。両端の結果が消えるので、平均のばらつきが小さくなります。');
+}
+// </f-fpc-enumerate>
+// <f-systematic-temp>
+// 2.8 節3：東京の月平均気温 120か月（気象庁、2016年1月〜2025年12月）と、系統抽出の平均
+function systematicTemp(): string {
+  const W = 344, H = 338, t = [6.1,7.2,10.1,15.4,20.2,22.4,25.4,27.1,24.4,18.7,11.4,8.9,5.8,6.9,8.5,14.7,20.0,22.0,27.3,26.4,22.8,16.8,11.9,6.6,4.7,5.4,11.5,17.0,19.8,22.4,28.3,28.1,22.9,19.1,14.0,8.3,5.6,7.2,10.6,13.6,20.0,21.8,24.1,28.4,25.1,19.4,13.1,8.5,7.1,8.3,10.7,12.8,19.5,23.2,24.3,29.1,24.2,17.5,14.0,7.7,5.4,8.5,12.8,15.1,19.6,22.7,25.9,27.4,22.3,18.2,13.7,7.9,4.9,5.2,10.9,15.3,18.8,23.0,27.4,27.5,24.4,17.2,14.5,7.5,5.7,7.3,12.9,16.3,19.0,23.2,28.7,29.2,26.7,18.9,14.4,9.4,7.1,8.0,9.6,17.1,20.0,23.1,28.7,29.0,26.6,20.6,13.7,8.1,6.6,6.5,10.7,15.6,19.2,24.7,28.4,29.6,26.5,18.5,12.8,8.4], mu = t.reduce((a, b) => a + b, 0) / 120;
+  const X = (i: number) => 34 + i * 2.5, Y = (v: number) => 158 - v * 4.3;
+  const pick = (k: number, s: number) => t.map((v, i) => ({ v, i })).filter((p) => p.i % k === s);
+  const mean = (k: number, s: number) => { const p = pick(k, s); return p.reduce((a, b) => a + b.v, 0) / p.length; };
+  const XM = (v: number) => 14 + (v / 30) * 316;
+  const strip = (y: number, k: number, c: string, s: string) => `<text x="8" y="${y}" font-size="12.8" font-weight="700" fill="${c}">${s}</text>${Array.from({ length: k }, (_, i) => `<circle cx="${f1(XM(mean(k, i)))}" cy="${y + 16}" r="4.6" fill="${c}" fill-opacity="0.65" />`).join('')}`;
+  const svg = `${svgOpen(W, H, '東京の月平均気温120か月の折れ線。12か月おきに抜くと同じ月ばかりになり、平均は5.9度から28.2度まで動く。10か月おきなら16.4度から17.1度に収まる')}
+    ${[0, 10, 20, 30].map((v) => `<line x1="34" y1="${f1(Y(v))}" x2="334" y2="${f1(Y(v))}" stroke="#e2e8f0" /><text x="28" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
+    <polyline points="${t.map((v, i) => `${f1(X(i))},${f1(Y(v))}`).join(' ')}" fill="none" stroke="#94a3b8" stroke-width="1.2" />
+    ${pick(12, 6).map((p) => `<circle cx="${f1(X(p.i))}" cy="${f1(Y(p.v))}" r="4.2" fill="${ROSE}" />`).join('')}${pick(10, 1).map((p) => `<rect x="${f1(X(p.i) - 3.8)}" y="${f1(Y(p.v) - 3.8)}" width="7.6" height="7.6" fill="${TEAL}" />`).join('')}
+    ${[0, 4, 8].map((a) => `<text x="${f1(X(a * 12))}" y="174" text-anchor="middle" font-size="12.4" fill="${SLATE}">${2016 + a}年</text>`).join('')}
+    <circle cx="40" cy="190" r="4.2" fill="${ROSE}" /><text x="49" y="194" font-size="12.4" fill="${INK}">12か月おき（7月から）</text><rect x="186" y="186" width="8" height="8" fill="${TEAL}" /><text x="199" y="194" font-size="12.4" fill="${INK}">10か月おき（2月から）</text>
+    ${strip(222, 12, ROSE, '12か月おきの標本平均（始め方12通り）')}${strip(262, 10, TEAL, '10か月おきの標本平均（始め方10通り）')}
+    <line x1="${f1(XM(mu))}" y1="228" x2="${f1(XM(mu))}" y2="248" stroke="${INK}" stroke-dasharray="3 3" />
+    <line x1="${f1(XM(mu))}" y1="268" x2="${f1(XM(mu))}" y2="290" stroke="${INK}" stroke-dasharray="3 3" />
+    <line x1="14" y1="290" x2="330" y2="290" stroke="${SLATE}" />${[0, 10, 20, 30].map((v) => `<text x="${f1(XM(v))}" y="305" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '単位は℃、黒い破線＝120か月全部の平均 16.8℃' }])}
+  </svg>`;
+  return fig(svg, '気象庁の月平均気温から計算しました。間隔が季節の周期と重なると、始める月で標本平均が大きく変わります。');
+}
+// </f-systematic-temp>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-systematic-temp': systematicTemp,
+  'f-fpc-enumerate': fpcEnumerate,
   'f-ability-axes': abilityAxes,
   'f-iris-axis': irisAxis,
   'f-svm-margin': svmMargin,
