@@ -32,6 +32,11 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "e-Handbook of Statistical Methods「Least Squares」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm", use: "残差の二乗和を最小にして係数を決める基準。", viewed: '2026-12-25' },
     { title: "Least squares, method of", publisher: "Encyclopedia of Mathematics", url: "https://encyclopediaofmath.org/wiki/Least_squares,_method_of", use: "最小二乗推定量が観測値の1次式で不偏なこと、正規分布の誤差で有効になること、ガウス＝マルコフの定理の呼び名。", viewed: '2026-12-25' },
   ],
+  '2.3b-qda-canonical': [
+    { title: "Iris（iris.data）", publisher: "UCI Machine Learning Repository", url: "https://archive.ics.uci.edu/dataset/53/iris", use: "アイリス150本の測定値。固有値、正準軸の係数、誤りの本数はこのデータから計算した値。同梱の説明では、35本目と38本目に原論文との食い違いがある。", viewed: '2026-12-25' },
+    { title: "Linear and Quadratic Discriminant Analysis", publisher: "scikit-learn", url: "https://scikit-learn.org/stable/modules/lda_qda.html", use: "QDA の比べる量と、共分散行列が等しいとき LDA になること。", viewed: '2026-12-25' },
+    { title: "Support Vector Machines", publisher: "scikit-learn", url: "https://scikit-learn.org/stable/modules/svm.html", use: "マージンの最大化とサポートベクターの定義。", viewed: '2026-12-25' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');

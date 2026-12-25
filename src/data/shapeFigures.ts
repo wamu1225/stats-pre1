@@ -11794,7 +11794,74 @@ function designMatrix(): string {
   return fig(svg, '平日と週末の列を両方入れると、足した列が切片の列と一致します。切片を1増やして平日と週末の係数を1ずつ減らしても予測が変わらないので、係数が1組に決まりません。');
 }
 // </f-design-matrix>
+// <f-qda-line>
+// 2.3b 節1：1変数の QDA。N(10,1²) と N(13,2²)
+function qdaLine(): string {
+  const W = 344, H = 262;
+  const P = plane({ x0: 14, y0: 24, w: 316, h: 140, xMin: 4, xMax: 20, yMin: 0, yMax: 0.42 });
+  const g = (m: number, s: number) => (x: number) => normPdf((x - m) / s) / s;
+  const r = Math.sqrt(81 - (231 - 4 * Math.log(4)) / 3), lo = 9 - r, hi = 9 + r;
+  const band = (a: number, z: number, c: string, s: string) => `<rect x="${f1(P.X(a))}" y="172" width="${f1(P.X(z) - P.X(a))}" height="20" fill="${c}" fill-opacity="0.35" /><text x="${f1((P.X(a) + P.X(z)) / 2)}" y="187" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">${s}</text>`;
+  const svg = `${svgOpen(W, H, `平均10・標準偏差1の工程1と、平均13・標準偏差2の工程2。${f2(lo)}から${f2(hi)}の間が工程1、その両側が工程2に振り分けられる`)}
+    ${P.line(g(10, 1), INDIGO, 2.4)}${P.line(g(13, 2), AMBER, 2.4)}
+    <line x1="14" y1="164" x2="330" y2="164" stroke="${SLATE}" />
+    ${[lo, hi].map((v) => `<line x1="${f1(P.X(v))}" y1="24" x2="${f1(P.X(v))}" y2="192" stroke="${ROSE}" stroke-width="1.6" stroke-dasharray="5 4" />`).join('')}
+    ${halo(P.X(lo) - 6, 44, f2(lo), ROSE, { anchor: 'end', bold: true })}${halo(P.X(hi) + 8, 44, f2(hi), ROSE, { bold: true })}
+    ${halo(P.X(10), 18, '工程1', INDIGO, { anchor: 'middle', bold: true })}${halo(P.X(14.6), 92, '工程2', '#b45309', { bold: true })}
+    ${band(4, lo, AMBER, '工程2')}${band(lo, hi, INDIGO, '工程1')}${band(hi, 20, AMBER, '工程2')}
+    ${[4, 8, 12, 16, 20].map((v) => `<text x="${f1(P.X(v))}" y="209" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '曲線＝密度、帯＝振り分け先' }, { s: '帯の境目では、2本の曲線の高さが等しい' }])}
+  </svg>`;
+  return fig(svg, '左端の6付近は工程1の平均に近いのに、工程2へ振り分けられます。広がりの狭い工程1から、平均より4も低い値はまず出ないからです。');
+}
+// </f-qda-line>
+// <f-svm-margin>
+// 2.3b 節2：SVM のマージン。最大の境界 x+y=6 と、狭い境界 x=3
+function svmMargin(): string {
+  const W = 344, H = 316, k = 38, x0 = 40, y0 = 256, X = (v: number) => x0 + v * k, Y = (v: number) => y0 - v * k;
+  const A = [[2, 2], [1, 3], [0, 2], [1, 0]], B = [[4, 4], [5, 3], [5, 5], [6, 4]], sv = [[2, 2], [1, 3], [4, 4], [5, 3]];
+  const L = (a: number, b: number, c: number, d: number, col: string, w: number, dash = '') => `<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
+  const svg = `${svgOpen(W, H, '2群4点ずつを分ける直線。x+y=6 の境界は最も近い点まで1.41、x=3 の境界は1しか離れていない')}
+    <polygon points="${X(0)},${Y(4)} ${X(4)},${Y(0)} ${X(6.5)},${Y(0)} ${X(6.5)},${Y(1.5)} ${X(2.5)},${Y(5.5)} ${X(0)},${Y(5.5)}" fill="${ROSE}" fill-opacity="0.09" />
+    ${L(0, 4, 4, 0, ROSE, 1.3, '5 4')}${L(2.5, 5.5, 6.5, 1.5, ROSE, 1.3, '5 4')}${L(0.5, 5.5, 6, 0, ROSE, 2.6)}
+    ${L(3, 0, 3, 5.5, SLATE, 1.8, '2 4')}
+    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(7.4)}" y2="${Y(0)}" stroke="${SLATE}" /><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(5.8)}" stroke="${SLATE}" />
+    ${sv.map(([a, b]) => `<circle cx="${X(a)}" cy="${Y(b)}" r="10" fill="none" stroke="${INK}" stroke-width="1.5" />`).join('')}
+    ${A.map(([a, b]) => `<circle cx="${X(a)}" cy="${Y(b)}" r="5.5" fill="${INDIGO}" />`).join('')}${B.map(([a, b]) => `<rect x="${X(a) - 5}" y="${Y(b) - 5}" width="10" height="10" fill="${AMBER}" />`).join('')}
+    ${halo(X(0.6), 24, 'x＋y＝6（幅が最大）', ROSE, { bold: true })}${halo(X(3) + 6, Y(0.35), 'x＝3', SLATE, { bold: true })}
+    ${[2, 4, 6].map((v) => `<text x="${X(v)}" y="${y0 + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v}</text><text x="${x0 - 8}" y="${Y(v) + 4 > 20 ? Y(v) + 4 : 20}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v > 5 ? '' : v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '塗った帯＝マージン、黒い輪＝サポートベクター' }, { s: '丸と四角＝2つの群' }])}
+  </svg>`;
+  return fig(svg, '帯の縁に触れている4点だけが境界の位置を決めます。帯から離れた点を少し動かしても、境界は変わりません。');
+}
+// </f-svm-margin>
+// <f-iris-axis>
+// 2.3b 節3：アイリス150本（UCI の iris.data）。花弁の幅1つと、第1正準軸の得点
+function irisAxis(): string {
+  const W = 344, H = 300;
+  const pw = [0.2,0.2,0.2,0.2,0.2,0.4,0.3,0.2,0.2,0.1,0.2,0.2,0.1,0.1,0.2,0.4,0.4,0.3,0.3,0.3,0.2,0.4,0.2,0.5,0.2,0.2,0.4,0.2,0.2,0.2,0.2,0.4,0.1,0.2,0.1,0.2,0.2,0.1,0.2,0.2,0.3,0.3,0.2,0.6,0.4,0.3,0.2,0.2,0.2,0.2,1.4,1.5,1.5,1.3,1.5,1.3,1.6,1.0,1.3,1.4,1.0,1.5,1.0,1.4,1.3,1.4,1.5,1.0,1.5,1.1,1.8,1.3,1.5,1.2,1.3,1.4,1.4,1.7,1.5,1.0,1.1,1.0,1.2,1.6,1.5,1.6,1.5,1.3,1.3,1.3,1.2,1.4,1.2,1.0,1.3,1.2,1.3,1.3,1.1,1.3,2.5,1.9,2.1,1.8,2.2,2.1,1.7,1.8,1.8,2.5,2.0,1.9,2.1,2.0,2.4,2.3,1.8,2.2,2.3,1.5,2.3,2.0,2.0,1.8,2.1,1.8,1.8,1.8,2.1,1.6,1.9,2.0,2.2,1.5,1.4,2.3,2.4,1.8,1.8,2.1,2.4,2.3,1.9,2.3,2.5,2.3,1.9,2.0,2.3,1.8];
+  const z = [-6.0,-5.0,-5.4,-4.7,-6.1,-5.6,-5.1,-5.5,-4.5,-5.3,-6.3,-5.1,-5.2,-5.5,-7.8,-7.1,-6.5,-5.7,-6.0,-5.9,-5.4,-5.5,-6.6,-4.2,-4.5,-4.7,-4.7,-5.8,-5.9,-4.8,-4.7,-5.3,-7.1,-7.4,-5.3,-5.9,-6.5,-5.3,-4.9,-5.6,-5.8,-3.6,-5.2,-4.3,-4.8,-4.7,-6.0,-5.1,-6.2,-5.6,3.5,3.9,4.5,4.4,4.6,4.5,4.5,2.3,3.8,4.0,3.3,3.9,3.2,4.7,2.5,3.3,4.8,2.8,5.6,3.2,5.8,3.1,5.9,4.3,3.3,3.5,4.5,5.6,4.7,1.8,3.2,2.7,3.0,6.6,5.0,4.2,4.2,4.6,3.4,4.0,4.5,4.4,3.4,2.4,4.1,3.3,3.7,3.5,1.6,3.6,9.9,7.6,8.4,7.7,8.9,9.5,6.8,8.4,8.4,8.9,6.5,7.5,7.7,8.1,8.9,7.9,7.1,8.7,11.3,6.8,8.4,7.5,9.7,6.5,7.8,7.3,6.2,6.2,8.6,6.6,8.3,7.3,8.9,5.9,7.2,8.9,8.6,7.1,6.0,7.3,8.7,7.2,7.6,8.9,8.9,7.7,7.3,7.1,8.0,6.8];
+  const cols = [INDIGO, AMBER, TEAL], nm = ['セトサ', 'バーシカラー', 'バージニカ'];
+  const strip = (y: number, t: string, v: number[], lo: number, hi: number, ticks: number[], cut: number) => {
+    const X = (a: number) => 14 + ((a - lo) / (hi - lo)) * 316, seen: Record<string, number> = {};
+    return `<text x="8" y="${y}" font-size="12.8" font-weight="700" fill="${INK}">${t}</text>
+    ${v.map((a, i) => { const g = Math.floor(i / 50), key = g + ':' + Math.round(X(a) / 5), n = (seen[key] = (seen[key] || 0) + 1); return `<circle cx="${f1(X(a))}" cy="${f1(y + 14 + g * 24 + (n % 5) * 3.6)}" r="2.4" fill="${cols[g]}" fill-opacity="0.75" />`; }).join('')}
+    <line x1="${f1(X(cut))}" y1="${y + 34}" x2="${f1(X(cut))}" y2="${y + 88}" stroke="${ROSE}" stroke-dasharray="4 3" />
+    <line x1="14" y1="${y + 90}" x2="330" y2="${y + 90}" stroke="${SLATE}" />${ticks.map((a) => `<text x="${f1(X(a))}" y="${y + 105}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${a < 0 ? '−' + -a : a}</text>`).join('')}`;
+  };
+  const svg = `${svgOpen(W, H, 'アイリス150本。花弁の幅だけではバーシカラーとバージニカが重なるが、第1正準軸の得点では重なりが2本だけになる')}
+    ${nm.map((s, i) => `<circle cx="${16 + i * 100}" cy="12" r="5" fill="${cols[i]}" /><text x="${25 + i * 100}" y="16" font-size="12.4" fill="${cols[i] === AMBER ? '#b45309' : cols[i]}">${s}</text>`).join('')}
+    ${strip(42, '花弁の幅（cm）', pw, 0, 2.6, [0, 0.5, 1, 1.5, 2, 2.5], (1.326 + 2.026) / 2)}
+    ${strip(166, '第1正準軸の得点', z, -8, 12, [-8, -4, 0, 4, 8, 12], 5.89)}
+    ${footLines(W, H, [{ s: '赤い破線＝右の2種の、平均の中点' }])}
+  </svg>`;
+  return fig(svg, 'UCI Machine Learning Repository の iris データから計算しました。破線の反対側に入る花は、花弁の幅だけでは6本、第1正準軸では2本です。');
+}
+// </f-iris-axis>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-iris-axis': irisAxis,
+  'f-svm-margin': svmMargin,
+  'f-qda-line': qdaLine,
   'f-design-matrix': designMatrix,
   'f-cauchy-lamp': cauchyLamp,
   'f-ratio-aging': betaAging,
