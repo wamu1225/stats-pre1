@@ -112,7 +112,7 @@ const halo = (x: number, y: number, s: string, color: string, o: { anchor?: 'sta
   `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${o.anchor || 'start'}" font-size="${o.size || 12.4}"${o.bold ? ' font-weight="700"' : ''} fill="${color}" stroke="#fff" stroke-width="3" paint-order="stroke">${s}</text>`;
 // footLines：図の下の説明行（横軸・縦軸の意味など）。幅に収まらない行は自動で字を詰めず、止める（切れたまま公開しない）
 function footLines(W: number, H: number, lines: { s: string; color?: string }[]) {
-  const wOf = (s: string) => [...s].reduce((a, c) => a + (/[\u3000-ヿ㐀-鿿！-｠]/.test(c) ? 12.4 : 12.4 * 0.56), 0);
+  const wOf = (s: string) => [...s.replace(/<[^>]+>/g, '')].reduce((a, c) => a + (/[\u3000-ヿ㐀-鿿！-｠]/.test(c) ? 12.4 : 12.4 * 0.56), 0);
   for (const l of lines) if (wOf(l.s) > W - 4) throw new Error(`図の下の説明行が幅 ${W} に収まらない：「${l.s}」＝2行に分けるか短くする`);
   return lines.map((l, i) => `<text x="${W / 2}" y="${H - 6 - (lines.length - 1 - i) * 16}" text-anchor="middle" font-size="12.4" fill="${l.color || SLATE}">${l.s}</text>`).join('');
 }
@@ -938,8 +938,8 @@ function cauchyShape(): string {
     ${curve(b, (x) => normPdf(x), INDIGO, -6, 6, 2.2)}${curve(b, cauchyPdf, ROSE, -6, 6, 2.2)}
     <text x="${f1(PX(b, 0.6))}" y="${f1(PY(b, 0.39))}" font-size="12.4" font-weight="700" fill="${INDIGO}">標準正規</text>
     <text x="${f1(PX(b, 1.2))}" y="${f1(PY(b, 0.2))}" font-size="12.4" font-weight="700" fill="${ROSE}">コーシー</text>
-    <text x="${f1(PX(b, 4.5))}" y="${f1(PY(b, 0.13))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">3 より外</text>
-    <text x="${f1(PX(b, 4.5))}" y="${f1(PY(b, 0.13) + 15)}" text-anchor="middle" font-size="12.4" fill="${ROSE}">（両側で ${pct(tailC)}）</text>
+    <text x="${f1(PX(b, 4.2))}" y="${f1(PY(b, 0.13))}" text-anchor="middle" font-size="12.4" fill="${ROSE}">3 より外</text>
+    <text x="${f1(PX(b, 4.2))}" y="${f1(PY(b, 0.13) + 15)}" text-anchor="middle" font-size="12.4" fill="${ROSE}">（両側で ${pct(tailC)}）</text>
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">塗った面積 ＝ |X| が3を超える部分（6より外へも続く）</text>
   </svg>`;
   const cap = `コーシー分布は真ん中の山が低く、そのぶん裾がゆっくりとしか下がりません。|X| が3を超える確率は、標準正規分布では ${pct(tailN, 2)} ですが、コーシー分布では図の外の部分も合わせて ${pct(tailC)} もあります。`;
@@ -1709,9 +1709,9 @@ function expSum(): string {
     ${curve(R, (x) => Math.exp(-x), SLATE, 0, 6, 1.4, '4 3')}
     ${curve(R, (x) => x * Math.exp(-x), INDIGO, 0, 6, 2.2)}
     ${axes(R, [0, 2, 4, 6])}
-    <text x="${f1(PX(R, 1.9))}" y="${f1(PY(R, 0.66))}" font-size="12.4" fill="${SLATE}">X 1つ e^(−x)</text>
-    <text x="${f1(PX(R, 1.9))}" y="${f1(PY(R, 0.38))}" font-size="12.4" font-weight="700" fill="${INDIGO}">和 u e^(−u)</text>
-    <text x="${W / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">線分の上では、どの点も密度は e^(−u) で同じ</text>
+    <text x="${f1(PX(R, 1.9))}" y="${f1(PY(R, 0.66))}" font-size="12.4" fill="${SLATE}">X 1つ e⁻ˣ</text>
+    <text x="${f1(PX(R, 1.9))}" y="${f1(PY(R, 0.38))}" font-size="12.4" font-weight="700" fill="${INDIGO}">和 u e⁻ᵘ</text>
+    <text x="${W / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">線分の上では、どの点も密度は e⁻ᵘ で同じ</text>
     <text x="${W / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">λ = 1 の場合</text>
   </svg>`;
   const cap = `和が u になる組は線分の上に並び、u が大きいほど線分が長くなります。`;
@@ -1764,7 +1764,7 @@ function maxCdf(): string {
     ${set.map(({ n, c, t }) => `<circle cx="${f1(PX(b, 0.8))}" cy="${f1(PY(b, 0.8 ** n))}" r="3.6" fill="${c}" />
       <text x="${f1(PX(b, 0.8) - 7)}" y="${f1(PY(b, 0.8 ** n) + (n === 20 ? -2 : -5))}" text-anchor="end" font-size="12.4" font-weight="700" fill="${c}">${t} ${(0.8 ** n).toFixed(n === 20 ? 3 : 2)}</text>`).join('')}
     ${axes(b, [0, 0.2, 0.4, 0.6, 0.8, 1])}
-    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x／縦軸＝最大値が x 以下になる確率 x^n</text>
+    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x／縦軸＝最大値が x 以下になる確率 xⁿ</text>
   </svg>`;
   const cap = `個数が増えるほど曲線は右下に下がり、最大値は1に寄ります。`;
   return fig(svg, cap);
@@ -1943,7 +1943,7 @@ function maxMean(): string {
     ${set.map(({ n, c, t }, i) => `<text x="${b.x + 8}" y="${b.y + 14 + i * 17}" font-size="12.4" font-weight="700" fill="${c}">${t}：期待値 ${(n / (n + 1)).toFixed(2)}</text>`).join('')}
     <text x="${b.x + 8}" y="${b.y + 65}" font-size="12.4" fill="${ROSE}">（20個は x=1 で高さ20 まで上がる）</text>
     ${axes(b, [0, 0.2, 0.4, 0.6, 0.8, 1])}
-    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x／縦軸＝最大値の密度 n x^(n−1)／点線＝期待値</text>
+    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 x／縦軸＝最大値の密度 n xⁿ⁻¹／点線＝期待値</text>
   </svg>`;
   const cap = `個数が増えるほど密度は1の近くに集まり、期待値 n/(n+1) も1に近づきます。`;
   return fig(svg, cap);
@@ -1997,7 +1997,7 @@ function weibullMirror(): string {
     <text x="${W - 4}" y="16" text-anchor="end" font-size="12.4" font-weight="700" fill="${SLATE}">通常のワイブル分布</text>
     <text x="${W - 4}" y="31" text-anchor="end" font-size="12.4" fill="${SLATE}">最小値の極限・下限 0</text>
     ${axes(b, [-2, -1, 0, 1, 2])}
-    <text x="${W / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">右の線：P(X &gt; x) = e^(−x²)（x &gt; 0）の密度</text>
+    <text x="${W / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">右の線：P(X &gt; x) = exp(−x²)（x &gt; 0）の密度</text>
   </svg>`;
   const cap = `通常のワイブル分布を0で左右に折り返すと、極値のワイブル型になります。`;
   return fig(svg, cap);
@@ -3718,7 +3718,7 @@ function boxcoxCurves(): string {
     ${halo(P.X(1) + 7, P.Y(0) + 16, '(1, 0) で傾き1', INK, { bold: true })}
     ${ls.map((o) => halo(P.X(4) + 5, P.Y(bc(o.l)(4)) + (o.l === -0.5 ? 9 : o.l === 0 ? 1 : 4), `${o.t}：${f2(bc(o.l)(4)).replace(/\.?0+$/, '')}`, o.c, { size: 12 })).join('')}
     ${P.xAxis([0, 1, 2, 3, 4])}
-    ${footLines(W, H, [{ s: '横軸＝元の値 y、縦軸＝変換後 y^(l)、右端は y＝4 の値' }])}
+    ${footLines(W, H, [{ s: '横軸＝元の値 y、縦軸＝変換後 y⁽ˡ⁾、右端は y＝4 の値' }])}
   </svg>`;
   const cap = '1を引いて l で割るので、どの l でも y＝1 で0、そこでの傾きは1にそろいます。l＝1 は1を引くだけで形は変わりません。l が小さいほど大きい y を強く縮め、l を0に近づけると曲線は対数 log y に重なります。';
   return fig(svg, cap);
@@ -7208,7 +7208,7 @@ function jointCondSlice(): string {
     ${panel(206, 2, '割ったもの 2y', '面積 1', ROSE)}
     <text x="${172}" y="${y0 + s / 2}" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">÷ 1/2</text>
     <text x="${172}" y="${y0 + s / 2 + 14}" text-anchor="middle" font-size="16" fill="${INK}">→</text>
-    ${footLines(W, H, [{ s: '1/2 は周辺密度 f_X(0)＝切り口の面積' }])}
+    ${footLines(W, H, [{ s: '1/2 は周辺密度 f<tspan dy="3">X</tspan><tspan dy="-3">(0)＝切り口の面積</tspan>' }])}
   </svg>`;
   const cap = `x=0 で正方形を切ると、切り口の高さは f(0, y) = y で、面積は周辺密度の1/2です。1/2で割ると 2y になり、面積が1の分布（条件付き密度）になります。`;
   return fig(svg, cap);
@@ -7889,8 +7889,8 @@ function hypergeo(): string {
   const svg = `${svgOpen(W, H, '不良品10個・良品40個の箱から10個取り出す超幾何分布と、大量生産から10個調べる二項分布 B(10, 0.2) の比較')}
     ${axes(b, ks)}
     ${ks.map((k) => bar(k, hg(k), -w, ROSE) + bar(k, bn(k), 0, INDIGO)).join('')}
-    <rect x="${b.x + 104}" y="${b.y - 2}" width="10" height="10" fill="${INDIGO}" /><text x="${b.x + 118}" y="${b.y + 7}" font-size="12.4" fill="${INK}">大量生産から（二項 B(10, 0.2)）</text>
-    <rect x="${b.x + 104}" y="${b.y + 14}" width="10" height="10" fill="${ROSE}" /><text x="${b.x + 118}" y="${b.y + 23}" font-size="12.4" fill="${INK}">50個の箱から（超幾何）</text>
+    <rect x="${b.x + 104}" y="${b.y - 24}" width="10" height="10" fill="${INDIGO}" /><text x="${b.x + 118}" y="${b.y - 15}" font-size="12.4" fill="${INK}">大量生産から（二項 B(10, 0.2)）</text>
+    <rect x="${b.x + 104}" y="${b.y - 6}" width="10" height="10" fill="${ROSE}" /><text x="${b.x + 118}" y="${b.y + 3}" font-size="12.4" fill="${INK}">50個の箱から（超幾何）</text>
     ${halo(PX(b, 2) - w / 2, PY(b, hg(2)) - 4, f2(hg(2)), ROSE, { anchor: 'middle', size: 12, bold: true })}
     ${halo(PX(b, 2) + w / 2 + 8, PY(b, bn(2)) + 14, f2(bn(2)), INDIGO, { anchor: 'start', size: 12, bold: true })}
     <text x="${b.x + b.w / 2}" y="${b.y + b.h + 30}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 ＝ 10個のうちの不良品の数 k（7個以上はほぼ0）</text>
@@ -9138,9 +9138,9 @@ function vifCurve(): string {
     ${halo(P.X(0.9) - 8, P.Y(10) - 24, '0.9 → 10', ROSE, { anchor: 'end', bold: true })}
     ${halo(P.X(0.9) - 8, P.Y(10) - 8, '（SE 0.064→0.202、3.2倍）', ROSE, { anchor: 'end' })}
     ${P.xAxis([0, 0.2, 0.4, 0.6, 0.8, 1])}
-    ${footLines(W, H, [{ s: '横軸＝R_j²（ほかの説明変数で説明できる割合）' }, { s: '縦軸＝VIF＝1/(1−R_j²)' }])}
+    ${footLines(W, H, [{ s: '横軸＝R<tspan dy="3">j</tspan><tspan dy="-3">²（ほかの説明変数で説明できる割合）</tspan>' }, { s: '縦軸＝VIF＝1/(1−R<tspan dy="3">j</tspan><tspan dy="-3">²)</tspan>' }])}
   </svg>`;
-  const cap = '説明できない残り 1−R_j² が半分、5分の1、10分の1と減るたびに、係数の分散は 2倍、5倍、10倍になります。';
+  const cap = '説明できない残り 1−R<sub>j</sub>² が半分、5分の1、10分の1と減るたびに、係数の分散は 2倍、5倍、10倍になります。';
   return fig(svg, cap);
 }
 

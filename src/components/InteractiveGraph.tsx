@@ -343,8 +343,8 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           <ResponsiveContainer width="100%" height={260}>
             <ComposedChart margin={{ top: 24, right: 16, left: 0, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" dataKey="x" domain={[-3, 3]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} label={{ value: '数学（標準化）', position: 'insideBottom', offset: -12, fontSize: 11 }} />
-              <YAxis type="number" dataKey="y" domain={[-3, 3]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} width={28} label={{ value: '理科', angle: -90, position: 'insideLeft', offset: 2, fontSize: 11 }} />
+              <XAxis type="number" dataKey="x" domain={[-3.5, 3.5]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} label={{ value: '数学（標準化）', position: 'insideBottom', offset: -12, fontSize: 11 }} />
+              <YAxis type="number" dataKey="y" domain={[-3.5, 3.5]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} width={36} label={{ value: '理科（標準化）', angle: -90, position: 'insideLeft', offset: 2, fontSize: 11 }} />
               <Scatter data={points} dataKey="y" fill="var(--primary)" fillOpacity={0.55} isAnimationActive={false} />
               <Line data={axis} dataKey="y" stroke="#ef4444" strokeWidth={2.5} dot={false} isAnimationActive={false} />
               <Line data={axis2} dataKey="y" stroke="#64748b" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
@@ -436,7 +436,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               <Line type="monotone" dataKey="ref" stroke="#94a3b8" strokeDasharray="5 5" dot={false} isAnimationActive={false} />
             </ComposedChart>
           </ResponsiveContainer>
-          <div style={{ textAlign: 'center', fontSize: '0.68rem', color: '#94a3b8', marginTop: 2 }}>
+          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#94a3b8', marginTop: 2 }}>
             元の分布＝指数分布（右に歪み、歪度2）。点線: N(0,1)。横軸は標準化した平均。
           </div>
           <div style={{ textAlign: 'center', fontSize: '0.8rem', marginTop: 4 }}>
@@ -463,7 +463,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 2 }}>
             {kurtRows.map(row => (
-              <span key={row.key} style={{ fontSize: '0.68rem', fontWeight: 600, color: row.color }}>
+              <span key={row.key} style={{ fontSize: '0.72rem', fontWeight: 600, color: row.color }}>
                 <span style={{ display: 'inline-block', width: 9, height: 9, background: row.color, borderRadius: 2, marginRight: 4 }} />
                 {row.label} <span style={{ color: '#94a3b8', fontWeight: 400 }}>— {row.example}</span>
               </span>
@@ -489,7 +489,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               肝心の x=3〜5 が下2割に潰れて差が見えなかった（実機スクショで確認）。
               対数目盛にすると **正規は急降下する曲線・ラプラスはほぼ直線** になり、
               「落ち方そのものが違う」が一目で出る。これが裾の重さの正体。 */}
-          <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', margin: '4px 0 2px' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', margin: '4px 0 2px' }}>
             裾だけを拡大（x = 2 〜 5・<span style={{ color: 'var(--primary)' }}>縦軸は対数目盛</span>）
           </div>
           <ResponsiveContainer width="100%" height={118}>
@@ -499,14 +499,14 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
                   いちばん長い "0.00001" が左端で切れる（実機で "00001" と出た）ので 0 にしてある。 */}
               <YAxis scale="log" domain={[1e-6, 1e-1]} ticks={[1e-5, 1e-3, 1e-1]}
                      tickFormatter={(v: number) => (v >= 0.1 ? '0.1' : v >= 0.001 ? '0.001' : '0.00001')}
-                     tick={{ fontSize: 9, fill: '#94a3b8' }} width={46} />
+                     tick={{ fontSize: 11, fill: '#64748b' }} width={52} />
               {kurtRows.map(row => (
                 <Line key={row.key} type="monotone" dataKey={row.key}
                       stroke={row.color} strokeWidth={2} dot={false} isAnimationActive={false} />
               ))}
             </ComposedChart>
           </ResponsiveContainer>
-          <div style={{ fontSize: '0.64rem', color: '#64748b', lineHeight: 1.5 }}>
+          <div style={{ fontSize: '0.72rem', color: '#64748b', lineHeight: 1.5 }}>
             正規（グレー）は右へ行くほど<strong>急降下</strong>し、ラプラス（紫）は<strong>ほぼ直線</strong>のまま下がります。
             この<strong>落ち方そのものの違い</strong>が裾の重さです。x=5 では高さが<strong>約400倍</strong>も開きます。
             数で言うと、<strong>±3σ の外に出る確率は 正規 0.27%（1000回に約3回）に対し、ラプラスは 1.44%（約14回）＝5.3倍</strong>。
