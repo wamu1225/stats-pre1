@@ -47,9 +47,9 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "Designing Household Survey Samples: Practical Guidelines（Series F No. 98）", publisher: "国際連合統計部、2008年", url: "https://unstats.un.org/unsd/publication/seriesf/seriesf_98e.pdf", use: "有限修正係数を省く5%の目安（7章）と、周期のある並びで系統抽出が偏ること（付録）。", viewed: '2026-12-25' },
   ],
   '3.6b-missing-em': [
-    { title: "Inference and Missing Data（Biometrika 63巻3号、581〜592ページ）", publisher: "D. B. Rubin、1976年", url: "https://doi.org/10.1093/biomet/63.3.581", use: "欠測の型を分ける考え方の原論文。", viewed: '2026-12-25' },
+    { title: "Flexible Imputation of Missing Data 第2版、1.2節", publisher: "S. van Buuren", url: "https://stefvanbuuren.name/fimd/sec-MCAR.html", use: "Rubin（1976）による欠測の3つの型の定義。", viewed: '2026-12-25' },
     { title: "Flexible Imputation of Missing Data 第2版、2.3節", publisher: "S. van Buuren", url: "https://stefvanbuuren.name/fimd/sec-whyandwhen.html", use: "多重代入の結果を合わせる式（合計の分散 T）。", viewed: '2026-12-25' },
-    { title: "Maximum Likelihood from Incomplete Data via the EM Algorithm（Journal of the Royal Statistical Society: Series B 39巻1号）", publisher: "A. P. Dempster、N. M. Laird、D. B. Rubin、1977年", url: "https://doi.org/10.1111/j.2517-6161.1977.tb01600.x", use: "EM アルゴリズムの原論文。", viewed: '2026-12-25' },
+    { title: "Maximum Likelihood from Incomplete Data via the EM Algorithm（Journal of the Royal Statistical Society: Series B 39巻1号、1〜22ページ）", publisher: "A. P. Dempster、N. M. Laird、D. B. Rubin、1977年", url: "https://doi.org/10.1111/j.2517-6161.1977.tb01600.x", use: "EM アルゴリズムの原論文。要約で、更新のたびに尤度が減らないことと、混合分布への応用。", viewed: '2026-12-25' },
   ],
 };
 
