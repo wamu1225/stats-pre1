@@ -28,6 +28,10 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "e-Handbook of Statistical Methods「Beta Distribution」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366h.htm", use: "密度、期待値、分散、モーメント法で α と β を決める式。", viewed: '2026-12-25' },
     { title: "e-Handbook of Statistical Methods「Cauchy Distribution」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3663.htm", use: "密度と累積分布関数、平均と標準偏差が定義されないこと。", viewed: '2026-12-25' },
   ],
+  '2.1-regression': [
+    { title: "e-Handbook of Statistical Methods「Least Squares」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm", use: "残差の二乗和を最小にして係数を決める基準。", viewed: '2026-12-25' },
+    { title: "Least squares, method of", publisher: "Encyclopedia of Mathematics", url: "https://encyclopediaofmath.org/wiki/Least_squares,_method_of", use: "最小二乗推定量が観測値の1次式で不偏なこと、正規分布の誤差で有効になること、ガウス＝マルコフの定理の呼び名。", viewed: '2026-12-25' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');

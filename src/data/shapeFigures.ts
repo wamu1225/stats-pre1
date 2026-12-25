@@ -5996,10 +5996,8 @@ function estimatorClasses(): string {
 
 // ============ 2.1 節1：偏回帰係数（週末をそろえた傾きと、気温だけの傾き） ============
 function partialCoefData() {
-  const g = gaussFrom(mulberry32(20261147));
-  const wd = [10, 12, 13, 15, 16, 18, 19, 21, 22, 24, 25, 27];
-  const we = [20, 23, 25, 26, 28, 30, 31, 32];
-  const pts = [...wd.map((t) => ({ t, w: 0 })), ...we.map((t) => ({ t, w: 1 }))].map((d) => ({ ...d, y: 15 + 0.3 * d.t + 3.5 * d.w + 0.6 * g() }));
+  // 2.1 節2 の手計算と同じ8日（イベントの無い日）
+  const pts = [[16, 0, 20.0], [18, 0, 20.3], [20, 0, 20.8], [22, 0, 21.5], [24, 0, 22.4], [26, 1, 26.5], [28, 1, 26.5], [30, 1, 27.7]].map(([t, w, y]) => ({ t, w, y }));
   const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length;
   const slope = (xs: number[], ys: number[]) => { const mx = mean(xs), my = mean(ys); return xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0); };
   // 気温だけの単回帰
@@ -6020,14 +6018,14 @@ function partialCoef(): string {
   const svg = `${svgOpen(W, H, '暑い日に週末が多いと、気温だけの直線は急になる。週末かどうかをそろえると平日と週末の2本の直線は同じ傾きになる')}
     ${P.yTicks([18, 22, 26, 30])}${P.xAxis([10, 15, 20, 25, 30])}
     <text x="4" y="18" font-size="12.4" fill="${SLATE}">売上（万円）</text>
-    ${P.line((x) => aAll + bAll * x, SLATE, 2, 9, 33, '5 4')}
+    ${P.line((x) => aAll + bAll * x, SLATE, 2, 12, 33, '5 4')}
     ${P.line((x) => a[0] + b * x, INDIGO, 2.2, 9, 33)}
     ${P.line((x) => a[1] + b * x, AMBER, 2.2, 9, 33)}
     ${pts.map((d) => d.w ? `<circle cx="${f1(P.X(d.t))}" cy="${f1(P.Y(d.y))}" r="3.6" fill="#fff" stroke="${AMBER}" stroke-width="1.8" />` : `<circle cx="${f1(P.X(d.t))}" cy="${f1(P.Y(d.y))}" r="3.4" fill="${INDIGO}" />`).join('')}
     ${halo(P.X(9), P.Y(a[1] + b * 16.5) - 8, `週末　傾き ${f2(b)}`, '#b45309', { bold: true })}
     ${halo(P.X(17), P.Y(a[0] + b * 17) + 22, `平日　共通の傾き ${f2(b)}`, INDIGO, { bold: true })}
     ${halo(P.X(33), P.Y(aAll + bAll * 33) - 10, `気温だけ　傾き ${f2(bAll)}`, INK, { anchor: 'end', bold: true })}
-    ${footLines(W, H, [{ s: '横軸 ＝ 気温（℃）　イベントの無い20日' }])}
+    ${footLines(W, H, [{ s: '横軸 ＝ 気温（℃）　イベントの無い8日' }])}
   </svg>`;
   const cap = `白丸の週末は暑い日に偏っています。気温だけで直線を引くと（灰の破線）、週末の上乗せまで気温のせいになり、傾きは ${f2(bAll)} です。週末かどうかを式に入れると、平日の中・週末の中で比べた傾き ${f2(b)} が残ります。これが偏回帰係数です。`;
   return fig(svg, cap);
@@ -11779,7 +11777,25 @@ function cauchyLamp(): string {
   return fig(svg, '向きは等間隔なのに、当たる位置の間隔は外側ほど開きます。壁とほぼ平行な向きが選ばれると、位置はいくらでも遠くなります。');
 }
 // </f-cauchy-lamp>
+// <f-design-matrix>
+// 2.1 節2：8日分の計画行列と、平日の列も足したときの重なり
+function designMatrix(): string {
+  const W = 344, H = 286, T = [16, 18, 20, 22, 24, 26, 28, 30], y0 = 62, rh = 22;
+  const cell = (x: number, i: number, v: number | string, c: string, on = true, w = 44) => `<rect x="${x}" y="${y0 + i * rh}" width="${w}" height="${rh - 2}" fill="${c}" fill-opacity="${on ? 0.28 : 0.05}" /><text x="${x + w / 2}" y="${y0 + i * rh + 15}" text-anchor="middle" font-size="12.6" fill="${INK}">${v}</text>`;
+  const col = (x: number, t: string, c: string) => `<text x="${x + 22}" y="${y0 - 8}" text-anchor="middle" font-size="12.6" font-weight="700" fill="${c}">${t}</text>`;
+  const svg = `${svgOpen(W, H, '左は切片、気温、週末の3列からなる計画行列。右は切片、平日、週末の3列で、平日と週末を足すとどの行も切片の1と同じになる')}
+    <text x="78" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">使う行列 X</text><text x="258" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="${ROSE}">平日の列も作ると</text>
+    ${col(8, '切片', INK)}${col(56, '気温', TEAL)}${col(104, '週末', '#b45309')}
+    ${T.map((t, i) => cell(8, i, 1, SLATE) + cell(56, i, t, TEAL) + cell(104, i, i > 4 ? 1 : 0, AMBER, i > 4)).join('')}
+    ${col(188, '平日', INDIGO)}${col(236, '週末', '#b45309')}${col(290, '合計', ROSE)}
+    ${T.map((_, i) => cell(188, i, i > 4 ? 0 : 1, INDIGO, i <= 4) + cell(236, i, i > 4 ? 1 : 0, AMBER, i > 4) + cell(290, i, 1, ROSE)).join('')}
+    ${footLines(W, H, [{ s: '1行＝1日。上の5行が平日、下の3行が週末' }, { s: '右の合計の列は、左の切片の列と同じになる' }])}
+  </svg>`;
+  return fig(svg, '平日と週末の列を両方入れると、足した列が切片の列と一致します。切片を1増やして平日と週末の係数を1ずつ減らしても予測が変わらないので、係数が1組に決まりません。');
+}
+// </f-design-matrix>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-design-matrix': designMatrix,
   'f-cauchy-lamp': cauchyLamp,
   'f-ratio-aging': betaAging,
   'f-ratio-conc': betaConc,
