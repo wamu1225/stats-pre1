@@ -755,10 +755,10 @@ def({ id: 'beta-binom', title: 'ベータ分布の事後平均', moduleId: '3.1-
   const d = 3;
   const c = makeChoices(r, ans, [x / n, (a + x - 1) / (a + b + n - 2), (a + x) / (b + n), (a + n - x) / (a + b + n)], d, 'prob');
   return { gid: 'beta-binom', seed, digits: d, answer: roundTo(ans, d), ...c,
-    stem: String.raw`成功確率 $p$ の事前分布をベータ分布 $\mathrm{Be}(${a}, ${b})$ とします。$${n}$ 回の独立な試行で $${x}$ 回成功しました。$p$ の事後平均を求めてください。`,
+    stem: String.raw`成功確率 $p$ の事前分布をベータ分布 $\mathrm{Beta}(${a}, ${b})$ とします。$${n}$ 回の独立な試行で $${x}$ 回成功しました。$p$ の事後平均を求めてください。`,
     steps: [
-      String.raw`ベータ分布は二項分布の共役事前分布で、事後分布は $\mathrm{Be}(${a} + ${x},\ ${b} + ${n - x}) = \mathrm{Be}(${a + x}, ${b + n - x})$`,
-      String.raw`$\mathrm{Be}(\alpha, \beta)$ の平均は $\alpha/(\alpha + \beta)$ なので $${a + x}/${a + b + n} = ${num(ans, 4)}$`,
+      String.raw`ベータ分布は二項分布の共役事前分布で、事後分布は $\mathrm{Beta}(${a} + ${x},\ ${b} + ${n - x}) = \mathrm{Beta}(${a + x}, ${b + n - x})$`,
+      String.raw`$\mathrm{Beta}(\alpha, \beta)$ の平均は $\alpha/(\alpha + \beta)$ なので $${a + x}/${a + b + n} = ${num(ans, 4)}$`,
     ],
     params: { a, b, n, x } };
 } });

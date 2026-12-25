@@ -10466,7 +10466,7 @@ function bayesSpam(): string {
     ${seg(y3, x0, w * (a / z), ROSE, 0.55)}${seg(y3, x0 + w * (a / z), w * (b / z), SLATE, 0.6)}
     ${t(x0 + 6, y3 + 20, `スパム ${f2(a / z)}`, '#ffffff', 'start', true)}${t(x0 + w * (a / z) - 4, y3 + 48, `正常 ${f2(b / z)}`, INK, 'end')}
   </svg>`;
-  const cap = `帯の幅が確率です。②で点線の部分（2語を含まないメール）は、見たデータと合わないので消えます。残った2本の比 ${f2(a)} : 0.035 は③でも変わらず、全体を1に戻すために合計で割るだけです。`;
+  const cap = `帯の幅が確率です。②で点線の部分（2語を含まないメール）は、見たデータと合わないので消えます。残った2本の比 ${f2(a)} : 0.035 を保ったまま、全体が1になるように合計で割ったのが③です。`;
   return fig(svg, cap);
 }
 
@@ -10475,28 +10475,32 @@ function betaUpdate(): string {
   const W = 360, H = 330;
   const k = 7, n = 10, mle = k / n;
   const panels = [
-    { a: 1, b: 1, y: 40, name: '弱い事前分布 Beta(1, 1)（一様）' },
-    { a: 5, b: 5, y: 196, name: '強い事前分布 Beta(5, 5)（0.5 のまわり）' },
+    { a: 1, b: 1, y: 40, name: '一様な事前分布 Beta(1, 1)' },
+    { a: 5, b: 5, y: 196, name: '0.5 に山のある事前分布 Beta(5, 5)' },
   ];
   let out = '';
   panels.forEach((P) => {
     const A = P.a + k, B = P.b + n - k, mean = A / (A + B);
     const bx: Box = { x: 14, y: P.y + 16, w: 330, h: 90, xMin: 0, xMax: 1, yMax: 3.8 };
+    const map = (A - 1) / (A + B - 2);
     out += `<text x="14" y="${P.y}" font-size="12.4" font-weight="700" fill="${INK}">${P.name}</text>
       ${area(bx, betaPdf(A, B), 0.001, 0.999, INDIGO, 0.25)}
       ${curve(bx, betaPdf(A, B), INDIGO, 0.001, 0.999, 2)}
       ${curve(bx, betaPdf(P.a, P.b), SLATE, 0.001, 0.999, 1.6, '5 4')}
       <line x1="${f1(PX(bx, mle))}" y1="${bx.y}" x2="${f1(PX(bx, mle))}" y2="${bx.y + bx.h}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="3 3" />
-      <line x1="${f1(PX(bx, mean))}" y1="${bx.y + 6}" x2="${f1(PX(bx, mean))}" y2="${bx.y + bx.h}" stroke="${INDIGO}" stroke-width="1.6" />
-      <text x="${f1(PX(bx, mean) - 4)}" y="${bx.y + 4}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">事後 Beta(${A}, ${B})・平均 ${f2(mean)}</text>
+      <line x1="${f1(PX(bx, mean))}" y1="${f1(PY(bx, betaPdf(A, B)(mean)))}" x2="${f1(PX(bx, mean))}" y2="${bx.y + bx.h}" stroke="${INDIGO}" stroke-width="1.8" />
+      <circle cx="${f1(PX(bx, map))}" cy="${f1(PY(bx, betaPdf(A, B)(map)))}" r="4.5" fill="${AMBER}" />
+      ${halo(16, bx.y + 18, `事後 Beta(${A}, ${B})`, INDIGO, { bold: true })}
+      ${halo(16, bx.y + 35, `平均 ${A}/${A + B}＝${f2(mean)}`, INDIGO)}
+      ${halo(16, bx.y + 52, `MAP ${A - 1}/${A + B - 2}＝${f2(map)}`, '#b45309')}
       ${axes(bx, [0, 0.5, 1])}
       <text x="${f1(PX(bx, mle))}" y="${bx.y + bx.h + 14}" text-anchor="middle" font-size="12.4" fill="${ROSE}">0.7</text>`;
   });
-  const svg = `${svgOpen(W, H, 'コインを10回投げて7回表。一様な事前分布Beta(1,1)では事後分布Beta(8,4)で平均0.67。0.5のまわりの事前分布Beta(5,5)では事後分布Beta(12,8)で平均0.60と、0.5の側へ引き寄せられる')}
-    <text x="14" y="16" font-size="12.4" fill="${SLATE}">点線＝事前分布　塗り＝事後分布　赤の点線＝最尤推定 0.7</text>
+  const svg = `${svgOpen(W, H, 'コインを10回投げて7回表。一様な事前分布Beta(1,1)では事後分布Beta(8,4)で平均0.67・頂上0.70。0.5のまわりの事前分布Beta(5,5)では事後分布Beta(12,8)で平均0.60・頂上0.61と、0.5の側へ引き寄せられる')}
+    <text x="14" y="16" font-size="12.4" fill="${SLATE}">灰の破線＝事前分布、赤の点線＝最尤推定 0.7</text>
     ${out}
   </svg>`;
-  const cap = `横軸は表の確率 p です。同じ「10回中7回」でも、0.5 のまわりに山のある事前分布から始めると、事後分布の山は 0.7 まで動ききりません。`;
+  const cap = `横軸は表の確率 p です。「0.5 に近いはず」という知識を入れると、事後平均は 0.60 になります。紫の線が平均、橙の丸が頂上（MAP）です。`;
   return fig(svg, cap);
 }
 
@@ -10533,7 +10537,7 @@ function shrinkage(): string {
     ${axes({ ...bx, y: base - 0, h: 0 }, [40, 50, 60, 70, 80])}
     <text x="${f1(PX(bx, mu))}" y="${base + 32}" text-anchor="middle" font-size="12.4" fill="${SLATE}">全体の平均 ${mu}</text>
   </svg>`;
-  const cap = `点数の標準偏差を10点、学校の平均どうしのばらつきを5点、全体の平均を60点とした図です（実際はこれらもデータから推定します）。推定値は、学校の平均と60点を重み n/(n＋4) で混ぜた値で（4 は、点数の分散 10² を学校間の分散 5² で割った値）、50人のA校は重み0.93、5人のB校は0.56です。75点だったB校は、70点のA校より下になります。`;
+  const cap = `推定値では、75点だった5人のB校が、70点だった50人のA校を下回ります。`;
   return fig(svg, cap);
 }
 
@@ -11681,6 +11685,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-cca-weight': ccaWeight, 'f-cca-pairs': ccaPairs, 'f-cca-vs-reg': ccaVsReg, 'f-sem-gap': semGap, 'f-sem-fit': semFitLines, 'f-mv3-choose': mv3Choose, 'f-cca-matrix': ccaMatrix, 'f-sem-reverse': semReverse,
   'f-mv-choose': mvChoose,
   'f-bayes-spam': bayesSpam, 'f-conjugate-coin': betaUpdate, 'f-shrinkage': shrinkage,
+  'f-bayes-product': bayesProduct, 'f-normal-weight': normalWeight, 'f-prior-washout': priorWashout, 'f-credible': credibleInterval, 'f-prior-scale': priorScale, 'f-jeffreys': jeffreysU, 'f-marginal-samples': marginalSamples, 'f-hier-tree': hierTree, 'f-flat-posterior': flatPosterior, 'f-jeffreys-invariant': jeffreysInvariant, 'f-cred-vs-conf': credVsConf, 'f-school-noise': schoolNoise, 'f-shrink-weight': shrinkWeight,
   'f-memoryless-geo': memorylessGeo, 'f-negbin-strip': negbinStrip,
   'f-memoryless-cont': memorylessExp,
   'f-em': emResponsibility,
@@ -12034,6 +12039,271 @@ function lnDf(): string {
   </svg>`;
   const cap = '実験の回数だけマスがあり、1マスは全体の平均に使います。残りの n−1 マスに、2水準の因子を1つずつ入れられます。';
   return fig(svg, cap);
+}
+
+// ============ 3.1 ベイズ推定（2026-12-25 段落点検の回） ============
+// ベータ分布の分位点（台形で積み上げて線形補間）
+function betaQuantile(a: number, b: number, q: number): number {
+  const N = 20000, f = betaPdf(a, b);
+  let acc = 0;
+  for (let i = 0; i < N; i++) {
+    const s = (f(i / N) + f((i + 1) / N)) / 2 / N;
+    if (acc + s >= q) return (i + (q - acc) / s) / N;
+    acc += s;
+  }
+  return 1;
+}
+
+// 3.1 節2：事前分布 × 尤度 ∝ 事後分布（3段、横軸をそろえる）
+function bayesProduct(): string {
+  const W = 344, H = 384, x0 = 14, w = 316, h = 66;
+  const like = (p: number) => p ** 7 * (1 - p) ** 3, top = like(0.7);
+  const rows = [
+    { y: 34, fn: betaPdf(5, 5), max: betaPdf(5, 5)(0.5), c: SLATE, name: '事前分布 Beta(5, 5)', ex: 'p⁴(1−p)⁴', peak: 0.5 },
+    { y: 150, fn: (p: number) => like(p) / top, max: 1, c: ROSE, name: '× 尤度（10回中7回表）', ex: 'p⁷(1−p)³', peak: 0.7 },
+    { y: 266, fn: betaPdf(12, 8), max: betaPdf(12, 8)(11 / 18), c: INDIGO, name: '∝ 事後分布 Beta(12, 8)', ex: 'p¹¹(1−p)⁷', peak: 11 / 18 },
+  ];
+  const body = rows.map((r) => {
+    const b: Box = { x: x0, y: r.y, w, h, xMin: 0, xMax: 1, yMax: r.max * 1.08 };
+    return `${area(b, r.fn, 0.001, 0.999, r.c, 0.22)}${curve(b, r.fn, r.c, 0.001, 0.999, 2)}
+      <line x1="${f1(PX(b, r.peak))}" y1="${r.y + 5}" x2="${f1(PX(b, r.peak))}" y2="${r.y + h}" stroke="${r.c}" stroke-width="1.6" stroke-dasharray="4 3" />
+      <line x1="${x0}" y1="${r.y + h}" x2="${x0 + w}" y2="${r.y + h}" stroke="${SLATE}" />
+      <text x="${x0}" y="${r.y - 8}" font-size="12.4" font-weight="700" fill="${r.c}">${r.name}</text>
+      ${halo(x0 + 2, r.y + 18, r.ex, INK)}
+      <text x="${f1(PX(b, r.peak))}" y="${r.y + h + 14}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${r.c}">${f2(r.peak)}</text>
+      <text x="${x0}" y="${r.y + h + 14}" font-size="12.4" fill="${SLATE}">0</text><text x="${x0 + w}" y="${r.y + h + 14}" text-anchor="end" font-size="12.4" fill="${SLATE}">1</text>`;
+  }).join('');
+  const svg = `${svgOpen(W, H, '3段の曲線。事前分布Beta(5,5)は頂上0.5、尤度は頂上0.7、掛けた事後分布Beta(12,8)は頂上0.61で、2つの間にある')}
+    ${body}${footLines(W, H, [{ s: '横軸＝p、破線＝頂上（縦の目盛りは段ごとに違う）' }])}</svg>`;
+  return fig(svg, '同じ p の高さどうしを掛けると、指数が足されます。事後分布の頂上は、事前分布と尤度の頂上の間に来ます。');
+}
+
+// 3.1 節2：正規分布の事後平均は、分散の逆数の比で混ぜた値
+function normalWeight(): string {
+  const W = 344, H = 262, x0 = 14, w = 316;
+  const block = (y: number, n: number) => {
+    const a = 1, d = 4 * n, t = a + d, m = (1.5 * d) / t, u = w / 21;
+    const px = (v: number) => x0 + (v / 1.5) * w;
+    return `<text x="${x0}" y="${y}" font-size="12.4" font-weight="700" fill="${INK}">${n}回測る：分散の逆数 1＋${d}＝${t}</text>
+      <rect x="${x0}" y="${y + 8}" width="${f1(u * a)}" height="20" fill="${SLATE}" fill-opacity="0.7" />
+      <rect x="${f1(x0 + u * a)}" y="${y + 8}" width="${f1(u * d)}" height="20" fill="${ROSE}" fill-opacity="0.65" />
+      <line x1="${x0}" y1="${y + 58}" x2="${x0 + w}" y2="${y + 58}" stroke="${SLATE}" />
+      <circle cx="${px(0)}" cy="${y + 58}" r="5" fill="${SLATE}" /><circle cx="${px(1.5)}" cy="${y + 58}" r="5" fill="${ROSE}" />
+      <circle cx="${f1(px(m))}" cy="${y + 58}" r="6" fill="${INDIGO}" />
+      <text x="${x0 - 4}" y="${y + 78}" font-size="12.4" fill="${SLATE}">0</text><text x="${x0 + w + 4}" y="${y + 78}" text-anchor="end" font-size="12.4" fill="${ROSE}">1.5</text>
+      ${halo(px(m) - 4, y + 48, `事後平均 (0×1＋1.5×${d})/${t}＝${f2(m)}`, INDIGO, { anchor: 'end', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, '事後平均の重み。n=1では分散の逆数が事前1・データ4で事後平均1.20。n=5では事前1・データ20で事後平均1.43')}
+    ${block(18, 1)}${block(122, 5)}
+    ${footLines(W, H, [{ s: '帯＝分散の逆数（灰＝事前 1/1²、赤＝データ n/0.5²）' }, { s: '丸＝灰 事前の平均、赤 データの平均、紫 事後平均' }])}</svg>`;
+  return fig(svg, 'データが増えると赤の帯だけが伸びるので、事後平均はデータの平均 1.5 へ寄ります。');
+}
+
+// 3.1 節3：データが増えると、事前分布の違いが消える
+function priorWashout(): string {
+  const W = 344, H = 308, x0 = 14, w = 316, h = 88;
+  const panel = (y: number, n: number, k: number, yMax: number) => {
+    const b: Box = { x: x0, y, w, h, xMin: 0, xMax: 1, yMax };
+    const P = [{ a: 1 + k, bb: 1 + n - k, c: TEAL }, { a: 5 + k, bb: 5 + n - k, c: INDIGO }];
+    return `<text x="${x0}" y="${y - 8}" font-size="12.4" font-weight="700" fill="${INK}">${n}回中${k}回が表</text>
+      ${P.map((q) => `${area(b, betaPdf(q.a, q.bb), 0.001, 0.999, q.c, 0.14)}${curve(b, betaPdf(q.a, q.bb), q.c, 0.001, 0.999, 2)}`).join('')}
+      ${P.map((q, i) => halo(x0 + 2, y + 16 + i * 17, `事後平均 ${f2(q.a / (q.a + q.bb))}`, q.c, { bold: true })).join('')}
+      ${axes(b, [0, 0.5, 0.7, 1])}`;
+  };
+  const svg = `${svgOpen(W, H, '10回中7回では、一様な事前分布からの事後平均0.67とBeta(5,5)からの0.60で山がずれる。100回中70回では0.70と0.68で山がほぼ重なり、細くなる')}
+    ${panel(28, 10, 7, 3.9)}${panel(164, 100, 70, 9.6)}
+    ${footLines(W, H, [{ s: '緑＝Beta(1, 1) から、紫＝Beta(5, 5) から' }, { s: '横軸＝p（縦の目盛りは上下で違う）' }])}</svg>`;
+  return fig(svg, 'データが増えると、2つの事後分布はほぼ重なり、事前分布の影響は小さくなります。');
+}
+
+// 3.1 節3：95%ベイズ信用区間（両端2.5%）
+function credibleInterval(): string {
+  const W = 344, H = 196;
+  const b: Box = { x: 14, y: 26, w: 316, h: 116, xMin: 0, xMax: 1, yMax: 3.9 };
+  const fn = betaPdf(12, 8), lo = betaQuantile(12, 8, 0.025), hi = betaQuantile(12, 8, 0.975), base = b.y + b.h;
+  const svg = `${svgOpen(W, H, `事後分布Beta(12,8)の両端2.5%ずつを除いた中央95%が、${f2(lo)}から${f2(hi)}のベイズ信用区間`)}
+    ${area(b, fn, lo, hi, INDIGO, 0.3)}${area(b, fn, 0.001, lo, ROSE, 0.6)}${area(b, fn, hi, 0.999, ROSE, 0.6)}${curve(b, fn, INDIGO, 0.001, 0.999, 2)}
+    <line x1="${b.x}" y1="${base}" x2="${b.x + b.w}" y2="${base}" stroke="${SLATE}" />
+    <line x1="${f1(PX(b, lo))}" y1="${base}" x2="${f1(PX(b, hi))}" y2="${base}" stroke="${INDIGO}" stroke-width="5" />
+    ${halo(PX(b, 0.6), base - 36, '95%', INDIGO, { anchor: 'middle', bold: true, size: 15 })}
+    ${halo(PX(b, lo) - 12, base - 16, '2.5%', ROSE, { anchor: 'end', bold: true })}${halo(PX(b, hi) + 14, base - 16, '2.5%', ROSE, { bold: true })}
+    ${[[0, '0'], [lo, f2(lo)], [hi, f2(hi)], [1, '1']].map(([v, s]) => `<text x="${f1(PX(b, v as number))}" y="${base + 16}" text-anchor="middle" font-size="12.4" fill="${s === '0' || s === '1' ? SLATE : INDIGO}"${s === '0' || s === '1' ? '' : ' font-weight="700"'}>${s}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横軸＝表の確率 p、曲線＝事後分布 Beta(12, 8)' }])}</svg>`;
+  return fig(svg, `事後分布で p が ${f2(lo)} から ${f2(hi)} に入る確率が95%です。`);
+}
+
+// 3.1 節4：p の一様分布を対数オッズに写すと山になる
+function priorScale(): string {
+  const W = 344, H = 330, x0 = 14, w = 316;
+  const top: Box = { x: x0, y: 30, w, h: 50, xMin: 0, xMax: 1, yMax: 1.2 };
+  const bot: Box = { x: x0, y: 174, w, h: 100, xMin: -4, xMax: 4, yMax: 0.27 };
+  const lg = (p: number) => Math.log(p / (1 - p));
+  const dens = (l: number) => Math.exp(-l) / (1 + Math.exp(-l)) ** 2;
+  const tb = top.y + top.h;
+  const cuts = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+  const strip = (a: number, z: number, c: string) => {
+    const xa = PX(top, a), xz = PX(top, z), la = PX(bot, lg(a)), lz = PX(bot, lg(z));
+    return `<rect x="${f1(xa)}" y="${f1(PY(top, 1))}" width="${f1(xz - xa)}" height="${f1(tb - PY(top, 1))}" fill="${c}" fill-opacity="0.5" />${area(bot, dens, lg(a), lg(z), c, 0.5)}
+      <polygon points="${f1(xa)},${tb + 20} ${f1(xz)},${tb + 20} ${f1(lz)},${bot.y - 6} ${f1(la)},${bot.y - 6}" fill="${c}" fill-opacity="0.12" />`;
+  };
+  const svg = `${svgOpen(W, H, 'pの一様分布を対数オッズに写すと、0を中心とする山になる。p=0.5から0.6の帯は対数オッズで0から0.41と狭く高く、0.8から0.9の帯は1.39から2.20と広く低い')}
+    <text x="${x0}" y="18" font-size="12.4" font-weight="700" fill="${INK}">p で見ると、平ら</text>
+    <rect x="${x0}" y="${f1(PY(top, 1))}" width="${w}" height="${f1(tb - PY(top, 1))}" fill="${SLATE}" fill-opacity="0.16" />
+    ${strip(0.5, 0.6, ROSE)}${strip(0.8, 0.9, AMBER)}
+    ${cuts.map((p) => `<line x1="${f1(PX(top, p))}" y1="${f1(PY(top, 1))}" x2="${f1(PX(top, p))}" y2="${tb}" stroke="${SLATE}" stroke-opacity="0.5" />`).join('')}
+    ${axes(top, [0, 0.5, 0.6, 0.8, 0.9])}
+    <text x="${x0}" y="${bot.y + 10}" font-size="12.4" font-weight="700" fill="${INK}">対数オッズで</text><text x="${x0}" y="${bot.y + 26}" font-size="12.4" font-weight="700" fill="${INK}">見ると、山</text>
+    ${area(bot, dens, -4, 4, SLATE, 0.16)}${curve(bot, dens, INK, -4, 4, 2)}
+    ${cuts.map((p) => `<line x1="${f1(PX(bot, lg(p)))}" y1="${f1(PY(bot, dens(lg(p))))}" x2="${f1(PX(bot, lg(p)))}" y2="${bot.y + bot.h}" stroke="${SLATE}" stroke-opacity="0.5" />`).join('')}
+    ${axes(bot, [-4, -2, 0, 2, 4])}
+    ${footLines(W, H, [{ s: '縦線で区切った帯は、どれも確率 0.1（端は図の外へ）' }, { s: '赤＝p が 0.5〜0.6、橙＝p が 0.8〜0.9' }])}</svg>`;
+  return fig(svg, '同じ確率 0.1 でも、対数オッズでは赤の帯が狭く、橙の帯が広くなります。狭い所ほど高くなるので、中央が高い山になります。');
+}
+
+// 3.1 節4：ジェフリーズ事前分布 Beta(1/2,1/2) と、p を見分けられる幅
+function jeffreysU(): string {
+  const W = 344, H = 262;
+  const b: Box = { x: 14, y: 24, w: 316, h: 106, xMin: 0, xMax: 1, yMax: 2.4 };
+  const fn = betaPdf(0.5, 0.5), y = b.y + b.h + 50;
+  const pts = [0.02, 0.1, 0.3, 0.5, 0.7, 0.9, 0.98];
+  const clip = 0.0185;
+  const svg = `${svgOpen(W, H, 'ジェフリーズ事前分布Beta(1/2,1/2)は両端が高いU字。n=100の標本比率の標準偏差は、p=0.5で0.05、p=0.1で0.03、p=0.02で0.014と、端ほど小さい')}
+    <line x1="${b.x}" y1="${f1(PY(b, 1))}" x2="${b.x + b.w}" y2="${f1(PY(b, 1))}" stroke="${SLATE}" stroke-width="1.6" stroke-dasharray="5 4" />
+    ${area(b, fn, clip, 1 - clip, INDIGO, 0.22)}${curve(b, fn, INDIGO, clip, 1 - clip, 2)}
+    ${halo(PX(b, 0.5), b.y + 18, 'ジェフリーズ Beta(1/2, 1/2)', INDIGO, { anchor: 'middle', bold: true })}
+    ${halo(PX(b, 0.5), PY(b, 1) - 6, '一様分布', SLATE, { anchor: 'middle' })}
+    ${axes(b, [0, 0.5, 1])}
+    <text x="${b.x}" y="${y - 14}" font-size="12.4" font-weight="700" fill="${ROSE}">100回投げたときの、標本比率のばらつき</text>
+    ${pts.map((p) => { const s = Math.sqrt((p * (1 - p)) / 100); return `<line x1="${f1(PX(b, p - s))}" y1="${y + 6}" x2="${f1(PX(b, p + s))}" y2="${y + 6}" stroke="${ROSE}" stroke-width="7" /><line x1="${f1(PX(b, p))}" y1="${y - 2}" x2="${f1(PX(b, p))}" y2="${y + 14}" stroke="${INK}" stroke-width="1.2" />`; }).join('')}
+    <text x="${f1(PX(b, 0.1))}" y="${y + 30}" text-anchor="middle" font-size="12.4" fill="${ROSE}">±0.03</text><text x="${f1(PX(b, 0.5))}" y="${y + 30}" text-anchor="middle" font-size="12.4" fill="${ROSE}">±0.05</text><text x="${f1(PX(b, 0.9))}" y="${y + 30}" text-anchor="middle" font-size="12.4" fill="${ROSE}">±0.03</text>
+    ${footLines(W, H, [{ s: '横軸＝p、赤い帯＝p ± 標準偏差 √(p(1−p)/100)' }])}</svg>`;
+  return fig(svg, '端に近いほど標本比率のばらつきが小さく、p の細かい違いを見分けられます（情報量が大きい）。ジェフリーズ事前分布は、その分だけ端を高くします。');
+}
+
+// 3.1 節5：2つの母数のサンプルから θ₁ だけの分布を取り出す
+function marginalSamples(): string {
+  const W = 344, H = 330, x0 = 34, w = 280;
+  const g = normals(800, 31), n = 400;
+  const S = range(0, n - 1).map((i) => { const a = g[2 * i], c = 0.7 * a + Math.sqrt(1 - 0.49) * g[2 * i + 1]; return [a, c]; }).filter(([a, c]) => Math.abs(a) < 3 && Math.abs(c) < 3);
+  const X = (v: number) => x0 + ((v + 3) / 6) * w, sy = 14, sh = 150, Y = (v: number) => sy + sh - ((v + 3) / 6) * sh;
+  const bw = 0.5, hy = 284, hh = 78;
+  const bins = range(0, 11).map((i) => S.filter(([a]) => a >= -3 + i * bw && a < -3 + (i + 1) * bw).length), mx = Math.max(...bins);
+  const j = 8, lo = -3 + j * bw;
+  const inB = (a: number) => a >= lo && a < lo + bw;
+  const svg = `${svgOpen(W, H, '上はθ₁とθ₂のサンプルの散布図。下は同じサンプルのθ₁だけのヒストグラム。θ₁が1から1.5の帯に入る点の数が、下の棒の高さになる')}
+    <rect x="${x0}" y="${sy}" width="${w}" height="${sh}" fill="none" stroke="#cbd5e1" />
+    <rect x="${f1(X(lo))}" y="${sy}" width="${f1((bw / 6) * w)}" height="${hy - sy}" fill="${ROSE}" fill-opacity="0.1" />
+    ${S.map(([a, c]) => `<circle cx="${f1(X(a))}" cy="${f1(Y(c))}" r="2" fill="${inB(a) ? ROSE : INDIGO}" fill-opacity="${inB(a) ? 0.9 : 0.45}" />`).join('')}
+    <text x="${x0 - 8}" y="${sy + sh / 2}" text-anchor="end" font-size="12.4" fill="${SLATE}">θ₂</text>
+    <path d="M${f1(X(lo + bw / 2))},${sy + sh + 6} v22 m-4,-6 l4,6 l4,-6" fill="none" stroke="${ROSE}" stroke-width="2" />
+    ${halo(X(lo) - 6, sy + sh + 20, `帯の中の${bins[j]}個を数える`, ROSE, { anchor: 'end', bold: true })}
+    ${bins.map((c, i) => `<rect x="${f1(X(-3 + i * bw) + 1)}" y="${f1(hy - (c / mx) * hh)}" width="${f1((bw / 6) * w - 2)}" height="${f1((c / mx) * hh)}" fill="${i === j ? ROSE : INDIGO}" fill-opacity="${i === j ? 0.85 : 0.5}" />`).join('')}
+    <line x1="${x0}" y1="${hy}" x2="${x0 + w}" y2="${hy}" stroke="${SLATE}" />
+    ${[-2, 0, 2].map((v) => `<text x="${f1(X(v))}" y="${hy + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')}
+    ${footLines(W, H, [{ s: `横軸＝θ₁。上はサンプル、下は θ₁ だけのヒストグラム` }])}</svg>`;
+  return fig(svg, 'θ₂ がいくつかを気にせず、θ₁ の値だけを数えれば、積分しなくても θ₁ の分布が見えます。');
+}
+
+// 3.1 節6：階層ベイズの3段
+function hierTree(): string {
+  const W = 344, H = 250;
+  const xs = [44, 129, 215, 300], sch = [['A', '50人'], ['B', '5人'], ['C', '40人'], ['D', '4人']];
+  const box = (x: number, y: number, w: number, h: number, c: string, s: string, bold = true) => `<rect x="${f1(x - w / 2)}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="1.5" /><text x="${x}" y="${y + h / 2 + 4.5}" text-anchor="middle" font-size="12.4"${bold ? ' font-weight="700"' : ''} fill="${c}">${s}</text>`;
+  const arr = (a: number, y1: number, z: number, y2: number, c: string) => `<line x1="${a}" y1="${y1}" x2="${z}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-end="url(#hier-arr)" />`;
+  const svg = `${svgOpen(W, H, '3段の木。上は全体の平均μと学校間の分散τ²（超事前分布を置く）、中は各校の本当の平均θ_Aからθ_D（共通の事前分布N(μ,τ²)）、下は各校の点数データ50人・5人・40人・4人')}
+    <defs><marker id="hier-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    ${box(172, 8, 292, 34, ROSE, 'μ, τ²：全体の平均と学校間の分散')}
+    ${arr(172, 42, 172, 58, SLATE)}${box(172, 60, 292, 28, INK, '共通の事前分布 N(μ, τ²)', false)}
+    ${xs.map((x) => arr(x, 88, x, 106, SLATE)).join('')}
+    ${xs.map((x, i) => box(x, 108, 72, 34, INDIGO, `θ${['ᴀ', 'ʙ', 'ᴄ', 'ᴅ'][i]}`.replace(/θ./u, `${sch[i][0]}校の θ`))).join('')}
+    ${xs.map((x) => arr(x, 142, x, 172, SLATE)).join('')}
+    ${xs.map((x, i) => box(x, 174, 72, 34, SLATE, sch[i][1], false)).join('')}
+    ${footLines(W, H, [{ s: '赤＝超事前分布を置く、紫＝学校の本当の平均' }, { s: '灰＝各校の点数のデータ' }])}</svg>`;
+  return fig(svg, '上の段の μ と τ² も母数なので、分布を置いてデータから推定します。母数の段が重なるので「階層」と呼びます。');
+}
+
+// 3.1 節4：平らにする場所で、10回中7回の事後分布が変わる
+function flatPosterior(): string {
+  const W = 344, H = 194;
+  const b: Box = { x: 14, y: 20, w: 316, h: 116, xMin: 0, xMax: 1, yMax: 3.1 };
+  const P = [{ a: 8, bb: 4, c: TEAL, s: 'p を平らに' }, { a: 7, bb: 3, c: AMBER, s: '対数オッズを平らに' }];
+  const svg = `${svgOpen(W, H, '10回中7回表の事後分布。pを平らにした事前分布からはBeta(8,4)で平均0.67、対数オッズを平らにした事前分布からはBeta(7,3)で平均0.70')}
+    ${P.map((q) => `${area(b, betaPdf(q.a, q.bb), 0.001, 0.999, q.c, 0.12)}${curve(b, betaPdf(q.a, q.bb), q.c, 0.001, 0.999, 2)}
+      <line x1="${f1(PX(b, q.a / (q.a + q.bb)))}" y1="${f1(PY(b, betaPdf(q.a, q.bb)(q.a / (q.a + q.bb))))}" x2="${f1(PX(b, q.a / (q.a + q.bb)))}" y2="${b.y + b.h}" stroke="${q.c}" stroke-width="1.8" />`).join('')}
+    ${P.map((q, i) => halo(16, b.y + 12 + i * 36, q.s, q.c === AMBER ? '#b45309' : q.c, { bold: true }) + halo(16, b.y + 27 + i * 36, `事後平均 ${f2(q.a / (q.a + q.bb))}`, q.c === AMBER ? '#b45309' : q.c)).join('')}
+    ${axes(b, [0, 0.5, 1])}
+    ${footLines(W, H, [{ s: '横軸＝表の確率 p、縦の線＝事後平均' }])}</svg>`;
+  return fig(svg, '同じ「10回中7回」でも、どちらの書き方で平らにしたかで事後分布がずれます。');
+}
+
+// 3.1 節4：対数オッズで直接作った分布と、p で作って写した分布を比べる
+function jeffreysInvariant(): string {
+  const W = 344, H = 330, x0 = 14, w = 316, h = 88;
+  const pq = (l: number) => Math.exp(-l) / (1 + Math.exp(-l)) ** 2;
+  const panel = (y: number, title: string, direct: (l: number) => number, moved: (l: number) => number, res: string, c: string) => {
+    const b: Box = { x: x0, y, w, h, xMin: -4, xMax: 4, yMax: 0.27 };
+    return `<text x="${x0}" y="${y - 10}" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>
+      ${curve(b, direct, INDIGO, -4, 4, 6).replace('<polyline', '<polyline stroke-opacity="0.35"')}${curve(b, moved, ROSE, -4, 4, 2, '6 4')}
+      ${axes(b, [-4, -2, 0, 2, 4])}${halo(x0 + w, y + 6, res, c, { anchor: 'end', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, '横軸は対数オッズ。平らと決めた場合は、直接作った平らな線と、pで平らにして写した山がずれる。√Iで決めた場合は、直接作った曲線とpで作って写した曲線がぴったり重なる')}
+    ${panel(32, '「平ら」と決めると', () => 1 / 8, pq, 'ずれる', ROSE)}
+    ${panel(168, '√I(θ) で決めると', (l) => Math.sqrt(pq(l)) / Math.PI, (l) => { const p = 1 / (1 + Math.exp(-l)); return betaPdf(0.5, 0.5)(p) * p * (1 - p); }, '重なる', TEAL)}
+    ${footLines(W, H, [{ s: '紫の太線＝対数オッズで直接作った分布', color: INDIGO }, { s: '赤の破線＝p で作ってから写した分布', color: ROSE }, { s: '横軸＝対数オッズ' }])}</svg>`;
+  return fig(svg, '√I(θ) で決めれば、p で作っても対数オッズで作っても同じ分布になります。');
+}
+
+// 3.1 節3：信頼区間は区間が動き、信用区間は母数が分布する
+function credVsConf(): string {
+  const W = 344, H = 262, w = 154, lx = 8, rx = 182, y0 = 42, h = 160;
+  const z = normals(20, 4), p0 = 0.6, se = Math.sqrt((p0 * (1 - p0)) / 100);
+  const X = (v: number) => lx + ((v - 0.35) / 0.5) * w;
+  const rows = z.map((v, i) => { const c = p0 + se * v, out = Math.abs(v) > 1.96, y = y0 + 4 + i * 7.8; return { out, s: `<line x1="${f1(X(c - 1.96 * se))}" y1="${f1(y)}" x2="${f1(X(c + 1.96 * se))}" y2="${f1(y)}" stroke="${out ? ROSE : SLATE}" stroke-width="${out ? 3 : 2}" />` }; });
+  if (rows.filter((r) => r.out).length !== 1) throw new Error('外れは1本のはず：' + rows.filter((r) => r.out).length);
+  const b: Box = { x: rx, y: y0 + 30, w, h: h - 30, xMin: 0, xMax: 1, yMax: 3.9 };
+  const fn = betaPdf(12, 8), lo = betaQuantile(12, 8, 0.025), hi = betaQuantile(12, 8, 0.975);
+  const svg = `${svgOpen(W, H, '左は信頼区間。真の値を固定し、標本を取り直して作った20本の区間のうち19本が真の値を含み1本が外れる。右はベイズ信用区間。区間0.38から0.80は1本で、母数の事後分布の95%がその中にある')}
+    <text x="${lx}" y="14" font-size="12.4" font-weight="700" fill="${INK}">95%信頼区間</text><text x="${lx}" y="30" font-size="12.4" fill="${SLATE}">動くのは区間</text>
+    <text x="${rx}" y="14" font-size="12.4" font-weight="700" fill="${INK}">95%ベイズ信用区間</text><text x="${rx}" y="30" font-size="12.4" fill="${SLATE}">確率で表すのは母数</text>
+    ${rows.map((r) => r.s).join('')}<line x1="${f1(X(p0))}" y1="${y0 - 4}" x2="${f1(X(p0))}" y2="${y0 + h}" stroke="${INK}" stroke-width="1.6" />
+    <text x="${f1(X(p0))}" y="${y0 + h + 15}" text-anchor="middle" font-size="12.4" fill="${INK}">真の値（1つ）</text>
+    ${area(b, fn, lo, hi, INDIGO, 0.3)}${curve(b, fn, INDIGO, 0.001, 0.999, 2)}
+    <line x1="${rx}" y1="${y0 + h}" x2="${rx + w}" y2="${y0 + h}" stroke="${SLATE}" /><line x1="${f1(PX(b, lo))}" y1="${y0 + h}" x2="${f1(PX(b, hi))}" y2="${y0 + h}" stroke="${INDIGO}" stroke-width="5" />
+    ${halo(PX(b, 0.6), y0 + h - 40, '95%', INDIGO, { anchor: 'middle', bold: true })}
+    <text x="${f1(PX(b, lo))}" y="${y0 + h + 15}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">${f2(lo)}</text><text x="${f1(PX(b, hi))}" y="${y0 + h + 15}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">${f2(hi)}</text>
+    ${footLines(W, H, [{ s: '左の横線＝標本を取り直して作った20本' }, { s: '赤＝真の値を外した1本（模擬の例）' }])}</svg>`;
+  return fig(svg, '信頼区間：標本を取り直すたびに作る区間の約95%が、真の値を含みます。信用区間：このデータを見た後で、母数がこの区間に入る確率が95%です。');
+}
+
+// 3.1 節6：人数が少ない学校の平均は、偶然の幅が広い
+function schoolNoise(): string {
+  const W = 344, H = 148, x0 = 74, w = 250, X = (v: number) => x0 + ((v - 60) / 25) * w;
+  const row = (y: number, s: string, n: number, m: number, c: string) => { const e = 10 / Math.sqrt(n); return `<text x="4" y="${y + 5}" font-size="12.4" font-weight="700" fill="${c}">${s}</text>
+      <line x1="${f1(X(m - e))}" y1="${y}" x2="${f1(X(m + e))}" y2="${y}" stroke="${c}" stroke-opacity="0.35" stroke-width="12" /><circle cx="${f1(X(m))}" cy="${y}" r="5" fill="${c}" />
+      <text x="${f1(X(m))}" y="${y - 12}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${c}">${m} ± ${f1(e)}</text>`; };
+  const svg = `${svgOpen(W, H, '点数の標準偏差が10点のとき、平均の標準誤差は50人のA校で1.4点、5人のB校で4.5点。B校の75点には広い幅がある')}
+    ${row(34, 'A校 50人', 50, 70, INDIGO)}${row(80, 'B校 5人', 5, 75, ROSE)}
+    ${axes({ x: x0, y: 104, w, h: 0, xMin: 60, xMax: 85, yMax: 1 }, [60, 65, 70, 75, 80, 85])}
+    ${footLines(W, H, [{ s: '横軸＝平均点、帯＝± 標準誤差 10/√人数' }])}</svg>`;
+  return fig(svg, '点数の標準偏差を10点としました。5人の平均が偶然で動く幅は、50人のときの約3倍です。');
+}
+
+// 3.1 節6：縮小の重み（全体の平均は4人分）
+function shrinkWeight(): string {
+  const W = 344, H = 254, x0 = 14, w = 316, u = w / 54;
+  const block = (y: number, s: string, n: number, m: number, c: string) => {
+    const e = 60 + (n / (n + 4)) * (m - 60), X = (v: number) => x0 + ((v - 60) / 15) * w;
+    return `<text x="${x0}" y="${y}" font-size="12.4" font-weight="700" fill="${INK}">${s}：重み ${n}/(${n}＋4)＝${f2(n / (n + 4))}</text>
+      <rect x="${x0}" y="${y + 8}" width="${f1(4 * u)}" height="18" fill="${SLATE}" fill-opacity="0.7" /><rect x="${f1(x0 + 4 * u)}" y="${y + 8}" width="${f1(n * u)}" height="18" fill="${c}" fill-opacity="0.65" />
+      <line x1="${x0}" y1="${y + 56}" x2="${x0 + w}" y2="${y + 56}" stroke="${SLATE}" />
+      <circle cx="${x0}" cy="${y + 56}" r="5" fill="${SLATE}" /><circle cx="${f1(X(m))}" cy="${y + 56}" r="5" fill="#fff" stroke="${c}" stroke-width="2" /><circle cx="${f1(X(e))}" cy="${y + 56}" r="6" fill="${c}" />
+      <text x="${x0 - 4}" y="${y + 76}" font-size="12.4" fill="${SLATE}">60</text><text x="${f1(X(m) + (m === 75 ? 4 : 10))}" y="${y + 76}" text-anchor="${m === 75 ? 'end' : 'middle'}" font-size="12.4" fill="${c}">${m}</text>
+      ${halo(X(e), y + 46, `推定 ${num(e)}`, c, { anchor: 'middle', bold: true })}`;
+  };
+  const svg = `${svgOpen(W, H, '縮小の重み。全体の平均60は4人分の重み。50人のA校は重み0.93で推定69.3、5人のB校は重み0.56で推定68.3')}
+    ${block(16, 'A校', 50, 70, INDIGO)}${block(118, 'B校', 5, 75, ROSE)}
+    ${footLines(W, H, [{ s: '灰の帯＝全体の平均の4人分、色の帯＝学校の人数' }, { s: '白丸＝学校の平均、塗りの丸＝推定値' }])}</svg>`;
+  return fig(svg, '全体の平均 60 は4人分のデータと同じ重みです。5人の学校では、ほぼ半分が全体の平均で決まります。');
 }
 
 export const SHAPE_FIGS: Record<string, () => string> = Object.fromEntries(

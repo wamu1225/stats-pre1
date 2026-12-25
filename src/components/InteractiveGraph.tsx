@@ -29,8 +29,8 @@ const typeToTitle: Record<string, string> = {
   f: 'F分布：2つの分散の比較',
   pca: '主成分分析：情報の集約',
   outlier: '判別分析：グループ境界の決まり方',
-  mcmc: 'MCMC：サンプリングで分布を近似する',
-  update: 'ベイズ更新：確信度の変化',
+  mcmc: 'サンプルで分布を近似する',
+  update: 'ベイズ更新：事後分布の変化',
   overfit: '過学習：モデルの複雑さと汎化性能',
   multico: '多重共線性：不安定な係数',
   skewkurt: '尖度：裾の重さを比べる'
@@ -118,7 +118,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
   const [ldaCorr, setLdaCorr] = useState(0.6);
   const [mcmcN, setMcmcN] = useState(50);
   const basePairs = useMemo(() => standardNormalPairs(60, 42), []);
-  const mcmcSamples = useMemo(() => runMetropolis(1500, 123), []);
+  const mcmcSamples = useMemo(() => runMetropolis(1500, 2), []);
   const ldaBasePairs = useMemo(
     () => ({ g1: standardNormalPairs(30, 7), g2: standardNormalPairs(30, 99) }),
     [],
@@ -399,7 +399,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             </ComposedChart>
           </ResponsiveContainer>
           <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#64748b', marginTop: 2 }}>
-            横軸：母数の値。赤線：目標の分布（山が2つ）。棒：これまでに作ったサンプルのヒストグラム。サンプル数を増やすと棒が赤線に近づきます。
+            横軸：母数の値。赤線：答えの分かっている事後分布の例（山が2つ）。棒：サンプルのヒストグラム。サンプル数を増やすと棒が赤線に近づきます。
           </div>
         </div>
       );
@@ -601,7 +601,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
         {type === 'mcmc' && (
           <div className="slider-container">
             <div className="slider-label"><span>サンプル数</span> <span>{mcmcN}</span></div>
-            <input type="range" min="20" max="1500" step="20" value={mcmcN} onChange={e => setMcmcN(parseInt(e.target.value))} />
+            <input type="range" min="50" max="1500" step="50" value={mcmcN} onChange={e => setMcmcN(parseInt(e.target.value))} />
           </div>
         )}
         {type === 'multico' && (
