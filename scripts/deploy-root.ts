@@ -168,6 +168,7 @@ function countPages(slug: string, under: string, exclude: string[] = []): number
 }
 const YANAKA_ARTICLES = countPages('yanaka-history', 'articles/', ['articles/faq/']);
 const OJI_ARTICLES = countPages('oji-history', 'articles/', ['articles/faq/']);
+const TSUKUDA_ARTICLES = countPages('tsukuda-history', 'articles/', ['articles/faq/']);
 const FUKAGAWA_ARTICLES = countPages('fukagawa-history', 'articles/', ['articles/faq/']);
 const DENSHA_GAMES = countPages('densha_asobi', '', ['about/', 'privacy/']);
 const BEETS_SECTIONS = countPages('beets-info', '', ['about/', 'privacy/', 'glossary/']);
@@ -937,7 +938,7 @@ const SITES_REGISTRY: Site[] = [
     target: '佃島・月島を歩く方、江戸の漁村と超高層再開発の対比に興味のある方',
     desc: '東京都中央区の佃島を、摂津の漁民が埋め立てた地名の由来から通史、創建以来続く住吉神社の信仰、佃煮の老舗3軒、石川島造船所からリバーシティ21への変貌まで一次情報で紹介します。元佃の路地とリバーシティ21の超高層群がどれだけ近いかは、境界線を歩く記事でたどれます。',
     features: [
-      '地名の由来・通史・社寺・名物・産業・文化を9記事で通して読める',
+      `地名の由来・通史・社寺・名物・産業・文化を${TSUKUDA_ARTICLES}記事で通して読める`,
       'リバーシティ21の3タワー（31階290戸〜54階756戸）の規模比較や、IHIの社名変遷（石川島重工業→石川島播磨重工業→株式会社IHI）など具体的な数値と年で記述',
       '中央区公式、住吉神社、IHI公式、三井不動産などの一次情報で事実確認',
     ],
