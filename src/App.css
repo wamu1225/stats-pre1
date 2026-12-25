@@ -1547,3 +1547,6 @@ a.brand { color: inherit; }
 .rv-section { font-size: 1rem; font-weight: 800; margin: 1.5rem 0 0.5rem; }
 .rv-section:first-of-type { margin-top: 0.5rem; }
 .rv-section-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.75rem; line-height: 1.7; }
+
+/* 回答後に色地になった選択肢では、段落の文字もボタンの白に合わせる（2026-12-25 監督：コントラスト 2.95〜3.25 だった） */
+.quiz-options button .content-p { color: inherit; }
