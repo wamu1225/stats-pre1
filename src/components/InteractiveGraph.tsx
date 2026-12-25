@@ -518,6 +518,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
 
     const data = chartData as { x: string | number; [key: string]: unknown }[];
     return (
+      <>
       <ResponsiveContainer width="100%" height={200}>
         <ComposedChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -534,6 +535,12 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           )}
         </ComposedChart>
       </ResponsiveContainer>
+      {type === 'update' && (
+        <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#64748b', marginTop: 2 }}>
+          横軸：平均 μ の値／縦軸：確率密度。点線＝事前分布、塗り＝事後分布
+        </div>
+      )}
+      </>
     );
   };
 
