@@ -54,7 +54,7 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index--K97UAQb.js"></script>
+    <script type="module" crossorigin src="../assets/index-DeLQSTKo.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -75,7 +75,7 @@
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">MCMC の手順：メトロポリス・ヘイスティングス法とギブスサンプリング</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">答えの分かる2変量正規分布を事後分布に見立てて、メトロポリス法の受け入れ確率、詳細つり合いで事後分布が定常分布になる理由、ヘイスティングスの補正、ギブスサンプリング、バーンインと歩幅の選び方を学びます。</p>
   <div style="color:#333"><p class="content-p callout-tip"> <strong>このモジュールで学ぶこと</strong></p>
-<p class="content-p">ベイズ推定とMCMCでは、事後分布の式が求まらないときに、事後分布に従うサンプルを作る MCMC を紹介しました。では、分母の積分が求まらず、式の分からない分布に従う値を、どうやって作るのでしょうか。また、作った値の列が本当に事後分布に従うと言えるのはなぜでしょうか。</p>
+<p class="content-p">ベイズ推定では、事後分布の式が求まらないときに、事後分布に従うサンプルを作る MCMC を紹介しました。では、分母の積分が求まらず、式の分からない分布に従う値を、どうやって作るのでしょうか。また、作った値の列が本当に事後分布に従うと言えるのはなぜでしょうか。</p>
 <p class="content-p">ここでは、答えが分かっている事後分布で手順を確かめます。2つの母数 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>θ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\theta_1, \theta_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> の事後分布が、平均0、分散1、相関0.8の2変量正規分布になったとします。</p>
 <p class="content-p">読み終えると、次のことができるようになります。</p>
 <ul><li>メトロポリス法で、候補を受け入れる確率を計算できる</li><li>事後分布が連鎖の定常分布になる理由を、詳細つり合いで説明できる</li><li>候補の出し方が対称でないとき、受け入れる確率を補正できる</li><li>ギブスサンプリングで、条件付き分布から1つずつ値を引ける</li><li>初めの部分を捨てる理由と、歩幅や相関が効率にどう効くかを説明できる</li></ul>
@@ -167,7 +167,7 @@
 </section><section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第15章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
-    <li><a href="/stats-pre1/3.1-bayes/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">ベイズ推定とMCMC</a></li>
+    <li><a href="/stats-pre1/3.1-bayes/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">ベイズ推定</a></li>
     <li><a href="/stats-pre1/3.3-markov/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">マルコフ連鎖と確率過程の基礎</a></li>
     <li><a href="/stats-pre1/3.2-timeseries/" style="color:#2563eb;text-decoration:none;font-size:0.9rem;background:#fff;border:1px solid #dbeafe;border-radius:4px;padding:3px 10px;display:inline-block">時系列解析</a></li>
   </ul>
