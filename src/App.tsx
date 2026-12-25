@@ -649,7 +649,7 @@ function App() {
                       <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', background: '#f0fdf4', color: '#166534' }}>正解 ✓</td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', fontWeight: 700 }}>棄却しない（差なし）</td>
+                      <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', fontWeight: 700 }}>棄却しない（差があるとは言えない）</td>
                       <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', background: '#f0fdf4', color: '#166534' }}>正解 ✓</td>
                       <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', background: '#fef2f2', color: '#991b1b', fontWeight: 700 }}>第2種の過誤 β（見逃し）</td>
                     </tr>

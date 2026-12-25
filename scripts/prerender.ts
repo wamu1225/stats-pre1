@@ -194,7 +194,7 @@ const FIGURES: Record<string, string> = {
     <thead><tr><th style="background:var(--bg-warm);padding:0.6rem 0.75rem;border:1px solid var(--border);text-align:left;font-weight:800"></th><th style="background:#f0fdf4;color:#166534;padding:0.6rem 0.75rem;border:1px solid #bbf7d0;text-align:left;font-weight:800">H₀ が真（本当は差なし）</th><th style="background:#fef2f2;color:#991b1b;padding:0.6rem 0.75rem;border:1px solid #fecaca;text-align:left;font-weight:800">H₀ が偽（本当は差あり）</th></tr></thead>
     <tbody>
     <tr><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);font-weight:700">棄却（差ありと判断）</td><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);background:#fef2f2;color:#991b1b;font-weight:700">第1種の過誤 α（冤罪）</td><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);background:#f0fdf4;color:#166534">正解 ✓</td></tr>
-    <tr><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);font-weight:700">棄却しない（差なし）</td><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);background:#f0fdf4;color:#166534">正解 ✓</td><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);background:#fef2f2;color:#991b1b;font-weight:700">第2種の過誤 β（見逃し）</td></tr>
+    <tr><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);font-weight:700">棄却しない（差があるとは言えない）</td><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);background:#f0fdf4;color:#166534">正解 ✓</td><td style="padding:0.6rem 0.75rem;border:1px solid var(--border);background:#fef2f2;color:#991b1b;font-weight:700">第2種の過誤 β（見逃し）</td></tr>
     </tbody></table></div>`,
 };
 
