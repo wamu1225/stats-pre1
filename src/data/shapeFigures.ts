@@ -5975,13 +5975,13 @@ function infoSharpness(): string {
   return fig(svg, cap);
 }
 
-// ============ 2.1：推定量の範囲の入れ子（ガウス・マルコフと MVUE） ============
+// ============ 2.1：推定量の範囲の入れ子（ガウス＝マルコフと MVUE） ============
 function estimatorClasses(): string {
   const W = 344, H = 250;
   const box = (x: number, y: number, w: number, h: number, c: string, t: string, s: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}" fill-opacity="0.08" stroke="${c}" stroke-width="1.5" />
     <text x="${x + 10}" y="${y + 18}" font-size="13.2" font-weight="700" fill="${c === SLATE ? INK : c}">${t}</text>
     ${s ? `<text x="${x + 10}" y="${y + 34}" font-size="12.4" fill="${SLATE}">${s}</text>` : ''}`;
-  const svg = `${svgOpen(W, H, 'すべての推定量の中に不偏推定量があり、その中に線形不偏推定量がある。ガウス・マルコフの定理は線形不偏の中で最小分散、正規誤差ならすべての不偏の中で最小分散')}
+  const svg = `${svgOpen(W, H, 'すべての推定量の中に不偏推定量があり、その中に線形不偏推定量がある。ガウス＝マルコフの定理は線形不偏の中で最小分散、正規誤差ならすべての不偏の中で最小分散')}
     ${box(6, 6, 332, 238, SLATE, 'すべての推定量', '偏りがあるもの（リッジ回帰など）も含む')}
     ${box(22, 50, 300, 184, TEAL, '不偏推定量', '正規誤差なら OLS がこの中で最小分散')}
     ${box(38, 98, 268, 126, INDIGO, '線形不偏推定量', 'y の1次式で、不偏なもの')}
@@ -5990,7 +5990,7 @@ function estimatorClasses(): string {
     <text x="204" y="178" font-size="12.4" fill="${ROSE}">← この中で</text>
     <text x="204" y="194" font-size="12.4" fill="${ROSE}">分散が最小</text>
   </svg>`;
-  const cap = `ガウス・マルコフの定理が言えるのは、藍の枠（線形不偏推定量）の中で OLS の分散が最小ということです。誤差が正規分布なら、緑の枠（すべての不偏推定量）の中でも最小になります。`;
+  const cap = `ガウス＝マルコフの定理が言えるのは、藍の枠（線形不偏推定量）の中で OLS の分散が最小ということです。誤差が正規分布なら、緑の枠（すべての不偏推定量）の中でも最小になります。`;
   return fig(svg, cap);
 }
 
