@@ -3835,14 +3835,14 @@ function rentFit(): string {
     ${steps.map((x) => `<line x1="${f1(P.X(x))}" y1="${f1(P.Y(g(x)))}" x2="${f1(P.X(x + 10))}" y2="${f1(P.Y(g(x)))}" stroke="${ROSE}" stroke-width="1.4" />
       <line x1="${f1(P.X(x + 10))}" y1="${f1(P.Y(g(x)))}" x2="${f1(P.X(x + 10))}" y2="${f1(P.Y(g(x + 10)))}" stroke="${ROSE}" stroke-width="1.4" />
       ${halo(P.X(x + 10) + 3, (P.Y(g(x)) + P.Y(g(x + 10))) / 2 + 4, `×${f2(Math.exp(10 * b))}`, ROSE, { size: 12 })}`).join('')}
-    ${halo(P.X(13), P.Y(25), `${b.toFixed(3)}×10＝${f2(10 * b)} → e^${f2(10 * b)}≈${f2(Math.exp(10 * b))}`, INK, { bold: true })}
+    ${halo(P.X(13), P.Y(25), `${b.toFixed(3)}×10＝${f2(10 * b)} → e<tspan dy="-5">${f2(10 * b)}</tspan><tspan dy="5">≈${f2(Math.exp(10 * b))}</tspan>`, INK, { bold: true })}
     ${halo(P.X(13), P.Y(22.4), '実線＝対数の式を家賃に戻した曲線', INDIGO)}
     ${halo(P.X(13), P.Y(19.8), '点線＝家賃をそのまま当てはめた直線', SLATE)}
     ${P.xAxis([20, 40, 60, 80, 100])}
     <text x="${P.X(10)}" y="14" font-size="12" fill="${SLATE}">家賃（万円）</text>
     ${footLines(W, H, [{ s: '横軸＝部屋の広さ（㎡）' }, { s: '予測は対数の尺度で行い、e の何乗かに戻して家賃にする' }])}
   </svg>`;
-  const cap = `係数 ${b.toFixed(3)} は、広さが1㎡増えると対数が ${b.toFixed(3)} 増える、つまり家賃が e^${b.toFixed(3)}≈${(Math.exp(b)).toFixed(3)} 倍になるという意味です。10㎡なら ${f2(Math.exp(10 * b))} 倍、約${Math.round((Math.exp(10 * b) - 1) * 100)}%増えます。曲線は狭い部屋でも家賃が負にならず、広い部屋ほど急に増えます。`;
+  const cap = `係数 ${b.toFixed(3)} は、広さが1㎡増えると対数が ${b.toFixed(3)} 増える、つまり家賃が e<sup>${b.toFixed(3)}</sup>≈${(Math.exp(b)).toFixed(3)} 倍になるという意味です。10㎡なら ${f2(Math.exp(10 * b))} 倍、約${Math.round((Math.exp(10 * b) - 1) * 100)}%増えます。曲線は狭い部屋でも家賃が負にならず、広い部屋ほど急に増えます。`;
   return fig(svg, cap);
 }
 
