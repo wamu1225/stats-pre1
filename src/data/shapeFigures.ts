@@ -11588,7 +11588,52 @@ function tTestAnswer(): string {
   return fig(svg, cap);
 }
 
+// <f-three-counts>
+// 1.1 節2：1〜100 の札で 2・3・5 の倍数。領域ごとの枚数はここで数える
+function threeCounts(): string {
+  const W = 344, H = 262, r = 66;
+  const n = (f: (k: number) => boolean) => range(1, 100).filter(f).length;
+  const cnt = (a: boolean, b: boolean, c: boolean) => n((k) => (k % 2 === 0) === a && (k % 3 === 0) === b && (k % 5 === 0) === c);
+  const C = [{ x: 137, y: 98, col: INDIGO }, { x: 207, y: 98, col: AMBER }, { x: 172, y: 158, col: TEAL }];
+  const t = (x: number, y: number, v: number, w = 400) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="${w}" fill="${INK}">${v}</text>`;
+  const out = cnt(false, false, false);
+  const svg = `${svgOpen(W, H, `1から100の札を2の倍数、3の倍数、5の倍数の円で分けた枚数。どの円にも入らない札は${out}枚`)}
+    <rect x="8" y="6" width="328" height="228" rx="6" fill="none" stroke="${SLATE}" />
+    ${C.map((c) => `<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${c.col}" fill-opacity="0.13" stroke="${c.col}" stroke-width="1.6" />`).join('')}
+    <text x="16" y="40" font-size="12.6" font-weight="700" fill="${INDIGO}">2の倍数 50</text>
+    <text x="328" y="40" text-anchor="end" font-size="12.6" font-weight="700" fill="#b45309">3の倍数 33</text>
+    <text x="238" y="206" font-size="12.6" font-weight="700" fill="${TEAL}">5の倍数 20</text>
+    ${t(108, 92, cnt(true, false, false))}${t(236, 92, cnt(false, true, false))}${t(172, 204, cnt(false, false, true))}
+    ${t(172, 78, cnt(true, true, false))}${t(132, 140, cnt(true, false, true))}${t(212, 140, cnt(false, true, true))}
+    ${t(172, 124, cnt(true, true, true), 700)}
+    <text x="18" y="222" font-size="12.6" fill="${INK}">どれでもない ${out}</text>
+    ${footLines(W, H, [{ s: '数字＝その領域に入る札の枚数（合計100枚）' }])}
+  </svg>`;
+  return fig(svg, `円の中の7つの数を足すと ${100 - out} 枚です。真ん中の ${cnt(true, true, true)} 枚は 30・60・90 で、2・3・5 のどれでも割り切れます。`);
+}
+// </f-three-counts>
+// <f-overlap-range>
+// 1.1 節2：P(A)=0.7、P(B)=0.6 だけ分かるときの重なりの最小と最大
+function overlapRange(): string {
+  const W = 344, H = 224, x0 = 34, w = 290, a = 0.7, b = 0.6;
+  const X = (v: number) => x0 + v * w;
+  const row = (y: number, bx: number, s: string) => { const l = Math.max(0, bx), r = Math.min(a, bx + b);
+    return `<text x="8" y="${y - 8}" font-size="12.6" font-weight="700" fill="${INK}">${s} ${f1(r - l)}</text>
+    <rect x="${X(l)}" y="${y}" width="${f1((r - l) * w)}" height="46" fill="${ROSE}" fill-opacity="0.16" />
+    <rect x="${X(0)}" y="${y + 3}" width="${a * w}" height="17" rx="3" fill="${INDIGO}" fill-opacity="0.75" /><text x="26" y="${y + 17}" text-anchor="end" font-size="13" font-weight="700" fill="${INDIGO}">A</text>
+    <rect x="${X(bx)}" y="${y + 26}" width="${b * w}" height="17" rx="3" fill="${AMBER}" fill-opacity="0.8" /><text x="26" y="${y + 40}" text-anchor="end" font-size="13" font-weight="700" fill="#b45309">B</text>`; };
+  const svg = `${svgOpen(W, H, '長さ1の帯の中に長さ0.7のAと長さ0.6のBを置く。両端に離して置くと重なりは0.3、左にそろえると重なりは0.6')}
+    ${row(28, 1 - b, '両端へ離す：重なり')}${row(110, 0, '左にそろえる：重なり')}
+    <line x1="${x0}" y1="164" x2="${x0 + w}" y2="164" stroke="${SLATE}" />
+    ${[0, 0.3, 0.6, 1].map((v) => `<line x1="${X(v)}" y1="160" x2="${X(v)}" y2="168" stroke="${SLATE}" /><text x="${X(v)}" y="182" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
+    ${footLines(W, H, [{ s: '横の長さ＝確率。全体（Ω）の長さが1' }])}
+  </svg>`;
+  return fig(svg, '長さ 0.7 と 0.6 を長さ1の中に収めると、どう置いても 0.3 は重なります。赤い部分が A と B の両方に入る範囲です。');
+}
+// </f-overlap-range>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-overlap-range': overlapRange,
+  'f-three-counts': threeCounts,
   'f-ttest-answer': tTestAnswer,  'f-ttest-ci': tTestCi, 'f-ttest-sides': tTestSides, 'f-paired-slope': pairedSlope, 'f-paired-var-t': pairedVarT, 'f-placebo-blocks': placeboBlocks, 'f-ttest-two-n': tTestTwoN, 'f-welch-se': welchSe, 'f-welch-false': welchAlpha,
   'f-pmf': pmfDice,
   'f-pdf': pdfHeight,

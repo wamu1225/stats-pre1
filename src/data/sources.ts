@@ -11,6 +11,9 @@ export interface Source {
 }
 
 export const moduleSources: Record<string, Source[]> = {
+  '1.1-probability': [
+    { title: "Introduction to Probability（C. M. Grinstead・J. L. Snell）", publisher: "Dartmouth College", url: "https://math.dartmouth.edu/~prob/prob/prob.pdf", use: "包除原理（定理1.4と定理3.8）。プレゼント交換と同じ形の「帽子の問題」の確率（例3.12）。", viewed: '2026-12-25' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
