@@ -21,7 +21,7 @@ export const glossary: Record<string, Term> = {
   'sample': {
     id: 'sample',
     term: '標本 (Sample)',
-    explanation: '母集団から取り出された「手元にあるデータ」。スープの味見における「スプーン一杯」のこと。標本の平均などは、偶然の偏り（サンプリング誤差）を含むため、慎重に扱う必要があります。',
+    explanation: '母集団から取り出された「手元にあるデータ」。スープの味見における「スプーン一杯」のこと。標本の平均などは、偶然のずれ（サンプリング誤差）を含むため、慎重に扱う必要があります。',
     level: '基礎',
     relatedTerms: ['population', 'central-limit']
   },
@@ -59,7 +59,7 @@ export const glossary: Record<string, Term> = {
   'normal-dist': {
     id: 'normal-dist',
     term: '正規分布 (Normal Distribution)',
-    explanation: '平均μと分散σ²によって決まる釣り鐘型の対称な分布。自然界・社会データに広く現れ、中心極限定理によって標本平均の分布として現れることから、統計学の中心的な分布です。',
+    explanation: '平均μと分散σ²によって決まる釣り鐘型の対称な分布。自然界・社会データに広く現れ、中心極限定理によって標本平均の分布の近似として現れることから、統計学の中心的な分布です。',
     formula: 'f(x) = \\frac{1}{\\sqrt{2\\pi}\\sigma}\\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)',
     level: '基礎',
     relatedTerms: ['central-limit', 't-dist', 'std-dev']
@@ -147,21 +147,21 @@ export const glossary: Record<string, Term> = {
   'central-limit': {
     id: 'central-limit',
     term: '中心極限定理 (CLT)',
-    explanation: '「分散が有限な分布なら、n が十分大きいとき、標本平均の分布は正規分布に近づく」という定理。元のデータが歪んでいても、大きなサンプルでは正規分布の公式を使えます。',
+    explanation: '「同じ分布から独立に取ったデータで分散が有限なら、n が大きくなるほど標本平均（を標準化したもの）の分布は正規分布に近づく」という定理。元のデータが歪んでいても、十分大きなサンプルでは正規分布を使った近似ができます。',
     level: '中級',
     relatedTerms: ['sample', 'normal-dist', 'lln']
   },
   'lln': {
     id: 'lln',
     term: '大数の法則 (Law of Large Numbers)',
-    explanation: '標本サイズnを増やすと、標本平均が真の期待値μに確率収束する定理。「コインを十分回投げれば表の割合は1/2に近づく」という日常的な経験の数学的根拠です。',
+    explanation: '同じ分布から独立に取ったデータに期待値μがあるとき、標本サイズnを増やすと標本平均がμに確率収束するという定理。「コインを十分回投げれば表の割合は1/2に近づく」という日常的な経験の数学的根拠です。',
     level: '中級',
     relatedTerms: ['central-limit']
   },
   't-dist': {
     id: 't-dist',
     term: 't分布 (t-distribution)',
-    explanation: '母分散が未知で小標本のとき、標本平均の分布として使うつり鐘型の分布。自由度νが大きくなるほど正規分布に近づきます。t検定・回帰係数の検定に使われます。',
+    explanation: '正規母集団で母分散が未知のとき、標本平均の標準化で母標準偏差の代わりに不偏分散の平方根Sを使った統計量 (X̄−μ)/(S/√n) が従う、つり鐘型の分布（自由度n−1）。小標本でとくに重要です。自由度νが大きくなるほど正規分布に近づきます。t検定・回帰係数の検定に使われます。',
     level: '中級',
     relatedTerms: ['normal-dist', 'chi-sq']
   },
@@ -175,7 +175,7 @@ export const glossary: Record<string, Term> = {
   'f-dist': {
     id: 'f-dist',
     term: 'F分布 (F-distribution)',
-    explanation: '2つの独立なカイ二乗分布の比が従う分布。分散分析（ANOVA）のF検定・回帰分析の有意性検定で使われます。2つの自由度（m,n）でその形が決まります。',
+    explanation: '独立なカイ二乗分布に従う2つの変数を、それぞれの自由度で割ったものの比が従う分布。分散分析（ANOVA）のF検定・回帰分析の有意性検定で使われます。2つの自由度（m,n）でその形が決まります。',
     level: '中級',
     relatedTerms: ['chi-sq', 'anova']
   },
@@ -232,7 +232,7 @@ export const glossary: Record<string, Term> = {
   'partial-corr': {
     id: 'partial-corr',
     term: '偏相関係数 (Partial Correlation)',
-    explanation: '第3の変数Zの影響を取り除いたうえでのXとYの相関。「身長と成績の相関」が実は「年齢」の影響だったという交絡を排除して純粋な関係を測ります。',
+    explanation: '第3の変数Zの線形な影響を取り除いたうえでのXとYの相関。「身長と成績の相関」が実は「年齢」の影響だったという場合に、年齢を通じた見かけの関係を差し引いて調べます。',
     formula: 'r_{XY \\cdot Z} = \\frac{r_{XY} - r_{XZ}r_{YZ}}{\\sqrt{(1-r_{XZ}^2)(1-r_{YZ}^2)}}',
     level: '中級',
     relatedTerms: ['correlation', 'confounding']
@@ -290,7 +290,7 @@ export const glossary: Record<string, Term> = {
   'confounding': {
     id: 'confounding',
     term: '交絡 (Confounding)',
-    explanation: '「コーヒーを飲む人はガンになりやすい？」という調査で、「コーヒー好きはタバコも吸う人が多い」という隠れた要因（タバコ）が結果を歪めてしまうような現象。ランダム化比較試験（RCT）で排除できます。',
+    explanation: '「コーヒーを飲む人はガンになりやすい？」という調査で、「コーヒー好きはタバコも吸う人が多い」という隠れた要因（タバコ）が結果を歪めてしまうような現象。ランダム化比較試験（RCT）は、割り付けを無作為にすることで交絡を防ぐ有力な方法です。',
     level: '中級',
     relatedTerms: ['partial-corr']
   },
@@ -304,7 +304,7 @@ export const glossary: Record<string, Term> = {
   'stationary': {
     id: 'stationary',
     term: '定常性 (Stationarity)',
-    explanation: '時間の経過によらず、平均・分散・自己共分散が一定な時系列の性質（弱定常性）。ARIMAモデルの前提条件。非定常な場合は差分を取ることで定常化します（I(d)部分）。',
+    explanation: '時間の経過によらず、平均・分散・自己共分散が一定な時系列の性質（弱定常性）。ARMAモデルの前提条件。非定常な場合は差分を取ることで定常化します（I(d)部分）。',
     level: '中級',
     relatedTerms: ['arima']
   },
@@ -318,7 +318,7 @@ export const glossary: Record<string, Term> = {
   'censoring': {
     id: 'censoring',
     term: '打ち切り (Censoring)',
-    explanation: '生存時間分析で「まだ生きていて、いつイベントが起きるかわからない」不完全なデータ。この「終わっていない」という情報自体をカプラン・マイヤー法などで活かします。',
+    explanation: '生存時間分析で、調査の終了や追跡の途切れにより「少なくとも t まではイベントが起きていない」とだけ分かる不完全なデータ（右打ち切り）。この「終わっていない」という情報自体をカプラン・マイヤー法などで活かします。',
     level: '中級',
     relatedTerms: ['survival']
   },
@@ -349,7 +349,7 @@ export const glossary: Record<string, Term> = {
   'fisher-info': {
     id: 'fisher-info',
     term: 'フィッシャー情報量',
-    explanation: 'データがパラメータθについて持つ情報の量を表す指標。対数尤度の曲率の大きさ。情報量が多いほど推定の分散（ブレ）が小さくなり、クラーメル・ラオの下界はこの逆数として表されます。',
+    explanation: 'データがパラメータθについて持つ情報の量を表す指標。対数尤度の曲率の大きさ。情報量が多いほど不偏推定量の分散の下限は小さくなります。n個の独立なデータでは、クラーメル・ラオの下界は 1/(nI(θ)) です。',
     formula: 'I(\\theta) = E \\left[ \\left( \\frac{\\partial}{\\partial \\theta} \\log f(X|\\theta) \\right)^2 \\right]',
     level: '上級',
     relatedTerms: ['mle', 'cr-inequality']
@@ -357,14 +357,14 @@ export const glossary: Record<string, Term> = {
   'cr-inequality': {
     id: 'cr-inequality',
     term: 'クラーメル・ラオの下界 (CR Inequality)',
-    explanation: '不偏推定量の分散はフィッシャー情報量の逆数以上（Var(θ̂)≥1/(nI(θ))、I(θ)は1個のデータあたりのフィッシャー情報量）という下限。この下界を達成する推定量を「有効推定量」と呼び、MLEは漸近的にこれを達成します。',
+    explanation: '正則条件のもとで、不偏推定量の分散はフィッシャー情報量の逆数以上（Var(θ̂)≥1/(nI(θ))、I(θ)は1個のデータあたりのフィッシャー情報量）という下限。この下界を達成する推定量を「有効推定量」と呼び、MLEは漸近的にこれを達成します。',
     level: '上級',
     relatedTerms: ['fisher-info', 'mle', 'unbiasedness']
   },
   'aic': {
     id: 'aic',
     term: '赤池情報量規準 (AIC)',
-    explanation: '「予測精度」と「モデルの複雑さ」のバランスを測る指標。AIC=−2logL+2k（kはパラメータ数）。値が小さいほど良いモデル。BIC=−2logL+k·logn は大標本でペナルティが強く一致的なモデル選択を行います。',
+    explanation: '「予測精度」と「モデルの複雑さ」のバランスを測る指標。AIC=−2logL+2k（kはパラメータ数）。値が小さいほど良いモデル。BIC=−2logL+k·logn はペナルティがより強く（n≥8のとき）、候補の中に真のモデルがある場合は一致性を持つモデル選択になります。',
     formula: '\\text{AIC} = -2\\log L + 2k',
     level: '上級',
     relatedTerms: ['mle', 'overfitting', 'bic']
@@ -372,7 +372,7 @@ export const glossary: Record<string, Term> = {
   'bic': {
     id: 'bic',
     term: 'ベイズ情報量規準 (BIC)',
-    explanation: 'BIC=−2logL+k·logn。AICより強いパラメータペナルティで、大標本では真のモデルを一致的に選択します。AICは予測精度重視、BICはモデル同定重視と使い分けます。',
+    explanation: 'BIC=−2logL+k·logn。n≥8ではAICより強いパラメータペナルティになり、候補の中に真のモデルがある場合は、大標本で真のモデルを一致的に選択します。AICは予測精度重視、BICはモデル同定重視と使い分けます。',
     formula: '\\text{BIC} = -2\\log L + k\\log n',
     level: '上級',
     relatedTerms: ['aic', 'mle']
@@ -388,7 +388,7 @@ export const glossary: Record<string, Term> = {
   'glm': {
     id: 'glm',
     term: '一般化線形モデル (GLM)',
-    explanation: '正規分布以外の指数型分布族（二項・ポアソンなど）に対応した回帰モデル。線形予測子η=Xβと目的変数の期待値μをリンク関数g(μ)=ηで結びます。ロジスティック回帰・ポアソン回帰が特殊ケースです。',
+    explanation: '正規分布に限らず、指数型分布族（正規・二項・ポアソンなど）の目的変数を扱える回帰モデル。線形予測子η=Xβと目的変数の期待値μをリンク関数g(μ)=ηで結びます。ロジスティック回帰・ポアソン回帰が特殊ケースです。',
     level: '上級',
     relatedTerms: ['logistic', 'mle']
   },
@@ -409,7 +409,7 @@ export const glossary: Record<string, Term> = {
   'eigen': {
     id: 'eigen',
     term: '固有値・固有ベクトル',
-    explanation: '行列Aに対しAv=λvを満たすλが固有値、vが固有ベクトル。分散共分散行列の固有ベクトルは主成分分析の主成分軸、固有値はその方向の分散を表します。',
+    explanation: '行列Aに対し、ゼロでないベクトルvがAv=λvを満たすとき、λが固有値、vが固有ベクトル。分散共分散行列の固有ベクトルは主成分分析の主成分軸、固有値はその方向の分散を表します。',
     level: '上級',
     relatedTerms: ['pca', 'mahalanobis']
   },
@@ -458,20 +458,20 @@ export const glossary: Record<string, Term> = {
   'delta-method': {
     id: 'delta-method',
     term: 'デルタ法',
-    explanation: '√n(θ̂−θ)→N(0,σ²)のとき、√n(g(θ̂)−g(θ))→N(0,[g\'(θ)]²σ²)という漸近分布を求める方法。変換後の推定量の信頼区間・検定に使われます。',
+    explanation: '√n(θ̂−θ)→N(0,σ²)のとき、√n(g(θ̂)−g(θ))→N(0,[g\'(θ)]²σ²)という漸近分布を求める方法（g が θ で微分でき、g の微分が 0 でないとき）。変換後の推定量の信頼区間・検定に使われます。',
     level: '上級',
     relatedTerms: ['mle', 'central-limit']
   },
   'jacobian': {
     id: 'jacobian',
     term: 'ヤコビアン (Jacobian)',
-    explanation: '変数変換において面積・体積がどれだけ伸び縮みするかを示す行列式。確率密度の変数変換公式：f_Y(y)=f_X(g⁻¹(y))·|J|。多変量の場合は偏微分行列の行列式になります。',
+    explanation: '変数変換において面積・体積がどれだけ伸び縮みするかを示す行列式。確率密度の変数変換公式：g が1対1で微分できるとき f_Y(y)=f_X(g⁻¹(y))·|J|（J は逆変換 x=g⁻¹(y) のヤコビアン）。多変量の場合は偏微分行列の行列式になります。',
     level: '上級'
   },
   'mgf': {
     id: 'mgf',
     term: 'モーメント母関数 (MGF)',
-    explanation: 'M_X(t)=E[e^(tX)]。存在すればすべての積率（モーメント）を生成します（k次積率=M^(k)(0)）。独立な和のMGFは積になるため、和の分布を導出するのに便利です。',
+    explanation: 'M_X(t)=E[e^(tX)]。t=0 の近くで存在すれば、すべての積率（モーメント）を生成します（k次積率=M^(k)(0)）。独立な和のMGFは積になるため、和の分布を導出するのに便利です。',
     level: '上級',
     relatedTerms: ['central-limit']
   },
@@ -499,7 +499,7 @@ export const glossary: Record<string, Term> = {
   'likelihood-ratio': {
     id: 'likelihood-ratio',
     term: '尤度比検定統計量',
-    explanation: '−2log(L₀/L₁)→χ²(df)（dfは制約数、大標本）。複合仮説のより一般的な検定に使われます。ウォルド検定・スコア検定と漸近的に同値です。',
+    explanation: '帰無仮説が正しいとき、正則条件のもとで −2log(L₀/L₁) の分布は大標本で χ²(df) に近づく（L₀・L₁はそれぞれ帰無仮説の下と全体での最大尤度、dfは制約数）。複合仮説のより一般的な検定に使われます。ウォルド検定・スコア検定と漸近的に同値です。',
     level: '上級',
     relatedTerms: ['likelihood', 'np-lemma', 'chi-sq']
   },
@@ -520,7 +520,7 @@ export const glossary: Record<string, Term> = {
   'contingency': {
     id: 'contingency',
     term: '分割表 (Contingency Table)',
-    explanation: '2つ以上のカテゴリ変数の頻度をまとめた表。独立性の検定（カイ二乗検定）・Fisher正確確率検定で関連を調べます。行と列の独立性：E_ij=R_i·C_j/Nとなるか確認します。',
+    explanation: '2つ以上のカテゴリ変数の頻度をまとめた表。独立性の検定（カイ二乗検定）・Fisher正確確率検定で関連を調べます。行と列が独立なら期待度数は E_ij=R_i·C_j/N になるので、観測度数がこれからどれだけ離れているかを調べます。',
     level: '上級',
     relatedTerms: ['chi-sq']
   },
