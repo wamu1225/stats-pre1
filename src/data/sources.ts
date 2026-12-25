@@ -37,6 +37,11 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "Linear and Quadratic Discriminant Analysis", publisher: "scikit-learn", url: "https://scikit-learn.org/stable/modules/lda_qda.html", use: "QDA の比べる量と、共分散行列が等しいとき LDA になること。", viewed: '2026-12-25' },
     { title: "Support Vector Machines", publisher: "scikit-learn", url: "https://scikit-learn.org/stable/modules/svm.html", use: "マージンの最大化とサポートベクターの定義。", viewed: '2026-12-25' },
   ],
+  '2.4-factor': [
+    { title: "Ability and Intelligence Tests（ability.cov）", publisher: "R Core Team、datasets パッケージ", url: "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/ability.cov.html", use: "112人、6つのテストの分散共分散行列。固有値、負荷量、適合の検定は、これを相関行列に直して計算した値。", viewed: '2026-12-25' },
+    { title: "Factor Analysis（factanal）", publisher: "R Core Team、stats パッケージ", url: "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/factanal.html", use: "最尤法による推定と、因子の数の適合の検定。", viewed: '2026-12-25' },
+    { title: "Factor analysis", publisher: "Encyclopedia of Mathematics", url: "https://encyclopediaofmath.org/wiki/Factor_analysis", use: "因子モデルの式と、独自因子の仮定。", viewed: '2026-12-25' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');

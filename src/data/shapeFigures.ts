@@ -8341,7 +8341,7 @@ function qqPlot(): string {
 
 // ============ 2.4：因子分析のパス図（因子 → 観測変数）と PCA の向きの対比 ============
 function factorPath(withPca = false): string {
-  const W = 350, H = withPca ? 300 : 150;
+  const W = 350, H = withPca ? 306 : 150;
   const lam = [0.8, 0.7, 0.6];
   const names = ['人前で話せる', '友人が多い', 'パーティー好き'];
   const ys = [50, 90, 130];
@@ -11858,7 +11858,25 @@ function irisAxis(): string {
   return fig(svg, 'UCI Machine Learning Repository の iris データから計算しました。破線の反対側に入る花は、花弁の幅だけでは6本、第1正準軸では2本です。');
 }
 // </f-iris-axis>
+// <f-ability-axes>
+// 2.4 節3：R の ability.cov（112人・6つのテスト）。バリマックス後の負荷量の点と、プロマックスの2軸
+function abilityAxes(): string {
+  const W = 344, H = 344, k = 256, x0 = 40, y0 = 284, X = (v: number) => x0 + v * k, Y = (v: number) => y0 - v * k;
+  const pts: [string, number, number, number, number, string][] = [['一般知能', 0.501, 0.542, 9, -4, 'start'], ['絵の完成', 0.158, 0.621, 20, 4, 'start'], ['積み木', 0.208, 0.859, -9, 1, 'end'], ['迷路', 0.11, 0.467, 2, 20, 'middle'], ['読解', 0.957, 0.179, 0, 20, 'middle'], ['語彙', 0.785, 0.222, -4, -10, 'middle']];
+  const ax = (a: number, b: number) => `<line x1="${x0}" y1="${y0}" x2="${f1(X(a))}" y2="${f1(Y(b))}" stroke="${ROSE}" stroke-width="2" stroke-dasharray="6 4" />`;
+  const svg = `${svgOpen(W, H, '6つのテストの因子負荷量。読解と語彙は因子1の近く、積み木・絵の完成・迷路は因子2の近くにあり、プロマックスの軸はそれぞれの集まりを通る')}
+    <line x1="${x0}" y1="${y0}" x2="${X(1.08)}" y2="${y0}" stroke="${SLATE}" stroke-width="1.6" /><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${Y(1.03)}" stroke="${SLATE}" stroke-width="1.6" />
+    ${ax(1.05 * 0.965, 1.05 * 0.264)}${ax(1.05 * 0.318, 1.05 * 0.948)}
+    ${pts.map(([s, a, b, dx, dy, an]) => `<circle cx="${f1(X(a))}" cy="${f1(Y(b))}" r="5" fill="${a > b ? INDIGO : TEAL}" />${halo(X(a) + dx, Y(b) + dy, s, INK, { anchor: an as 'start' })}`).join('')}
+    ${[0.5, 1].map((v) => `<text x="${X(v)}" y="${y0 + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v}</text><text x="${x0 - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v}</text>`).join('')}
+    ${halo(X(0.36) + 4, 22, '斜交の軸2', ROSE, { bold: true })}${halo(X(0.98), Y(0.35), '斜交の軸1', ROSE, { anchor: 'middle', bold: true })}
+    ${footLines(W, H, [{ s: '横＝因子1の負荷量、縦＝因子2の負荷量（バリマックス）' }, { s: '赤い破線＝プロマックスの2軸（間の角度 56°）' }])}
+  </svg>`;
+  return fig(svg, 'R の ability.cov から最尤法で計算しました。直角の軸では集まりから少し離れますが、角度を変えた軸は2つの集まりのそばを通ります。');
+}
+// </f-ability-axes>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-ability-axes': abilityAxes,
   'f-iris-axis': irisAxis,
   'f-svm-margin': svmMargin,
   'f-qda-line': qdaLine,
