@@ -18,6 +18,11 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "学校基本調査 令和8年度（旧報告書掲載集計）表10「関係学科別 学生数」", publisher: "文部科学省、e-Stat", url: "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040546692", use: "学部学生の合計・女子・工学の人数（2026年12月16日公開の表）。割合はこの表から計算した値。", viewed: '2026-12-25' },
     { title: "Introduction to Probability（C. M. Grinstead・J. L. Snell）", publisher: "Dartmouth College", url: "https://math.dartmouth.edu/~prob/prob/prob.pdf", use: "独立と互いに独立の定義（定義4.1、定理4.1、定義4.2）、誕生日の問題（第3.1節）。", viewed: '2026-12-25' },
   ],
+  '1.20b-nonparametric': [
+    { title: "過去の気象データ検索「東京 降水量の月合計値（mm）」", publisher: "気象庁", url: "https://www.data.jma.go.jp/stats/etrn/view/monthly_s3.php?prec_no=44&block_no=47662&view=p5", use: "1976〜2025年の月ごとの降水量。年の合計、平均、歪度、尖度、P値はこの表から計算した値。", viewed: '2026-12-25' },
+    { title: "e-Handbook of Statistical Methods「Normal Probability Plot」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/eda/section3/normprpl.htm", use: "点の離れ方と分布の形の対応。", viewed: '2026-12-25' },
+    { title: "ppoints: Ordinates for Probability Plotting", publisher: "R Core Team", url: "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html", use: "順位を確率に直す式 (i−a)/(n+1−2a)。このページは a=0.5 の (i−0.5)/n を使用。", viewed: '2026-12-25' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');

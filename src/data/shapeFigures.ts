@@ -11670,7 +11670,60 @@ function exclIndep(): string {
   return fig(svg, '左では、A の帯の中を見ても外を見ても、B の割合は 0.4 です。右では、A が起きたと分かった時点で B の確率は 0 になります。');
 }
 // </f-excl-indep>
+// <f-qq-rain10>
+// 1.20b：東京の降水量（気象庁）。Q-Q プロットの共通の計算
+function qqPairs(data: number[]) {
+  const ys = [...data].sort((a, b) => a - b), n = ys.length, m = ys.reduce((s, v) => s + v, 0) / n;
+  const sd = Math.sqrt(ys.reduce((s, v) => s + (v - m) ** 2, 0) / (n - 1));
+  const inv = (p: number) => { let lo = -8, hi = 8; for (let k = 0; k < 70; k++) { const c = (lo + hi) / 2; if (Phi(c) < p) lo = c; else hi = c; } return (lo + hi) / 2; };
+  return ys.map((v, i) => ({ v, x: inv((i + 0.5) / n), y: (v - m) / sd }));
+}
+function qqRain10(): string {
+  const W = 344, H = 300;
+  const q = qqPairs([1779, 1430, 1445.5, 1874, 1590, 2052.5, 1615.5, 1396.5, 1926, 1152.5]);
+  const P = plane({ x0: 40, y0: 24, w: 290, h: 200, xMin: -2, xMax: 2, yMin: -2, yMax: 2 });
+  const ex = q[2];
+  const svg = `${svgOpen(W, H, '東京の年降水量10年分の Q-Q プロット。10個の点は斜め45度の直線の近くに並ぶ')}
+    <text x="4" y="14" font-size="12.4" fill="${SLATE}">標準化した降水量</text>
+    ${P.yTicks([-2, -1, 0, 1, 2])}${P.xAxis([-2, -1, 0, 1, 2])}
+    ${P.line((x) => x, SLATE, 1.4, -2, 2, '5 4')}
+    <line x1="${f1(P.X(ex.x))}" y1="${f1(P.Y(-2))}" x2="${f1(P.X(ex.x))}" y2="${f1(P.Y(ex.y))}" stroke="${ROSE}" stroke-dasharray="3 3" /><line x1="${f1(P.X(-2))}" y1="${f1(P.Y(ex.y))}" x2="${f1(P.X(ex.x))}" y2="${f1(P.Y(ex.y))}" stroke="${ROSE}" stroke-dasharray="3 3" />
+    ${q.map((d, i) => `<circle cx="${f1(P.X(d.x))}" cy="${f1(P.Y(d.y))}" r="4.4" fill="${i === 2 ? ROSE : INDIGO}" />`).join('')}
+    ${halo(P.X(ex.x) + 10, P.Y(ex.y) + 22, '小さい順で3番目：1430 mm', ROSE, { bold: true })}
+    ${halo(P.X(q[9].x) - 8, P.Y(q[9].y) + 4, `最大 ${q[9].v} mm`, INDIGO, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝正規分布で同じ順位に来るはずの値' }, { s: '破線＝縦と横が等しい直線' }])}
+  </svg>`;
+  return fig(svg, `赤い点は、横が ${f2(ex.x).replace('-', '−')}、縦が ${f2(ex.y).replace('-', '−')} です。ほかの点も直線の近くにあり、端だけがそろって離れる様子はありません。`);
+}
+// </f-qq-rain10>
+// <f-qq-rain50>
+// 1.20b：東京の1976〜2025年、年合計と8月の降水量（気象庁）
+const RAIN_YEAR = [1557.5, 1454, 1030, 1453.5, 1577.5, 1463.5, 1575.5, 1340.5, 879.5, 1516.5, 1458, 1089, 1515.5, 1937.5, 1512.5, 2042, 1619.5, 1872.5, 1131.5, 1220, 1333.5, 1302, 1546.5, 1622, 1603, 1491, 1294.5, 1854, 1750, 1482, 1740, 1332, 1857.5, 1801.5, 1679.5, 1479.5, 1570, 1614, 1808, 1781.5, 1779, 1430, 1445.5, 1874, 1590, 2052.5, 1615.5, 1396.5, 1926, 1152.5];
+const RAIN_AUG = [159, 290.5, 26, 104.5, 168.5, 133, 152.5, 168.5, 31.5, 146, 233.5, 45.5, 341.5, 360.5, 181.5, 238, 9, 412, 92.5, 31, 31.5, 144, 143.5, 301, 162, 136.5, 120, 370, 79.5, 189.5, 126, 9.5, 387.5, 242, 27, 244, 25, 99, 105, 103.5, 414, 141.5, 86.5, 110, 61.5, 382.5, 105, 132.5, 381, 68.5];
+function qqRain50(): string {
+  const W = 344, H = 366, s = 146, T = 130;
+  const panel = (x0: number, data: number[], lo: number, step: number, k: number, title: string, note: string[], col: string) => {
+    const c = Array.from({ length: k }, (_, i) => data.filter((v) => v >= lo + i * step && v < lo + (i + 1) * step).length), mx = Math.max(...c);
+    const P = plane({ x0, y0: T + 28, w: s, h: s, xMin: -2.7, xMax: 2.7, yMin: -2.7, yMax: 2.7 });
+    return `<text x="${x0 + s / 2}" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${title}</text>
+    ${c.map((v, i) => `<rect x="${f1(x0 + (i * s) / k)}" y="${f1(98 - (v / mx) * 70)}" width="${f1(s / k - 1.5)}" height="${f1((v / mx) * 70)}" fill="${col}" fill-opacity="0.5" />`).join('')}
+    <line x1="${x0}" y1="98" x2="${x0 + s}" y2="98" stroke="${SLATE}" />
+    <text x="${x0}" y="113" font-size="12.4" fill="${SLATE}">${lo}</text><text x="${x0 + s}" y="113" text-anchor="end" font-size="12.4" fill="${SLATE}">${lo + step * k} mm</text>
+    <rect x="${x0}" y="${T + 28}" width="${s}" height="${s}" fill="none" stroke="${SLATE}" />${P.line((x) => x, SLATE, 1.2, -2.7, 2.7, '5 4')}
+    ${qqPairs(data).map((d) => `<circle cx="${f1(P.X(d.x))}" cy="${f1(P.Y(d.y))}" r="2.6" fill="${col}" fill-opacity="0.8" />`).join('')}
+    ${note.map((t, i) => `<text x="${x0 + s / 2}" y="${T + 28 + s + 17 + i * 16}" text-anchor="middle" font-size="12.4" fill="${col}">${t}</text>`).join('')}`;
+  };
+  const svg = `${svgOpen(W, H, '東京の50年分の降水量。年合計はヒストグラムが山形で Q-Q プロットの点が直線に沿う。8月は少ない側に固まり、点は左下で直線より上に浮く')}
+    ${panel(12, RAIN_YEAR, 800, 200, 7, '年の合計', ['点は直線に沿う', ''], INDIGO)}${panel(186, RAIN_AUG, 0, 60, 7, '8月だけ', ['左下が直線より', '上に浮く'], '#b45309')}
+    <text x="12" y="${T + 18}" font-size="12.4" fill="${SLATE}">Q-Q プロット（横軸と縦軸は前の図と同じ）</text>
+    ${footLines(W, H, [{ s: '上の段＝ヒストグラム（縦は年の数）' }])}
+  </svg>`;
+  return fig(svg, '1976〜2025年の50年分です。8月の降水量は0より小さくならないので、少ない側が 9 mm で止まり、多い側だけが 414 mm まで伸びます。');
+}
+// </f-qq-rain50>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-qq-rain50': qqRain50,
+  'f-qq-rain10': qqRain10,
   'f-excl-indep': exclIndep,
   'f-women-eng': womenEng,
   'f-overlap-range': overlapRange,
