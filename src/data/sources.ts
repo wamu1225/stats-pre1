@@ -23,6 +23,11 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "e-Handbook of Statistical Methods「Normal Probability Plot」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/eda/section3/normprpl.htm", use: "点の離れ方と分布の形の対応。", viewed: '2026-12-25' },
     { title: "ppoints: Ordinates for Probability Plotting", publisher: "R Core Team", url: "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html", use: "順位を確率に直す式 (i−a)/(n+1−2a)。このページは a=0.5 の (i−0.5)/n を使用。", viewed: '2026-12-25' },
   ],
+  '1.8b-ratio-lognormal-cauchy': [
+    { title: "人口推計（2024年10月1日現在）第3表 都道府県、年齢（3区分）、男女別人口", publisher: "総務省統計局", url: "https://www.stat.go.jp/data/jinsui/2024np/index.html", use: "都道府県と全国の65歳以上人口（千人単位）。割合、平均、標準偏差、α と β はこの表から計算した値。", viewed: '2026-12-25' },
+    { title: "e-Handbook of Statistical Methods「Beta Distribution」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366h.htm", use: "密度、期待値、分散、モーメント法で α と β を決める式。", viewed: '2026-12-25' },
+    { title: "e-Handbook of Statistical Methods「Cauchy Distribution」", publisher: "NIST/SEMATECH", url: "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3663.htm", use: "密度と累積分布関数、平均と標準偏差が定義されないこと。", viewed: '2026-12-25' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');

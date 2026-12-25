@@ -11721,7 +11721,68 @@ function qqRain50(): string {
   return fig(svg, '1976〜2025年の50年分です。8月の降水量は0より小さくならないので、少ない側が 9 mm で止まり、多い側だけが 414 mm まで伸びます。');
 }
 // </f-qq-rain50>
+// <f-ratio-conc>
+// 1.8b 節1：期待値を 0.3 にそろえ、α+β だけを変えたベータ分布
+function betaConc(): string {
+  const W = 344, H = 232;
+  const b: Box = { x: 14, y: 22, w: 316, h: 160, xMin: 0, xMax: 1, yMax: 13 };
+  const L: [number, number, string, number, number][] = [[3, 7, SLATE, 0.56, 1.9], [15, 35, AMBER, 0.42, 4.2], [60, 140, INDIGO, 0.36, 9.2]];
+  const sd = (a: number, c: number) => Math.sqrt((a * c) / ((a + c) ** 2 * (a + c + 1)));
+  const svg = `${svgOpen(W, H, '期待値がどれも0.3のベータ分布3本。α+βが10、50、200と大きいほど山が細く高い')}
+    ${axes(b, [0, 0.25, 0.5, 0.75, 1])}
+    <line x1="${f1(PX(b, 0.3))}" y1="${b.y}" x2="${f1(PX(b, 0.3))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-dasharray="4 3" />
+    ${L.map(([a, c, col]) => curve(b, betaPdf(a, c), col, 0.001, 0.999, 2.2)).join('')}
+    ${L.map(([a, c, col, x, y]) => halo(PX(b, x), PY(b, y), `(${a}, ${c})　SD ${f2(sd(a, c))}`, col === AMBER ? '#b45309' : col, { bold: true })).join('')}
+    ${halo(PX(b, 0.3) - 6, b.y + 12, '期待値 0.3', ROSE, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: 'かっこの中＝(α, β)、SD＝標準偏差' }])}
+  </svg>`;
+  return fig(svg, 'α と β を同じ倍率で大きくすると、期待値は動かずに幅だけが狭くなります。α：β の比が山の位置を、α＋β の大きさが山の細さを決めます。');
+}
+// </f-ratio-conc>
+// <f-ratio-aging>
+// 1.8b 節2：都道府県の65歳以上人口の割合（人口推計 2024年10月1日）とモーメントで決めたベータ分布
+function betaAging(): string {
+  const W = 344, H = 262;
+  const x = [0.2268, 0.2422, 0.2584, 0.2602, 0.2725, 0.2752, 0.2761, 0.2814, 0.2859, 0.2958, 0.2984, 0.3019, 0.3036, 0.3052, 0.3072, 0.3086, 0.3092, 0.3113, 0.3119, 0.3122, 0.3144, 0.3184, 0.3198, 0.3198, 0.3257, 0.3282, 0.3291, 0.3292, 0.332, 0.3326, 0.3368, 0.3371, 0.3398, 0.3416, 0.342, 0.3443, 0.3444, 0.3451, 0.3466, 0.352, 0.354, 0.3552, 0.3561, 0.3574, 0.3577, 0.3664, 0.3951];
+  const st = 0.02, lo = 0.22, k = 9;
+  const P = plane({ x0: 34, y0: 26, w: 296, h: 170, xMin: 0.2, xMax: 0.42, yMin: 0, yMax: 14 });
+  const c = Array.from({ length: k }, (_, i) => x.filter((v) => v >= lo + i * st && v < lo + (i + 1) * st).length);
+  const pdf = betaPdf(59.3, 127.3);
+  const svg = `${svgOpen(W, H, '47都道府県の65歳以上の割合のヒストグラムと、Beta(59.3, 127.3)の曲線。中央は合うが、最小の東京と最大の秋田は曲線の裾にある')}
+    <text x="4" y="14" font-size="12.4" fill="${SLATE}">都道府県の数</text>
+    ${P.yTicks([0, 4, 8, 12])}
+    ${c.map((n, i) => `<rect x="${f1(P.X(lo + i * st) + 1)}" y="${f1(P.Y(n))}" width="${f1(P.X(st + 0.2) - P.X(0.2) - 2)}" height="${f1(P.Y(0) - P.Y(n))}" fill="${AMBER}" fill-opacity="0.45" />`).join('')}
+    ${P.line((v) => pdf(v) * x.length * st, INDIGO, 2.4)}
+    <line x1="34" y1="196" x2="330" y2="196" stroke="${SLATE}" />
+    ${[0.22, 0.26, 0.3, 0.34, 0.38].map((v) => `<text x="${f1(P.X(v))}" y="211" text-anchor="middle" font-size="12.4" fill="${SLATE}">${Math.round(v * 100)}%</text>`).join('')}
+    ${halo(P.X(0.205), P.Y(3.2), '東京 22.7%', '#b45309', { bold: true })}${halo(P.X(0.418), P.Y(6), '秋田 39.5%', '#b45309', { anchor: 'end', bold: true })}
+    ${halo(P.X(0.205), P.Y(12), 'Beta(59.3, 127.3)', INDIGO, { bold: true })}
+    ${footLines(W, H, [{ s: '棒＝実際の数（幅2ポイント）' }, { s: '曲線＝ベータ分布なら入るはずの数' }])}
+  </svg>`;
+  return fig(svg, '総務省統計局の人口推計（2024年10月1日現在）から計算した47個の割合です。平均と分散の2つだけで決めた曲線が、棒の並びをおおよそなぞっています。');
+}
+// </f-ratio-aging>
+// <f-cauchy-lamp>
+// 1.8b 節3：壁から距離1の所で向きを一様に選ぶと、光の当たる位置がコーシー分布になる
+function cauchyLamp(): string {
+  const W = 344, H = 216, wy = 40, h = 120, cx = 172, X = (v: number) => cx + v * 40;
+  const deg = [-81, -63, -45, -27, -9, 9, 27, 45, 63, 81], t = (d: number) => Math.tan((d * Math.PI) / 180);
+  const svg = `${svgOpen(W, H, '壁から距離1の光源から、18度おきの10方向に出した光。中央の8本は壁の±2の中に当たるが、両端の2本は±6.3まで飛び、図の外に出る')}
+    <line x1="8" y1="${wy}" x2="336" y2="${wy}" stroke="${INK}" stroke-width="2.4" />
+    ${deg.map((d) => { const v = t(d), far = Math.abs(v) > 4, xe = far ? (v > 0 ? 338 : 6) : X(v), ye = far ? wy + h - Math.abs(xe - cx) / Math.abs(v) / 40 * h : wy; return `<line x1="${cx}" y1="${wy + h}" x2="${f1(xe)}" y2="${f1(ye)}" stroke="${far ? ROSE : INDIGO}" stroke-width="1.6" />${far ? '' : `<circle cx="${f1(X(v))}" cy="${wy}" r="4" fill="${INDIGO}" />`}`; }).join('')}
+    <circle cx="${cx}" cy="${wy + h}" r="7" fill="${AMBER}" stroke="${INK}" />
+    ${[-4, -2, 0, 2, 4].map((v) => `<text x="${X(v)}" y="${wy - 12}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${v < 0 ? '−' + -v : v}</text>`).join('')}
+    ${halo(332, wy + h - 36, '6.3 へ', ROSE, { anchor: 'end', bold: true })}${halo(12, wy + h - 36, '−6.3 へ', ROSE, { bold: true })}
+    ${halo(cx + 14, wy + h + 6, '光源（壁まで1）', INK, {})}
+    ${footLines(W, H, [{ s: '線＝18° おきの10方向、点＝壁に当たる位置' }, { s: '上の数字＝壁の上の位置' }])}
+  </svg>`;
+  return fig(svg, '向きは等間隔なのに、当たる位置の間隔は外側ほど開きます。壁とほぼ平行な向きが選ばれると、位置はいくらでも遠くなります。');
+}
+// </f-cauchy-lamp>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-cauchy-lamp': cauchyLamp,
+  'f-ratio-aging': betaAging,
+  'f-ratio-conc': betaConc,
   'f-qq-rain50': qqRain50,
   'f-qq-rain10': qqRain10,
   'f-excl-indep': exclIndep,
