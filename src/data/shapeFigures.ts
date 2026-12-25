@@ -11631,7 +11631,48 @@ function overlapRange(): string {
   return fig(svg, '長さ 0.7 と 0.6 を長さ1の中に収めると、どう置いても 0.3 は重なります。赤い部分が A と B の両方に入る範囲です。');
 }
 // </f-overlap-range>
+// <f-women-eng>
+// 1.2 節2：学校基本調査（令和8年度）の学部学生。横の幅＝学科の割合、高さ＝女子の割合
+function womenEng(): string {
+  const W = 344, H = 262, x0 = 40, y0 = 40, w = 292, h = 160;
+  const all = 2663995, fem = 1237036, eng = 398593, engF = 76009;
+  const pe = eng / all, rows = [{ l: 0, r: pe, p: engF / eng, c: INDIGO }, { l: pe, r: 1, p: (fem - engF) / (all - eng), c: AMBER }];
+  const Y = (v: number) => y0 + h - v * h, X = (v: number) => x0 + v * w;
+  const svg = `${svgOpen(W, H, '学部学生を工学とその他に分けた面積図。女子の割合は工学19.1%、その他51.3%、全体46.4%')}
+    <text x="${x0}" y="16" font-size="12.6" font-weight="700" fill="${INDIGO}">工学 ${pct(pe)}</text>
+    <text x="${x0 + w}" y="16" text-anchor="end" font-size="12.6" font-weight="700" fill="#b45309">工学以外 ${pct(1 - pe)}</text>
+    ${rows.map((q) => `<rect x="${f1(X(q.l))}" y="${y0}" width="${f1((q.r - q.l) * w)}" height="${h}" fill="${q.c}" fill-opacity="0.08" stroke="${q.c}" /><rect x="${f1(X(q.l))}" y="${f1(Y(q.p))}" width="${f1((q.r - q.l) * w)}" height="${f1(q.p * h)}" fill="${q.c}" fill-opacity="0.5" />`).join('')}
+    <line x1="${x0 - 4}" y1="${f1(Y(fem / all))}" x2="${x0 + w + 4}" y2="${f1(Y(fem / all))}" stroke="${ROSE}" stroke-width="2" stroke-dasharray="6 4" />
+    ${halo(X(0.98), Y(fem / all) + 20, `全体での女子 ${pct(fem / all)}`, ROSE, { anchor: 'end', bold: true })}
+    ${halo(X(0.98), Y(rows[1].p) - 8, `工学以外の女子 ${pct(rows[1].p)}`, '#b45309', { anchor: 'end', bold: true })}
+    <text x="${f1(X(pe / 2))}" y="${f1(Y(rows[0].p) - 6)}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">${pct(rows[0].p)}</text>
+    ${[0, 0.5, 1].map((v) => `<text x="${x0 - 7}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v * 100}%</text>`).join('')}
+    ${footLines(W, H, [{ s: '横の幅＝学生の割合、塗った高さ＝その中の女子の割合' }, { s: '塗った部分の面積＝両方に当てはまる学生の割合' }])}
+  </svg>`;
+  return fig(svg, '独立なら、左右の塗りの高さは赤い破線にそろいます。左が低く右が高いので、学科を知ると女子の確率が変わります。学校基本調査 令和8年度の学部学生から計算しました。');
+}
+// </f-women-eng>
+// <f-excl-indep>
+// 1.2 節2：排反と独立を面積で比べる（どちらも P(A)=0.5、P(B)=0.4）
+function exclIndep(): string {
+  const W = 344, H = 214, s = 140, y0 = 32;
+  const box = (x: number, t: string) => `<text x="${x + s / 2}" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${t}</text><rect x="${x}" y="${y0}" width="${s}" height="${s}" fill="none" stroke="${SLATE}" />`;
+  const L = 14, R = 190;
+  const svg = `${svgOpen(W, H, '左は独立。Aの縦の帯の中でもBの割合は0.4で、重なりは0.2。右は排反。AとBは離れていて重なりは0')}
+    ${box(L, '独立')}${box(R, '排反')}
+    <rect x="${L}" y="${y0}" width="${s * 0.5}" height="${s}" fill="${INDIGO}" fill-opacity="0.25" /><rect x="${L}" y="${y0 + s * 0.6}" width="${s}" height="${s * 0.4}" fill="${AMBER}" fill-opacity="0.35" />
+    <text x="${L + 10}" y="${y0 + 22}" font-size="14" font-weight="700" fill="${INDIGO}">A</text><text x="${L + s - 10}" y="${y0 + s - 24}" text-anchor="end" font-size="14" font-weight="700" fill="#b45309">B</text>
+    <text x="${L + s * 0.25}" y="${y0 + s - 24}" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">0.2</text>
+    <rect x="${R}" y="${y0}" width="${s * 0.5}" height="${s}" fill="${INDIGO}" fill-opacity="0.25" /><rect x="${R + s * 0.5}" y="${y0 + s * 0.2}" width="${s * 0.5}" height="${s * 0.8}" fill="${AMBER}" fill-opacity="0.35" />
+    <text x="${R + 10}" y="${y0 + 22}" font-size="14" font-weight="700" fill="${INDIGO}">A</text><text x="${R + s - 10}" y="${y0 + s - 24}" text-anchor="end" font-size="14" font-weight="700" fill="#b45309">B</text>
+    ${footLines(W, H, [{ s: '面積＝確率。どちらも A は 0.5、B は 0.4' }, { s: 'A の中の B の割合：独立は 0.4 のまま、排反は 0' }])}
+  </svg>`;
+  return fig(svg, '左では、A の帯の中を見ても外を見ても、B の割合は 0.4 です。右では、A が起きたと分かった時点で B の確率は 0 になります。');
+}
+// </f-excl-indep>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-excl-indep': exclIndep,
+  'f-women-eng': womenEng,
   'f-overlap-range': overlapRange,
   'f-three-counts': threeCounts,
   'f-ttest-answer': tTestAnswer,  'f-ttest-ci': tTestCi, 'f-ttest-sides': tTestSides, 'f-paired-slope': pairedSlope, 'f-paired-var-t': pairedVarT, 'f-placebo-blocks': placeboBlocks, 'f-ttest-two-n': tTestTwoN, 'f-welch-se': welchSe, 'f-welch-false': welchAlpha,
