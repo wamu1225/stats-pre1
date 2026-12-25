@@ -11917,7 +11917,56 @@ function systematicTemp(): string {
   return fig(svg, '気象庁の月平均気温から計算しました。間隔が季節の周期と重なると、始める月で標本平均が大きく変わります。');
 }
 // </f-systematic-temp>
+// <f-missing-types>
+// 3.6b 節1：10人の年収。3つの欠け方で、残った7人の平均がどこへ動くか
+function missingTypes(): string {
+  const W = 344, H = 330, v = [300, 350, 400, 450, 500, 550, 600, 700, 800, 1000], X = (a: number) => 18 + ((a - 280) / 740) * 308;
+  const row = (y: number, t: string, miss: number[]) => {
+    const o = v.filter((a) => !miss.includes(a)), m = o.reduce((a, b) => a + b, 0) / o.length;
+    return `<text x="8" y="${y}" font-size="12.8" font-weight="700" fill="${INK}">${t}</text>
+    <line x1="${f1(X(565))}" y1="${y + 8}" x2="${f1(X(565))}" y2="${y + 38}" stroke="${SLATE}" stroke-dasharray="3 3" />
+    ${v.map((a, i) => { const c = i < 5 ? INDIGO : AMBER, g = miss.includes(a); return i < 5 ? `<circle cx="${f1(X(a))}" cy="${y + 26}" r="6" fill="${g ? '#ffffff' : c}" stroke="${c}" stroke-width="1.8"${g ? ' stroke-dasharray="2 2"' : ''} />` : `<rect x="${f1(X(a) - 5.5)}" y="${y + 20.5}" width="11" height="11" fill="${g ? '#ffffff' : c}" stroke="${c}" stroke-width="1.8"${g ? ' stroke-dasharray="2 2"' : ''} />`; }).join('')}
+    <path d="M ${f1(X(m))} ${y + 38} l -6 11 h 12 z" fill="${ROSE}" />${halo(X(m) + 10, y + 52, `残り7人の平均 ${Math.round(m)}`, ROSE, { bold: true })}
+    <line x1="14" y1="${y + 62}" x2="330" y2="${y + 62}" stroke="#cbd5e1" />`;
+  };
+  const svg = `${svgOpen(W, H, '10人の年収の点。欠けた3人を白抜きにすると、残り7人の平均はMCARで550、MARで500、MNARで450になる。全員の平均は565')}
+    ${row(16, 'MCAR：どの値とも無関係に欠ける', [400, 600, 800])}${row(104, 'MAR：高齢の人が欠けやすい', [550, 600, 1000])}${row(192, 'MNAR：年収の高い人が欠ける', [700, 800, 1000])}
+    ${[300, 500, 700, 1000].map((a) => `<text x="${f1(X(a))}" y="269" text-anchor="middle" font-size="12.4" fill="${SLATE}">${a}</text>`).join('')}
+    ${footLines(W, H, [{ s: '丸＝若い層、四角＝高齢の層、白抜き＝答えなかった人' }, { s: '縦の破線＝全員の平均 565（万円）' }])}
+  </svg>`;
+  return fig(svg, '10人の年収は説明のための数値です。3つとも3人が欠けていますが、平均のずれ方は、誰が欠けたかで変わります。');
+}
+// </f-missing-types>
+// <f-em-steps>
+// 3.6b 節3：6人の負担率と平均。初期値、1回更新した後、収束後
+function emSteps(): string {
+  const W = 344, H = 336, h = [144, 150, 155, 168, 175, 180], X = (a: number) => 16 + ((a - 140) / 44) * 312;
+  let f = 150, m = 170;
+  const rows: string[] = [];
+  const row = (y: number, t: string) => {
+    const r = h.map((x) => 1 / (1 + Math.exp(((x - f) ** 2 - (x - m) ** 2) / 200)));
+    rows.push(`<text x="8" y="${y}" font-size="12.8" font-weight="700" fill="${INK}">${t}</text>
+    ${h.map((x, i) => `<rect x="${f1(X(x) - 9)}" y="${f1(y + 12 + 40 * (1 - r[i]))}" width="18" height="${f1(40 * r[i])}" fill="${ROSE}" fill-opacity="0.75" /><rect x="${f1(X(x) - 9)}" y="${y + 12}" width="18" height="${f1(40 * (1 - r[i]))}" fill="${INDIGO}" fill-opacity="0.75" />`).join('')}
+    <line x1="14" y1="${y + 52}" x2="330" y2="${y + 52}" stroke="${SLATE}" />
+    <path d="M ${f1(X(f))} ${y + 54} l -6 10 h 12 z" fill="${ROSE}" /><path d="M ${f1(X(m))} ${y + 54} l -6 10 h 12 z" fill="${INDIGO}" />
+    ${halo(X(f) + 10, y + 66, f1(f), ROSE, { bold: true })}${halo(X(m) + 10, y + 66, f1(m), INDIGO, { bold: true })}`);
+    const a = r.reduce((s, v) => s + v, 0);
+    f = r.reduce((s, v, i) => s + v * h[i], 0) / a; m = h.reduce((s, x, i) => s + (1 - r[i]) * x, 0) / (6 - a);
+  };
+  row(16, '初期値'); row(106, '1回更新した後');
+  for (let i = 0; i < 200; i++) { const r = h.map((x) => 1 / (1 + Math.exp(((x - f) ** 2 - (x - m) ** 2) / 200))), a = r.reduce((s, v) => s + v, 0); f = r.reduce((s, v, j) => s + v * h[j], 0) / a; m = h.reduce((s, x, j) => s + (1 - r[j]) * x, 0) / (6 - a); }
+  row(196, '収束した後');
+  const svg = `${svgOpen(W, H, '6人の棒を女性の確率と男性の確率で塗り分けた図。平均は初期値の150と170から、1回の更新で150.9と171.7、収束後は151.4と172.8になる')}
+    ${rows.join('')}
+    ${h.map((x) => `<text x="${f1(X(x))}" y="282" text-anchor="middle" font-size="12.4" fill="${SLATE}">${x}</text>`).join('')}
+    ${footLines(W, H, [{ s: '棒1本＝1人、赤＝女性の確率、青＝男性の確率' }, { s: '下の数＝身長（cm）、三角＝その時点の平均' }])}
+  </svg>`;
+  return fig(svg, '更新のたびに三角が動き、棒の塗り分けもわずかに変わります。平均も確率も動かなくなったら終わりです。');
+}
+// </f-em-steps>
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-em-steps': emSteps,
+  'f-missing-types': missingTypes,
   'f-systematic-temp': systematicTemp,
   'f-fpc-enumerate': fpcEnumerate,
   'f-ability-axes': abilityAxes,
