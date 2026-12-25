@@ -1550,3 +1550,9 @@ a.brand { color: inherit; }
 
 /* 回答後に色地になった選択肢では、段落の文字もボタンの白に合わせる（2026-12-25 監督：コントラスト 2.95〜3.25 だった） */
 .quiz-options button .content-p { color: inherit; }
+
+/* 出典（原典で確かめたモジュールだけに出る） */
+.module-sources { margin: 2rem 0 0; font-size: 0.85rem; line-height: 1.7; }
+.module-sources h2 { font-size: 1rem; font-weight: 700; margin: 0 0 0.5rem; }
+.module-sources ul { margin: 0; padding-left: 1.2rem; }
+.module-sources li { margin-bottom: 0.6rem; overflow-wrap: anywhere; }

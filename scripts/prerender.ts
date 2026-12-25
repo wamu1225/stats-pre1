@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { createHash } from 'crypto';
 import sharp from 'sharp';
 import katex from 'katex';
 import { modules } from '../src/data/modules';
@@ -9,6 +10,7 @@ import { covQuadrantsFigure, partialCorrFigure } from '../src/data/corrFigures';
 import { cdfPdfFigure } from '../src/data/distFigures';
 import { SHAPE_FIGS } from '../src/data/shapeFigures';
 import { buildUsecaseHtml } from '../src/data/usecaseGuide';
+import { moduleSources } from '../src/data/sources';
 import { GENERATORS, fmt as pfmt } from '../src/data/practice/generators';
 import { NORMAL_UPPER, T_TABLE, T_ALPHAS, CHI2_TABLE, CHI2_ALPHAS, F05, F025, F01, F_DF1, F_DF2 } from '../src/data/practice/tables';
 import {
@@ -299,7 +301,7 @@ const homeJsonLd = JSON.stringify({
   '@type': 'WebSite',
   'name': '統計検定 準1級 学習リファレンス',
   'url': `${BASE_URL}/`,
-  'description': '確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説する統計検定準1級対策サイト。',
+  'description': '確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説する統計検定準1級対策サイト。',
   'inLanguage': 'ja'
 });
 rootIndexHtml = rootIndexHtml.replace('</head>', `<script type="application/ld+json">${homeJsonLd}</script>\n  </head>`);
@@ -365,17 +367,17 @@ for (let i = 0; i < modules.length; i++) {
   </ul>
 </section>` : '';
 
-  const seoContentHtml = buildModuleSeoHtml(BASE, mod.title, mod.description, seoText, quizSnippetHtml + relatedHtml, prevLink, nextLink);
+  const seoContentHtml = buildModuleSeoHtml(BASE, mod.title, mod.description, seoText, quizSnippetHtml + relatedHtml, prevLink, nextLink, mod.updatedAt, moduleSources[mod.id]);
 
   let modHtml = subDirTemplateHtml
     .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${pageTitle}</title>`)
-    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説。" />', `<meta name="description" content="${mod.description}" />`)
+    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="description" content="${mod.description}" />`)
     .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${pageTitle}" />`)
-    .replace('<meta property="og:description" content="確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説する準1級対策サイト。" />', `<meta property="og:description" content="${mod.description}" />`)
+    .replace('<meta property="og:description" content="確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説する準1級対策サイト。" />', `<meta property="og:description" content="${mod.description}" />`)
     .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${pageUrl}" />`)
     .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${pageUrl}" />`)
     .replace('<meta name="twitter:title" content="統計検定 準1級 学習リファレンス" />', `<meta name="twitter:title" content="${pageTitle}" />`)
-    .replace('<meta name="twitter:description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説。" />', `<meta name="twitter:description" content="${mod.description}" />`);
+    .replace('<meta name="twitter:description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="twitter:description" content="${mod.description}" />`);
 
   modHtml = modHtml.replace('<div id="root"></div>', `<div id="root">${seoContentHtml}</div>`);
 
@@ -406,6 +408,8 @@ for (let i = 0; i < modules.length; i++) {
       'description': mod.description,
       'url': pageUrl,
       'inLanguage': 'ja',
+      'dateModified': mod.updatedAt,
+      ...(moduleSources[mod.id] ? { 'citation': moduleSources[mod.id].map(s => ({ '@type': 'CreativeWork', 'name': s.title, 'url': s.url })) } : {}),
       'author': { '@type': 'Organization', 'name': 'study-apps.com', 'url': 'https://study-apps.com' },
       'publisher': { '@type': 'Organization', 'name': 'study-apps.com', 'url': 'https://study-apps.com' }
     },
@@ -603,13 +607,13 @@ for (const [page, config] of Object.entries(staticPageContents)) {
 
   let pageHtml = subDirTemplateHtml
     .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${pageTitle}</title>`)
-    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説。" />', `<meta name="description" content="${config.description}" />`)
+    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="description" content="${config.description}" />`)
     .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${pageTitle}" />`)
-    .replace('<meta property="og:description" content="確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説する準1級対策サイト。" />', `<meta property="og:description" content="${config.description}" />`)
+    .replace('<meta property="og:description" content="確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説する準1級対策サイト。" />', `<meta property="og:description" content="${config.description}" />`)
     .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${pageUrl}" />`)
     .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${pageUrl}" />`)
     .replace('<meta name="twitter:title" content="統計検定 準1級 学習リファレンス" />', `<meta name="twitter:title" content="${pageTitle}" />`)
-    .replace('<meta name="twitter:description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説。" />', `<meta name="twitter:description" content="${config.description}" />`);
+    .replace('<meta name="twitter:description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="twitter:description" content="${config.description}" />`);
 
   pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${config.bodyHtml}</div>`);
 
@@ -700,7 +704,7 @@ for (const ch of [...new Set(modules.map(m => m.chapter))]) {
 
 // ── 演習の型ごとの例題ページ（/practice/<型>/・12-04） ──────────
 // 型ごとに固定の種で3問を作り、問題・答え・解き方を静的HTMLに置く。画面では演習場がその型で開く
-const typePageIds: string[] = [];
+const typePages: Record<string, string> = {};
 // 2階層下のページなので、資産への相対パスを ../../ にする
 const deepTemplateHtml = subDirTemplateHtml.replace(/(href|src)="\.\.\/(assets\/|favicon\.svg|icons\.svg)/g, '$1="../../$2');
 for (const g of GENERATORS) {
@@ -723,37 +727,50 @@ for (const g of GENERATORS) {
 </article>`;
   const html = deepTemplateHtml
     .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
-    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、160枚の図と数式で解説。" />', `<meta name="description" content="${desc}" />`)
+    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="description" content="${desc}" />`)
     .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${title}" />`)
     .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
     .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
   if (!html.includes(`<title>${title}</title>`) || !html.includes(`${BASE_URL}/${page}/`)) throw new Error('practice type page: head not replaced');
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
-  typePageIds.push(page);
+  typePages[page] = body;
 }
 
 // ── sitemap.xml ──────────────────────────────────
 // lastmod はページ単位の実更新日（O-2-27）。モジュールは既存の m.updatedAt をそのまま使う。
+// 静的ページと演習の型のページは src/data/pageDates.json の [中身の hash, 中身を変えた日] を使う。
+// 中身が変わったのに日付が古いままだと、変えた日にならないので、hash が違うページは今日の日付にして知らせる。
+// 知らせが出たら `npm run build && PAGE_DATES_WRITE=1 npx tsx scripts/prerender.ts` で json を書き直してコミットする。
 const today = new Date().toISOString().split('T')[0];
+const PAGE_DATES = path.resolve(process.cwd(), 'src/data/pageDates.json');
+const pageDates: Record<string, [string, string]> = JSON.parse(fs.readFileSync(PAGE_DATES, 'utf-8'));
+const stale: string[] = [];
+const pageDate = (page: string, bodyHtml: string): string => {
+  const hash = createHash('md5').update(bodyHtml.replace(/<[^>]*>|\s/g, '')).digest('hex').slice(0, 12);
+  if (pageDates[page]?.[0] === hash) return pageDates[page][1];
+  stale.push(page);
+  pageDates[page] = [hash, today];
+  return today;
+};
 
 const moduleUrls = modules.map(m =>
   `  <url>\n    <loc>${BASE_URL}/${m.id}/</loc>\n    <lastmod>${m.updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`
 ).join('\n');
 
 const staticUrls = staticPageNames.map(p =>
-  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p === 'faq' || p === 'cheatsheet' || p === 'guide' || p === 'usecase' ? '0.7' : '0.6'}</priority>\n  </url>`
+  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${pageDate(p, staticPageContents[p].bodyHtml)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p === 'faq' || p === 'cheatsheet' || p === 'guide' || p === 'usecase' ? '0.7' : '0.6'}</priority>\n  </url>`
 ).join('\n');
 
-const typeUrls = typePageIds.map(p =>
-  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`
+const typeUrls = Object.entries(typePages).map(([p, body]) =>
+  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${pageDate(p, body)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`
 ).join('\n');
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${BASE_URL}/</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${pageDate('home', rootStaticContent)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -763,6 +780,8 @@ ${typeUrls}
 </urlset>`;
 
 fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml);
+if (process.env.PAGE_DATES_WRITE) fs.writeFileSync(PAGE_DATES, '{\n' + Object.entries(pageDates).map(([k, v]) => ` "${k}": ["${v[0]}", "${v[1]}"]`).join(',\n') + '\n}\n');
+else if (stale.length) console.warn(`⚠️ 中身が変わったのに日付が古いページ ${stale.length}（今日の日付で出した。PAGE_DATES_WRITE=1 で記録する）：${stale.join(', ')}`);
 
 console.log(`✅ Generated ${generatedCount} static HTML files successfully!`);
 console.log(`✅ Generated sitemap.xml with ${(sitemapXml.match(/<loc>/g) || []).length} URLs.`);

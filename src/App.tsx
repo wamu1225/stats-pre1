@@ -5,6 +5,7 @@ import { SHAPE_FIGS } from './data/shapeFigures';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './App.css';
 import { modules } from './data/modules';
+import { moduleSources, jaDate } from './data/sources';
 import { chapterNames, chapterColors, isRefresherChapter, sameTrack, chapterOrder, chapterJa, chapterEn } from './data/chapters';
 import { glossary } from './data/glossary';
 import { InteractiveGraph } from './components/InteractiveGraph';
@@ -1035,7 +1036,19 @@ function App() {
                   </details>
                 )}
                 <div className="content-body">{activeModule && parseContent(activeModule.content)}</div>
-                {activeModule && <p className="module-updated">最終更新：{activeModule.updatedAt.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}</p>}
+                {activeModule && moduleSources[activeModule.id] && (
+                  <section className="module-sources">
+                    <h2>出典</h2>
+                    <ul>
+                      {moduleSources[activeModule.id].map(s => (
+                        <li key={s.url}>
+                          <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>（{s.publisher}、{jaDate(s.viewed)}閲覧）<br />{s.use}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {activeModule && <p className="module-updated">最終更新：<time dateTime={activeModule.updatedAt}>{jaDate(activeModule.updatedAt)}</time></p>}
                 {activeModule?.keyFormulas && activeModule.keyFormulas.length > 0 && (
                   <div className="module-key-formulas">
                     <h3 className="module-key-formulas-title">
@@ -1435,7 +1448,7 @@ function App() {
                 <section>
                   <h3>編集・制作方針</h3>
                   <p>本サイトのコンテンツは、統計検定の公式の出題範囲（試験要項）や、一般に流通している統計学の教科書・専門書を参照しつつ、運営者が内容を一から再構成し、初学者がつまずきやすい点を補う形で独自に解説しています。他サイトの文章をそのまま転載することはありません。</p>
-                  <p>図解・グラフ・確認クイズは、すべて本サイト向けに独自に制作したものです。内容の誤りや古くなった情報に気づいた場合は、お問い合わせを受けて随時見直し・修正します。</p>
+                  <p>図解・グラフ・確認クイズは、すべて本サイト向けに独自に制作したものです。内容の誤りや古くなった情報に気づいた場合は、お問い合わせフォームからお知らせください。確認して修正します。</p>
                 </section>
 
                 <section>

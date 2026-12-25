@@ -6,6 +6,7 @@
 import { modules } from '../src/data/modules';
 import { chapterNames, chapterOrder, chapterJa } from '../src/data/chapters';
 import * as guide from '../src/data/examGuide';
+import { jaDate, type Source } from '../src/data/sources';
 
 // 章ごとのモジュール一覧（章の構成を変えても自動で追従する）
 function chapterListHtml(): string {
@@ -173,14 +174,14 @@ export function buildAboutHtml(base: string): string {
   <section style="margin-bottom:28px">
     <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:10px">このサイトについて</h2>
     <p style="color:#444">「統計検定 準1級 学習リファレンス」は、統計検定準1級の合格を目指す方のために作られた個人運営の学習支援サイトです。確率論・推測統計・多変量解析・ベイズ統計・時系列分析など準1級の全出題範囲を${modules.length}の学習モジュールに分けて解説しています。</p>
-    <p style="color:#444">数学的な素養が中学〜高校レベルの方でも理解できるよう、すべての概念を「具体的な日常の例」から出発し、直感的な説明を経て数式・理論へと進む構成になっています。インタラクティブなグラフで分布の形を視覚的に確認し、各モジュール10問のクイズで理解度を確認できます。</p>
+    <p style="color:#444">数学的な素養が中学〜高校レベルの方でも理解できるよう、身近な例から始めて数式や理論へ進む構成になっています。インタラクティブなグラフで分布の形を視覚的に確認し、各モジュール10問のクイズで理解度を確認できます。</p>
     <p style="color:#888;font-size:0.9rem;border-left:3px solid #fbbf24;padding-left:12px;margin-top:12px">本サイトは個人による学習支援サイトであり、統計質保証推進協会および日本統計学会の公式サイトではありません。掲載内容は個人の見解に基づくものであり、公式の情報を保証するものではありません。</p>
   </section>
 
   <section style="margin-bottom:28px">
     <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:10px">コンテンツ構成</h2>
     <ul style="color:#444;padding-left:20px;line-height:2">
-      <li><strong>学習モジュール（全${modules.length}モジュール・${Object.keys(chapterNames).length}章構成）</strong>：各モジュールに本文・インタラクティブグラフ・10問クイズ</li>
+      <li><strong>学習モジュール（全${modules.length}モジュール・${Object.keys(chapterNames).length}章構成）</strong>：各モジュールに本文・図・10問クイズ。一部のモジュールには動かせるグラフ</li>
       ${chapterListHtml()}
       <li><strong>用語集</strong>：準1級の用語解説（英語名・難易度レベル付き）</li>
       <li><strong>公式集</strong>：全分野の重要公式・定理を一覧（印刷対応）</li>
@@ -192,13 +193,13 @@ export function buildAboutHtml(base: string): string {
 
   <section style="margin-bottom:28px">
     <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:10px">学習の特徴</h2>
-    <p style="color:#444">本サイトの最大の特徴は「具体→抽象」の学習順序です。すべてのモジュールは日常の場面から出発し、直感的な理解を経て数式・定理へと進みます。「なぜその公式が成り立つのか」「どう使うのか」まで踏み込んだ解説を心がけています。</p>
+    <p style="color:#444">本サイトの最大の特徴は「具体→抽象」の学習順序です。身近な場面の例から始めて、数式や定理へ進みます。「なぜその公式が成り立つのか」「どう使うのか」まで踏み込んだ解説を心がけています。</p>
     <p style="color:#444">インタラクティブなグラフでは、スライダーを動かして分布の形がどう変わるかをリアルタイムで確認できます。正規分布・t分布・χ²分布・F分布・ベイズ更新・ロジスティック回帰・主成分分析などの可視化に対応しています。</p>
   </section>
 
   <section style="margin-bottom:28px">
     <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:10px">編集・制作方針</h2>
-    <p style="color:#444">本サイトのコンテンツは、統計検定の公式の出題範囲（試験要項）や一般に流通している統計学の教科書・専門書を参照しつつ、運営者が内容を一から再構成し、初学者がつまずきやすい点を補う形で独自に解説しています。他サイトの文章をそのまま転載することはありません。図解・インタラクティブなグラフ・確認クイズはすべて本サイト向けに独自に制作したものです。内容の誤りや古くなった情報に気づいた場合は、お問い合わせを受けて随時見直し・修正します。</p>
+    <p style="color:#444">本サイトのコンテンツは、統計検定の公式の出題範囲（試験要項）や一般に流通している統計学の教科書・専門書を参照しつつ、運営者が内容を一から再構成し、初学者がつまずきやすい点を補う形で独自に解説しています。他サイトの文章をそのまま転載することはありません。図解・インタラクティブなグラフ・確認クイズはすべて本サイト向けに独自に制作したものです。内容の誤りや古くなった情報に気づいた場合は、お問い合わせフォームからお知らせください。確認して修正します。</p>
   </section>
 
   <section style="margin-bottom:28px">
@@ -345,7 +346,7 @@ export function buildFaqPageHtml(base: string): string {
 
   <div style="margin-bottom:20px">
     <p style="font-weight:600;color:#333">Q. 内容に誤りがあった場合はどうすればよいですか？</p>
-    <p style="color:#444;margin-top:4px">A. フッターのお問い合わせフォームからご連絡ください。統計的な誤りのご指摘は特に歓迎しています。確認のうえ速やかに修正します。</p>
+    <p style="color:#444;margin-top:4px">A. フッターのお問い合わせフォームからご連絡ください。統計的な誤りのご指摘は特に歓迎しています。確認して修正します。</p>
   </div>
 
   <p style="margin-top:32px;font-size:0.85rem;color:#888">※試験に関する情報は変更される場合があります。最新情報は必ず公式サイトでご確認ください。</p>
@@ -360,7 +361,9 @@ export function buildModuleSeoHtml(
   seoText: string,
   quizSnippet: string,
   prevLink: string,
-  nextLink: string
+  nextLink: string,
+  updatedAt: string,
+  sources: Source[] = []
 ): string {
   return `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
@@ -371,6 +374,8 @@ export function buildModuleSeoHtml(
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">${title}</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">${description}</p>
   <div style="color:#333">${seoText}</div>
+  ${sources.length ? `<section style="margin-top:28px"><h2 style="font-size:1.1rem;font-weight:700;color:#1e3a5f">出典</h2><ul style="padding-left:20px;color:#444;font-size:0.92rem">${sources.map(s => `<li style="margin-bottom:8px"><a href="${s.url}" style="color:#2563eb" target="_blank" rel="noopener noreferrer">${s.title}</a>（${s.publisher}、${jaDate(s.viewed)}閲覧）<br>${s.use}</li>`).join('')}</ul></section>` : ''}
+  <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="${updatedAt}">${jaDate(updatedAt)}</time></p>
   ${quizSnippet}
   <nav style="margin-top:32px;border-top:1px solid #ddd;padding-top:16px;display:flex;gap:12px;font-size:0.9rem;flex-wrap:wrap">
     <a href="${base}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a>
