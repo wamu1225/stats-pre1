@@ -2501,7 +2501,7 @@ function rcbdSS(): string {
   return fig(svg, cap);
 }
 
-// 1.13：一様分布 U(0,1) から5個とったときの、小さい方から k 番目の値の分布（ベータ分布 Be(k, 6−k)）
+// 1.13：一様分布 U(0,1) から5個とったときの、小さい方から k 番目の値の分布（ベータ分布 Beta(k, 6−k)）
 function orderStats(): string {
   const W = 344, H = 250, n = 5;
   const b: Box = { x: 14, y: 30, w: 316, h: 170, xMin: 0, xMax: 1, yMax: 5.2 };

@@ -147,7 +147,7 @@ function checkFile(filePath) {
       
       mathKeywords.forEach(word => {
         const regex = new RegExp(`(?<!\\\\)\\b${word}\\b`, 'gi');
-        if (regex.test(outsideText)) {
+        if (regex.test(outsideText.replace(/\\text\{[^{}]*\}/g, ''))) {
           if (['much', 'mutation', 'fraction', 'logical', 'logic'].includes(word.toLowerCase())) return;
           errors.push(`[Error] Naked math keyword '${word}' outside $ $ at ${filePath}:${lineNum}`);
         }
