@@ -1556,3 +1556,30 @@ a.brand { color: inherit; }
 .module-sources h2 { font-size: 1rem; font-weight: 700; margin: 0 0 0.5rem; }
 .module-sources ul { margin: 0; padding-left: 1.2rem; }
 .module-sources li { margin-bottom: 0.6rem; overflow-wrap: anywhere; }
+
+/* ── 分野別の例題、章のテスト、トップの導入（12-26） ── */
+[hidden] { display: none !important; }
+.page-title { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 800; line-height: 1.5; }
+.area-item { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); scroll-margin-top: 0.75rem; }
+.area-item > .content-h3 { margin-top: 0; }
+.area-q { background: var(--bg-warm); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin: 0.5rem 0 1rem; }
+.area-q .content-p { margin: 0; }
+.area-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1rem 0 0; font-size: 0.88rem; }
+.area-links a { color: var(--primary); }
+.content-body a { color: var(--primary); }
+.practice-index { margin-top: 2rem; }
+.test-row { border-left: 4px solid var(--border); padding: 0.1rem 0 0.4rem 1rem; margin: 1.5rem 0; scroll-margin-top: 0.75rem; }
+.test-row .content-h3 { margin-top: 0; }
+.test-row .btn.test-start { display: inline-flex; width: auto; color: #fff; margin-top: 0.4rem; }
+.test-mods { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; font-size: 0.88rem; line-height: 1.8; }
+.test-best { margin-left: 0.75rem; font-size: 0.85rem; font-weight: 700; }
+.home-intro { margin-bottom: 1.25rem; }
+.home-pages { margin-top: 2rem; }
+.home-pages ul { margin: 0; padding-left: 1.2rem; line-height: 1.9; font-size: 0.9rem; }
+.home-pages a { color: var(--primary); }
+.review-block { margin-bottom: 1.5rem; scroll-margin-top: 0.75rem; }
+.review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.review-head .page-title { margin: 0; }
+.test-row .content-h3 { border-left: none; padding-left: 0; }
+.roadmap-grid { margin-bottom: 1.5rem; }
+#faq a { color: var(--primary); }

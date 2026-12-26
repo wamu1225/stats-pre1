@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, XCircle, Timer, Table2, RotateCcw } from 'luc
 import { GENERATORS, GENERATOR_BY_ID, AREAS, TABLE_NAMES, drawMock, fmt, type Area, type Problem } from '../data/practice/generators';
 import { TableFor } from './StatTables';
 import { recordTypeDue } from '../utils/practiceDue';
+import { PRACTICE_INTRO } from '../data/practice/areas';
 
 interface Props {
   renderContent: (text: string) => React.ReactNode;
@@ -13,6 +14,8 @@ interface Props {
   moduleTitle: (id: string) => string;
   // 最初に出す型（モジュールから「この計算を練習する」で来たとき）
   initialType?: string;
+  // 出す型をこの中だけにする（分野の頁で使う）
+  types?: string[];
 }
 
 type Mode = 'number' | 'choice';
@@ -110,13 +113,13 @@ const TablesToggle: React.FC<{ p: Problem }> = ({ p }) => (p.tables && p.tables.
 ) : null);
 
 // ── 1問ずつの練習 ─────────────────────
-const PracticeOne: React.FC<Props> = (props) => {
-  const { renderContent } = props;
+export const PracticeOne: React.FC<Props> = (props) => {
+  const { renderContent, types } = props;
   const init = props.initialType && GENERATOR_BY_ID[props.initialType] ? GENERATOR_BY_ID[props.initialType] : null;
-  const [area, setArea] = useState<Area | 'all'>(init ? init.area : 'all');
+  const [area, setArea] = useState<Area | 'all'>(init && !types ? init.area : 'all');
   const [gid, setGid] = useState<string>(init ? init.id : 'any');
   const [mode, setMode] = useState<Mode>('number');
-  const pool = useMemo(() => GENERATORS.filter(g => area === 'all' || g.area === area), [area]);
+  const pool = useMemo(() => (types ? types.map(id => GENERATOR_BY_ID[id]) : GENERATORS.filter(g => area === 'all' || g.area === area)), [area, types]);
   const draw = () => {
     let g = gid !== 'any' && gid !== 'weak' && GENERATOR_BY_ID[gid] ? GENERATOR_BY_ID[gid] : pool[Math.floor(Math.random() * pool.length)];
     if (gid === 'weak') {
@@ -148,10 +151,12 @@ const PracticeOne: React.FC<Props> = (props) => {
   return (
     <div>
       <div className="pr-filters">
-        <select value={area} onChange={e => { setArea(e.target.value as Area | 'all'); setGid('any'); }} aria-label="分野">
-          <option value="all">すべての分野</option>
-          {AREAS.map(a => <option key={a} value={a}>{a}</option>)}
-        </select>
+        {!types && (
+          <select value={area} onChange={e => { setArea(e.target.value as Area | 'all'); setGid('any'); }} aria-label="分野">
+            <option value="all">すべての分野</option>
+            {AREAS.map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+        )}
         <select value={gid} onChange={e => setGid(e.target.value)} aria-label="問題の型">
           <option value="any">型はおまかせ</option>
           <option value="weak">苦手な型から（正答率の低い型を多めに）</option>
@@ -312,10 +317,7 @@ export const Practice: React.FC<Props> = (props) => {
   const hist = load<MockRec[]>(MOCK_KEY, []);
   return (
     <div>
-      <p className="pr-intro">
-        本番は CBT で、5肢選択と数値入力の問題を90分で25〜30問解きます。電卓は普通電卓（√まで）、数表は付表1〜4が配られます。
-        ここでは、その形で計算問題を練習できます。数値は出すたびに変わり、答えは付表の値から計算してあります。
-      </p>
+      <p className="pr-intro">{PRACTICE_INTRO}</p>
       {run && (
         <div className="card pr-resume">
           <p style={{ margin: 0, fontWeight: 700 }}>途中の模試があります（{run.size === 'full' ? '90分・25問' : '30分・8問'}、回答 {run.answers.filter(a => a !== '').length}/{run.items.length}）</p>

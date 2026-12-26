@@ -4,23 +4,19 @@ import { createHash } from 'crypto';
 import sharp from 'sharp';
 import katex from 'katex';
 import { modules } from '../src/data/modules';
-import { chapterNames, sameTrack, chapterJa } from '../src/data/chapters';
-import { glossary } from '../src/data/glossary';
+import { chapterNames, sameTrack, chapterJa, chapterOrder } from '../src/data/chapters';
 import { covQuadrantsFigure, partialCorrFigure } from '../src/data/corrFigures';
 import { cdfPdfFigure } from '../src/data/distFigures';
 import { SHAPE_FIGS } from '../src/data/shapeFigures';
-import { buildUsecaseHtml } from '../src/data/usecaseGuide';
+import { usecaseMarkdown, USECASE_LEAD } from '../src/data/usecaseGuide';
+import { homeIntro, HOME_PAGES, CH_STAGES } from '../src/data/homeIntro';
+import { CHAPTER_POINTS, TEST_INTRO, TEST_ALL } from '../src/data/chapterTests';
+import { aboutPage } from '../src/data/aboutPage';
+import { AREA_PAGES, AREA_OF_TYPE, REFRESHER_TARGET, practiceIndexMarkdown, PRACTICE_INTRO } from '../src/data/practice/areas';
 import { moduleSources } from '../src/data/sources';
-import { GENERATORS, fmt as pfmt } from '../src/data/practice/generators';
+import { GENERATORS, GENERATOR_BY_ID } from '../src/data/practice/generators';
 import { NORMAL_UPPER, T_TABLE, T_ALPHAS, CHI2_TABLE, CHI2_ALPHAS, F05, F025, F01, F_DF1, F_DF2 } from '../src/data/practice/tables';
-import {
-  buildCheatsheetHtml,
-  buildGuideHtml,
-  buildAboutHtml,
-  buildRootStaticContent,
-  buildModuleSeoHtml,
-  buildFaqPageHtml,
-} from './static-content.js';
+import { buildGuideHtml, buildModuleSeoHtml, pageShell } from './static-content.js';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
@@ -43,7 +39,16 @@ function renderMath(formula: string, block: boolean): string {
 
 // 素朴なトークナイザ：[[...]] / [ラベル](URL) / $$...$$ / $...$ / **太字** をこの優先順で切り出す。
 // 残りの地の文はescHtmlし、数式はrenderMathでHTML化（escHtmlしない＝renderMathの出力はそのまま埋め込む）。
+// 画面と同じ本文を共用する頁（分野の例題、テスト、使い分けガイドなど）では、[ラベル](URL) をリンクのまま出す。
+// モジュールの本文では、これまでどおり文字だけにする
+let keepLinks = false;
+const withLinks = <T,>(fn: () => T): T => { keepLinks = true; try { return fn(); } finally { keepLinks = false; } };
 const inlineHtml = (raw: string): string => {
+  // **[ラベル](URL)** は [**ラベル**](URL) と同じに扱う
+  if (keepLinks) return raw.replace(/\*\*\[([^\]\n]+)\]\(([^)\n]+)\)\*\*/g, '[**$1**]($2)').split(/(\[[^\]\n]+\]\([^)\n]+\))/g).map((part) => {
+    const m = part.match(/^\[([^\]\n]+)\]\(([^)\n]+)\)$/);
+    return m ? `<a href="${escHtml(m[2])}"${/^https?:/.test(m[2]) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${renderInline(m[1])}</a>` : renderInline(part);
+  }).join('');
   const s = raw.replace(/\[\[think:(.*?)\]\]([\s\S]*?)\[\[\/think\]\]/g, '$1　答え：$2').replace(/\[\[.*?\]\]/g, '').replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1');
   return renderInline(s);
 };
@@ -251,7 +256,7 @@ function mdToHtmlPlain(content: string): string {
       continue;
     }
     if (t.startsWith('#### ')) { out.push(`<h4 class="content-h4">${inlineHtml(t.slice(5))}</h4>`); i++; continue; }
-    if (t.startsWith('### ')) { out.push(`<h3 class="content-h3">${inlineHtml(t.slice(4))}</h3>`); i++; continue; }
+    if (t.startsWith('### ')) { const no = t.match(/^### (\d+)\. /); out.push(`<h3${no ? ` id="h-${no[1]}"` : ''} class="content-h3">${inlineHtml(t.slice(4))}</h3>`); i++; continue; }
     if (t.startsWith('## ')) { out.push(`<h2 class="content-h2">${inlineHtml(t.slice(3))}</h2>`); i++; continue; }
     if (/^---+$/.test(t)) { out.push('<hr class="content-hr">'); i++; continue; }
     if (t.startsWith('💡 ')) { out.push(`<p class="content-p callout-tip">${inlineHtml(t.slice(2))}</p>`); i++; continue; }
@@ -284,11 +289,16 @@ if (!fs.existsSync(INDEX_HTML_PATH)) {
 const templateHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
 
 // ── ルートindex.htmlに静的コンテンツを注入 ──────────
-const moduleListHtml = modules.map(m =>
-  `<li style="margin-bottom:12px"><a href="${BASE}/${m.id}/" style="color:#2563eb;font-weight:600;text-decoration:none">${m.title}</a><br><span style="color:#555;font-size:0.9rem">${m.description}</span></li>`
-).join('\n');
+const moduleListHtml = CH_STAGES.map(st => `<h2 style="font-size:1.2rem;font-weight:700;margin:28px 0 4px">${st.name}</h2><p style="color:#555;margin:0 0 8px">${st.note}</p>${st.chapters.map(ch =>
+  `<h3 style="font-size:1.05rem;font-weight:700;margin:16px 0 6px">${chapterJa(ch)} ${chapterNames[ch]}</h3><ul style="list-style:none;padding:0;margin:0">${modules.filter(m => m.chapter === ch).map(m =>
+    `<li style="margin-bottom:10px"><a href="${BASE}/${m.id}/" style="color:#2563eb;font-weight:600;text-decoration:none">${inlineHtml(m.title)}</a><br><span style="color:#555;font-size:0.9rem">${inlineHtml(m.description)}</span></li>`).join('')}
+  <li><a href="${BASE}/test/#chapter-${ch}" style="color:#2563eb">${chapterJa(ch)}のまとめテスト</a></li></ul>`).join('')}`).join('\n');
 
-const rootStaticContent = buildRootStaticContent(BASE, moduleListHtml);
+const rootStaticContent = pageShell(BASE, '統計検定 準1級 学習リファレンス', `${withLinks(() => mdToHtml(homeIntro(modules.length)))}
+${moduleListHtml}
+<h2 style="font-size:1.2rem;font-weight:700;margin:28px 0 8px">このサイトのページ</h2>
+<ul>${HOME_PAGES.map(x => `<li><a href="${BASE}/${x.slug}/">${x.label}</a>：${x.note}</li>`).join('')}</ul>
+<p><a href="${BASE}/about/">サイトについて</a>　<a href="${BASE}/privacy/">プライバシーポリシー</a></p>`, { home: true });
 
 // robots meta タグを全ページに追加 (E2)
 const robotsMeta = '<meta name="robots" content="index, follow" />';
@@ -425,49 +435,6 @@ for (let i = 0; i < modules.length; i++) {
   generatedCount++;
 }
 
-// ── 用語集（全件）──────────────────────────────────
-const glossaryTerms = Object.values(glossary);
-const glossaryTermsHtml = glossaryTerms.map((t: { term: string; level: string; explanation: string }) =>
-  `<div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #eee">
-    <strong style="font-size:1rem;color:#1e3a5f">${renderInline(t.term)}</strong>
-    <span style="display:inline-block;font-size:0.75rem;color:#fff;background:${t.level === '基礎' ? '#16a34a' : t.level === '中級' ? '#2563eb' : '#9333ea'};padding:1px 6px;border-radius:4px;margin-left:8px">${t.level}</span>
-    <p style="margin:6px 0 0;color:#444;line-height:1.6">${renderInline(t.explanation)}</p>
-  </div>`
-).join('\n');
-
-// B2: 用語集FAQPage JSON-LD（先頭20件）
-const glossaryFaqItems = glossaryTerms.slice(0, 20).map(t => ({
-  '@type': 'Question',
-  'name': `${t.term}とは何ですか？`,
-  'acceptedAnswer': {
-    '@type': 'Answer',
-    'text': t.explanation.replace(/\$[^$]+\$/g, '').replace(/\*\*(.*?)\*\*/g, '$1')
-  }
-}));
-
-// A3: randomquiz 静的コンテンツ
-const randomQuizSampleHtml = `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">全範囲ランダムクイズ</h1>
-  <p style="color:#555;margin-bottom:20px">統計検定準1級の全${modules.length}モジュール（${modules.reduce((n, m) => n + m.quiz.length, 0)}問）から、違うモジュールの問題を1問ずつ、計20問出題するクイズです。確率論・推測統計・多変量解析・ベイズ統計・時系列分析など全範囲を横断的に復習できます。</p>
-  <section style="background:#f0f7ff;padding:16px;border-radius:8px;margin-bottom:24px">
-    <h2 style="font-size:1.1rem;font-weight:700;margin:0 0 10px">このクイズの特徴</h2>
-    <ul style="color:#444;padding-left:20px;margin:0;line-height:2">
-      <li>全${modules.length}モジュール・${modules.reduce((n, m) => n + m.quiz.length, 0)}問からランダムに20問</li>
-      <li>各問題に詳しい解説付き</li>
-      <li>どのモジュールの問題かが表示されるので復習しやすい</li>
-      <li>スコアは自動集計（セッション内）</li>
-    </ul>
-  </section>
-  <p style="color:#444">クイズを開始するには、JavaScriptを有効にしてこのページにアクセスしてください。</p>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 12px">対象モジュール一覧</h2>
-  <ul style="list-style:none;padding:0">
-    ${modules.map(m => `<li style="margin-bottom:6px"><a href="${BASE}/${m.id}/" style="color:#2563eb;text-decoration:none;font-size:0.95rem">${m.title}</a></li>`).join('\n    ')}
-  </ul>
-  <p style="margin-top:24px"><a href="${BASE}/" style="color:#2563eb">← ホームへ戻る</a></p>
-</article>`;
-
-
 // ── 演習場と付表（12-04）。演習場は生成器から固定の種で作った例題を、付表は表の全体を静的HTMLに置く ──
 const tableBox = (caption: string, head: string[], rows: (string | number)[][]) =>
   `<div style="overflow-x:auto;margin:12px 0;border:1px solid #e5e7eb;border-radius:8px"><table style="border-collapse:collapse;font-size:13px;white-space:nowrap"><caption style="text-align:left;font-weight:700;padding:6px 8px">${caption}</caption><thead><tr>${head.map(h => `<th style="padding:2px 8px;background:#f8fafc">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th style="padding:2px 8px;background:#f8fafc;text-align:right">${c}</th>` : `<td style="padding:2px 8px;text-align:right;border-top:1px solid #eee">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -477,22 +444,24 @@ const tablesHtml = [
   tableBox('付表3 χ² 分布の上側 α 点', ['ν＼α', ...CHI2_ALPHAS.map(String)], Object.entries(CHI2_TABLE).map(([df, v]) => [df, ...v.map(x => x.toFixed(3))])),
   ...([[0.05, F05], [0.025, F025], [0.01, F01]] as const).map(([a, T]) => tableBox(`付表4 F 分布の上側 ${a} 点（列が分子の自由度 ν₁、行が分母の自由度 ν₂）`, ['ν₂＼ν₁', ...F_DF1.map(String)], F_DF2.map(n => [n, ...F_DF1.map(m => (T as Record<string, number>)[`${m},${n}`].toFixed(3))]))),
 ].join('');
-const practiceSamples = GENERATORS.filter((_, i) => i % 3 === 0).map(g => {
-  const p = g.gen(20261204);
-  return `<section style="margin:20px 0;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px"><h3 style="font-size:1rem;margin:0 0 6px">${escHtml(g.title)}</h3><p>${renderInline(p.stem)}</p><details><summary>答えと解き方</summary><p>答え：${pfmt(p.answer, p.digits)}</p><ol>${p.steps.map(st => `<li>${renderInline(st)}</li>`).join('')}</ol><p><a href="${BASE}/${g.moduleId}/">解説のモジュールへ</a></p></details></section>`;
-}).join('');
-
 const staticPageContents: Record<string, { title: string; description: string; bodyHtml: string; jsonLd?: object }> = {
   practice: {
     title: '本番形式の演習・模試（CBT・数値入力・付表つき）',
-    description: `統計検定準1級の CBT と同じ5肢選択と数値入力の計算問題を、数値を変えながら何度でも練習できます。${GENERATORS.length}の型、90分25問の模試、付表1〜4つき。`,
-    bodyHtml: `<article id="static-fallback" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.5rem;font-weight:700">本番形式の演習・模試</h1>
-  <p>統計検定準1級は CBT で、5肢選択と数値入力の問題を90分で25〜30問解きます。電卓は普通電卓、数表は付表1〜4が配られます。このページでは、その形で計算問題を練習できます。数値は出すたびに変わり、答えは付表の値から計算してあります（${GENERATORS.length}の型。下は例題です）。</p>
-  ${practiceSamples}
-  <p><a href="${BASE}/tables/">付表1〜4（統計数値表）</a></p>
-</article>`
+    description: `統計検定準1級の計算問題を6つの分野に分け、型の見分け方と例題の解き方をまとめました。CBT と同じ数値入力の問題と、90分25問の模試もあります。`,
+    bodyHtml: pageShell(BASE, '本番形式の演習・模試', `<p>${PRACTICE_INTRO}</p>
+<ul><li><strong>1問ずつ練習</strong>：分野と型を選び、数値の変わる問題を解きます。型は全部で${GENERATORS.length}あります</li>
+<li><strong>模試</strong>：本番と同じ90分で25問、または30分で8問。終わると、分野別の結果と1問ずつの解き方を表示します</li></ul>
+${withLinks(() => mdToHtml(practiceIndexMarkdown()))}
+<p><a href="${BASE}/tables/">付表1〜4（統計数値表）</a></p>`)
+  },
+  test: {
+    title: '章のテストと全範囲クイズ',
+    description: '統計検定準1級の範囲を18の章に分けた10問のテストと、全範囲から20問のクイズ。章ごとに、取り違えやすい2つの考えの違いを添えました。',
+    bodyHtml: pageShell(BASE, '章のテストと全範囲クイズ', withLinks(() => `${mdToHtml(TEST_INTRO)}
+<section id="all"><h2 class="content-h3">全範囲クイズ（20問）</h2>${mdToHtml(TEST_ALL)}<p><a href="${BASE}/test/?start=all">全範囲クイズを始める</a></p></section>
+${chapterOrder.map(ch => `<section id="chapter-${ch}"><h2 class="content-h3">${chapterJa(ch)} ${chapterNames[ch]}</h2>${mdToHtml(CHAPTER_POINTS[ch])}
+<ul>${modules.filter(m => m.chapter === ch).map(m => `<li><a href="${BASE}/${m.id}/">${inlineHtml(m.title)}</a></li>`).join('')}</ul>
+<p><a href="${BASE}/test/?start=${ch}">${chapterJa(ch)}のテストを始める（10問）</a></p></section>`).join('\n')}`))
   },
   tables: {
     title: '統計数値表（正規分布表・t 分布表・χ² 分布表・F 分布表）',
@@ -505,46 +474,20 @@ const staticPageContents: Record<string, { title: string; description: string; b
   <p><a href="${BASE}/practice/">この表を使って計算問題を解く</a></p>
 </article>`
   },
-  glossary: {
-    title: '用語集',
-    description: '統計検定準1級の用語を一覧で解説。確率分布・推測統計・多変量解析・ベイズ統計・時系列分析など試験に出る統計用語を網羅。',
-    bodyHtml: `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">用語集</h1>
-  <p style="color:#555;margin-bottom:24px">統計検定準1級の用語を一覧で解説します。全${glossaryTerms.length}用語を難易度別に表示しています。</p>
-${glossaryTermsHtml}
-</article>`,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': glossaryFaqItems }
-  },
-  cheatsheet: {
-    title: '公式集',
-    description: '統計検定準1級の重要公式を一覧にまとめました。確率分布・推定・検定・回帰分析・主成分分析・ベイズ統計の公式をすばやく確認できます。',
-    bodyHtml: buildCheatsheetHtml(BASE)
-  },
   guide: {
     title: '試験ガイド',
-    description: '統計検定準1級の試験概要・出題範囲・学習の進め方を解説。合格基準・試験時間・推奨学習時間など受験に必要な情報をまとめました。',
-    bodyHtml: buildGuideHtml(BASE)
+    description: '統計検定準1級の試験概要・出題範囲・学習の進め方を解説。合格基準、試験時間、合格者の学習時間、2級との違いや過去問などのよくある質問をまとめました。',
+    bodyHtml: buildGuideHtml(BASE, (s) => withLinks(() => inlineHtml(s)))
   },
   usecase: {
     title: '検定・分布の使い分けガイド',
-    description: 'どんなデータ・問いにどの確率分布／検定／多変量解析を使うかを状況から逆引きできる早見表。二項・ポアソン・正規分布、t検定・分散分析・χ²検定、重回帰・主成分分析などの選び方を整理。',
-    bodyHtml: buildUsecaseHtml(BASE)
+    description: 'どんなデータ・問いにどの確率分布／検定／多変量解析を使うかを状況から逆引きできる早見表。二項・ポアソン・正規分布、t検定・分散分析・χ²検定、重回帰・主成分分析などの選び方と、手法を選んで計算まで解く例3題、検定の式の一覧。',
+    bodyHtml: pageShell(BASE, '検定・分布の使い分けガイド', withLinks(() => `<p>${USECASE_LEAD}</p>${mdToHtml(usecaseMarkdown())}`))
   },
   about: {
     title: 'サイトについて',
     description: '統計検定準1級 学習リファレンスについて。サイトの目的・コンテンツ構成・利用方法を説明します。',
-    bodyHtml: buildAboutHtml(BASE)
-  },
-  faq: {
-    title: 'よくある質問',
-    description: '統計検定準1級の試験・学習についてよくある質問（FAQ）。難易度・出題範囲・学習時間・P値の意味・主成分分析の使い方など。',
-    bodyHtml: buildFaqPageHtml(BASE)
-  },
-  randomquiz: {
-    title: '全範囲ランダムクイズ',
-    description: `統計検定準1級の全${modules.length}モジュールからランダムに20問出題するクイズ。確率論・推測統計・多変量解析・ベイズ統計・時系列分析を横断的に復習。`,
-    bodyHtml: randomQuizSampleHtml
+    bodyHtml: pageShell(BASE, 'サイトについて', withLinks(() => mdToHtml(aboutPage(modules.length, Object.keys(chapterNames).length))))
   },
   privacy: {
     title: 'プライバシーポリシー',
@@ -594,6 +537,17 @@ ${glossaryTermsHtml}
   }
 };
 
+// 題、説明、canonical をその頁のものに替える
+const headFor = (tpl: string, title: string, description: string, pageUrl: string): string => tpl
+    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
+    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="description" content="${description}" />`)
+    .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${title}" />`)
+    .replace('<meta property="og:description" content="確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説する準1級対策サイト。" />', `<meta property="og:description" content="${description}" />`)
+    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${pageUrl}" />`)
+    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${pageUrl}" />`)
+    .replace('<meta name="twitter:title" content="統計検定 準1級 学習リファレンス" />', `<meta name="twitter:title" content="${title}" />`)
+    .replace('<meta name="twitter:description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="twitter:description" content="${description}" />`);
+
 const staticPageNames = Object.keys(staticPageContents);
 
 for (const [page, config] of Object.entries(staticPageContents)) {
@@ -605,19 +559,11 @@ for (const [page, config] of Object.entries(staticPageContents)) {
   const pageUrl = `${BASE_URL}/${page}/`;
   const pageTitle = `${config.title} | 統計検定 準1級 学習リファレンス`;
 
-  let pageHtml = subDirTemplateHtml
-    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${pageTitle}</title>`)
-    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="description" content="${config.description}" />`)
-    .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${pageTitle}" />`)
-    .replace('<meta property="og:description" content="確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説する準1級対策サイト。" />', `<meta property="og:description" content="${config.description}" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${pageUrl}" />`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${pageUrl}" />`)
-    .replace('<meta name="twitter:title" content="統計検定 準1級 学習リファレンス" />', `<meta name="twitter:title" content="${pageTitle}" />`)
-    .replace('<meta name="twitter:description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="twitter:description" content="${config.description}" />`);
+  let pageHtml = headFor(subDirTemplateHtml, pageTitle, config.description, pageUrl);
 
   pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${config.bodyHtml}</div>`);
 
-  // B2: glossary に FAQPage JSON-LD。個別指定が無いページも WebPage JSON-LD を既定で付与
+  // 個別の指定が無いページには WebPage の JSON-LD を付ける
   const pageJsonLd = config.jsonLd ?? {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -631,53 +577,6 @@ for (const [page, config] of Object.entries(staticPageContents)) {
 
   fs.writeFileSync(path.join(pageDir, 'index.html'), pageHtml);
   generatedCount++;
-}
-
-// ── 章のまとめテスト（/chapter-N-test/） ──────────
-// 中身はモジュールの問題の再掲なので、検索結果には出さない（noindex・sitemap にも入れない）。
-// ページを置くのは、再読み込みや直接アクセスでもテスト画面を開けるようにするため
-for (const ch of [...new Set(modules.map(m => m.chapter))]) {
-  const mods = modules.filter(m => m.chapter === ch);
-  const page = `chapter-${ch}-test`;
-  const pageDir = path.join(DIST_DIR, page);
-  fs.mkdirSync(pageDir, { recursive: true });
-  const title = `${chapterJa(ch)}のまとめテスト（${chapterNames[ch]}） | 統計検定 準1級 学習リファレンス`;
-  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.4rem;font-weight:700">${chapterJa(ch)}のまとめテスト：${chapterNames[ch]}</h1>
-  <p style="color:#555">この章の${mods.length}モジュールから、10問をランダムに出題します。テストを始めるには、JavaScriptを有効にしてください。</p>
-  <ul>${mods.map(m => `<li><a href="${BASE}/${m.id}/" style="color:#2563eb">${m.title}</a></li>`).join('')}</ul>
-</article>`;
-  const html = subDirTemplateHtml
-    .replace(robotsMeta, '<meta name="robots" content="noindex, follow" />')
-    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
-  if (!html.includes('noindex')) throw new Error('chapter test: noindex not applied');
-  fs.writeFileSync(path.join(pageDir, 'index.html'), html);
-}
-
-// ── 今日の復習（/review/・12-04） ──────────
-// 中身は端末に残した記録から作るので、検索結果には出さない（noindex・sitemap に入れない）。直接アクセスで開けるようにページだけ置く
-{
-  const page = 'review';
-  const pageDir = path.join(DIST_DIR, page);
-  fs.mkdirSync(pageDir, { recursive: true });
-  const title = '今日の復習 | 統計検定 準1級 学習リファレンス';
-  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.4rem;font-weight:700">今日の復習</h1>
-  <p style="color:#555">これまでに解いた問題のうち、忘れかけたころの問題をもう一度出します。記録はこの端末だけに残ります。始めるには、JavaScriptを有効にしてください。</p>
-</article>`;
-  const html = subDirTemplateHtml
-    .replace(robotsMeta, '<meta name="robots" content="noindex, follow" />')
-    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
-  if (!html.includes('noindex')) throw new Error('review: noindex not applied');
-  fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }
 
 // ── 学習計画（/plan/・12-04） ──────────
@@ -702,51 +601,82 @@ for (const ch of [...new Set(modules.map(m => m.chapter))]) {
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }
 
-// ── 演習の型ごとの例題ページ（/practice/<型>/・12-04） ──────────
-// 型ごとに固定の種で3問を作り、問題・答え・解き方を静的HTMLに置く。画面では演習場がその型で開く
-const typePages: Record<string, string> = {};
+// ── 分野ごとの例題の頁（/practice/<分野>/・12-26 に型ごとの48頁をまとめた） ──────────
+// 本文は src/data/practice/areas/。画面（components/PracticeArea.tsx）と同じ文字列を出す
+const areaPages: Record<string, string> = {};
 // 2階層下のページなので、資産への相対パスを ../../ にする
 const deepTemplateHtml = subDirTemplateHtml.replace(/(href|src)="\.\.\/(assets\/|favicon\.svg|icons\.svg)/g, '$1="../../$2');
-for (const g of GENERATORS) {
-  const page = `practice/${g.id}`;
+for (const a of AREA_PAGES) {
+  const page = `practice/${a.slug}`;
   const pageDir = path.join(DIST_DIR, page);
   fs.mkdirSync(pageDir, { recursive: true });
-  const mod = modules.find(m => m.id === g.moduleId);
-  const title = `${g.title}の例題と解き方 | 統計検定 準1級 学習リファレンス`;
-  const desc = `統計検定準1級の「${g.title}」を、本番の CBT と同じ数値入力の形で練習する例題3問と、付表を使った解き方。数値を変えて何度でも解けます。`;
-  const ex = [1, 2, 3].map(k => {
-    const p = g.gen(20261204 + k * 7919);
-    return `<section style="margin:18px 0;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px"><h2 style="font-size:1.05rem;margin:0 0 6px">例題${k}</h2><p>${renderInline(p.stem)}</p><details><summary>答えと解き方</summary><p>答え：${pfmt(p.answer, p.digits)}</p><ol>${p.steps.map(st => `<li>${renderInline(st)}</li>`).join('')}</ol></details></section>`;
-  }).join('');
-  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/practice/" style="color:#2563eb;text-decoration:none">← 本番形式の演習・模試</a></nav>
-  <h1 style="font-size:1.4rem;font-weight:700">${escHtml(g.title)}の例題と解き方</h1>
-  <p>統計検定準1級の CBT と同じ、数値入力の計算問題です。分野は「${g.area}」で、考え方は<a href="${BASE}/${g.moduleId}/">${escHtml(mod ? mod.title : g.moduleId)}</a>で扱っています。演習場では数値を変えて何度でも解けます。</p>
-  ${ex}
-  <p><a href="${BASE}/tables/">付表1〜4（統計数値表）</a></p>
-</article>`;
-  const html = deepTemplateHtml
-    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
-    .replace('<meta name="description" content="統計検定準1級の合格を目指す学習リファレンス。確率分布・推測統計・多変量解析・ベイズ統計を、図と数式で解説。" />', `<meta name="description" content="${desc}" />`)
-    .replace('<meta property="og:title" content="統計検定 準1級 学習リファレンス" />', `<meta property="og:title" content="${title}" />`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
-  if (!html.includes(`<title>${title}</title>`) || !html.includes(`${BASE_URL}/${page}/`)) throw new Error('practice type page: head not replaced');
+  const title = `${a.title} | 統計検定 準1級 学習リファレンス`;
+  const body = pageShell(BASE, a.title, withLinks(() => `${mdToHtml(a.intro)}
+${a.items.map((it, i) => {
+    const mod = modules.find(m => m.id === GENERATOR_BY_ID[it.gid].moduleId)!;
+    return `<section id="${it.gid}" class="area-item"><h2 class="content-h3">${i + 1}. ${inlineHtml(it.title)}</h2><div class="area-q">${mdToHtml(it.q)}</div>${mdToHtml(it.body)}<p class="area-links"><a href="${BASE}/${mod.id}/">解説：${inlineHtml(mod.title)}</a> <a href="?type=${it.gid}#solve">この型を数値を変えて解く</a></p></section>`;
+  }).join('\n')}
+<section id="solve" class="area-item"><h2 class="content-h3">数値を変えて解く</h2><p>このページの${a.items.length}つの型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p></section>`), { back: ['practice/', '演習・模試に戻る'] });
+  const pageUrl = `${BASE_URL}/${page}/`;
+  const jsonLd = JSON.stringify([
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['ホーム', `${BASE_URL}/`], ['演習・模試', `${BASE_URL}/practice/`], [a.name, pageUrl]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+    { '@context': 'https://schema.org', '@type': 'WebPage', name: a.title, description: a.description, url: pageUrl, inLanguage: 'ja' },
+  ]);
+  const html = headFor(deepTemplateHtml, title, a.description, pageUrl)
+    .replace('</head>', () => `<script type="application/ld+json">${jsonLd}</script>\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  if (!html.includes(`<title>${title}</title>`) || !html.includes(`rel="canonical" href="${pageUrl}"`)) throw new Error('area page: head not replaced');
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
-  typePages[page] = body;
+  areaPages[page] = body;
+  generatedCount++;
 }
+
+// ── 古いURLの転送頁（12-26 にまとめた頁） ──────────
+// 検索には出さず（noindex）、sitemap にも入れない。広告と計測のタグも置かない
+const REDIRECTS: Record<string, string> = {
+  ...Object.fromEntries(GENERATORS.map(g => [`practice/${g.id}`, AREA_OF_TYPE[g.id] ? `practice/${AREA_OF_TYPE[g.id]}/#${g.id}` : REFRESHER_TARGET[g.id]])),
+  ...Object.fromEntries(chapterOrder.map(ch => [`chapter-${ch}-test`, `test/#chapter-${ch}`])),
+  randomquiz: 'test/#all', review: '#review', faq: 'guide/#faq', cheatsheet: 'usecase/#h-8', glossary: '#search',
+};
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  if (!to) throw new Error(`転送先が無い：${from}`);
+  const [toPath, hash] = to.split('#');
+  const target = path.join(DIST_DIR, toPath, 'index.html');
+  // 転送先の頁と、その中の位置が本当にあるか。#review と #search は画面の部品なので、頁だけを確かめる
+  if (!fs.existsSync(target)) throw new Error(`転送先の頁が無い：${from} → ${to}`);
+  if (toPath && hash && !fs.readFileSync(target, 'utf-8').includes(`id="${hash}"`)) throw new Error(`転送先の位置が無い：${from} → ${to}`);
+  const url = `${BASE}/${to}`;
+  const dir = path.join(DIST_DIR, from);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>ページを移動しました | 統計検定 準1級 学習リファレンス</title>
+<link rel="canonical" href="${BASE_URL}/${toPath}">
+<meta http-equiv="refresh" content="0; url=${url}">
+<script>location.replace(${JSON.stringify(url)});</script>
+</head>
+<body><p>このページは<a href="${url}">新しいページ</a>へ移動しました。</p></body>
+</html>
+`);
+}
+console.log(`✅ Generated ${Object.keys(REDIRECTS).length} redirect pages.`);
 
 // ── sitemap.xml ──────────────────────────────────
 // lastmod はページ単位の実更新日（O-2-27）。モジュールは既存の m.updatedAt をそのまま使う。
-// 静的ページと演習の型のページは src/data/pageDates.json の [中身の hash, 中身を変えた日] を使う。
+// 静的ページと演習の分野のページは src/data/pageDates.json の [中身の hash, 中身を変えた日] を使う。
 // 中身が変わったのに日付が古いままだと、変えた日にならないので、hash が違うページは今日の日付にして知らせる。
 // 知らせが出たら `npm run build && PAGE_DATES_WRITE=1 npx tsx scripts/prerender.ts` で json を書き直してコミットする。
 const today = new Date().toISOString().split('T')[0];
 const PAGE_DATES = path.resolve(process.cwd(), 'src/data/pageDates.json');
 const pageDates: Record<string, [string, string]> = JSON.parse(fs.readFileSync(PAGE_DATES, 'utf-8'));
 const stale: string[] = [];
+const usedDates = new Set<string>();
 const pageDate = (page: string, bodyHtml: string): string => {
+  usedDates.add(page);
   const hash = createHash('md5').update(bodyHtml.replace(/<[^>]*>|\s/g, '')).digest('hex').slice(0, 12);
   if (pageDates[page]?.[0] === hash) return pageDates[page][1];
   stale.push(page);
@@ -759,11 +689,11 @@ const moduleUrls = modules.map(m =>
 ).join('\n');
 
 const staticUrls = staticPageNames.map(p =>
-  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${pageDate(p, staticPageContents[p].bodyHtml)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p === 'faq' || p === 'cheatsheet' || p === 'guide' || p === 'usecase' ? '0.7' : '0.6'}</priority>\n  </url>`
+  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${pageDate(p, staticPageContents[p].bodyHtml)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${p === 'guide' || p === 'usecase' || p === 'practice' ? '0.7' : '0.6'}</priority>\n  </url>`
 ).join('\n');
 
-const typeUrls = Object.entries(typePages).map(([p, body]) =>
-  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${pageDate(p, body)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>`
+const areaUrls = Object.entries(areaPages).map(([p, body]) =>
+  `  <url>\n    <loc>${BASE_URL}/${p}/</loc>\n    <lastmod>${pageDate(p, body)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`
 ).join('\n');
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -776,11 +706,11 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
   </url>
 ${moduleUrls}
 ${staticUrls}
-${typeUrls}
+${areaUrls}
 </urlset>`;
 
 fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml);
-if (process.env.PAGE_DATES_WRITE) fs.writeFileSync(PAGE_DATES, '{\n' + Object.entries(pageDates).map(([k, v]) => ` "${k}": ["${v[0]}", "${v[1]}"]`).join(',\n') + '\n}\n');
+if (process.env.PAGE_DATES_WRITE) fs.writeFileSync(PAGE_DATES, '{\n' + Object.entries(pageDates).filter(([k]) => usedDates.has(k)).map(([k, v]) => ` "${k}": ["${v[0]}", "${v[1]}"]`).join(',\n') + '\n}\n');
 else if (stale.length) console.warn(`⚠️ 中身が変わったのに日付が古いページ ${stale.length}（今日の日付で出した。PAGE_DATES_WRITE=1 で記録する）：${stale.join(', ')}`);
 
 console.log(`✅ Generated ${generatedCount} static HTML files successfully!`);

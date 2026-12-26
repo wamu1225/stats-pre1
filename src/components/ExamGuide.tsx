@@ -2,12 +2,12 @@
 // 本文は src/data/examGuide.ts（静的HTMLと共用）。ここは見た目だけを持つ
 import React from 'react';
 import { CheckCircle2, Target, Lightbulb } from 'lucide-react';
-import { CHECKED_AT, OFFICIAL, overview, overviewTip, rangeParagraphs, studyTimeSummary, studyTimeCases, phases, books, resources, advice } from '../data/examGuide';
+import { CHECKED_AT, OFFICIAL, overview, overviewTip, rangeParagraphs, studyTimeSummary, studyTimeCases, phases, books, resources, advice, faqs } from '../data/examGuide';
 
 const muted = 'var(--text-muted)';
 
-const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="card" style={{ marginBottom: '1.5rem' }}>
+const Section: React.FC<{ title: string; id?: string; children: React.ReactNode }> = ({ title, id, children }) => (
+  <div id={id} className="card" style={{ marginBottom: '1.5rem' }}>
     <h3 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--primary)', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>{title}</h3>
     {children}
   </div>
@@ -17,7 +17,7 @@ const link = (href: string, label: string) => (
   <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>{label}</a>
 );
 
-export const ExamGuide: React.FC = () => (
+export const ExamGuide: React.FC<{ renderInline: (text: string) => React.ReactNode }> = ({ renderInline }) => (
   <div>
     <div style={{ marginBottom: '1.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
@@ -110,6 +110,15 @@ export const ExamGuide: React.FC = () => (
         <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 3 }} />
         <span>このサイトのモジュールは出題範囲に沿って並んでいます。各モジュールのクイズと章のまとめテストで、理解を確かめながら進めてください。</span>
       </div>
+    </Section>
+
+    <Section title="よくある質問" id="faq">
+      {faqs.map(f => (
+        <div key={f.q} style={{ padding: '0.6rem 0', borderBottom: '1px solid var(--border)' }}>
+          <h4 style={{ margin: '0 0 0.2rem', fontSize: '0.92rem' }}>{f.q}</h4>
+          <p style={{ margin: 0, fontSize: '0.85rem', lineHeight: 1.7 }}>{renderInline(f.a)}</p>
+        </div>
+      ))}
     </Section>
   </div>
 );

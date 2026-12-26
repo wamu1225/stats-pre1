@@ -60,7 +60,7 @@ export function buildPlan(s: PlanSettings, costs: ModuleCost[]): BuiltPlan {
   const finalStart = studyDays; // 最後の期間は試験日の前日で終わるように置く
   for (let k = 0; k < finalDays; k++) {
     const left = finalDays - k;
-    const note = left === 1 ? '前日：公式集と付表の引き方を見直し、早めに休む' : k % 3 === 0 ? '模試（90分・25問）と、間違えた型の練習' : '今日の復習と、苦手な分野の本番形式の練習';
+    const note = left === 1 ? '前日：使い分けガイドの式の一覧と付表の引き方を見直し、早めに休む' : k % 3 === 0 ? '模試（90分・25問）と、間違えた型の練習' : '今日の復習と、苦手な分野の本番形式の練習';
     days.push({ date: addDays(s.start, finalStart + k), modules: [], kind: 'final', note });
   }
   return { days, needPerDay, totalMinutes: total, studyDays, tight: needPerDay > s.minutesPerDay };

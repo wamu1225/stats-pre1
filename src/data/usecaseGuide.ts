@@ -1,6 +1,5 @@
-// 検定・分布の使い分けガイド（早見表）の本文。
-// prerender.ts（静的HTML＝クローラー用）と App.tsx（クライアント描画）の両方から
-// import する単一ソース。base は '/stats-pre1' または '' を渡す。
+// 検定・分布の使い分けガイドの本文。
+// prerender.ts（静的HTML）と App.tsx（画面）の両方から import する単一ソース。モジュールの本文と同じ記法で書く。
 // 表はスマホ幅（390px）で横にはみ出さないよう2列にし、手法名そのものを対応モジュールへのリンクにする
 // （モジュール番号は画面に出ていないので参照に使わない）
 type Row = [situation: string, method: string, moduleId: string];
@@ -40,9 +39,9 @@ const sections: { title: string; lead: string; head: [string, string]; rows: Row
     lead: '「何を確かめたいか」から検定を選びます。',
     head: ['確かめたいこと', '使う検定'],
     rows: [
-      ['1群の平均が基準値と違うか（分散は未知）', '1標本 t 検定', '1.20-testing-applied'],
-      ['独立な2群の平均の差', '2標本 t 検定', '1.20-testing-applied'],
-      ['対応のある2群の差（同じ対象の前後など）', '対応のある t 検定', '1.20-testing-applied'],
+      ['1群の平均が基準値と違うか（分散は未知）', '1標本 t 検定', '1.18c-t-tests'],
+      ['独立な2群の平均の差', '2標本 t 検定', '1.18c-t-tests'],
+      ['対応のある2群の差（同じ対象の前後など）', '対応のある t 検定', '1.18c-t-tests'],
       ['3群以上の平均の差', '分散分析（ANOVA）', '1.21-anova'],
       ['2つの要因の効果と、組み合わせで効果が変わるか', '二元配置分散分析', '1.21c-two-way-anova'],
       ['正規分布を仮定できない2群の比較', 'ウィルコクソン順位和検定', '1.20c-rank-tests'],
@@ -50,6 +49,7 @@ const sections: { title: string; lead: string; head: [string, string]; rows: Row
       ['2つの量的変数に相関があるか', '母相関係数の検定', '1.20-testing-applied'],
       ['観測度数が理論の分布に合うか', '適合度検定（χ²）', '1.20-testing-applied'],
       ['比率や件数が基準の値と違うか、2つの比率に差があるか', '母比率の検定、ポアソン分布の検定', '1.20d-proportion-poisson'],
+      ['同じ人の「はい」「いいえ」が、前と後で変わったか', 'マクネマー検定', '1.20d-proportion-poisson'],
       ['2つのカテゴリ変数が独立か', '独立性の検定（χ²）', '3.4-contingency'],
       ['2×2 の表で、度数が小さいとき', 'フィッシャーの正確検定', '3.4-contingency'],
     ],
@@ -97,23 +97,101 @@ const sections: { title: string; lead: string; head: [string, string]; rows: Row
   },
 ];
 
-export function buildUsecaseHtml(base: string): string {
-  const th = (t: string) => `<th style="text-align:left;padding:8px 10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:0.9rem;color:#1e3a8a">${t}</th>`;
-  const td = (t: string, w?: string) => `<td style="padding:8px 10px;border:1px solid #e5e7eb;font-size:0.9rem;color:#444;vertical-align:top${w ? ';width:' + w : ''}">${t}</td>`;
-  const lk = (id: string, label: string) => `<a href="${base}/${id}/" style="color:#2563eb;text-decoration:underline;text-underline-offset:2px">${label}</a>`;
-  const table = (s: (typeof sections)[number]) => `
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 8px">${s.title}</h2>
-  <p style="color:#444;margin-bottom:4px">${s.lead}</p>
-  <table style="border-collapse:collapse;width:100%;margin:8px 0 20px"><thead><tr>${th(s.head[0])}${th(s.head[1])}</tr></thead><tbody>
-  ${s.rows.map(([sit, method, id]) => `<tr>${td(sit, '55%')}${td(lk(id, method))}</tr>`).join('\n  ')}
-  </tbody></table>`;
-  return `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${base}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px">検定・分布の使い分けガイド</h1>
-  <p style="color:#555;margin-bottom:8px">「このデータ、この問いには、どの分布・検定・手法を使えばいいのか」を、状況から逆引きできる早見表です。</p>
-  <p style="color:#555;margin-bottom:24px">右の列の手法名を押すと、それを詳しく学べるモジュールに移ります。</p>
-  ${sections.map(table).join('\n')}
-  <p style="margin-top:8px;font-size:0.85rem;color:#888">※ 早見表は典型的な対応を示すものです。実際には、前提条件（独立性・等分散・正規性など）を満たしているかの確認が必要です。</p>
-  <p style="margin-top:16px"><a href="${base}/" style="color:#2563eb">← ホームへ戻る</a></p>
-</article>`;
-}
+const r = String.raw;
+// 手法を選んで、計算まで解く例。数値は scripts/usecase-examples-check.py で照合する
+const WORKED = r`
+### 7. 選んで計算まで解く例
+
+どれも、もう1つの手法でも計算はできてしまう問題です。両方で計算して、答えや結論がどう変わるかを比べます。
+
+#### 例1：10個のうち4個が不良の箱から、4個を取り出す
+
+不良品が1つも出ない確率を求めます。成功と失敗を数えるので二項分布に見えますが、**取り出した物を戻さない**ので、1個取るたびに残りの割合が変わります。使うのは[超幾何分布](/stats-pre1/1.6-binomial/)です。
+
+| 選んだ分布 | 計算 | 不良が0個の確率 |
+| --- | --- | --- |
+| 超幾何分布（戻さない） | $\dfrac{{}_{6}\mathrm{C}_{4}}{{}_{10}\mathrm{C}_{4}} = \dfrac{15}{210}$ | $0.071$ |
+| 二項分布（戻す） | $0.6^4$ | $0.130$ |
+
+二項分布では2倍近く大きく出ます。良品を引くたびに残りの不良品の割合が上がることを、数えていないためです。箱が $1000$ 個入りなら割合はほとんど動かないので、二項分布で計算しても差は小さくなります。
+
+#### 例2：先月12件だった苦情が、今月は22件になった
+
+苦情は増えたと言えるでしょうか。件数なので[ポアソン分布](/stats-pre1/1.20d-proportion-poisson/)を考えます。分かれ目は、**先月の12件が決まった基準なのか、それも偶然で揺れた1回の数なのか**です。
+
+- 長年の平均が月12件と分かっているなら、$12$ は決まった値です。$z = (22 - 12)/\sqrt{12} = 2.89$
+- 先月と今月を1か月ずつ数えただけなら、両方が揺れます。差の分散は2つの件数の和で見積もるので、$z = (22 - 12)/\sqrt{12 + 22} = 1.71$
+
+両側 $5\%$ の境目は $1.96$ です。問題文は「先月」と「今月」の1か月ずつなので、正しいのは下の計算で、増えたとは言えません。
+
+検算もできます。差がなければ、合わせて34件の苦情は半分ずつの確率で先月か今月に入ります。$B(34, 0.5)$ で22件以上に偏る確率を両側で足すと $0.121$ となり、やはり $5\%$ を超えます。
+
+#### 例3：3つの店の待ち時間を比べる
+
+待ち時間（分）を5回ずつ測りました。
+
+| 店 | 測った値 | 平均 | 不偏分散 |
+| --- | --- | --- | --- |
+| A | $7, 8, 11, 11, 13$ | $10$ | $6$ |
+| B | $9, 11, 11, 14, 15$ | $12$ | $6$ |
+| C | $11, 12, 15, 15, 17$ | $14$ | $6$ |
+
+店による差があるかを、3群なので[分散分析](/stats-pre1/1.21-anova/)で調べます。
+
+1. 群間平方和：全体の平均は $12$ なので、$5 \times \{(-2)^2 + 0^2 + 2^2\} = 40$、自由度 $2$
+2. 群内平方和：$(5-1) \times 6 \times 3 = 72$、自由度 $15 - 3 = 12$
+3. $F = (40/2)/(72/12) = 20/6 = 3.33$
+4. $F_{0.05}(2, 12) = 3.885$ に届かないので、差があるとは言えません
+
+2店ずつ $t$ 検定をすると、A と C だけは $t = 4/\sqrt{6 \times (1/5 + 1/5)} = 2.58$ で、$t_{0.025}(8) = 2.306$ を超えます。ここで「A と C に差がある」と結論すると、3回のうち一番離れた組を選んで調べたことになります。3回が独立なら、差がなくても1回以上棄却する確率は $1 - 0.95^3 = 0.143$ で、$5\%$ の約3倍です。
+`;
+
+// 旧「公式集」（/cheatsheet/）から、手法を選んだあとに引く式だけを残したもの
+const FORMULAS = r`
+### 8. 選んだあとに使う式
+
+#### 検定の統計量と、比べる分布
+
+| 検定（$H_0$ のもとでの分布） | 統計量 |
+| --- | --- |
+| 1標本 $t$、対応のある $t$（差に使う）：$t(n-1)$ | $\dfrac{\bar{x} - \mu_0}{s/\sqrt{n}}$ |
+| 2標本 $t$（等分散）：$t(n_1 + n_2 - 2)$ | $\dfrac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2(1/n_1 + 1/n_2)}}$ |
+| 母分散：$\chi^2(n-1)$ | $\dfrac{(n-1)s^2}{\sigma_0^2}$ |
+| 2つの分散の比：$F(n_1 - 1,\ n_2 - 1)$ | $\dfrac{s_1^2}{s_2^2}$ |
+| 一元配置分散分析（$k$ 群）：$F(k-1,\ n-k)$ | $\dfrac{\text{群間平方和}/(k-1)}{\text{群内平方和}/(n-k)}$ |
+| 母比率：近似的に標準正規分布 | $\dfrac{\hat{p} - p_0}{\sqrt{p_0(1-p_0)/n}}$ |
+| 適合度（推定した母数が $m$ 個）：近似的に $\chi^2(\text{区分の数} - 1 - m)$ | $\sum\dfrac{(O - E)^2}{E}$ |
+| 独立性（$a$ 行 $b$ 列）：近似的に $\chi^2((a-1)(b-1))$ | $\sum\dfrac{(O - E)^2}{E}$ |
+| 無相関：$t(n-2)$ | $\dfrac{r\sqrt{n-2}}{\sqrt{1-r^2}}$ |
+| 尤度比（制約が $q$ 個）：近似的に $\chi^2(q)$ | $2(\ell_1 - \ell_0)$ |
+
+#### 分布の期待値と分散
+
+教科書によって母数の置き方が違います。ここでの置き方を左の列に書きました。
+
+| 分布 | 期待値 | 分散 |
+| --- | --- | --- |
+| 二項分布 $B(n, p)$ | $np$ | $np(1-p)$ |
+| 超幾何分布（$N$ 個中 $K$ 個が当たり、$n$ 個取る） | $n\dfrac{K}{N}$ | $n\dfrac{K}{N}\left(1 - \dfrac{K}{N}\right)\dfrac{N-n}{N-1}$ |
+| ポアソン分布 $\mathrm{Po}(\lambda)$ | $\lambda$ | $\lambda$ |
+| 幾何分布（成功した回も数える） | $\dfrac{1}{p}$ | $\dfrac{1-p}{p^2}$ |
+| 負の二項分布（$r$ 回成功するまでの回数） | $\dfrac{r}{p}$ | $\dfrac{r(1-p)}{p^2}$ |
+| 指数分布（密度 $\lambda e^{-\lambda x}$） | $\dfrac{1}{\lambda}$ | $\dfrac{1}{\lambda^2}$ |
+| ガンマ分布（形 $\alpha$、率 $\lambda$） | $\dfrac{\alpha}{\lambda}$ | $\dfrac{\alpha}{\lambda^2}$ |
+| ベータ分布 $\mathrm{Beta}(\alpha, \beta)$ | $\dfrac{\alpha}{\alpha+\beta}$ | $\dfrac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ |
+| $\chi^2$ 分布（自由度 $k$） | $k$ | $2k$ |
+| $t$ 分布（自由度 $\nu$） | $0$（$\nu > 1$） | $\dfrac{\nu}{\nu-2}$（$\nu > 2$） |
+
+式の導き方と使う条件は、各モジュールの本文と、末尾の「主要公式」にあります。計算の手順は[分野別の例題](/stats-pre1/practice/)で1行ずつ追えます。
+`;
+
+export const USECASE_LEAD = '「このデータ、この問いには、どの分布や検定を使えばいいのか」を、状況から引ける表です。手法の名前を押すと、くわしく学べるモジュールに移ります。後半では、手法を選んで計算まで解く例3題と、選んだあとに使う式をまとめました。';
+
+export const usecaseMarkdown = (): string => [
+  ...sections.map(s => [
+    `### ${s.title}`, s.lead,
+    `| ${s.head[0]} | ${s.head[1]} |\n| --- | --- |\n${s.rows.map(([sit, method, id]) => `| ${sit} | [${method}](/stats-pre1/${id}/) |`).join('\n')}`,
+    ...(s.title.startsWith('3.') ? ['表は典型的な対応です。独立性、等分散、正規性などの前提は、データごとに確かめます。'] : []),
+  ].join('\n\n')),
+  WORKED, FORMULAS,
+].join('\n\n');
