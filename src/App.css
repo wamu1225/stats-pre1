@@ -698,8 +698,13 @@
   text-align: left;
 }
 
+/* 左右に広げて同じだけ内側へ戻す。暗い配色で図の板が横へはみ出す分（0.6rem）が切れないように */
 .content-body {
   overflow-x: auto;
+  margin-left: -0.6rem;
+  margin-right: -0.6rem;
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
 }
 
 /* 短い文中の式は途中で改行しない（MathDisplay が30字以下の式に付ける） */
