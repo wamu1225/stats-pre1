@@ -66,6 +66,12 @@ export const moduleSources: Record<string, Source[]> = {
   '3.3-markov': [
     { title: "過去の気象データ検索「東京 2025年 日ごとの値」", publisher: "気象庁", url: "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=44&block_no=47662&year=2025&month=1&day=&view=", use: "2025年1月から12月までの日降水量。雨の日数、推移確率、2日後の割合はこの表から数えた値。", viewed: '2026-12-26' },
   ],
+  '3.4-contingency': [
+    { title: "Smoking and Carcinoma of the Lung（Doll, Hill、BMJ 1950年9月30日、739〜748ページ）", publisher: "PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2038856/", use: "男性の肺がん患者と対照の患者の、喫煙者と非喫煙者の人数（Table IV）。オッズ比と区間はこの人数から計算した値。", viewed: '2026-12-26' },
+  ],
+  '3.7-causal': [
+    { title: "Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy（BMJ 1986年3月29日、879〜882ページ）", publisher: "PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1339981/", use: "結石の大きさ別の治療の人数と成功数（Table I、Table II）。調整した割合はこの人数から計算した値。", viewed: '2026-12-26' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');
