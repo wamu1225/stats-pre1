@@ -268,15 +268,13 @@ const SITES_REGISTRY: Site[] = [
     target: '大学初年級レベルの統計学',
     desc: '記述統計・確率分布・推定・検定・回帰分析を、図解と練習問題で身につけます。準1級に進む前の橋渡しとしても利用できます。',
     features: [
-      'モジュール構成・各モジュールにクイズ付き',
-      'KaTeX による数式表示・Recharts による作図',
+      '全19モジュールに図と確認クイズ付き',
+      '検定の選び方を、間違えると結論が変わる計算例で説明',
     ],
     sitemapMeta: '学部レベルの統計学／確率分布・推定・検定・回帰分析',
     sitemapPages: [
       { label: 'トップ・モジュール一覧', subpath: '' },
-      { label: '用語集', subpath: 'glossary/' },
-      { label: '試験ガイド', subpath: 'guide/' },
-      { label: '検定・分布の使い分けガイド', subpath: 'usecase/' },
+      { label: '試験ガイド・検定の選び方・公式集', subpath: 'guide/' },
       { label: 'サイトについて', subpath: 'about/' },
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
