@@ -1233,7 +1233,7 @@ input[type="range"] {
 
 .footer-copy {
   font-size: 0.6875rem;
-  color: var(--text-placeholder);
+  color: var(--text-muted);
   margin: 0;
 }
 

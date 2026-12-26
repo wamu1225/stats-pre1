@@ -9,7 +9,7 @@ export function foldText(s: string): string {
     .replace(/第[一1]種/g, '第1種').replace(/第[二2]種/g, '第2種')
     .replace(/自乗|二乗/g, '2乗').replace(/一(?=元|標本|次|様抽出)/g, '1').replace(/二(?=元|標本|次|項)/g, '2').replace(/三(?=元|標本|次)/g, '3')
     .replace(/χ\s*\^?\s*(2乗|2)/g, 'カイ2乗').replace(/χ/g, 'カイ').replace(/カイ[\s・]*2乗/g, 'カイ2乗')
-    .replace(/クラ[ー]?メ[ー]?ル/g, 'クラーメル').replace(/[ヴ][ァ]/g, 'バ').replace(/ウエルチ/g, 'ウェルチ')
+    .replace(/クラ[ー]?メ[ー]?ル/g, 'クラーメル').replace(/[ヴ][ァ]/g, 'バ').replace(/ウエルチ/g, 'ウェルチ').replace(/\banova\b/g, '分散分析')
     .replace(/[・･‐‑\-–—_^{}$*「」"'’]/g, '')
     // 英数字どうしの間の空白だけ1つ残す（AUC のような略語を、単語の区切りで照合するため）
     .replace(/([a-z0-9])\s+(?=[a-z0-9])/g, '$1␣').replace(/\s+/g, '').replace(/␣/g, ' ');

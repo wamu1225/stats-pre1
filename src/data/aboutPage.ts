@@ -3,7 +3,7 @@ export const aboutPage = (n: number, chapters: number): string => `### 扱って
 
 統計検定準1級の出題範囲を、${chapters}の章と${n}のモジュールに分けて解説しています。各モジュールには本文と図、10問の理解度チェックがあります。どのモジュールも、身近な例と小さな数から始めます。微積分、行列、級数の計算で止まったときのために[数学の補習の章](/stats-pre1/0.1-calculus/)も置きました。
 
-章の並びは、統計検定の公式の[出題範囲表](https://www.toukei-kentei.jp/hubfs/files/20.grade/grade_range/grade1semi_hani_20270101.pdf)（2027年1月1日から）の項目をもとに決めました。範囲表の用語の例に無い手法を扱う節では、その頭で断るようにしています。
+章の並びは、統計検定の公式の[出題範囲表](https://www.toukei-kentei.jp/hubfs/files/20.grade/grade_range/grade1semi_hani_20270101.pdf)（2027年1月1日から）の項目をもとに決めました。
 
 ### 数字はどこから来ているか
 
