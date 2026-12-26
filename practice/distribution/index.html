@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"演習・模試","item":"https://study-apps.com/stats-pre1/practice/"},{"@type":"ListItem","position":3,"name":"確率と分布","item":"https://study-apps.com/stats-pre1/practice/distribution/"}]},{"@context":"https://schema.org","@type":"WebPage","name":"確率と分布の計算：10の型の例題","description":"ベイズの定理、全分散の公式、二項分布とポアソン分布、指数分布の無記憶性、正規分布の区間など10の型を、例題1問ずつ途中を省かずに解きます。型の見分け方と、間違えたときに出る値も並べました。","url":"https://study-apps.com/stats-pre1/practice/distribution/","inLanguage":"ja"}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" class="content-body" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" class="content-body" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-pre1/practice/" style="color:#2563eb;text-decoration:none">← 演習・模試に戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:16px">確率と分布の計算：10の型の例題</h1>
   <p class="content-p">計算そのものより、「どの分布の、どの値を聞かれているか」で手が止まりやすい分野です。問題文では、次の所を見ます。</p>
@@ -199,7 +184,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h4 class="content-h4">1回の時間と、36回の平均の違い</h4>
 <p class="content-p">標準偏差 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn></mrow><annotation encoding="application/x-tex">12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span></span> のまま割ると、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>12</mn><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">z = 3/12 = 0.25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/12</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.25</span></span></span></span></span> から <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4013</mn></mrow><annotation encoding="application/x-tex">0.4013</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4013</span></span></span></span></span> が出ます。これは正規分布に従う1回の作業時間が <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>203</mn></mrow><annotation encoding="application/x-tex">203</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">203</span></span></span></span></span> 分を超える確率です。1回なら <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>203</mn></mrow><annotation encoding="application/x-tex">203</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">203</span></span></span></span></span> 分はありふれた長さですが、36回の平均としては珍しい、という違いです。</p><p class="area-links"><a href="/stats-pre1/1.11-lln-clt/">解説：大数の法則と中心極限定理</a> <a href="?type=clt-mean#solve">この型を数値を変えて解く</a></p></section>
 <section id="solve" class="area-item"><h2 class="content-h3">数値を変えて解く</h2><p>このページの10つの型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p></section>
-  <p style="font-size:0.8rem;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"試験ガイド","description":"統計検定準1級の試験概要・出題範囲・学習の進め方を解説。合格基準、試験時間、合格者の学習時間、2級との違いや過去問などのよくある質問をまとめました。","url":"https://study-apps.com/stats-pre1/guide/","inLanguage":"ja","isPartOf":{"@type":"WebSite","name":"統計検定 準1級 学習リファレンス","url":"https://study-apps.com/stats-pre1/"}}</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:8px">試験ガイド</h1>
   <p style="color:#555;margin-bottom:24px">統計検定準1級の試験の概要、出題範囲、学習の進め方をまとめています。</p>
@@ -83,15 +68,14 @@
   <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 8px">学習の進め方</h2>
   <ol style="color:#444;padding-left:20px"><li><strong>全体を見渡す：</strong>『統計学実践ワークブック』を一通り読み、どんな手法があって、どうつながっているかをつかみます。細かい式の導出は、この段階では後回しにします。</li><li><strong>理解を深める：</strong>各章の式の導出を、自分の手で追います。行列（逆行列・固有値）と微積分の基礎を固めておくと、推定と多変量解析が読みやすくなります。</li><li><strong>問題で定着させる：</strong>ワークブックの問題を、解き方に迷わなくなるまで繰り返します。そのあと公式問題集で、本番の問われ方と時間配分に慣れます。</li></ol>
   <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 8px">本</h2>
-  <ul style="color:#444;padding-left:20px"><li><strong>統計学実践ワークブック（日本統計学会編、学術図書出版社）</strong>（公式）：統計検定準1級対応の公式認定テキストです。範囲に沿った例題と問題がそろっています。2026年8月に「統計的因果推論」の章を加えた増補版が出ています。</li><li><strong>統計検定準1級 公式問題集（実務教育出版）</strong>（公式）：過去の出題を収めた公式の問題集です。本番の問われ方と時間配分の確認に使います。</li><li><strong>統計学入門（東京大学出版会）</strong>（補助）：通称「赤本」。確率分布と推測の基礎を、ワークブックより丁寧に読みたいときに。</li><li><strong>入門はじめての多変量解析（東京図書）</strong>（補助）：多変量解析の入門書です。</li><li><strong>道具としてのベイズ統計（日本実業出版社）</strong>（補助）：ベイズ統計の入門書です。</li></ul>
-  <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 8px">無料で使える学習の助け</h2>
-  <ul style="color:#444;padding-left:20px"><li><strong>とけたろう</strong>（動画と学習サイト）：YouTube の動画と連動して統計学を学べるサイトです。</li><li><strong>Yuya Kawaguchi</strong>（動画講座）：『統計学実践ワークブック』の問題を1問ずつ解説する講座です。問題文は画面に出ないので、手元にワークブックが必要です。</li></ul>
+  <ul style="color:#444;padding-left:20px"><li><strong>統計学実践ワークブック（日本統計学会編、学術図書出版社）</strong>（公式）：統計検定準1級対応の公式認定テキストです。範囲に沿った例題と問題がそろっています。2026年8月に「統計的因果推論」の章を加えた増補版が出ています。</li><li><strong>統計検定準1級 公式問題集（実務教育出版）</strong>（公式）：過去の出題を収めた公式の問題集です。本番の問われ方と時間配分の確認に使います。</li><li><strong>統計学入門（東京大学出版会）</strong>（補助）：通称「赤本」。確率分布と推測の基礎を、ワークブックより丁寧に読みたいときに。</li></ul>
   <h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 8px">本番に向けて</h2>
   <ul style="color:#444;padding-left:20px"><li><strong>時間配分：</strong>1問あたり3分ほどが目安です。手が止まった問題は後回しにして、解ける問題から確実に取ります。</li><li><strong>電卓：</strong>持ち込めるのは一般電卓か事務用電卓だけで、関数電卓は使えません。平方根やメモリ機能の操作に、本番で使う電卓で慣れておきます。</li><li><strong>範囲の広さ：</strong>出題範囲表の大項目すべてに一度は目を通し、苦手な分野ほど手厚く進めます。範囲表は配点を示していないので、特定の分野を捨てるのは危険です。</li><li><strong>数学の基礎：</strong>行列の積・逆行列・固有値は、回帰分析や主成分分析を理解する土台になります。</li></ul>
   <p style="color:#166534;background:#f0fdf4;border-radius:8px;padding:10px 14px">このサイトのモジュールは出題範囲に沿って並んでいます。各モジュールのクイズと章のまとめテストで、理解を確かめながら進めてください。</p>
   <section id="faq"><h2 style="font-size:1.2rem;font-weight:700;margin:24px 0 8px">よくある質問</h2>
   <h3 style="font-size:1rem;font-weight:700;margin:16px 0 4px">2級とは何が違いますか？</h3><p style="color:#444;margin:0">公式の試験内容では、準1級は2級の内容をすべて含みます。2級で学ぶ推定、検定、回帰に加えて、推定量の良さを比べる理論（フィッシャー情報量など）、主成分分析や判別分析、ベイズ法、マルコフ連鎖、時系列、生存時間などが範囲に入ります。2027年1月1日の受験からは<a href="/stats-pre1/3.7-causal/">統計的因果推論</a>も加わります。2級の計算に不安があれば、<a href="https://study-apps.com/stats-g2/" target="_blank" rel="noopener noreferrer">2級のサイト</a>で検定と回帰を先に固めると、読み返しが減ります。</p><h3 style="font-size:1rem;font-weight:700;margin:16px 0 4px">どこが難しいのですか？</h3><p style="color:#444;margin:0">確かめられるのは範囲の広さです。2027年1月からの公式の範囲表には大項目が16並び（推定と検定は別に数えます）、本番では90分で25〜30問が出ます。上の学習時間の表では、8人のうち4人が2回目か3回目の受験で合格しています。問題文から使う型を決める練習には、<a href="/stats-pre1/practice/">分野別の例題</a>の初めにある表が使えます。</p><h3 style="font-size:1rem;font-weight:700;margin:16px 0 4px">数学はどこまで必要ですか？</h3><p style="color:#444;margin:0">公式に決まった線引きはありません。このサイトの式を追うのに主に使うのは、対数と指数の微分、積分、行列の積と逆行列と固有値、等比級数です。<a href="/stats-pre1/0.1-calculus/">微分と積分</a>、<a href="/stats-pre1/0.2-matrix/">行列</a>、<a href="/stats-pre1/0.3-series/">和と近似</a>の補習で、使う所だけを復習できます。</p><h3 style="font-size:1rem;font-weight:700;margin:16px 0 4px">過去問は手に入りますか？</h3><p style="color:#444;margin:0">CBT方式の問題は公開されていません。紙で実施していたころの問題は、公式問題集に解説つきで収録されています。公式問題集には昔の試験で配られた「付表5」を使う問題がありますが、いまの CBT では仕様が違うと、公式サイトが注意しています。</p><h3 style="font-size:1rem;font-weight:700;margin:16px 0 4px">このサイトの記録はどこに残りますか？</h3><p style="color:#444;margin:0">見ている端末のブラウザの中だけです。会員登録はなく、すべて無料で使えます。別の端末には移らないので、機種を変えるときは<a href="/stats-pre1/plan/">学習計画</a>の「記録の書き出し」でファイルに保存してください。</p></section>
   <p style="margin-top:16px"><a href="/stats-pre1/" style="color:#2563eb">← ホームへ戻る</a></p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

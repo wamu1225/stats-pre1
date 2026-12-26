@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第8章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"仮説検定の手順とP値の解釈","item":"https://study-apps.com/stats-pre1/1.18-inference/"}]},{"@context":"https://schema.org","@type":"Article","headline":"仮説検定の手順とP値の解釈","description":"帰無仮説を立てて検定統計量を計算する手順を新薬の例で追い、P値を分布の面積として求めます。P値の読み違いを見分け、効果量と区別します。","url":"https://study-apps.com/stats-pre1/1.18-inference/","inLanguage":"ja","dateModified":"2026-12-21","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"P値の正しい定義は？","acceptedAnswer":{"@type":"Answer","text":"帰無仮説のもとで観測値以上に極端なデータが得られる確率"}},{"@type":"Question","name":"2群の平均の差の95%信頼区間が  でした。同じデータで「差は0」を有意水準5%の両側検定にかけると、どう判断するか？","acceptedAnswer":{"@type":"Answer","text":"区間が0を含んでいるので、帰無仮説を棄却しない"}},{"@type":"Question","name":"効果量とは何か？","acceptedAnswer":{"@type":"Answer","text":"差を標準偏差で割り、人数に左右されない形にした値"}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第8章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"仮説検定の手順とP値の解釈","item":"https://study-apps.com/stats-pre1/1.18-inference/"}]},{"@context":"https://schema.org","@type":"Article","headline":"仮説検定の手順とP値の解釈","description":"帰無仮説を立てて検定統計量を計算する手順を新薬の例で追い、P値を分布の面積として求めます。P値の読み違いを見分け、効果量と区別します。","url":"https://study-apps.com/stats-pre1/1.18-inference/","inLanguage":"ja","dateModified":"2026-12-21","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホーム</a>
     <a href="/stats-pre1/1.22-asymptotic/" style="color:#2563eb;text-decoration:none">← 漸近理論の基礎：フィッシャー情報量・MLE漸近正規性・デルタ法</a>
@@ -181,20 +166,22 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-21">2026年12月21日</time></p>
   <section style="margin-top:28px">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
-  <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. P値の正しい定義は？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 帰無仮説のもとで観測値以上に極端なデータが得られる確率</p>
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">理解度チェックから3問</h2>
+  <div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問1. P値の正しい定義は？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>帰無仮説のもとで観測値以上に極端なデータが得られる確率</li><li>データを見たあとで、対立仮説が正しいと言える確率</li><li>差の大きさを、標準偏差を単位にして表した指標</li><li>データを見たあとで、帰無仮説が正しいと言える確率</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：1番</strong>　P値は「帰無仮説が正しいという仮定のもとで、今回と同じかそれ以上に極端な結果が起きる確率」です。帰無仮説が正しい確率でも、対立仮説が正しい確率でもありません。P値が小さい（例：0.03 &lt; 0.05）ほど「帰無仮説のもとではこのデータは起きにくい」ことを示し、帰無仮説を棄却する根拠になります。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. 2群の平均の差の95%信頼区間が <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>0.5</mn><mo separator="true">,</mo><mtext> </mtext><mn>4.1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-0.5,\ 4.1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">0.5</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4.1</span><span class="mclose">]</span></span></span></span></span> でした。同じデータで「差は0」を有意水準5%の両側検定にかけると、どう判断するか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 区間が0を含んでいるので、帰無仮説を棄却しない</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問2. 2群の平均の差の95%信頼区間が <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>0.5</mn><mo separator="true">,</mo><mtext> </mtext><mn>4.1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-0.5,\ 4.1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">−</span><span class="mord">0.5</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4.1</span><span class="mclose">]</span></span></span></span></span> でした。同じデータで「差は0」を有意水準5%の両側検定にかけると、どう判断するか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>区間の大半が正の側にあるので、帰無仮説を棄却する</li><li>区間が0を含んでいるので、帰無仮説を棄却しない</li><li>区間の幅が4.6と広いので、帰無仮説を棄却する</li><li>区間からは分からないので、P値を計算し直す</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：2番</strong>　95%信頼区間が0を含まないことと、両側5%の検定で棄却することは、どちらも <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>z</mi><mi mathvariant="normal">∣</mi><mo>&gt;</mo><mn>1.96</mn></mrow><annotation encoding="application/x-tex">|z| &gt; 1.96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.96</span></span></span></span></span> という同じ条件です。この区間は0を含むので棄却しません。ただし差が0と分かったのではなく、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">-0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.5</span></span></span></span></span> から <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.1</mn></mrow><annotation encoding="application/x-tex">4.1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.1</span></span></span></span></span> までのどの差もデータと矛盾しない、ということです。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 効果量とは何か？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 差を標準偏差で割り、人数に左右されない形にした値</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問3. 効果量とは何か？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>P値の逆数で、偶然とは言いにくい度合いを表す値</li><li>差を標準偏差で割り、人数に左右されない形にした値</li><li>差を標準誤差で割り、人数が増えるほど大きくなる値</li><li>有意水準からP値を引いて、余裕の大きさを表す値</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：2番</strong>　効果量は、差の大きさを人数に左右されない形で表す指標です。代表例は平均の差を標準偏差で割った <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></span> で、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">d = 0.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span></span> が小、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn></mrow><annotation encoding="application/x-tex">0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span></span> が中、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn></mrow><annotation encoding="application/x-tex">0.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.8</span></span></span></span></span> が大の目安とされます。本当の差が0でない限り、人数を増やせばP値はいくらでも小さくなります。本文の例では、1万人ずつ集めた差 0.5 mmHg（<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">d = 0.06</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.06</span></span></span></span></span>）のほうが、50人ずつの差 3.5 mmHg（<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.44</mn></mrow><annotation encoding="application/x-tex">d = 0.44</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.44</span></span></span></span></span>）よりP値がずっと小さくなりました。</p></details>
 </div>
-  <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
 </section><section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第8章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
@@ -218,7 +205,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     <a href="/stats-pre1/about/" style="color:#6b7280;text-decoration:none">サイトについて</a>
     <a href="/stats-pre1/privacy/" style="color:#6b7280;text-decoration:none">プライバシーポリシー</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:16px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

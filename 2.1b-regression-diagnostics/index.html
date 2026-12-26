@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第11章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"回帰診断：多重共線性、てこ比、系列相関","item":"https://study-apps.com/stats-pre1/2.1b-regression-diagnostics/"}]},{"@context":"https://schema.org","@type":"Article","headline":"回帰診断：多重共線性、てこ比、系列相関","description":"当てはめた回帰式に問題が無いかを、VIF、てこ比、クックの距離、ダービン・ワトソン比と残差プロットで調べる回帰診断を、具体的な数値と図で学びます。","url":"https://study-apps.com/stats-pre1/2.1b-regression-diagnostics/","inLanguage":"ja","dateModified":"2026-12-25","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"VIF（分散拡大係数）がいくらを超えると、多重共線性が疑われるか？","acceptedAnswer":{"@type":"Answer","text":"10"}},{"@type":"Question","name":"1つのデータ点が回帰式に与える影響の大きさを測る指標は？","acceptedAnswer":{"@type":"Answer","text":"クックの距離"}},{"@type":"Question","name":"横軸に予測値、縦軸に残差をとった残差プロットで、点が両端で上、中央で下に曲がって並んだ。まず見直すことはどれか？","acceptedAnswer":{"@type":"Answer","text":"式の形（2乗の項を足すなど）"}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第11章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"回帰診断：多重共線性、てこ比、系列相関","item":"https://study-apps.com/stats-pre1/2.1b-regression-diagnostics/"}]},{"@context":"https://schema.org","@type":"Article","headline":"回帰診断：多重共線性、てこ比、系列相関","description":"当てはめた回帰式に問題が無いかを、VIF、てこ比、クックの距離、ダービン・ワトソン比と残差プロットで調べる回帰診断を、具体的な数値と図で学びます。","url":"https://study-apps.com/stats-pre1/2.1b-regression-diagnostics/","inLanguage":"ja","dateModified":"2026-12-25","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホーム</a>
     <a href="/stats-pre1/2.1c-model-evaluation/" style="color:#2563eb;text-decoration:none">← モデルの評価と変数選択：決定係数・AIC・変数増加法</a>
@@ -285,20 +270,33 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-25">2026年12月25日</time></p>
   <section style="margin-top:28px">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
-  <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. VIF（分散拡大係数）がいくらを超えると、多重共線性が疑われるか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 10</p>
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">理解度チェックから3問</h2>
+  <div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問1. VIF（分散拡大係数）がいくらを超えると、多重共線性が疑われるか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>10</li><li>100</li><li>1</li><li>2</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：1番</strong>　<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext>VIF</mtext><mi>j</mi></msub><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>R</mi><mi>j</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{VIF}_j = 1/(1-R_j^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord text"><span class="mord">VIF</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2089em;vertical-align:-0.3948em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4413em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3948em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span> は、係数 <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span></span> の分散が、ほかの説明変数と相関が無い場合の何倍かを表します。10 を超えると標準誤差は <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>10</mn></msqrt><mo>≈</mo><mn>3.2</mn></mrow><annotation encoding="application/x-tex">\sqrt{10} \approx 3.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">10</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.2</span></span></span></span></span> 倍以上に膨らみ、係数が不安定になります。100 は大きすぎ、1 は相関がまったく無いときの値です。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. 1つのデータ点が回帰式に与える影響の大きさを測る指標は？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. クックの距離</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問2. 1つのデータ点が回帰式に与える影響の大きさを測る指標は？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>ダービン・ワトソン比</li><li>AIC</li><li>VIF</li><li>クックの距離</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：4番</strong>　クックの距離は、その点を除いたときに予測値がどれだけ動くかを測ります。てこ比が高く（x が離れていて）、しかも残差も大きい点ほど大きくなり、1以上（または <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi mathvariant="normal">/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">4/n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4/</span><span class="mord mathnormal">n</span></span></span></span></span> 以上）なら詳しく調べます。ダービン・ワトソン比は系列相関、VIF は多重共線性、AIC は式どうしの比較に使います。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 横軸に予測値、縦軸に残差をとった残差プロットで、点が両端で上、中央で下に曲がって並んだ。まず見直すことはどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 式の形（2乗の項を足すなど）</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問3. 横軸に予測値、縦軸に残差をとった残差プロットで、点が両端で上、中央で下に曲がって並んだ。まず見直すことはどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>説明変数どうしの相関が強くないか</li><li>式の形（2乗の項を足すなど）</li><li>残差に正の系列相関がないか</li><li>誤差の分散がそろっているか</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：2番</strong>　曲がった並びは、直線では表せない関係が残差に残ったしるしなので、2乗の項を足すなど式の形を見直します。誤差の分散の不ぞろいは、予測値が大きいほど上下の幅が広がる形で現れます。説明変数どうしの相関は VIF で、系列相関はダービン・ワトソン比で調べます。</p></details>
 </div>
-  <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
 </section><section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第11章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
@@ -321,7 +319,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     <a href="/stats-pre1/about/" style="color:#6b7280;text-decoration:none">サイトについて</a>
     <a href="/stats-pre1/privacy/" style="color:#6b7280;text-decoration:none">プライバシーポリシー</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:16px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

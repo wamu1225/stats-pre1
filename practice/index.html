@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"本番形式の演習・模試（CBT・数値入力・付表つき）","description":"統計検定準1級の計算問題を6つの分野に分け、型の見分け方と例題の解き方をまとめました。CBT と同じ数値入力の問題と、90分25問の模試もあります。","url":"https://study-apps.com/stats-pre1/practice/","inLanguage":"ja","isPartOf":{"@type":"WebSite","name":"統計検定 準1級 学習リファレンス","url":"https://study-apps.com/stats-pre1/"}}</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" class="content-body" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" class="content-body" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:16px">本番形式の演習・模試</h1>
   <p>本番は CBT で、5肢選択と数値入力の問題を90分で25〜30問解きます。電卓は一般電卓か事務用電卓、数表は付表1〜4が使えます。ここでは、その形で計算問題を練習できます。数値は出すたびに変わり、答えは付表の値から計算してあります。</p>
@@ -87,7 +72,7 @@
 <h4 class="content-h4"><a href="/stats-pre1/practice/multivariate-bayes/">多変量・ベイズ・確率過程</a></h4>
 <ul><li><a href="/stats-pre1/practice/multivariate-bayes/#pca-contrib">主成分の累積寄与率</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#mahalanobis">マハラノビス距離</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#beta-binom">成功確率の事後平均（ベータ分布と二項分布）</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#normal-posterior">正規分布の平均の事後平均</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#markov2">長い目で見た割合（2状態のマルコフ連鎖）</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#ar1">AR(1) の分散と自己共分散</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#ma1-acf">MA(1) の自己相関</a></li><li><a href="/stats-pre1/practice/multivariate-bayes/#km-survival">途中で観察が終わった人がいる生存率（カプラン・マイヤー法）</a></li></ul>
 <p><a href="/stats-pre1/tables/">付表1〜4（統計数値表）</a></p>
-  <p style="font-size:0.8rem;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

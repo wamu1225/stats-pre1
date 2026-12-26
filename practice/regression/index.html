@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
   <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"演習・模試","item":"https://study-apps.com/stats-pre1/practice/"},{"@type":"ListItem","position":3,"name":"回帰と分散分析","item":"https://study-apps.com/stats-pre1/practice/regression/"}]},{"@context":"https://schema.org","@type":"WebPage","name":"回帰と分散分析の計算：7つの型の例題","description":"単回帰、決定係数、回帰係数の信頼区間、一元配置と二元配置の分散分析、ロジスティック回帰のオッズ比、AIC を、例題1問ずつ途中を省かずに解きます。平方和をどの自由度で割るかの見分け方つき。","url":"https://study-apps.com/stats-pre1/practice/regression/","inLanguage":"ja"}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" class="content-body" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" class="content-body" style="font-family:sans-serif;line-height:1.8;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px"><a href="/stats-pre1/practice/" style="color:#2563eb;text-decoration:none">← 演習・模試に戻る</a></nav>
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:16px">回帰と分散分析の計算：7つの型の例題</h1>
   <p class="content-p">この分野の計算は、ほとんどが「平方和を自由度で割る」ことでできています。割る数を間違えなければ、あとは割り算と引き算です。</p>
@@ -139,7 +124,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h4 class="content-h4">罰則を <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></span> にすると</h4>
 <p class="content-p">モデル1は <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>244.0</mn></mrow><annotation encoding="application/x-tex">244.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">244.0</span></span></span></span></span>、モデル2は <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>243.4</mn></mrow><annotation encoding="application/x-tex">243.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">243.4</span></span></span></span></span> となり、選ぶモデルが入れ替わります。最大対数尤度だけで比べても、必ずパラメータの多い側が有利になります（小さいモデルが大きいモデルの特別な場合のとき）。<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2</span></span></span></span></span> と <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span> はセットで覚えます。</p><p class="area-links"><a href="/stats-pre1/1.23-model-selection/">解説：KL情報量と AIC：モデルの近さをはかる</a> <a href="?type=aic#solve">この型を数値を変えて解く</a></p></section>
 <section id="solve" class="area-item"><h2 class="content-h3">数値を変えて解く</h2><p>このページの7つの型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p></section>
-  <p style="font-size:0.8rem;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

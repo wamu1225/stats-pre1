@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第10章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"二元配置分散分析：主効果と交互作用","item":"https://study-apps.com/stats-pre1/1.21c-two-way-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"二元配置分散分析：主効果と交互作用","description":"2つの要因を同時に調べる二元配置分散分析を、トッピングと立地の例で、主効果・交互作用のグラフの読み方と分散分析表の数値例から学びます。","url":"https://study-apps.com/stats-pre1/1.21c-two-way-anova/","inLanguage":"ja","dateModified":"2026-12-25","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"2つの要因 A・B の組み合わせごとの平均が、A1B1 = 10、A1B2 = 14、A2B1 = 12、A2B2 = 16 だった。正しいものはどれか？","acceptedAnswer":{"@type":"Answer","text":"交互作用は無い"}},{"@type":"Question","name":"本文の二元配置の例（トッピング×立地）で、交互作用が有意だった。結論の出し方として適切なものはどれか？","acceptedAnswer":{"@type":"Answer","text":"立地ごとに分けて、トッピングの売上を比べる"}},{"@type":"Question","name":"二元配置で、各組み合わせを1回ずつしか試していないとき、正しいものはどれか？","acceptedAnswer":{"@type":"Answer","text":"交互作用と誤差を分けられないので、交互作用は調べられない"}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第10章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"二元配置分散分析：主効果と交互作用","item":"https://study-apps.com/stats-pre1/1.21c-two-way-anova/"}]},{"@context":"https://schema.org","@type":"Article","headline":"二元配置分散分析：主効果と交互作用","description":"2つの要因を同時に調べる二元配置分散分析を、トッピングと立地の例で、主効果・交互作用のグラフの読み方と分散分析表の数値例から学びます。","url":"https://study-apps.com/stats-pre1/1.21c-two-way-anova/","inLanguage":"ja","dateModified":"2026-12-25","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホーム</a>
     <a href="/stats-pre1/1.21-anova/" style="color:#2563eb;text-decoration:none">← 分散分析：一元配置の F 検定と多重比較</a>
@@ -106,12 +91,12 @@
 <div class="content-table-wrap"><table class="content-table"><thead><tr><th>要因</th><th>平方和</th><th>自由度</th></tr></thead><tbody><tr><td>トッピング</td><td>48</td><td>1</td></tr><tr><td>立地</td><td>12</td><td>1</td></tr><tr><td>交互作用</td><td>108</td><td>1</td></tr><tr><td>誤差</td><td>32</td><td>8</td></tr><tr><td>全体</td><td>200</td><td>11</td></tr></tbody></table></div>
 <figure class="venn-figure"><svg viewBox="0 0 344 196" role="img" aria-label="全体の平方和200を、トッピング48・立地12・交互作用108・誤差32に分ける。自由度で割った平均平方を誤差の4で割るとFは12.0・3.0・27.0" class="venn-svg">
     <text x="14" y="16" font-size="12.4" font-weight="700" fill="#1e293b">全体の平方和 200（自由度 11）</text>
-    <rect x="14.0" y="24" width="75.8" height="32" fill="#d97706" fill-opacity="0.82" /><text x="51.9" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">48</text><rect x="89.8" y="24" width="19.0" height="32" fill="#0f766e" fill-opacity="0.82" /><text x="99.3" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">12</text><rect x="108.8" y="24" width="170.6" height="32" fill="#be123c" fill-opacity="0.82" /><text x="194.1" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">108</text><rect x="279.4" y="24" width="50.6" height="32" fill="#64748b" fill-opacity="0.82" /><text x="304.7" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">32</text>
+    <rect x="14.0" y="24" width="75.8" height="32" fill="#b45309" fill-opacity="0.9" /><text x="51.9" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">48</text><rect x="89.8" y="24" width="19.0" height="32" fill="#0f766e" fill-opacity="0.9" /><text x="99.3" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">12</text><rect x="108.8" y="24" width="170.6" height="32" fill="#be123c" fill-opacity="0.9" /><text x="194.1" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">108</text><rect x="279.4" y="24" width="50.6" height="32" fill="#64748b" fill-opacity="0.9" /><text x="304.7" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">32</text>
     <text x="32" y="72" font-size="12.0" fill="#64748b">要因</text><text x="118" y="72" font-size="12.0" fill="#64748b">平方和÷自由度＝平均平方</text>
     <rect x="14" y="78" width="12" height="12" fill="#d97706" fill-opacity="0.82" />
     <text x="32" y="89" font-size="12.4" fill="#1e293b">トッピング</text>
     <text x="118" y="89" font-size="12.4" fill="#1e293b">48÷1＝48</text>
-    <text x="220" y="89" font-size="12.4" font-weight="700" fill="#d97706">F＝48÷4＝12.0</text><rect x="14" y="104" width="12" height="12" fill="#0f766e" fill-opacity="0.82" />
+    <text x="220" y="89" font-size="12.4" font-weight="700" fill="#b45309">F＝48÷4＝12.0</text><rect x="14" y="104" width="12" height="12" fill="#0f766e" fill-opacity="0.82" />
     <text x="32" y="115" font-size="12.4" fill="#1e293b">立地</text>
     <text x="118" y="115" font-size="12.4" fill="#1e293b">12÷1＝12</text>
     <text x="220" y="115" font-size="12.4" font-weight="700" fill="#0f766e">F＝12÷4＝3.0</text><rect x="14" y="130" width="12" height="12" fill="#be123c" fill-opacity="0.82" />
@@ -124,11 +109,11 @@
   </svg><figcaption class="venn-caption">棒の長さが平方和で、4つを足すと全体の200に戻ります。自由度はトッピング・立地が 2−1＝1、交互作用が (2−1)(2−1)＝1、誤差が 12日−4組＝8 です。各要因の平均平方を、誤差の平均平方4で割ったものが F です。</figcaption></figure>
 <p class="content-p">どの平方和も、平均からのずれを2乗し、その平均に入る日数を掛けて足したものです。</p>
 <figure class="venn-figure"><svg viewBox="0 0 350 318" role="img" aria-label="平方和の出どころ。トッピングの平均52・56は54から±2で、2²+2²=8に6日を掛けて48。立地の55・53は±1で、2に6日を掛けて12。誤差は各組の平均からのずれ−2・0・+2で、8を4組分足して32" class="venn-svg">
-    <text x="6" y="16" font-size="12.4" font-weight="700" fill="#d97706">トッピング：平均と54のずれ</text>
+    <text x="6" y="16" font-size="12.4" font-weight="700" fill="#b45309">トッピング：平均と54のずれ</text>
     <line x1="34" y1="58.0" x2="236" y2="58.0" stroke="#64748b" stroke-dasharray="4 3" /><text x="30.0" y="62.0" text-anchor="end" font-size="12.2" fill="#64748b" stroke="#fff" stroke-width="3" paint-order="stroke">54</text><line x1="60" y1="58.0" x2="60" y2="76.7" stroke="#b45309" stroke-width="1.6" />
     <circle cx="60" cy="76.7" r="4.5" fill="#b45309" /><text x="68.0" y="86.7" text-anchor="start" font-size="12.4" font-weight="700" fill="#b45309" stroke="#fff" stroke-width="3" paint-order="stroke">−2 煮玉子</text><line x1="132" y1="58.0" x2="132" y2="39.3" stroke="#4338ca" stroke-width="1.6" />
     <circle cx="132" cy="39.3" r="4.5" fill="#4338ca" /><text x="140.0" y="37.3" text-anchor="start" font-size="12.4" font-weight="700" fill="#4338ca" stroke="#fff" stroke-width="3" paint-order="stroke">+2 チャーシュー</text>
-    <text x="246" y="52" font-size="12.4" fill="#1e293b">2²＋2²＝8</text><text x="246" y="70" font-size="12.4" font-weight="700" fill="#d97706">×6日＝48</text>
+    <text x="246" y="52" font-size="12.4" fill="#1e293b">2²＋2²＝8</text><text x="246" y="70" font-size="12.4" font-weight="700" fill="#b45309">×6日＝48</text>
     <text x="6" y="110" font-size="12.4" font-weight="700" fill="#0f766e">立地：平均と54のずれ</text>
     <line x1="34" y1="152.0" x2="236" y2="152.0" stroke="#64748b" stroke-dasharray="4 3" /><text x="30.0" y="156.0" text-anchor="end" font-size="12.2" fill="#64748b" stroke="#fff" stroke-width="3" paint-order="stroke">54</text><line x1="60" y1="152.0" x2="60" y2="142.7" stroke="#0f766e" stroke-width="1.6" />
     <circle cx="60" cy="142.7" r="4.5" fill="#0f766e" /><text x="68.0" y="140.7" text-anchor="start" font-size="12.4" font-weight="700" fill="#0f766e" stroke="#fff" stroke-width="3" paint-order="stroke">+1 オフィス街</text><line x1="158" y1="152.0" x2="158" y2="161.3" stroke="#0f766e" stroke-width="1.6" />
@@ -187,8 +172,8 @@
     <line x1="45.6" y1="36" x2="45.6" y2="170" stroke="#0f766e" stroke-width="2" />
     <text x="49.6" y="48.0" text-anchor="start" font-size="12.4" font-weight="700" fill="#0f766e" stroke="#fff" stroke-width="3" paint-order="stroke">立地 3.0</text>
     <text x="49.6" y="64.0" text-anchor="start" font-size="12.4" fill="#0f766e" stroke="#fff" stroke-width="3" paint-order="stroke">P値 0.12</text><line x1="140.4" y1="36" x2="140.4" y2="170" stroke="#d97706" stroke-width="2" />
-    <text x="144.4" y="90.0" text-anchor="start" font-size="12.4" font-weight="700" fill="#d97706" stroke="#fff" stroke-width="3" paint-order="stroke">トッピング 12.0</text>
-    <text x="144.4" y="106.0" text-anchor="start" font-size="12.4" fill="#d97706" stroke="#fff" stroke-width="3" paint-order="stroke">P値 0.0085</text><line x1="298.4" y1="36" x2="298.4" y2="170" stroke="#be123c" stroke-width="2" />
+    <text x="144.4" y="90.0" text-anchor="start" font-size="12.4" font-weight="700" fill="#b45309" stroke="#fff" stroke-width="3" paint-order="stroke">トッピング 12.0</text>
+    <text x="144.4" y="106.0" text-anchor="start" font-size="12.4" fill="#b45309" stroke="#fff" stroke-width="3" paint-order="stroke">P値 0.0085</text><line x1="298.4" y1="36" x2="298.4" y2="170" stroke="#be123c" stroke-width="2" />
     <text x="294.4" y="48.0" text-anchor="end" font-size="12.4" font-weight="700" fill="#be123c" stroke="#fff" stroke-width="3" paint-order="stroke">交互作用 27.0</text>
     <text x="294.4" y="64.0" text-anchor="end" font-size="12.4" fill="#be123c" stroke="#fff" stroke-width="3" paint-order="stroke">P値 0.0008</text>
     <line x1="14" y1="170" x2="330" y2="170" stroke="#64748b" stroke-width="1" />
@@ -240,20 +225,22 @@
   
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-25">2026年12月25日</time></p>
   <section style="margin-top:28px">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
-  <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. 2つの要因 A・B の組み合わせごとの平均が、A1B1 = 10、A1B2 = 14、A2B1 = 12、A2B2 = 16 だった。正しいものはどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 交互作用は無い</p>
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">理解度チェックから3問</h2>
+  <div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問1. 2つの要因 A・B の組み合わせごとの平均が、A1B1 = 10、A1B2 = 14、A2B1 = 12、A2B2 = 16 だった。正しいものはどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>A の主効果は無い</li><li>B の主効果は無い</li><li>交互作用は無い</li><li>交互作用があり、B2 で A の差が大きい</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：3番</strong>　A2 と A1 の差は、B1 でも B2 でも <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>16</mn><mo>−</mo><mn>14</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">12-10 = 16-14 = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span> で同じです。組み合わせごとの平均のグラフでは2本の線が平行になり、交互作用はありません。A の効果（2）と B の効果（4）はどちらもあり、主効果は両方とも0ではありません。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. 本文の二元配置の例（トッピング×立地）で、交互作用が有意だった。結論の出し方として適切なものはどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 立地ごとに分けて、トッピングの売上を比べる</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問2. 本文の二元配置の例（トッピング×立地）で、交互作用が有意だった。結論の出し方として適切なものはどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>トッピングの主効果が有意なので「チャーシューがよく売れる」とまとめる</li><li>立地の主効果は有意でないので、立地は無視して比べる</li><li>交互作用を誤差に入れ、一元配置で計算し直す</li><li>立地ごとに分けて、トッピングの売上を比べる</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：4番</strong>　交互作用が有意なら、トッピングの効果は立地によって違います。オフィス街ではチャーシューが10万円高く、住宅街では煮玉子が2万円高いので、主効果の「チャーシューが4万円高い」はどちらの立地にも当てはまりません。立地ごとに分けて比べます。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 二元配置で、各組み合わせを1回ずつしか試していないとき、正しいものはどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 交互作用と誤差を分けられないので、交互作用は調べられない</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問3. 二元配置で、各組み合わせを1回ずつしか試していないとき、正しいものはどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>交互作用と誤差を分けられないので、交互作用は調べられない</li><li>交互作用は調べられるが、主効果は調べられない</li><li>主効果も交互作用も、まったく調べられない</li><li>反復が無くても、交互作用と誤差は平方和で分けられる</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：1番</strong>　各組み合わせが1回ずつだと、組み合わせの平均と主効果だけの予測とのずれが、交互作用なのか日ごとの誤差なのか区別できません。交互作用を調べるには、各組み合わせに2回以上のデータが要ります。主効果は、交互作用が無いと仮定すれば調べられます。</p></details>
 </div>
-  <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
 </section><section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第10章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
@@ -274,7 +261,7 @@
     <a href="/stats-pre1/about/" style="color:#6b7280;text-decoration:none">サイトについて</a>
     <a href="/stats-pre1/privacy/" style="color:#6b7280;text-decoration:none">プライバシーポリシー</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:16px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第14章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"判別分析：マハラノビス距離と判別の評価","item":"https://study-apps.com/stats-pre1/2.3-discriminant/"}]},{"@context":"https://schema.org","@type":"Article","headline":"判別分析：マハラノビス距離と判別の評価","description":"グループの分かったデータから、フィッシャーの線形判別やマハラノビス距離で振り分ける規則を作り、混同行列と ROC 曲線で評価します。","url":"https://study-apps.com/stats-pre1/2.3-discriminant/","inLanguage":"ja","dateModified":"2026-12-26","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"陽性50件・陰性950件を判定し、TP＝45、FN＝5、FP＝76、TN＝874 だった。適合率はいくらか？","acceptedAnswer":{"@type":"Answer","text":"約 0.37（45/121）"}},{"@type":"Question","name":"線形判別分析 (LDA) の基本戦略は？","acceptedAnswer":{"@type":"Answer","text":"群の平均の差を大きく、群の中のばらつきを小さくする向きを探す"}},{"@type":"Question","name":"共通の分散共分散行列をもつ2群がある。新しい点は、群1の平均に直線距離では近いが、マハラノビス距離では群2の平均の方が近い。判別分析ではどう振り分けるか？","acceptedAnswer":{"@type":"Answer","text":"マハラノビス距離が小さい群2に振り分ける"}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第14章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"判別分析：マハラノビス距離と判別の評価","item":"https://study-apps.com/stats-pre1/2.3-discriminant/"}]},{"@context":"https://schema.org","@type":"Article","headline":"判別分析：マハラノビス距離と判別の評価","description":"グループの分かったデータから、フィッシャーの線形判別やマハラノビス距離で振り分ける規則を作り、混同行列と ROC 曲線で評価します。","url":"https://study-apps.com/stats-pre1/2.3-discriminant/","inLanguage":"ja","dateModified":"2026-12-26","author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホーム</a>
     <a href="/stats-pre1/2.7b-cca-sem/" style="color:#2563eb;text-decoration:none">← 正準相関分析と共分散構造分析</a>
@@ -291,20 +276,22 @@
   
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-26">2026年12月26日</time></p>
   <section style="margin-top:28px">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
-  <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. 陽性50件・陰性950件を判定し、TP＝45、FN＝5、FP＝76、TN＝874 だった。適合率はいくらか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 約 0.37（45/121）</p>
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">理解度チェックから3問</h2>
+  <div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問1. 陽性50件・陰性950件を判定し、TP＝45、FN＝5、FP＝76、TN＝874 だった。適合率はいくらか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>約 0.08（76/950）</li><li>約 0.90（45/50）</li><li>約 0.37（45/121）</li><li>約 0.92（919/1000）</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：3番</strong>　適合率は、陽性と判定した 45＋76＝121 件のうち本物の陽性の割合で、45/121 ≈ 0.37 です。45/50＝0.90 は再現率、76/950＝0.08 は偽陽性率、(45＋874)/1000 ≈ 0.92 は正解率です。陽性が少ないので、正解率が高くても適合率は低くなります。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. 線形判別分析 (LDA) の基本戦略は？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 群の平均の差を大きく、群の中のばらつきを小さくする向きを探す</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問2. 線形判別分析 (LDA) の基本戦略は？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>全体の分散が最大になる向きを探し、その向きを新しい軸にする</li><li>グループ内のばらつきが最大になる向きを探す</li><li>群の平均の差を大きく、群の中のばらつきを小さくする向きを探す</li><li>すべての変数の分散がそろうように、尺度を変えてから比べる</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：3番</strong>　フィッシャーの線形判別は、得点にしたときの「2群の平均の差 ÷ 群の中のばらつき」が最大になる向き <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">w</mi><mo>=</mo><msubsup><mi>S</mi><mi>W</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mo stretchy="false">(</mo><msub><mi mathvariant="bold-italic">μ</mi><mn>1</mn></msub><mo>−</mo><msub><mi mathvariant="bold-italic">μ</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{w} = S_W^{-1}(\boldsymbol{\mu}_1-\boldsymbol{\mu}_2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf" style="margin-right:0.01597em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1478em;vertical-align:-0.2935em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8542em;"><span style="top:-2.4065em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span><span style="top:-3.1031em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2935em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span> を求めます。全体の分散が最大になる向きを探すのは主成分分析で、グループのラベルを使いません。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 共通の分散共分散行列をもつ2群がある。新しい点は、群1の平均に直線距離では近いが、マハラノビス距離では群2の平均の方が近い。判別分析ではどう振り分けるか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. マハラノビス距離が小さい群2に振り分ける</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問3. 共通の分散共分散行列をもつ2群がある。新しい点は、群1の平均に直線距離では近いが、マハラノビス距離では群2の平均の方が近い。判別分析ではどう振り分けるか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>直線距離が小さい群1に振り分ける</li><li>マハラノビス距離が小さい群2に振り分ける</li><li>2つの距離が食い違うので、どちらの群にも振り分けない</li><li>2つの距離の平均をとり、平均が小さい方の群に振り分ける</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：2番</strong>　判別分析では、群の広がりの形を考えたマハラノビス距離が小さい群に振り分けます。群1の平均に近く見えても、群1の楕円の短い向きにずれていれば、群1ではめったに無い位置です。共通の <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Σ</mi></mrow><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Σ</span></span></span></span></span> なら、2つのマハラノビス距離が等しい点の集まりが LDA の境界（直線）になります。</p></details>
 </div>
-  <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
 </section><section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第14章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
@@ -325,7 +312,7 @@
     <a href="/stats-pre1/about/" style="color:#6b7280;text-decoration:none">サイトについて</a>
     <a href="/stats-pre1/privacy/" style="color:#6b7280;text-decoration:none">プライバシーポリシー</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:16px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>

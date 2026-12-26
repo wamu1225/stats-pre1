@@ -39,34 +39,19 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script>
-      // Restore URL after GitHub Pages 404 redirect (?/path/ → /stats-pre1/path/)
-      (function () {
-        var s = window.location.search;
-        if (s[1] === '/') {
-          var decoded = s.slice(1).split('&').map(function (p) { return p.replace(/~and~/g, '&'); });
-          window.history.replaceState(
-            null, null,
-            '/stats-pre1' + decoded[0] +
-            (decoded.slice(1).length ? '?' + decoded.slice(1).join('&') : '') +
-            window.location.hash
-          );
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="../assets/index-Jx9hdtt9.js"></script>
+    <script type="module" crossorigin src="../assets/index-_nlpOeA2.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
     <link rel="modulepreload" crossorigin href="../assets/recharts-BprmY7hJ.js">
     <link rel="modulepreload" crossorigin href="../assets/katex-kEq3Onh-.js">
     <link rel="stylesheet" crossorigin href="../assets/katex-6Z4ESKbG.css">
-    <link rel="stylesheet" crossorigin href="../assets/index-CvY2T6Vr.css">
+    <link rel="stylesheet" crossorigin href="../assets/index-IkkK3Q3K.css">
   <meta name="robots" content="index, follow" />
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第17章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"欠測値の扱い：削除法・多重代入法・EMアルゴリズム","item":"https://study-apps.com/stats-pre1/3.6b-missing-em/"}]},{"@context":"https://schema.org","@type":"Article","headline":"欠測値の扱い：削除法・多重代入法・EMアルゴリズム","description":"欠測の3つの型で平均がどうずれるかを10人の例で比べ、多重代入法の標準誤差を計算し、EM アルゴリズムを6人の身長で1回ずつ追います。","url":"https://study-apps.com/stats-pre1/3.6b-missing-em/","inLanguage":"ja","dateModified":"2026-12-25","citation":[{"@type":"CreativeWork","name":"Flexible Imputation of Missing Data 第2版、1.2節","url":"https://stefvanbuuren.name/fimd/sec-MCAR.html"},{"@type":"CreativeWork","name":"Flexible Imputation of Missing Data 第2版、2.3節","url":"https://stefvanbuuren.name/fimd/sec-whyandwhen.html"},{"@type":"CreativeWork","name":"Maximum Likelihood from Incomplete Data via the EM Algorithm（Journal of the Royal Statistical Society: Series B 39巻1号、1〜22ページ）","url":"https://doi.org/10.1111/j.2517-6161.1977.tb01600.x"}],"author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"欠測の型 MCAR の説明として正しいものはどれか？","acceptedAnswer":{"@type":"Answer","text":"欠けるかどうかが、観測値とも欠けた値とも無関係"}},{"@type":"Question","name":"収入が高い人ほど収入を答えない（MNAR）とき、年齢層ごとに平均して合わせても、平均の偏りが残る理由はどれか？","acceptedAnswer":{"@type":"Answer","text":"欠けやすさが、欠けた収入そのもので決まるから"}},{"@type":"Question","name":"男女のラベルが分からない身長データに EM アルゴリズムを使うとき、Eステップで行うことはどれか？","acceptedAnswer":{"@type":"Answer","text":"各人が女性である確率（負担率）を計算する"}}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":2,"name":"第17章","item":"https://study-apps.com/stats-pre1/"},{"@type":"ListItem","position":3,"name":"欠測値の扱い：削除法・多重代入法・EMアルゴリズム","item":"https://study-apps.com/stats-pre1/3.6b-missing-em/"}]},{"@context":"https://schema.org","@type":"Article","headline":"欠測値の扱い：削除法・多重代入法・EMアルゴリズム","description":"欠測の3つの型で平均がどうずれるかを10人の例で比べ、多重代入法の標準誤差を計算し、EM アルゴリズムを6人の身長で1回ずつ追います。","url":"https://study-apps.com/stats-pre1/3.6b-missing-em/","inLanguage":"ja","dateModified":"2026-12-25","citation":[{"@type":"CreativeWork","name":"Flexible Imputation of Missing Data 第2版、1.2節","url":"https://stefvanbuuren.name/fimd/sec-MCAR.html"},{"@type":"CreativeWork","name":"Flexible Imputation of Missing Data 第2版、2.3節","url":"https://stefvanbuuren.name/fimd/sec-whyandwhen.html"},{"@type":"CreativeWork","name":"Maximum Likelihood from Incomplete Data via the EM Algorithm（Journal of the Royal Statistical Society: Series B 39巻1号、1〜22ページ）","url":"https://doi.org/10.1111/j.2517-6161.1977.tb01600.x"}],"author":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"},"publisher":{"@type":"Organization","name":"study-apps.com","url":"https://study-apps.com"}}]</script>
   </head>
   <body>
-    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
+    <div id="root"><div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← 統計検定3級・2級・準1級の学習サイトの一覧へ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
   <nav style="margin-bottom:16px;display:flex;gap:12px;font-size:0.9rem">
     <a href="/stats-pre1/" style="color:#2563eb;text-decoration:none">← ホーム</a>
     <a href="/stats-pre1/3.6-simulation/" style="color:#2563eb;text-decoration:none">← シミュレーション手法：モンテカルロ法・乱数生成・ブートストラップ法</a>
@@ -179,20 +164,22 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <section style="margin-top:28px"><h2 style="font-size:1.1rem;font-weight:700;color:#1e3a5f">出典</h2><ul style="padding-left:20px;color:#444;font-size:0.92rem"><li style="margin-bottom:8px"><a href="https://stefvanbuuren.name/fimd/sec-MCAR.html" style="color:#2563eb" target="_blank" rel="noopener noreferrer">Flexible Imputation of Missing Data 第2版、1.2節</a>（S. van Buuren、2026年12月25日閲覧）<br>Rubin（1976）による欠測の3つの型の定義。</li><li style="margin-bottom:8px"><a href="https://stefvanbuuren.name/fimd/sec-whyandwhen.html" style="color:#2563eb" target="_blank" rel="noopener noreferrer">Flexible Imputation of Missing Data 第2版、2.3節</a>（S. van Buuren、2026年12月25日閲覧）<br>多重代入の結果を合わせる式（合計の分散 T）。</li><li style="margin-bottom:8px"><a href="https://doi.org/10.1111/j.2517-6161.1977.tb01600.x" style="color:#2563eb" target="_blank" rel="noopener noreferrer">Maximum Likelihood from Incomplete Data via the EM Algorithm（Journal of the Royal Statistical Society: Series B 39巻1号、1〜22ページ）</a>（A. P. Dempster、N. M. Laird、D. B. Rubin、1977年、2026年12月25日閲覧）<br>EM アルゴリズムの原論文。要約で、更新のたびに尤度が減らないことと、混合分布への応用。</li></ul></section>
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-25">2026年12月25日</time></p>
   <section style="margin-top:28px">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
-  <div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q1. 欠測の型 MCAR の説明として正しいものはどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 欠けるかどうかが、観測値とも欠けた値とも無関係</p>
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">理解度チェックから3問</h2>
+  <div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問1. 欠測の型 MCAR の説明として正しいものはどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>欠けるかどうかが、観測値とも欠けた値とも無関係</li><li>欠けるかどうかが、観測できている変数で決まる</li><li>欠けるかどうかが、欠けた値そのものの大きさで決まる</li><li>欠けた理由が記録されておらず、誰にも分からない</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：1番</strong>　MCAR は、欠け方がどの値とも無関係な場合です。このときは欠けた行を除く削除法でも偏りません（人数が減るぶん標準誤差は大きくなります）。2つ目は MAR、3つ目は MNAR の説明です。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q2. 収入が高い人ほど収入を答えない（MNAR）とき、年齢層ごとに平均して合わせても、平均の偏りが残る理由はどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 欠けやすさが、欠けた収入そのもので決まるから</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問2. 収入が高い人ほど収入を答えない（MNAR）とき、年齢層ごとに平均して合わせても、平均の偏りが残る理由はどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>削除法で人数が減り、標準誤差が大きくなるから</li><li>年齢層ごとの人数が違い、重みが半々にならないから</li><li>欠けやすさが、欠けた収入そのもので決まるから</li><li>年齢と収入の相関が弱く、合わせる効果が小さいから</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：3番</strong>　本文の10人の例では、上位3人が答えないと残り7人の平均は450、年齢層で合わせても488で、本当の565に戻りません。欠けやすさが観測できている年齢ではなく、欠けた収入そのもので決まるからです。人数が減ることは、ばらつきの問題で偏りの原因ではありません。</p></details>
 </div>
-<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q3. 男女のラベルが分からない身長データに EM アルゴリズムを使うとき、Eステップで行うことはどれか？</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. 各人が女性である確率（負担率）を計算する</p>
+<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問3. 男女のラベルが分からない身長データに EM アルゴリズムを使うとき、Eステップで行うことはどれか？</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333"><li>負担率を重みにして、男女の平均を更新する</li><li>対数尤度が増えなくなったかを確かめる</li><li>各人が女性である確率（負担率）を計算する</li><li>男女の平均の初期値をでたらめに決める</li></ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：3番</strong>　Eステップでは、今の平均の推定値を使って、各人がそれぞれの群に属する確率（負担率）を計算します。1つ目はMステップです。</p></details>
 </div>
-  <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
 </section><section style="margin-top:28px;padding:16px;background:#f8fafc;border-radius:8px">
   <h2 style="font-size:1.05rem;font-weight:700;margin:0 0 10px;color:#1e3a5f">第17章の他のモジュール</h2>
   <ul style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px">
@@ -214,7 +201,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     <a href="/stats-pre1/about/" style="color:#6b7280;text-decoration:none">サイトについて</a>
     <a href="/stats-pre1/privacy/" style="color:#6b7280;text-decoration:none">プライバシーポリシー</a>
   </nav>
-  <p style="font-size:0.8rem;color:#888;margin-top:16px;border-top:1px solid #eee;padding-top:12px">※本サイトは個人による学習支援サイトであり、統計質保証推進協会・日本統計学会の公式サイトではありません。</p>
+  <p style="font-size:0.8rem;color:#6b6b6b;margin-top:24px;border-top:1px solid #eee;padding-top:12px">個人が運営する学習サイトです。統計質保証推進協会と日本統計学会の公式サイトではありません。試験の日程、申し込み、合否は公式サイトで確かめてください。<br><a href="https://study-apps.com/editorial-policy/" style="color:#2563eb">編集方針</a>　<a href="https://study-apps.com/contact/" style="color:#2563eb">お問い合わせ</a></p>
 </article></div>
   </body>
 </html>
