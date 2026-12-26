@@ -10,6 +10,8 @@ import { chapterNames, chapterColors, isRefresherChapter, sameTrack, chapterOrde
 import { homeIntro, HOME_PAGES, CH_STAGES } from './data/homeIntro';
 import { CHAPTER_POINTS, TEST_INTRO, TEST_ALL } from './data/chapterTests';
 import { aboutPage } from './data/aboutPage';
+import { privacyPage, PRIVACY_UPDATED } from './data/privacyPage';
+import { AD_FREE, FOOTER_NOTE, HOME_TITLE } from './data/siteFrame';
 import { searchModules } from './utils/search';
 import { AREA_PAGES, AREA_OF_TYPE, practiceIndexMarkdown } from './data/practice/areas';
 import { PracticeArea } from './components/PracticeArea';
@@ -161,6 +163,15 @@ const readStart = (): number | 'all' | null => {
   return s !== null && /^\d+$/.test(s) && chapterNames[Number(s)] ? Number(s) : null;
 };
 
+// 広告のコードがある頁と無い頁の間は、頁を読み込み直して移る（移ったら true）。画面の中だけで移ると、前の頁の広告が残るため
+const reloadTo = (page: string, rest = ''): boolean => {
+  const segs = window.location.pathname.split('/').filter(Boolean);
+  if (AD_FREE.includes(segs[segs.length - 1] ?? '') === AD_FREE.includes(page)) return false;
+  const basePath = window.location.pathname.startsWith('/stats-pre1/') ? '/stats-pre1' : '';
+  window.location.assign(`${basePath}/${page ? `${page}/` : ''}${rest}`);
+  return true;
+};
+
 // URL が指す画面。最初の表示もここから決める（トップを一度出してから替わると、画面がちらつく）
 const readLocation = () => {
   const segments = window.location.pathname.split('/').filter(Boolean);
@@ -241,6 +252,7 @@ function App() {
   }, []);
 
   const updateModuleId = useCallback((id: string | null) => {
+    if (reloadTo(id ?? '')) return;
     // pathnameの変更とHistory APIの活用
     const basePath = window.location.pathname.startsWith('/stats-pre1/') ? '/stats-pre1' : '';
     const newPath = id ? `${basePath}/${id}/` : `${basePath}/`;
@@ -258,6 +270,7 @@ function App() {
   }, []);
 
   const switchView = useCallback((newView: View) => {
+    if (reloadTo(newView === 'dashboard' ? '' : newView)) return;
     setActiveModuleId(null);
     setView(newView);
     setReviewOpen(false);
@@ -273,6 +286,7 @@ function App() {
   // 演習場をある型から開く（モジュールの末尾から）。URL に ?type= を残し、再読み込みでも同じ型から始める
   const [practiceType, setPracticeType] = useState<string | undefined>(() => new URLSearchParams(window.location.search).get('type') ?? undefined);
   const openPractice = useCallback((gid?: string) => {
+    if (reloadTo('practice', gid ? `?type=${gid}` : '')) return;
     setPracticeType(gid);
     switchView('practice');
     if (gid) window.history.replaceState(null, '', `${window.location.pathname}?type=${gid}`);
@@ -280,6 +294,7 @@ function App() {
 
   // 分野ごとの例題の頁を、その型の位置で開く
   const openArea = useCallback((slug: string, gid?: string) => {
+    if (reloadTo(`practice/${slug}`, gid ? `#${gid}` : '')) return;
     setActiveModuleId(null);
     setAreaSlug(slug);
     setPracticeType(undefined);
@@ -292,6 +307,7 @@ function App() {
 
   // 今日の復習は、トップの「今日やること」の欄で開く
   const openReview = useCallback(() => {
+    if (reloadTo('', '#review')) return;
     setQuizNonce(n => n + 1);
     setActiveModuleId(null);
     setView('dashboard');
@@ -307,6 +323,7 @@ function App() {
 
   // 章のテストの頁（/test/）。run を渡すとそのテストを始める
   const openTest = useCallback((run: number | 'all' | null) => {
+    if (reloadTo('test', run === null ? '' : `?start=${run}`)) return;
     setActiveModuleId(null);
     setView('test');
     setTestRun(run);
@@ -638,7 +655,7 @@ function App() {
                     <tr style={{ background: 'var(--bg-warm)' }}>
                       <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)' }}>チャーシュー</td>
                       <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)' }}>58, 61, 57, 60, 59, 60, 57, 61, 58, 59</td>
-                      <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', fontWeight: 700, color: '#1d4ed8' }}>59万円</td>
+                      <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)', fontWeight: 700, color: 'var(--primary)' }}>59万円</td>
                     </tr>
                     <tr>
                       <td style={{ padding: '0.6rem 0.75rem', border: '1px solid var(--border)' }}>メンマ</td>
@@ -1024,12 +1041,7 @@ function App() {
               padding: '2px 8px', borderRadius: '9999px',
             }}>{m.chapter === 0 ? "付録" : `Ch${m.chapter}`}</span>
             <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>約{readMin}分</span>
-            {hasGraph && (
-              <span title="インタラクティブグラフあり" style={{ fontSize: '0.7rem' }} aria-label="グラフ">📊</span>
-            )}
-            {m.keyFormulas && m.keyFormulas.length > 0 && (
-              <span title="主要公式あり" style={{ fontSize: '0.7rem' }} aria-label="公式">🔑</span>
-            )}
+            {hasGraph && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>動かせる図あり</span>}
           </div>
           {p && (
             <span className={`progress-badge ${passed(p) ? 'perfect' : 'retry'}`}>
@@ -1063,7 +1075,7 @@ function App() {
       <header className="header">
         <a className="brand" href={sitePath(null)} onClick={spaClick(() => updateModuleId(null))}>
           <Sigma className="brand-icon" strokeWidth={1.5} />
-          <h1 className="title">統計検定 準1級</h1>
+          <span className="title">統計検定 準1級</span>
         </a>
         <button onClick={toggleTheme} className="theme-toggle" title={theme === 'light' ? 'ダークモードに切替' : 'ライトモードに切替'} aria-label="テーマ切替">
           {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
@@ -1128,7 +1140,7 @@ function App() {
                   padding: '3px 10px', borderRadius: '9999px',
                   display: 'inline-block', marginBottom: '0.5rem',
                 }}>{chapterEn(activeModule?.chapter ?? 1)}：{chapterNames[activeModule?.chapter ?? 1]}</span>
-                <h2 style={{ marginTop: '0.5rem' }}>{parseContent(activeModule?.title || '')}</h2>
+                <h1 className="module-title">{parseContent(activeModule?.title || '')}</h1>
                 {tocItems.length > 2 && (
                   <details className="module-toc" open>
                     <summary>
@@ -1161,7 +1173,6 @@ function App() {
                 {activeModule?.keyFormulas && activeModule.keyFormulas.length > 0 && (
                   <div className="module-key-formulas">
                     <h3 className="module-key-formulas-title">
-                      <span className="module-key-formulas-icon">🔑</span>
                       このモジュールの主要公式
                     </h3>
                     {activeModule.keyFormulas.map((kf, i) => (
@@ -1249,13 +1260,13 @@ function App() {
             </motion.div>
           ) : view === 'plan' ? (
             <motion.div key="pl" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <h2 style={{ margin: '0 0 0.75rem', fontSize: '1.25rem', fontWeight: 800 }}>学習計画</h2>
+              <h1 className="page-title">学習計画</h1>
               <Plan modules={PLAN_MODULES} chapterNames={chapterNames} isPassed={(id) => passed(progress[id])} onOpenModule={updateModuleId}
                 renderInline={parseInlineContent} renderContent={parseContent} onChange={() => setPlanTick(t => t + 1)} />
             </motion.div>
           ) : view === 'practice' ? (
             <motion.div key="pr" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>本番形式の演習・模試</h2>
+              <h1 className="page-title">本番形式の演習・模試</h1>
               <Practice key={practiceType ?? 'all'} initialType={practiceType} renderContent={parseContent} renderInline={parseInlineContent} onOpenModule={updateModuleId}
                 moduleTitle={(id) => modules.find(m => m.id === id)?.title ?? id} />
               <div className="content-body practice-index">{parseContent(practiceIndexMarkdown())}</div>
@@ -1273,7 +1284,7 @@ function App() {
             </motion.div>
           ) : view === 'tables' ? (
             <motion.div key="tb" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem', fontWeight: 800 }}>統計数値表（付表1〜4）</h2>
+              <h1 className="page-title">統計数値表（付表1〜4）</h1>
               <p style={{ fontSize: '0.85rem', lineHeight: 1.7 }}>
                 統計検定準1級の CBT では、正規分布、t 分布、χ² 分布、F 分布の数表（付表1〜4）が配られます。ここに同じ種類の表をまとめました。値は計算で求め、小数第3位まで（正規分布は第4位まで）です。表が横に長いときは、表の中を横に動かせます。
               </p>
@@ -1290,6 +1301,7 @@ function App() {
               <a className="btn-back" href={sitePath('test')} onClick={spaClick(() => openTest(null))}><ChevronLeft size={18} /> 章を選び直す</a>
               {testRun === 'all' ? (
                 <>
+                  <h1 className="page-title">全範囲クイズ</h1>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 1rem' }}>
                     全{modules.length}モジュールのうち{RANDOM_QUIZ_SIZE}モジュールから、1問ずつ出題します。
                   </p>
@@ -1301,7 +1313,7 @@ function App() {
                   <ModuleSidebar modules={modules} activeId={null} activeTest={testRun} onSelect={updateModuleId} onSelectTest={openChapterTest} chapterNames={chapterNames} chapterColors={chapterColors} />
                   <div className="chapter-test-head" style={{ '--ch-accent': chapterColors[testRun].accent, '--ch-bg': chapterColors[testRun].bg, '--ch-text': chapterColors[testRun].text } as React.CSSProperties}>
                     <span className="chapter-test-badge" style={{ background: chapterColors[testRun].accent }}>{chapterJa(testRun)}のまとめテスト</span>
-                    <h2 className="chapter-test-title">{chapterNames[testRun]}</h2>
+                    <h1 className="chapter-test-title">{chapterNames[testRun]}</h1>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                       この章の{modules.filter(m => m.chapter === testRun).length}モジュールから、{CHAPTER_TEST_SIZE}問をランダムに出題します。
                     </p>
@@ -1315,7 +1327,7 @@ function App() {
             </motion.div>
           ) : view === 'test' ? (
             <motion.div key="test" className="content-body" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <h2 className="page-title">章のテストと全範囲クイズ</h2>
+              <h1 className="page-title">章のテストと全範囲クイズ</h1>
               {parseContent(TEST_INTRO)}
               <section id="all" className="test-row">
                 <h3 className="content-h3">全範囲クイズ（20問）</h3>
@@ -1336,7 +1348,7 @@ function App() {
             </motion.div>
           ) : view === 'dashboard' ? (
             <motion.div key="dash" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <div className="content-body home-intro">{parseContent(homeIntro(totalModules))}</div>
+              <div className="content-body home-intro"><h1 className="page-title">{HOME_TITLE}</h1>{parseContent(homeIntro(totalModules))}</div>
               <section className="card today-card" aria-label="今日やること">
                 <h2 className="today-title">今日やること</h2>
                 {planToday ? (
@@ -1456,7 +1468,7 @@ function App() {
           ) : view === 'about' ? (
             <motion.div key="about" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="content-body">
-                <h2 className="page-title">サイトについて</h2>
+                <h1 className="page-title">サイトについて</h1>
                 {parseContent(aboutPage(totalModules, Object.keys(chapterNames).length))}
               </div>
             </motion.div>
@@ -1467,59 +1479,17 @@ function App() {
           ) : view === 'usecase' ? (
             <motion.div key="usecase" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
               <div className="content-body">
-                <h2 className="page-title">検定・分布の使い分けガイド</h2>
+                <h1 className="page-title">検定・分布の使い分けガイド</h1>
                 <p className="content-p">{USECASE_LEAD}</p>
                 {parseContent(usecaseMarkdown())}
               </div>
             </motion.div>
           ) : view === 'privacy' ? (
             <motion.div key="privacy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <div className="privacy-page">
-                <h2>プライバシーポリシー</h2>
-                <p className="privacy-updated">最終更新：2026年12月</p>
-
-                <section>
-                  <h3>1. サイトについて</h3>
-                  <p>本サイト「統計検定 準1級 学習リファレンス」は、統計検定準1級の学習を支援することを目的とした個人運営のサイトです。</p>
-                  <p className="privacy-disclaimer">⚠️ 本サイトは個人による学習支援サイトであり、統計質保証推進協会および日本統計学会の公式サイトではありません。掲載内容は個人の見解に基づくものであり、公式の情報を保証するものではありません。試験の出題範囲・申込方法・合否については、必ず公式サイトをご確認ください。</p>
-                </section>
-
-                <section>
-                  <h3>2. Google Analytics の利用について</h3>
-                  <p>本サイトでは、アクセス状況を把握するために <strong>Google Analytics</strong>（Google LLC 提供）を使用しています。</p>
-                  <p><strong>送信される情報の例：</strong>閲覧したページのURL・滞在時間・使用デバイス・おおまかな地域情報（IPアドレスから推定）など。これらの情報はCookieを通じてGoogleのサーバーに送信されます。個人を特定する情報は収集しません。</p>
-                  <p><strong>利用目的：</strong>コンテンツ改善のためのアクセス分析</p>
-                  <p><strong>オプトアウト：</strong><a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>をインストールすることで、データ送信を無効にできます。</p>
-                  <p>Googleのプライバシーポリシーは<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">こちら</a>をご参照ください。</p>
-                </section>
-
-                <section>
-                  <h3>3. Google AdSense の利用について</h3>
-                  <p>本サイトでは、広告配信のために <strong>Google AdSense</strong>（Google LLC 提供）を使用しています。</p>
-                  <p><strong>送信される情報の例：</strong>閲覧履歴・Cookieに保存された識別情報など。これらは広告のパーソナライズ（行動ターゲティング）に使用されます。</p>
-                  <p><strong>利用目的：</strong>サイト運営費用の確保</p>
-                  <p><strong>オプトアウト：</strong><a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">広告設定ページ</a>でパーソナライズ広告を無効にできます。また、<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance</a> のオプトアウトツールもご利用いただけます。</p>
-                </section>
-
-                <section>
-                  <h3>4. Cookieについて</h3>
-                  <p>本サイトでは、Google Analytics および Google AdSense の機能提供のためにCookieを使用しています。ブラウザの設定からCookieを無効にすることができますが、一部機能が正常に動作しない場合があります。</p>
-                </section>
-
-                <section>
-                  <h3>5. 学習進捗データについて</h3>
-                  <p>クイズの得点と合格の状況、問題ごとの正誤と復習の予定、学習計画、本番形式の演習と模試の結果は、お使いのブラウザの <strong>ローカルストレージ</strong> にのみ保存されます。これらのデータは外部サーバーへ送信されることはなく、運営者も閲覧できません。ブラウザのデータ削除により消去されます。「記録の書き出し」で作ったファイルも、お使いの端末にだけ保存されます。</p>
-                </section>
-
-                <section>
-                  <h3>6. コンテンツの免責事項</h3>
-                  <p>本サイトの解説・問題・公式は学習目的で作成されており、内容の正確性を保証するものではありません。本サイトの情報を利用したことによるいかなる損害についても、運営者は責任を負いかねます。また、本サイトは統計検定への合格を保証するものではありません。</p>
-                </section>
-
-                <section>
-                  <h3>7. 本ポリシーの変更</h3>
-                  <p>本ポリシーは予告なく変更される場合があります。変更後のポリシーはこのページへの掲載をもって効力を生じます。</p>
-                </section>
+              <div className="content-body">
+                <h1 className="page-title">プライバシーポリシー</h1>
+                <p className="content-p">最終更新：{PRIVACY_UPDATED}</p>
+                {parseContent(privacyPage())}
               </div>
             </motion.div>
           ) : null}
@@ -1528,15 +1498,15 @@ function App() {
 
       <footer className="site-footer">
         <p className="footer-disclaimer">
-          本サイトは個人による学習支援サイトであり、統計質保証推進協会および日本統計学会の公式サイトではありません。掲載内容は個人の見解に基づくものであり、公式の情報を保証するものではありません。
+          {FOOTER_NOTE}
         </p>
         <div className="footer-links">
           <a className="footer-link" href={sitePath('about')} onClick={spaClick(() => switchView('about'))}>サイトについて</a>
           <a className="footer-link" href={sitePath('privacy')} onClick={spaClick(() => switchView('privacy'))}>プライバシーポリシー</a>
           <a className="footer-link" href="https://study-apps.com/editorial-policy/">編集方針</a>
-          <a className="footer-link" href="https://forms.gle/ccMv7oKwz6ysDHBe6" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+          <a className="footer-link" href="https://study-apps.com/contact/">お問い合わせ</a>
         </div>
-        <p className="footer-series">同じシリーズ：<a className="footer-link" href="https://study-apps.com/stats-g3/">統計検定 3級</a> <a className="footer-link" href="https://study-apps.com/stats-g2/">統計検定 2級</a></p>
+        <p className="footer-series">同じシリーズ：<a className="footer-link" href="https://study-apps.com/stats-g3/">統計検定 3級</a> <a className="footer-link" href="https://study-apps.com/stats-g2/">統計検定 2級</a> <a className="footer-link" href="https://study-apps.com/">一覧</a></p>
         <p className="footer-copy">© {new Date().getFullYear()} 統計検定 準1級 学習リファレンス</p>
       </footer>
     </div>

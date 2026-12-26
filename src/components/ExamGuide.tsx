@@ -2,13 +2,13 @@
 // 本文は src/data/examGuide.ts（静的HTMLと共用）。ここは見た目だけを持つ
 import React from 'react';
 import { CheckCircle2, Target, Lightbulb } from 'lucide-react';
-import { CHECKED_AT, OFFICIAL, overview, overviewTip, rangeParagraphs, studyTimeSummary, studyTimeCases, phases, books, resources, advice, faqs } from '../data/examGuide';
+import { CHECKED_AT, OFFICIAL, overview, overviewTip, rangeParagraphs, studyTimeSummary, studyTimeCases, phases, books, advice, faqs } from '../data/examGuide';
 
 const muted = 'var(--text-muted)';
 
 const Section: React.FC<{ title: string; id?: string; children: React.ReactNode }> = ({ title, id, children }) => (
   <div id={id} className="card" style={{ marginBottom: '1.5rem' }}>
-    <h3 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--primary)', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>{title}</h3>
+    <h2 style={{ margin: '0 0 1rem', fontSize: '1rem', color: 'var(--primary)', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>{title}</h2>
     {children}
   </div>
 );
@@ -22,7 +22,7 @@ export const ExamGuide: React.FC<{ renderInline: (text: string) => React.ReactNo
     <div style={{ marginBottom: '1.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
         <Target size={20} color="var(--primary)" />
-        <h2 style={{ margin: 0, fontSize: '1.1rem' }}>試験ガイド</h2>
+        <h1 className="page-title" style={{ margin: 0 }}>試験ガイド</h1>
       </div>
       <p style={{ margin: 0, fontSize: '0.85rem', color: muted }}>
         統計検定準1級の試験の概要、出題範囲、学習の進め方をまとめています。
@@ -69,7 +69,7 @@ export const ExamGuide: React.FC<{ renderInline: (text: string) => React.ReactNo
     <Section title="学習の進め方">
       {phases.map((ph, i) => (
         <div key={ph.title} style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-          <div style={{ flexShrink: 0, width: 32, height: 32, borderRadius: '50%', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700 }}>{i + 1}</div>
+          <div style={{ flexShrink: 0, width: 32, height: 32, borderRadius: '50%', background: 'var(--primary-solid)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700 }}>{i + 1}</div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.25rem' }}>{ph.title}</div>
             <div style={{ fontSize: '0.85rem', lineHeight: 1.7 }}>{ph.body}</div>
@@ -82,19 +82,10 @@ export const ExamGuide: React.FC<{ renderInline: (text: string) => React.ReactNo
       {books.map(b => (
         <div key={b.title} style={{ padding: '0.6rem 0', borderBottom: '1px solid var(--border)' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '0.25rem' }}>
-            <span className="stat-badge" style={{ flexShrink: 0, background: b.tag === '公式' ? 'var(--primary)' : 'var(--bg-warm)', color: b.tag === '公式' ? 'white' : 'var(--text)', fontSize: '0.65rem' }}>{b.tag}</span>
+            <span className="stat-badge" style={{ flexShrink: 0, background: b.tag === '公式' ? 'var(--primary-solid)' : 'var(--bg-warm)', color: b.tag === '公式' ? 'white' : 'var(--text)', fontSize: '0.65rem' }}>{b.tag}</span>
             <span style={{ fontSize: '0.88rem', fontWeight: 700 }}>{b.title}</span>
           </div>
           <div style={{ fontSize: '0.82rem', color: muted, lineHeight: 1.6 }}>{b.desc}</div>
-        </div>
-      ))}
-    </Section>
-
-    <Section title="無料で使える学習の助け">
-      {resources.map(r => (
-        <div key={r.name} style={{ padding: '0.6rem 0', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ fontSize: '0.88rem', fontWeight: 700 }}>{r.name}<span style={{ fontWeight: 400, fontSize: '0.75rem', color: muted }}>（{r.type}）</span></div>
-          <div style={{ fontSize: '0.82rem', color: muted, lineHeight: 1.6, marginTop: '0.15rem' }}>{r.desc}</div>
         </div>
       ))}
     </Section>
@@ -115,7 +106,7 @@ export const ExamGuide: React.FC<{ renderInline: (text: string) => React.ReactNo
     <Section title="よくある質問" id="faq">
       {faqs.map(f => (
         <div key={f.q} style={{ padding: '0.6rem 0', borderBottom: '1px solid var(--border)' }}>
-          <h4 style={{ margin: '0 0 0.2rem', fontSize: '0.92rem' }}>{f.q}</h4>
+          <h3 style={{ margin: '0 0 0.2rem', fontSize: '0.92rem' }}>{f.q}</h3>
           <p style={{ margin: 0, fontSize: '0.85rem', lineHeight: 1.7 }}>{renderInline(f.a)}</p>
         </div>
       ))}

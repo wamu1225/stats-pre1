@@ -12,6 +12,8 @@ import { usecaseMarkdown, USECASE_LEAD } from '../src/data/usecaseGuide';
 import { homeIntro, HOME_PAGES, CH_STAGES } from '../src/data/homeIntro';
 import { CHAPTER_POINTS, TEST_INTRO, TEST_ALL } from '../src/data/chapterTests';
 import { aboutPage } from '../src/data/aboutPage';
+import { privacyPage, PRIVACY_UPDATED } from '../src/data/privacyPage';
+import { AD_FREE, HOME_TITLE } from '../src/data/siteFrame';
 import { planGuide } from '../src/data/planGuide';
 import { AREA_PAGES, AREA_OF_TYPE, REFRESHER_TARGET, practiceIndexMarkdown, PRACTICE_INTRO } from '../src/data/practice/areas';
 import { moduleSources } from '../src/data/sources';
@@ -280,7 +282,7 @@ const moduleListHtml = CH_STAGES.map(st => `<h2 style="font-size:1.2rem;font-wei
     `<li style="margin-bottom:10px"><a href="${BASE}/${m.id}/" style="color:#2563eb;font-weight:600;text-decoration:none">${inlineHtml(m.title)}</a><br><span style="color:#555;font-size:0.9rem">${inlineHtml(m.description)}</span></li>`).join('')}
   <li><a href="${BASE}/test/#chapter-${ch}" style="color:#2563eb">${chapterJa(ch)}のまとめテスト</a></li></ul>`).join('')}`).join('\n');
 
-const rootStaticContent = pageShell(BASE, '統計検定 準1級 学習リファレンス', `${withLinks(() => mdToHtml(homeIntro(modules.length)))}
+const rootStaticContent = pageShell(BASE, HOME_TITLE, `${withLinks(() => mdToHtml(homeIntro(modules.length)))}
 ${moduleListHtml}
 <h2 style="font-size:1.2rem;font-weight:700;margin:28px 0 8px">このサイトのページ</h2>
 <ul>${HOME_PAGES.map(x => `<li><a href="${BASE}/${x.slug}/">${x.label}</a>：${x.note}</li>`).join('')}</ul>
@@ -327,21 +329,14 @@ for (let i = 0; i < modules.length; i++) {
   const pageUrl = `${BASE_URL}/${mod.id}/`;
   const pageTitle = `${mod.title} | 統計検定 準1級 学習リファレンス`;
 
-  // クイズQ&Aスニペット（最初の3問）
-  // クイズ抜粋の数式は削除でなくinlineHtmlで実描画（2026-08-04・O-2-6再監査で発見：
-  // 従来は$...$を丸ごと削除しており、問題文が「n=25、、既知の のとき」のように破綻していた）。
-  const quizSnippet = mod.quiz.slice(0, 3).map((q, qi) => {
-    const correctAnswer = q.options[q.correctAnswer];
-    return `<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
-  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">Q${qi + 1}. ${inlineHtml(q.question)}</p>
-  <p style="margin:0;color:#444;font-size:0.92rem">A. ${inlineHtml(correctAnswer)}</p>
-</div>`;
-  }).join('\n');
-
+  // 理解度チェックの初めの3問を、選択肢と答えと解説つきで出す
   const quizSnippetHtml = `<section style="margin-top:28px">
-  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">確認クイズ（抜粋）</h2>
-  ${quizSnippet}
-  <p style="margin-top:12px;font-size:0.9rem;color:#555">全10問のクイズはサイトのインタラクティブ版でお試しください。</p>
+  <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">理解度チェックから3問</h2>
+  ${mod.quiz.slice(0, 3).map((q, qi) => `<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
+  <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問${qi + 1}. ${inlineHtml(q.question)}</p>
+  <ol style="margin:0 0 8px;padding-left:24px;color:#333">${q.options.map(o => `<li>${inlineHtml(o)}</li>`).join('')}</ol>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：${q.correctAnswer + 1}番</strong>　${inlineHtml(q.explanation)}</p></details>
+</div>`).join('\n')}
 </section>`;
 
   // 前後モジュールリンク
@@ -377,16 +372,7 @@ for (let i = 0; i < modules.length; i++) {
 
   modHtml = modHtml.replace('<div id="root"></div>', `<div id="root">${seoContentHtml}</div>`);
 
-  // B1: BreadcrumbList + Article + FAQPage JSON-LD
-  const faqItems = mod.quiz.slice(0, 3).map(q => ({
-    '@type': 'Question',
-    'name': q.question.replace(/\$[^$]+\$/g, '').replace(/\*\*(.*?)\*\*/g, '').trim(),
-    'acceptedAnswer': {
-      '@type': 'Answer',
-      'text': q.options[q.correctAnswer].replace(/\$[^$]+\$/g, '').replace(/\*\*(.*?)\*\*/g, '').trim()
-    }
-  }));
-
+  // B1: BreadcrumbList + Article の JSON-LD
   const modJsonLd = JSON.stringify([
     {
       '@context': 'https://schema.org',
@@ -408,11 +394,6 @@ for (let i = 0; i < modules.length; i++) {
       ...(moduleSources[mod.id] ? { 'citation': moduleSources[mod.id].map(s => ({ '@type': 'CreativeWork', 'name': s.title, 'url': s.url })) } : {}),
       'author': { '@type': 'Organization', 'name': 'study-apps.com', 'url': 'https://study-apps.com' },
       'publisher': { '@type': 'Organization', 'name': 'study-apps.com', 'url': 'https://study-apps.com' }
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      'mainEntity': faqItems
     }
   ]);
   modHtml = modHtml.replace('</head>', `<script type="application/ld+json">${modJsonLd}</script>\n  </head>`);
@@ -472,55 +453,21 @@ ${chapterOrder.map(ch => `<section id="chapter-${ch}"><h2 class="content-h3">${c
   },
   about: {
     title: 'サイトについて',
-    description: '統計検定準1級 学習リファレンスについて。サイトの目的・コンテンツ構成・利用方法を説明します。',
+    description: '統計検定準1級 学習リファレンスの範囲の決め方、本文の数字の出典、計算の照合のしかた、運営者と連絡先。',
     bodyHtml: pageShell(BASE, 'サイトについて', withLinks(() => mdToHtml(aboutPage(modules.length, Object.keys(chapterNames).length))))
   },
   privacy: {
     title: 'プライバシーポリシー',
-    description: '統計検定準1級 学習リファレンスのプライバシーポリシー。個人情報の取り扱いについて説明します。',
-    bodyHtml: `<div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:10px 16px;font-size:0.88rem;text-align:center;margin-bottom:16px;border-radius:6px;max-width:860px;margin-left:auto;margin-right:auto"><a href="https://study-apps.com/" style="color:#1e3a8a;text-decoration:none;font-weight:600">← study-apps.com 学習サイト集トップへ</a></div><article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:8px">プライバシーポリシー</h1>
-  <p style="color:#888;font-size:0.9rem;margin-bottom:24px">最終更新：2026年12月</p>
-  <section style="margin-bottom:20px">
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">1. サイトについて</h2>
-    <p style="color:#444">本サイト「統計検定 準1級 学習リファレンス」は、統計検定準1級の学習を支援することを目的とした個人運営のサイトです。</p>
-    <p style="color:#888;font-size:0.9rem;margin-top:8px">本サイトは個人による学習支援サイトであり、統計質保証推進協会および日本統計学会の公式サイトではありません。掲載内容は個人の見解に基づくものであり、公式の情報を保証するものではありません。試験の出題範囲・申込方法・合否については、必ず公式サイトをご確認ください。</p>
-  </section>
-  <section style="margin-bottom:20px">
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">2. Google Analytics の利用について</h2>
-    <p style="color:#444">本サイトでは、アクセス状況を把握するために Google Analytics（Google LLC 提供）を使用しています。</p>
-    <p style="color:#444"><strong>送信される情報の例：</strong>閲覧したページのURL・滞在時間・使用デバイス・おおまかな地域情報（IPアドレスから推定）など。これらの情報はCookieを通じてGoogleのサーバーに送信されます。個人を特定する情報は収集しません。</p>
-    <p style="color:#444"><strong>利用目的：</strong>コンテンツ改善のためのアクセス分析</p>
-    <p style="color:#444"><strong>オプトアウト：</strong><a href="https://tools.google.com/dlpage/gaoptout" style="color:#2563eb" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>をインストールすることで、データ送信を無効にできます。</p>
-    <p style="color:#444">Googleのプライバシーポリシーは<a href="https://policies.google.com/privacy" style="color:#2563eb" target="_blank" rel="noopener noreferrer">こちら</a>をご参照ください。</p>
-  </section>
-  <section style="margin-bottom:20px">
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">3. Google AdSense の利用について</h2>
-    <p style="color:#444">本サイトでは、広告配信のために Google AdSense（Google LLC 提供）を使用しています。</p>
-    <p style="color:#444"><strong>送信される情報の例：</strong>閲覧履歴・Cookieに保存された識別情報など。これらは広告のパーソナライズ（行動ターゲティング）に使用されます。</p>
-    <p style="color:#444"><strong>利用目的：</strong>サイト運営費用の確保</p>
-    <p style="color:#444"><strong>オプトアウト：</strong><a href="https://www.google.com/settings/ads" style="color:#2563eb" target="_blank" rel="noopener noreferrer">広告設定ページ</a>でパーソナライズ広告を無効にできます。また、<a href="https://www.aboutads.info/choices/" style="color:#2563eb" target="_blank" rel="noopener noreferrer">Digital Advertising Alliance</a> のオプトアウトツールもご利用いただけます。</p>
-  </section>
-  <section style="margin-bottom:20px">
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">4. Cookieについて</h2>
-    <p style="color:#444">本サイトでは、Google Analytics および Google AdSense の機能提供のためにCookieを使用しています。ブラウザの設定からCookieを無効にすることができますが、一部機能が正常に動作しない場合があります。</p>
-  </section>
-  <section style="margin-bottom:20px">
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">5. 学習進捗データについて</h2>
-    <p style="color:#444">クイズの得点と合格の状況、問題ごとの正誤と復習の予定、学習計画、本番形式の演習と模試の結果は、お使いのブラウザのローカルストレージにのみ保存されます。これらのデータは外部サーバーへ送信されることはなく、運営者も閲覧できません。ブラウザのデータ削除により消去されます。「記録の書き出し」で作ったファイルも、お使いの端末にだけ保存されます。</p>
-  </section>
-  <section style="margin-bottom:20px">
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">6. コンテンツの免責事項</h2>
-    <p style="color:#444">本サイトの解説・問題・公式は学習目的で作成されており、内容の正確性を保証するものではありません。本サイトの情報を利用したことによるいかなる損害についても、運営者は責任を負いかねます。また、本サイトは統計検定への合格を保証するものではありません。</p>
-  </section>
-  <section>
-    <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:8px">7. 本ポリシーの変更</h2>
-    <p style="color:#444">本ポリシーは予告なく変更される場合があります。変更後のポリシーはこのページへの掲載をもって効力を生じます。</p>
-  </section>
-  <p style="margin-top:32px"><a href="${BASE}/" style="color:#2563eb">← ホームへ戻る</a></p>
-</article>`
+    description: '統計検定準1級 学習リファレンスのプライバシーポリシー。広告の Cookie と止め方、アクセス解析、ブラウザに残る学習の記録、書体の読み込みについて。',
+    bodyHtml: pageShell(BASE, 'プライバシーポリシー', withLinks(() => `<p>最終更新：${PRIVACY_UPDATED}</p>${mdToHtml(privacyPage())}`))
   }
+};
+
+// AD_FREE の頁から広告のコードを外す（画面の中の移動でも残らないよう、App.tsx はこの頁の出入りで読み込み直す）
+const withoutAds = (html: string): string => {
+  const out = html.replace(/\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/[^"]*"\s+crossorigin="anonymous"><\/script>/, '');
+  if (out === html || out.includes('googlesyndication')) throw new Error('広告のコードを外せない。index.html の書き方を確かめる');
+  return out;
 };
 
 // 題、説明、canonical をその頁のものに替える
@@ -561,7 +508,7 @@ for (const [page, config] of Object.entries(staticPageContents)) {
   };
   pageHtml = pageHtml.replace('</head>', `<script type="application/ld+json">${JSON.stringify(pageJsonLd)}</script>\n  </head>`);
 
-  fs.writeFileSync(path.join(pageDir, 'index.html'), pageHtml);
+  fs.writeFileSync(path.join(pageDir, 'index.html'), AD_FREE.includes(page) ? withoutAds(pageHtml) : pageHtml);
   generatedCount++;
 }
 
@@ -580,7 +527,7 @@ ${mdToHtml(planGuide(planMods))}`));
     .replace(robotsMeta, '<meta name="robots" content="noindex, follow" />')
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
   if (!html.includes('noindex')) throw new Error('plan: noindex not applied');
-  fs.writeFileSync(path.join(pageDir, 'index.html'), html);
+  fs.writeFileSync(path.join(pageDir, 'index.html'), withoutAds(html));
 }
 
 // ── 分野ごとの例題の頁（/practice/<分野>/・12-26 に型ごとの48頁をまとめた） ──────────
@@ -646,6 +593,31 @@ for (const [from, to] of Object.entries(REDIRECTS)) {
 `);
 }
 console.log(`✅ Generated ${Object.keys(REDIRECTS).length} redirect pages.`);
+
+// ── 図の字の読みやすさ（12-26） ──────────
+// 図の字の色は明るい地に合わせて固定してあり、暗い配色では .venn-figure と .card-simulator を白い板にして読ませている。
+// 板の規則が消えたとき、図が板の外に出たとき、白い板の上で読めない色の字（明るさの比3未満）が入ったときは止める
+{
+  const css = fs.readdirSync(path.join(DIST_DIR, 'assets')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(DIST_DIR, 'assets', f), 'utf-8')).join('');
+  if (!/\[data-theme=["']?dark["']?\] :is\(\.venn-figure, ?\.card-simulator\)\{[^}]*background:#fff/.test(css)) throw new Error('暗い配色の図の板の規則が CSS に無い（src/App.css）');
+  const lum = (hex: string) => {
+    const h = hex.length === 4 ? hex.slice(1).split('').map(c => c + c).join('') : hex.slice(1);
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const bad: string[] = [];
+  for (const [page, html] of [...modules.map(m => [m.id, fs.readFileSync(path.join(DIST_DIR, m.id, 'index.html'), 'utf-8')]), ...Object.entries(areaPages), ...staticPageNames.map(p => [p, staticPageContents[p].bodyHtml])]) {
+    const outside = html.replace(/<figure class="venn-figure"[\s\S]*?<\/figure>/g, '');
+    if (/<svg[^>]*venn-svg/.test(outside)) bad.push(`${page}：板の外に図がある`);
+    for (const t of html.matchAll(/<(?:text|tspan)\b[^>]*?\sfill="(#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)"[^>]*>([^<]*)/g)) {
+      const ratio = 1.05 / (lum(t[1]) + 0.05);
+      // 白い字は、濃い色の図形の上に置いたもの
+      if (ratio < 3 && !/^#f{3}(f{3})?$/i.test(t[1])) bad.push(`${page}：「${t[2]}」${t[1]} 比 ${ratio.toFixed(2)}`);
+    }
+  }
+  if (bad.length) throw new Error(`図の字が読めない ${bad.length}件\n${bad.slice(0, 20).join('\n')}`);
+  console.log('✅ 図はすべて明るい板の上にあり、字の明るさの比は3以上');
+}
 
 // ── sitemap.xml ──────────────────────────────────
 // lastmod はページ単位の実更新日（O-2-27）。モジュールは既存の m.updatedAt をそのまま使う。

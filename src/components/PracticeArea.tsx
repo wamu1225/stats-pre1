@@ -25,7 +25,7 @@ export const PracticeArea: React.FC<Props> = (props) => {
   };
   return (
     <div className="content-body area-page">
-      <h2 className="page-title">{area.title}</h2>
+      <h1 className="page-title">{area.title}</h1>
       {renderContent(area.intro)}
       {area.items.map((it, i) => (
         <section key={it.gid} id={it.gid} className="area-item">
