@@ -274,7 +274,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
             <ComposedChart margin={{ top: 24, right: 16, left: 0, bottom: 18 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis type="number" dataKey="x" domain={[-3.5, 3.5]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} label={{ value: '数学（標準化）', position: 'insideBottom', offset: -12, fontSize: 11 }} />
-              <YAxis type="number" dataKey="y" domain={[-3.5, 3.5]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} width={36} label={{ value: '理科（標準化）', angle: -90, position: 'insideLeft', offset: 2, fontSize: 11 }} />
+              <YAxis type="number" dataKey="y" domain={[-3.5, 3.5]} ticks={[-3, -2, -1, 0, 1, 2, 3]} tick={{ fontSize: 11 }} width={36} label={{ value: '理科（標準化）', angle: -90, position: 'insideLeft', offset: 6, fontSize: 11, style: { textAnchor: 'middle' } }} />
               <Scatter data={points} dataKey="y" fill="var(--primary)" fillOpacity={0.55} isAnimationActive={false} />
               <Line data={axis} dataKey="y" stroke="#ef4444" strokeWidth={2.5} dot={false} isAnimationActive={false} />
               <Line data={axis2} dataKey="y" stroke="#64748b" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />

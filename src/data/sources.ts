@@ -70,8 +70,7 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "Smoking and Carcinoma of the Lung（Doll, Hill、BMJ 1950年9月30日、739〜748ページ）", publisher: "PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2038856/", use: "男性の肺がん患者と対照の患者の、喫煙者と非喫煙者の人数（Table IV）。オッズ比と区間はこの人数から計算した値。", viewed: '2026-12-26' },
   ],
   '3.7-causal': [
-    { title: "Simpson's paradox（Kidney stone treatment の節）", publisher: "Wikipedia 英語版", url: "https://en.wikipedia.org/wiki/Simpson%27s_paradox", use: "結石の大きさ別の人数と成功数の表。調整した割合はこの人数から計算した値。", viewed: '2026-12-26' },
-    { title: "Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy（BMJ 1986年、879〜882ページ）の要旨", publisher: "Europe PMC", url: "https://europepmc.org/article/MED/3083922", use: "もとの報告。350人ずつの人数と、全体の成功数（273人と289人）を要旨で確認。", viewed: '2026-12-26' },
+    { title: "Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy（BMJ 1986年3月29日、879〜882ページ）", publisher: "PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1339981/", use: "結石の大きさ別の治療の人数（880ページの Table I）と成功数（同 Table II）。調整した割合はこの人数から計算した値。", viewed: '2026-12-26' },
   ],
 };
 

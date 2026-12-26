@@ -574,16 +574,16 @@ function poissonSlice(): string {
       <text x="${x0 + w}" y="${y - 7}" text-anchor="end" font-size="12.4" fill="${n > 20 ? TEAL : '#b45309'}">${note}</text>
       ${cells}${marks}`;
   };
-  const svg = `${svgOpen(W, H, '1時間を5分ごとの12区間と1分ごとの60区間に区切った図。17分台と19分台の2件の事故が、12区間では同じ区間に入り、60区間では別々の区間に分かれる')}
+  const svg = `${svgOpen(W, H, '1時間を5分ごとの12区間と1分ごとの60区間に区切った図。17分台と19分台にかかってきた2件の電話が、12区間では同じ区間に入り、60区間では別々の区間に分かれる')}
     ${row(40, 12, '5分ごとに 12 区間', '2件が同じ区間に入る')}
     ${row(112, 60, '1分ごとに 60 区間', '別々の区間に分かれる')}
     ${[0, 15, 30, 45, 60].map((t) => `<text x="${f1(x0 + (t / 60) * w)}" y="156" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}分</text>`).join('')}
     <circle cx="${x0 + 4}" cy="${H - 14}" r="3.4" fill="${ROSE}" />
-    <text x="${x0 + 12}" y="${H - 10}" font-size="12.4" fill="${INK}">＝ 事故　</text>
+    <text x="${x0 + 12}" y="${H - 10}" font-size="12.4" fill="${INK}">＝ 電話　</text>
     <rect x="${x0 + 70}" y="${H - 21}" width="12" height="12" fill="${AMBER}" fill-opacity="0.45" stroke="${SLATE}" stroke-width="1" />
-    <text x="${x0 + 88}" y="${H - 10}" font-size="12.4" fill="${INK}">＝「起きた」と数える区間</text>
+    <text x="${x0 + 88}" y="${H - 10}" font-size="12.4" fill="${INK}">＝「来た」と数える区間</text>
   </svg>`;
-  const cap = `1時間のうち、17分台と19分台に事故が2件起きた例です。5分ごとの12区間に区切ると、2件とも同じ区間（15〜20分）に入ってしまい、区間ごとの「起きた／起きない」で数えると1件になってしまいます。1分ごとの60区間なら別々の区間に分かれ、2件と正しく数えられます。`;
+  const cap = `1時間のうち、17分台と19分台に電話が2件かかってきた例です。5分ごとの12区間に区切ると、2件とも同じ区間（15〜20分）に入ってしまい、区間ごとの「来た／来ない」で数えると1件になってしまいます。1分ごとの60区間なら別々の区間に分かれ、2件と正しく数えられます。`;
   return fig(svg, cap);
 }
 
@@ -680,7 +680,7 @@ function poissonTail(): string {
   return fig(svg, cap);
 }
 
-// ============ 1.7 期待値と分散：平均2件のまま分散が5になる件数（晴れの日 Po(1)・雨の日 Po(5) を3:1） ============
+// ============ 1.7 期待値と分散：平均2件のまま分散が5になる件数（ふだんの日 Po(1)・セールの日 Po(5) を3:1） ============
 function poissonOverdisp(): string {
   const W = 350, H = 316;
   const b: Box = { x: 14, y: 110, w: 322, h: 136, xMin: -0.5, xMax: 10.5, yMax: 0.3 };
@@ -697,16 +697,16 @@ function poissonOverdisp(): string {
     return `<rect x="${f1(PX(b, k) + dx)}" y="${f1(y)}" width="${f1(w)}" height="${f1(b.y + b.h - y)}" fill="${c}" fill-opacity="0.8" />`;
   }).join('');
   const x5 = PX(b, 4.5);
-  const svg = `${svgOpen(W, H, '平均2件をそろえた2つの件数の分布。ポアソン分布 Po(2) は分散2、晴れの日 Po(1) と雨の日 Po(5) を3対1で混ぜた件数は分散5で、0件の日が0.135から0.278に、5件以上の日が0.053から0.143に増える')}
+  const svg = `${svgOpen(W, H, '平均2件をそろえた2つの件数の分布。ポアソン分布 Po(2) は分散2、ふだんの日 Po(1) とセールの日 Po(5) を3対1で混ぜた件数は分散5で、0件の日が0.135から0.278に、5件以上の日が0.053から0.143に増える')}
     <rect x="${b.x}" y="8" width="10" height="10" fill="${INDIGO}" fill-opacity="0.8" />
     <text x="${b.x + 15}" y="17" font-size="12.4" fill="${INK}">ポアソン分布 Po(2)：平均2・分散2</text>
     <rect x="${b.x}" y="28" width="10" height="10" fill="${ROSE}" fill-opacity="0.8" />
-    <text x="${b.x + 15}" y="37" font-size="12.4" fill="${INK}">晴れ Po(1)・雨 Po(5) を3:1：平均2・分散5</text>
+    <text x="${b.x + 15}" y="37" font-size="12.4" fill="${INK}">ふだん Po(1)・セール Po(5) を3:1：平均2・分散5</text>
     <rect x="${b.x + 15}" y="48" width="10" height="10" fill="${ROSE}" fill-opacity="0.35" />
-    <text x="${b.x + 30}" y="57" font-size="12" fill="${INK}">晴れの日の分</text>
-    <rect x="${b.x + 120}" y="48" width="10" height="10" fill="${ROSE}" fill-opacity="0.9" />
-    <text x="${b.x + 135}" y="57" font-size="12" fill="${INK}">雨の日の分</text>
-    <text x="${b.x}" y="78" font-size="12" fill="${ROSE}">0件 ${po[0].toFixed(3)}→${mx[0].toFixed(3)}（晴れ）／5件以上 ${tailP.toFixed(3)}→${tailM.toFixed(3)}（雨）</text>
+    <text x="${b.x + 30}" y="57" font-size="12" fill="${INK}">ふだんの日の分</text>
+    <rect x="${b.x + 128}" y="48" width="10" height="10" fill="${ROSE}" fill-opacity="0.9" />
+    <text x="${b.x + 143}" y="57" font-size="12" fill="${INK}">セールの日の分</text>
+    <text x="${b.x}" y="78" font-size="12" fill="${ROSE}">0件 ${po[0].toFixed(3)}→${mx[0].toFixed(3)}／5件以上 ${tailP.toFixed(3)}→${tailM.toFixed(3)}</text>
     <line x1="${f1(x5)}" y1="${b.y - 22}" x2="${f1(x5)}" y2="${b.y + b.h}" stroke="${SLATE}" stroke-width="1" stroke-dasharray="3 3" />
     ${halo(x5 + 6, b.y - 10, '5件以上', ROSE, { size: 12 })}
     ${grp(po, INDIGO, -w)}${ks.map((k) => {
@@ -714,12 +714,12 @@ function poissonOverdisp(): string {
       return `<rect x="${f1(x)}" y="${f1(ym)}" width="${f1(w)}" height="${f1(b.y + b.h - ym)}" fill="${ROSE}" fill-opacity="0.35" /><rect x="${f1(x)}" y="${f1(yt)}" width="${f1(w)}" height="${f1(ym - yt)}" fill="${ROSE}" fill-opacity="0.9" />`;
     }).join('')}
     ${axes(b, ks)}
-    ${footLines(W, H, [{ s: '横軸 1時間の件数／高さ ＝ その件数になる割合' }, { s: '0件は晴れの日、5件以上は雨の日が増やす' }])}
+    ${footLines(W, H, [{ s: '横軸 1時間の件数／高さ ＝ その件数になる割合' }, { s: '0件はふだんの日、5件以上はセールの日が増やす' }])}
   </svg>`;
-  const cap = `晴れと雨の分散（ポアソン分布なので平均と同じ1と5）の平均は 0.75×1＋0.25×5＝2 です。平均が1と5に分かれることによるばらつき 0.75×(1−2)²＋0.25×(5−2)²＝3 を足すと5になります（全分散の法則）。`;
+  const cap = `ふだんの日とセールの日の分散（ポアソン分布なので平均と同じ1と5）の平均は 0.75×1＋0.25×5＝2 です。平均が1と5に分かれることによるばらつき 0.75×(1−2)²＋0.25×(5−2)²＝3 を足すと5になります（全分散の法則）。`;
   return fig(svg, cap);
 }
-// ============ 1.7c：再生性（交差点A 平均2件＋交差点B 平均3件＝平均5件） ============
+// ============ 1.7c：再生性（窓口A 平均2件＋窓口B 平均3件＝平均5件） ============
 function poissonSum(): string {
   const W = 340, H = 346;
   const small = (x: number, lam: number, c: string, name: string) => {
@@ -734,7 +734,7 @@ function poissonSum(): string {
   const conv = ks.map((k) => range(0, k).reduce((s, i) => s + pois(2, i) * pois(3, k - i), 0));
   const rings = ks.map((k) => `<circle cx="${f1(PX(b, k))}" cy="${f1(PY(b, pois(5, k)))}" r="3.6" fill="none" stroke="${INK}" stroke-width="1.4" />`).join('');
   const maxDiff = Math.max(...ks.map((k, i) => Math.abs(conv[i] - pois(5, k))));
-  const svg = `${svgOpen(W, H, '交差点Aの件数 Po(2) と交差点Bの件数 Po(3) を組み合わせて合計の件数の確率を出すと、平均5件のポアソン分布 Po(5) の確率と一致する')}
+  const svg = `${svgOpen(W, H, '窓口Aの件数 Po(2) と窓口Bの件数 Po(3) を組み合わせて合計の件数の確率を出すと、平均5件のポアソン分布 Po(5) の確率と一致する')}
     ${small(14, 2, INDIGO, 'A：平均2件')}${small(184, 3, AMBER, 'B：平均3件')}
     <text x="170" y="180" text-anchor="middle" font-size="13.2" font-weight="700" fill="${INK}">↓ 組み合わせを足し上げる</text>
     <text x="14" y="${b.y - 8}" font-size="12.4" font-weight="700" fill="${TEAL}">A＋B の合計（棒）</text>
@@ -744,7 +744,7 @@ function poissonSum(): string {
     ${bars(b, ks, conv, TEAL, 0.25)}${rings}
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸 k（1時間の件数）／高さ ＝ P(件数 = k)</text>
   </svg>`;
-  const cap = `上の2つは交差点Aと交差点Bの1時間の件数の分布です。下の棒は、Aが i 件・Bが k−i 件となる組み合わせの確率（積）を足し上げた、合計 k 件の確率です。例えば合計0件は両方0件のときだけで ${pois(2, 0).toFixed(3)} × ${pois(3, 0).toFixed(3)} ≈ ${pois(5, 0).toFixed(4)}（＝ e⁻⁵）です。○ の平均5件のポアソン分布の値と、どの k でも一致します。`;
+  const cap = `上の2つは窓口Aと窓口Bの1時間の件数の分布です。下の棒は、Aが i 件・Bが k−i 件となる組み合わせの確率（積）を足し上げた、合計 k 件の確率です。例えば合計0件は両方0件のときだけで ${pois(2, 0).toFixed(3)} × ${pois(3, 0).toFixed(3)} ≈ ${pois(5, 0).toFixed(4)}（＝ e⁻⁵）です。○ の平均5件のポアソン分布の値と、どの k でも一致します。`;
   if (maxDiff > 1e-6) throw new Error('poissonSum: 畳み込みと Po(5) が一致しない');
   return fig(svg, cap);
 }
@@ -767,7 +767,7 @@ function pgfGrid(): string {
   const d2 = [[0, 2], [1, 1], [2, 0]].map(([i, j]) => pa[i] * pb[j]);
   const sum2 = d2.reduce((a, b) => a + b, 0);
   if (Math.abs(sum2 - pois(5, 2)) > 1e-9) throw new Error('pgfGrid: s² の係数が Po(5) の P(2) と一致しない');
-  const svg = `${svgOpen(W, H, '交差点Aの確率母関数の係数を行に、Bの係数を列に並べ、掛けたマスを s の同じべきごとに色分けした格子。s² の3マスの和 0.0842 が Po(5) の P(2) に一致する')}
+  const svg = `${svgOpen(W, H, '窓口Aの確率母関数の係数を行に、Bの係数を列に並べ、掛けたマスを s の同じべきごとに色分けした格子。s² の3マスの和 0.0842 が Po(5) の P(2) に一致する')}
     <text x="${x0 + 2 * cw}" y="20" text-anchor="middle" font-size="12.4" font-weight="700" fill="#b45309">B：平均3件の係数（0件, 1件, 2件, 3件）</text>
     ${colHead}${rowHead}
     <text x="8" y="40" font-size="12.4" font-weight="700" fill="${INDIGO}">A：平均2件</text>
@@ -2250,7 +2250,7 @@ const rPdf = (n: number, rho: number) => (r: number) => {
 function fisherZ(): string {
   const W = 344, H = 372, n = 20;
   const top: Box = { x: 14, y: 52, w: 316, h: 110, xMin: -1, xMax: 1, yMax: 6 };
-  const bot: Box = { x: 14, y: 226, w: 316, h: 100, xMin: -1.2, xMax: 2.2, yMax: 1.8 };
+  const bot: Box = { x: 14, y: 226, w: 316, h: 100, xMin: -1.2, xMax: 2.2, yMax: 2.05 };
   const f0 = rPdf(n, 0), f8 = rPdf(n, 0.8);
   const g = (f: (r: number) => number) => (z: number) => { const r = Math.tanh(z); return f(r) * (1 - r * r); };
   const z8 = Math.atanh(0.8);
@@ -2266,7 +2266,8 @@ function fisherZ(): string {
     <text x="2" y="${bot.y - 16}" font-size="12.4" font-weight="700" fill="${INK}">z = ½ log{(1+r)/(1−r)} の目盛り</text>
     ${area(bot, g(f0), -1.2, 1.2, SLATE, 0.18)}${curve(bot, g(f0), SLATE, -1.2, 1.2, 2)}
     ${area(bot, g(f8), -0.2, 2.2, INDIGO, 0.15)}${curve(bot, g(f8), INDIGO, -0.2, 2.2, 2.2)}
-    <text x="${f1(PX(bot, z8))}" y="${f1(PY(bot, 1.72))}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">中心 ${z8.toFixed(3)}</text>
+    <line x1="${f1(PX(bot, z8))}" y1="${bot.y + 11}" x2="${f1(PX(bot, z8))}" y2="${bot.y + bot.h}" stroke="${INDIGO}" stroke-width="1.2" stroke-dasharray="4 3" />
+    <text x="${f1(PX(bot, z8))}" y="${bot.y + 7}" text-anchor="middle" font-size="12.4" fill="${INDIGO}">ρ = 0.8 を変換した値 ${z8.toFixed(3)}</text>
     ${axes(bot, [-1, 0, 1, 2])}
     <text x="${bot.x + bot.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">どちらの山も幅（標準偏差）は 1/√17 ≈ ${(1 / Math.sqrt(n - 3)).toFixed(2)} ほど</text>
   </svg>`;
@@ -7551,7 +7552,7 @@ function timeSeries(): string {
     <polyline points="${pts}" fill="none" stroke="${INDIGO}" stroke-width="2" />
     ${Array.from({ length: 36 }, (_, t) => `<circle cx="${f1(PX(b, t))}" cy="${f1(py(y(t)))}" r="2.2" fill="${INDIGO}" />`).join('')}
     <line x1="${f1(PX(b, 0))}" y1="${f1(py(base))}" x2="${f1(PX(b, 35))}" y2="${f1(py(base + s * 35))}" stroke="${AMBER}" stroke-width="1.8" stroke-dasharray="5 3" />
-    <text x="${f1(PX(b, 35))}" y="${f1(py(base + s * 35) - 6)}" text-anchor="end" font-size="12.4" fill="#b45309">トレンド</text>
+    <text x="${f1(PX(b, 24))}" y="${f1(py(base + s * 24) - 10)}" text-anchor="middle" font-size="12.4" fill="#b45309">トレンド</text>
     ${[0, 12, 24].map((t, i) => `<text x="${f1(PX(b, t))}" y="${b.y + b.h + 14}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${i + 1}年目1月</text>`).join('')}
     <text x="${f1(PX(b, 6))}" y="${f1(py(y(6)) - 8)}" text-anchor="middle" font-size="12.4" fill="${INK}">7月 ${Math.round(y(6))}</text>
     <text x="${f1(PX(b, 0) + 4)}" y="${f1(py(y(0)) + 16)}" font-size="12.4" fill="${INK}">1月 ${Math.round(y(0))}</text>
@@ -11122,7 +11123,7 @@ function sumLimit(): string {
     ${ns.map((n, i) => `<text x="${f1(P.X(i))}" y="${B.y0 + B.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${n}</text>`).join('')}
     ${footLines(W, H, [{ s: '横軸＝区間の数 n（間隔は等しくない）' }])}
   </svg>`;
-  const cap = `1時間を n 個の区間に分け、各区間で事故が起きる確率を 2/n としたとき、どの区間でも起きない確率 (1 − 2/n)<sup>n</sup> です。n = 1000 で0.1351になり、e<sup>−2</sup> = 0.1353 との差は0.0003まで縮みます。`;
+  const cap = `1時間を n 個の区間に分け、各区間で電話が来る確率を 2/n としたとき、どの区間でも来ない確率 (1 − 2/n)<sup>n</sup> です。n = 1000 で0.1351になり、e<sup>−2</sup> = 0.1353 との差は0.0003まで縮みます。`;
   return fig(svg, cap);
 }
 
