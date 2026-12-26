@@ -496,6 +496,31 @@
 
 /* ── 概念図（ベン図など・本文埋め込みの静的SVG） ── */
 .venn-figure { margin: 1.25rem 0; padding: 0.25rem 0; text-align: center; }
+/* 図の色は明るい地に合わせて固定してある。暗い配色では、図の説明ごと明るい板に載せる。
+   左右の余白は負の margin で外へ出し、図の文字の大きさを変えない */
+:root[data-theme='dark'] :is(.venn-figure, .card-simulator) {
+  --primary: #4338ca;
+  --primary-hover: #3730a3;
+  --primary-light: #eef2ff;
+  --primary-text: #3730a3;
+  --bg: #ffffff;
+  --bg-warm: #f6f5f4;
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --card-bg: #ffffff;
+  --text: rgba(0, 0, 0, 0.95);
+  --text-body: rgba(0, 0, 0, 0.95);
+  --text-muted: #57534e;
+  --text-placeholder: #6f6a65;
+  --border: rgba(0, 0, 0, 0.1);
+  --border-medium: rgba(0, 0, 0, 0.15);
+  --border-solid: #e8e7e5;
+  color-scheme: light;
+  background: #ffffff;
+  color: var(--text-body);
+  border-radius: 10px;
+}
+:root[data-theme='dark'] .venn-figure { padding: 0.75rem 0.6rem; margin-left: -0.6rem; margin-right: -0.6rem; }
+
 .venn-svg { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; }
 .ci-svg { max-width: 440px; }
 .venn-caption {
