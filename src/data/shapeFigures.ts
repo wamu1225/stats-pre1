@@ -8197,8 +8197,8 @@ function qqPlot(): string {
 }
 
 // ============ 2.4：因子分析のパス図（因子 → 観測変数）と PCA の向きの対比 ============
-function factorPath(withPca = false): string {
-  const W = 350, H = withPca ? 306 : 150;
+function factorPath(): string {
+  const W = 350, H = 150;
   const lam = [0.8, 0.7, 0.6];
   const names = ['人前で話せる', '友人が多い', 'パーティー好き'];
   const ys = [50, 90, 130];
@@ -8221,33 +8221,36 @@ function factorPath(withPca = false): string {
     <text x="322" y="${y + 4.5}" text-anchor="middle" font-size="12.3" fill="#b45309">u${i + 1}</text>`;
   }).join('');
 
-  // PCA（向きが逆）
-  const py0 = 206;
-  const pys = [py0, py0 + 40, py0 + 80];
-  const pcx = 280, pcy = py0 + 40;
-  const pcaRows = names.map((nm, i) => `
-    <rect x="20" y="${pys[i] - rh / 2}" width="${rw}" height="${rh}" rx="3" fill="#ffffff" stroke="${SLATE}" stroke-width="1.6" />
-    <text x="${20 + rw / 2}" y="${pys[i] + 4.5}" text-anchor="middle" font-size="12.3" fill="${INK}">${nm}</text>
-    ${arrow(20 + rw + 1, pys[i], pcx - 38, pcy + (pys[i] - pcy) * 0.35, SLATE)}`).join('');
-
-  const svg = `${svgOpen(W, H, withPca ? '上は因子分析のパス図で、因子から各観測変数へ矢印が出て、各変数には独自因子が付く。下は主成分分析で、向きが逆で観測変数から主成分を作り、独自因子が無い' : '因子分析のパス図：潜在因子から各観測変数へ矢印が出て、各変数には独自因子が付く')}
+  const svg = `${svgOpen(W, H, '因子分析のパス図：潜在因子から各観測変数へ矢印が出て、各変数には独自因子が付く')}
     <defs><marker id="pa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
     <text x="10" y="16" font-size="13" font-weight="700" fill="${INK}">因子分析：因子が変数を生む</text>
     <ellipse cx="${fcx}" cy="${fcy}" rx="38" ry="26" fill="#eef2ff" stroke="${INDIGO}" stroke-width="1.8" />
     <text x="${fcx}" y="${fcy - 2}" text-anchor="middle" font-size="12.3" font-weight="700" fill="${INDIGO}">外向性</text>
     <text x="${fcx}" y="${fcy + 12}" text-anchor="middle" font-size="12.3" fill="${INDIGO}">（因子 F）</text>
     ${rows}
-    ${withPca ? `<text x="10" y="${py0 - 30}" font-size="13" font-weight="700" fill="${INK}">主成分分析：変数から軸を作る</text>
-    ${pcaRows}
-    <ellipse cx="${pcx}" cy="${pcy}" rx="38" ry="26" fill="#f1f5f9" stroke="${SLATE}" stroke-width="1.8" />
-    <text x="${pcx}" y="${pcy + 4.5}" text-anchor="middle" font-size="12.3" font-weight="700" fill="${INK}">主成分 Z</text>` : ''}
   </svg>`;
   const comm = lam.map((l) => f2(l * l));
   const uniq = lam.map((l) => f2(1 - l * l));
-  const cap = withPca
-    ? `下の主成分分析は矢印が逆向きで、3つの質問を合成して主成分を作ります。上の因子分析にある独自因子 u の丸がありません。因子分析は「原因（因子）から結果（変数）」、主成分分析は「結果（変数）から要約（主成分）」の向きです。`
-    : `矢印の上の数が因子負荷量 λ で、「外向性が高いほど、その行動をとりやすい」強さを表します。各変数を標準化すると、λ の2乗が因子で説明できる割合（共通性）で、${comm.join('・')} になります。残りの ${uniq.join('・')} は、その変数だけに固有の独自因子 u の分です。`;
+  const cap = `矢印の上の数が因子負荷量 λ で、「外向性が高いほど、その行動をとりやすい」強さを表します。各変数を標準化すると、λ の2乗が因子で説明できる割合（共通性）で、${comm.join('・')} になります。残りの ${uniq.join('・')} は、その変数だけに固有の独自因子 u の分です。`;
   return fig(svg, cap);
+}
+
+// 主成分分析は矢印の向きが逆（因子分析の図は同じ頁の第1節にあるので、こちらだけを描く）
+function pcaPath(): string {
+  const names = ['人前で話せる', '友人が多い', 'パーティー好き'];
+  const ys = [50, 90, 130], rw = 112, rh = 28, cx = 280, cy = 90;
+  const rows = names.map((nm, i) => `
+    <rect x="20" y="${ys[i] - rh / 2}" width="${rw}" height="${rh}" rx="3" fill="#ffffff" stroke="${SLATE}" stroke-width="1.6" />
+    <text x="${20 + rw / 2}" y="${ys[i] + 4.5}" text-anchor="middle" font-size="12.3" fill="${INK}">${nm}</text>
+    <line x1="${20 + rw + 1}" y1="${ys[i]}" x2="${cx - 38}" y2="${f1(cy + (ys[i] - cy) * 0.35)}" stroke="${SLATE}" stroke-width="1.8" marker-end="url(#pca-arrow)" />`).join('');
+  const svg = `${svgOpen(350, 150, '主成分分析の図：3つの観測変数から主成分へ矢印が向かい、独自因子は無い')}
+    <defs><marker id="pca-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    <text x="10" y="16" font-size="13" font-weight="700" fill="${INK}">主成分分析：変数から軸を作る</text>
+    ${rows}
+    <ellipse cx="${cx}" cy="${cy}" rx="38" ry="26" fill="#f1f5f9" stroke="${SLATE}" stroke-width="1.8" />
+    <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12.3" font-weight="700" fill="${INK}">主成分 Z</text>
+  </svg>`;
+  return fig(svg, '因子分析の図とは矢印が逆向きで、3つの質問を合成して主成分を作ります。独自因子 u の丸はありません。因子分析は「原因（因子）から結果（変数）」、主成分分析は「結果（変数）から要約（主成分）」の向きです。');
 }
 
 // ============ 2.4：因子回転（同じ6点を、軸を回して読み直す） ============
@@ -9427,7 +9430,7 @@ function dagFront(): string {
     <text x="218" y="40" font-size="12.3" fill="${SLATE}">観測できない交絡</text>
     <text x="175" y="146" text-anchor="middle" font-size="12.3" fill="${TEAL}">X→M と M→Y を別々にたどる</text>
   </svg>`;
-  return fig(svg, '点線の U は測れない共通原因。X と Y を直接比べても U の影響が混ざるが、途中の M を観測できれば、X→M と M→Y の2段に分けて効果を求められる。');
+  return fig(svg, '点線の U は測れない共通原因。X と Y を直接比べても U の影響が混ざります。途中の M を観測できれば、X→M と M→Y の2段に分けて効果を求められます。');
 }
 
 function dagIV(): string {
@@ -9623,7 +9626,7 @@ function simpsonFig(): string {
     <circle cx="96" cy="${axisY + 36}" r="6" fill="#ffffff" stroke="${AMBER}" stroke-width="2.2" />
     <text x="108" y="${axisY + 40}" font-size="12.8" fill="${INK}">非治療群</text>
   </svg>`;
-  return fig(svg, '右ほど回復率が高い。層ごとでも調整公式でも治療群が上回り、そのまま合わせた全体だけ逆になります。全体では治療群の8割が重症なので、軽症と重症を 0.2 と 0.8 の重みで平均した値になり、調整公式は両群とも 0.5 ずつで平均します。');
+  return fig(svg, '右ほど回復率が高いことを表します。層ごとでも調整公式でも治療群が上回り、そのまま合わせた全体だけ逆になります。全体では治療群の8割が重症なので、軽症と重症を 0.2 と 0.8 の重みで平均した値になり、調整公式は両群とも 0.5 ずつで平均します。');
 }
 
 // ── 対応分析（2.7）：年代×好きな飲み物の分割表を特異値分解して2次元に置く ──
@@ -12166,8 +12169,8 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-rank-pairs': rankPairs, 'f-rank-u-dist': rankUDist, 'f-rank-vs-t': rankVsT, 'f-perm-dist': permDist,
   'f-rank-scopes': rankScopes, 'f-rank-shift': rankShift, 'f-rank-eff': rankEfficiency, 'f-spearman-ranks': spearmanRanks,
   'f-interaction': interactionPlot, 'f-interaction-pred': interactionPred, 'f-twoway-ss': twoWaySS, 'f-twoway-f': twoWayF, 'f-twoway-rep': twoWayRep, 'f-twoway-dev': twoWayDev, 'f-twoway-flow': twoWayFlow, 'f-twoway-df': twoWayDf,
-  'f-factor-path': () => factorPath(false),
-  'f-factor-vs-pca': () => factorPath(true),
+  'f-factor-path': factorPath,
+  'f-factor-vs-pca': pcaPath,
   'f-factor-rotation': factorRotation,
   'f-strata-cluster': strataVsCluster,
   'f-mds': mdsMap,
