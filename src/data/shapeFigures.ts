@@ -1038,7 +1038,7 @@ function standardizeTail(): string {
     <text x="${f1(PX(b, 184.5))}" y="${f1(PY(b, 0.024))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">約${(tail * 100).toFixed(1)}%</text>
     ${axes(b, [152, 158, 164, 170, 176, 182, 188])}
     ${zs.map((t) => `<text x="${f1(PX(b, mu + t * sd))}" y="${base + 32}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">${t}</text>`).join('')}
-    <text x="${W / 2}" y="${base + 56}" text-anchor="middle" font-size="12.4" fill="${SLATE}">灰の目盛り＝身長 cm／藍の目盛り＝Z ＝（身長 − 170.6）÷ 5.99</text>
+    <text x="${W / 2}" y="${base + 56}" text-anchor="middle" font-size="12.4" fill="${SLATE}">灰＝身長 cm、藍＝Z ＝（身長 − 170.6）÷ 5.99</text>
   </svg>`;
   const cap = `同じ山に、身長の目盛り（灰）と標準化した Z の目盛り（藍）を並べました。180cm は平均から 9.4cm、標準偏差5.99cmで割ると Z ≈ ${f2(z)} の位置です。色を付けた180cm以上の面積は、標準正規分布の Z ≥ ${f2(z)} の面積と同じで、約${(tail * 100).toFixed(1)}%です。`;
   return fig(svg, cap);
