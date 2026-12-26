@@ -87,7 +87,8 @@ function bars(b: Box, ks: number[], ps: number[], color: string, gap = 0.18) {
     return `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(b.y + b.h - y)}" fill="${color}" fill-opacity="0.75" />`;
   }).join('');
 }
-const fig = (svg: string, cap: string) => `<figure class="venn-figure">${svg}<figcaption class="venn-caption">${cap}</figcaption></figure>`;
+// 橙の字は、白い地でも読めるよう線や面より濃い橙にする
+const fig = (svg: string, cap: string) => `<figure class="venn-figure">${svg.replace(/(<(?:text|tspan)\b[^>]*\sfill=")#d97706/g, '$1#b45309')}<figcaption class="venn-caption">${cap}</figcaption></figure>`;
 const svgOpen = (W: number, H: number, label: string) => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" class="venn-svg">`;
 const range = (a: number, z: number) => Array.from({ length: z - a + 1 }, (_, i) => a + i);
 
@@ -2456,7 +2457,7 @@ function rcbdSS(): string {
     let x = x0;
     return parts.map((p) => {
       const w = sx(p.v);
-      const s = `<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="34" fill="${p.c}" fill-opacity="0.8" />` +
+      const s = `<rect x="${f1(x)}" y="${y}" width="${f1(w)}" height="34" fill="${p.c === AMBER ? '#b45309' : p.c}" fill-opacity="0.9" />` +
         (w > 75 ? `<text x="${f1(x + w / 2)}" y="${y + 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t} ${p.v}</text>` : '');
       x += w;
       return s;
@@ -5318,7 +5319,7 @@ function twoWaySS(): string {
   let x = x0;
   const bar = parts.map((p) => {
     const w = (p.v / total) * bw;
-    const s = `<rect x="${f1(x)}" y="24" width="${f1(w)}" height="32" fill="${p.c}" fill-opacity="0.82" />` +
+    const s = `<rect x="${f1(x)}" y="24" width="${f1(w)}" height="32" fill="${p.c === AMBER ? '#b45309' : p.c}" fill-opacity="0.9" />` +
       `<text x="${f1(x + w / 2)}" y="45" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.v}</text>`;
     x += w;
     return s;
@@ -6784,8 +6785,8 @@ function selectLattice(): string {
     const has = c in aic, on = path.includes(c);
     const fill = on ? '#e0e7ff' : '#fff', stroke = on ? INDIGO : has ? SLATE : '#cbd5e1';
     return `<rect x="${f1(x - bwOf(c) / 2)}" y="${y}" width="${bwOf(c)}" height="${bh}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 2 : 1}"${has ? '' : ' stroke-dasharray="3 2"'} />
-      <text x="${f1(x)}" y="${y + 15}" text-anchor="middle" font-size="12" font-weight="${on ? 700 : 400}" fill="${has ? INK : '#94a3b8'}">${c === '' ? 'なし' : c}</text>
-      <text x="${f1(x)}" y="${y + 30}" text-anchor="middle" font-size="12" font-weight="${on ? 700 : 400}" fill="${on ? INDIGO : c === '気週イ湿' ? ROSE : has ? SLATE : '#94a3b8'}">${has ? aic[c].toFixed(1) : '—'}</text>`;
+      <text x="${f1(x)}" y="${y + 15}" text-anchor="middle" font-size="12" font-weight="${on ? 700 : 400}" fill="${has ? INK : SLATE}">${c === '' ? 'なし' : c}</text>
+      <text x="${f1(x)}" y="${y + 30}" text-anchor="middle" font-size="12" font-weight="${on ? 700 : 400}" fill="${on ? INDIGO : c === '気週イ湿' ? ROSE : has ? SLATE : SLATE}">${has ? aic[c].toFixed(1) : '—'}</text>`;
   }).join('');
   const svg = `${svgOpen(W, H, '候補4つの組み合わせ16通りを、入れた変数の数で段に並べた図。変数増加法は、なし68.7→気温56.4→気温・週末37.6→気温・週末・イベント35.2と下り、湿度を足すと36.7に上がるので止まる。計算したのは11通り')}
     ${edges}${nodes}
@@ -10294,7 +10295,7 @@ function bayesSpam(): string {
   const y1 = 36, y2 = 116, y3 = 236;
   const svg = `${svgOpen(W, H, `迷惑メールのベイズ更新：事前分布はスパム0.3・正常0.7。尤度0.8と0.05を掛けると0.24と0.035が残る。合計0.275で割るとスパム${f2(a / z)}・正常${f2(b / z)}`)}
     ${t(x0, y1 - 10, '① 事前分布：メール全体', INK, 'start', true)}
-    ${seg(y1, x0, w * prior, ROSE, 0.55)}${seg(y1, x0 + w * prior, w * (1 - prior), SLATE, 0.25)}
+    ${seg(y1, x0, w * prior, ROSE, 0.8)}${seg(y1, x0 + w * prior, w * (1 - prior), SLATE, 0.25)}
     ${t(x0 + 6, y1 + 20, 'スパム 0.3', '#ffffff', 'start', true)}${t(x0 + w * prior + 6, y1 + 20, '正常 0.7')}
     ${t(x0, y2 - 10, '② × 尤度：2語を含むメールだけ残す', INK, 'start', true)}
     ${seg(y2, x0, w * prior, ROSE, 0.08, true)}${seg(y2, x0 + w * prior, w * (1 - prior), SLATE, 0.06, true)}
@@ -10302,7 +10303,7 @@ function bayesSpam(): string {
     ${t(x0 + 4, y2 + 48, `0.3×0.8＝${f2(a)}`, ROSE, 'start', true)}${t(x0 + w * prior + 4, y2 + 48, '0.7×0.05＝0.035', INK, 'start', true)}
     ${t(x0, y2 + 66, `残った合計 ${f2(a)}＋0.035＝${(z).toFixed(3)}（ベイズの定理の分母）`, SLATE)}
     ${t(x0, y3 - 10, `③ 合計 ${z.toFixed(3)} で割る：事後分布`, INK, 'start', true)}
-    ${seg(y3, x0, w * (a / z), ROSE, 0.55)}${seg(y3, x0 + w * (a / z), w * (b / z), SLATE, 0.6)}
+    ${seg(y3, x0, w * (a / z), ROSE, 0.8)}${seg(y3, x0 + w * (a / z), w * (b / z), SLATE, 0.6)}
     ${t(x0 + 6, y3 + 20, `スパム ${f2(a / z)}`, '#ffffff', 'start', true)}${t(x0 + w * (a / z) - 4, y3 + 48, `正常 ${f2(b / z)}`, INK, 'end')}
   </svg>`;
   const cap = `帯の幅が確率です。②で点線の部分（2語を含まないメール）は、見たデータと合わないので消えます。残った2本の比 ${f2(a)} : 0.035 を保ったまま、全体が1になるように合計で割ったのが③です。`;
@@ -12282,12 +12283,12 @@ function rcbdDots(): string {
 function bibdGrid(): string {
   const W = 340, H = 214, x0 = 56, y0 = 34, cw = 44, ch = 38;
   const days = [['A', 'B'], ['A', 'C'], ['B', 'C']];
-  const col: Record<string, string> = { A: INDIGO, B: AMBER, C: ROSE };
+  const col: Record<string, string> = { A: INDIGO, B: '#b45309', C: ROSE };
   const trts = ['A', 'B', 'C'];
   const cells = days.map((d, i) => trts.map((t, j) => {
     const x = x0 + j * cw, y = y0 + i * ch, on = d.includes(t);
     return `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${on ? col[t] : '#fff'}" fill-opacity="${on ? 0.85 : 1}" stroke="${SLATE}" stroke-width="1" />` +
-      (on ? `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${t}</text>` : `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="12.4" fill="#cbd5e1">−</text>`);
+      (on ? `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${t}</text>` : `<text x="${x + cw / 2}" y="${y + ch / 2 + 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">−</text>`);
   }).join('') + `<text x="${x0 - 8}" y="${y0 + i * ch + ch / 2 + 4}" text-anchor="end" font-size="12.4" fill="${INK}">${i + 1}日目</text>`).join('');
   const pairs = [['A-B', '1日目'], ['A-C', '2日目'], ['B-C', '3日目']];
   const tx = x0 + 3 * cw + 14;
@@ -12316,7 +12317,7 @@ function latinSquare(): string {
   const parts = [{ t: '行', v: 2, c: TEAL }, { t: '列', v: 2, c: SLATE }, { t: '肥料', v: 2, c: AMBER }, { t: '誤差', v: 2, c: ROSE }];
   const bx = 14, by = 176, bw = 312;
   let x = bx;
-  const bar = parts.map((p) => { const w = (p.v / 8) * bw; const s = `<rect x="${f1(x)}" y="${by}" width="${f1(w)}" height="30" fill="${p.c}" fill-opacity="0.8" /><text x="${f1(x + w / 2)}" y="${by + 20}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t} ${p.v}</text>`; x += w; return s; }).join('');
+  const bar = parts.map((p) => { const w = (p.v / 8) * bw; const s = `<rect x="${f1(x)}" y="${by}" width="${f1(w)}" height="30" fill="${p.c === AMBER ? '#b45309' : p.c}" fill-opacity="0.9" /><text x="${f1(x + w / 2)}" y="${by + 20}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t} ${p.v}</text>`; x += w; return s; }).join('');
   const svg = `${svgOpen(W, H, '3×3のラテン方格。どの行にもどの列にもA・B・Cが1回ずつ入る。9区画の自由度8を、行2・列2・肥料2・誤差2に分ける')}
     ${heads}${grid}
     <text x="${x0 + 3 * cw + 8}" y="${y0 + ch / 2 + 4}" font-size="12.4" fill="${SLATE}">行＝南北</text><text x="${x0 + 3 * cw + 8}" y="${y0 + ch / 2 + 22}" font-size="12.4" fill="${SLATE}">列＝東西</text>
@@ -12351,7 +12352,7 @@ function splitPlot(): string {
   const dfRow = (y: number, title: string, parts: { t: string; v: number; c: string }[]) => {
     const tot = parts.reduce((a, p) => a + p.v, 0), bw2 = 324;
     let x = x0;
-    return `<text x="${x0}" y="${y + 12}" font-size="12.4" fill="${SLATE}">${title}</text>` + parts.map((p) => { const w = (p.v / tot) * bw2; const r = `<rect x="${f1(x)}" y="${y + 18}" width="${f1(w)}" height="28" fill="${p.c}" fill-opacity="0.85" /><text x="${f1(x + w / 2)}" y="${y + 37}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t}</text>`; x += w; return r; }).join('');
+    return `<text x="${x0}" y="${y + 12}" font-size="12.4" fill="${SLATE}">${title}</text>` + parts.map((p) => { const w = (p.v / tot) * bw2; const r = `<rect x="${f1(x)}" y="${y + 18}" width="${f1(w)}" height="28" fill="${p.c === AMBER ? '#b45309' : p.c}" fill-opacity="0.9" /><text x="${f1(x + w / 2)}" y="${y + 37}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${p.t}</text>`; x += w; return r; }).join('');
   };
   const svg = `${svgOpen(W, H, '大区画4枚のうち2枚に水やりW1、2枚にW2をくじで割り当て、各大区画を3つの小区画に分けて肥料A・B・Cをくじで割り当てた配置。下の帯で全体の自由度11を、大区画どうし3（水やり1・1次誤差2）と大区画の中8（肥料2・交互作用2・2次誤差4）に分ける')}
     <text x="${x0}" y="16" font-size="12.4" fill="${SLATE}">太枠＝大区画（1次単位）、中の3マス＝小区画（2次単位）</text>
@@ -12518,7 +12519,7 @@ function runsGrowth(): string {
   const body = rows.map((r, i) => {
     const y = 34 + i * 56;
     return `<text x="4" y="${y + 22}" font-size="12.4" font-weight="700" fill="${INK}">因子${r.k}個</text>
-      <rect x="${x0}" y="${y}" width="${f1(lx(r.full) - x0)}" height="18" fill="${SLATE}" fill-opacity="0.75" />
+      <rect x="${x0}" y="${y}" width="${f1(lx(r.full) - x0)}" height="18" fill="${SLATE}" fill-opacity="0.9" />
       <text x="${f1(Math.min(lx(r.full) + 4, W - 70))}" y="${y + 14}" font-size="12.4" fill="${lx(r.full) + 4 > W - 70 ? '#fff' : INK}" ${lx(r.full) + 4 > W - 70 ? '' : ''}>${r.full}回</text>
       <rect x="${x0}" y="${y + 22}" width="${f1(lx(r.oa) - x0)}" height="18" fill="${ROSE}" fill-opacity="0.85" />
       <text x="${f1(lx(r.oa) + 4)}" y="${y + 36}" font-size="12.4" fill="${ROSE}">${r.n}：${r.oa}回</text>`;
@@ -12540,7 +12541,7 @@ function lnDf(): string {
   const row = (y: number, n: number, name: string) => {
     const cells = Array.from({ length: n }, (_, i) => {
       const x = x0 + i * cw, avg = i === 0;
-      return `<rect x="${x}" y="${y}" width="${cw - 3}" height="${chh}" rx="3" fill="${avg ? SLATE : ROSE}" fill-opacity="${avg ? 0.5 : 0.8}" /><text x="${x + (cw - 3) / 2}" y="${y + 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${avg ? '平均' : i}</text>`;
+      return `<rect x="${x}" y="${y}" width="${cw - 3}" height="${chh}" rx="3" fill="${avg ? SLATE : ROSE}" fill-opacity="0.8" /><text x="${x + (cw - 3) / 2}" y="${y + 22}" text-anchor="middle" font-size="12.4" font-weight="700" fill="#fff">${avg ? '平均' : i}</text>`;
     }).join('');
     return `<text x="4" y="${y + 22}" font-size="12.4" font-weight="700" fill="${INK}">${name}</text>${cells}<text x="${x0 + cw}" y="${y + chh + 16}" font-size="12.4" fill="${ROSE}">残り${n - 1}マス＝因子${n - 1}個まで</text>`;
   };

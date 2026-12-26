@@ -5,6 +5,7 @@
 :root {
   /* Primary — academic indigo (statistics/scholarly) */
   --primary: #4338ca;
+  --primary-solid: #4338ca; /* 白い字を載せる面 */
   --primary-hover: #3730a3;
   --primary-light: #eef2ff;
   --primary-text: #3730a3;
@@ -48,6 +49,7 @@
 /* ── Dark Mode ─────────────────────────────────── */
 :root[data-theme='dark'] {
   --primary: #818cf8;
+  --primary-solid: #4f46e5;
   --primary-hover: #a5b4fc;
   --primary-light: #312e81;
   --primary-text: #c7d2fe;
@@ -78,6 +80,11 @@
 :root[data-theme='dark'] table { color: var(--text-body); }
 :root[data-theme='dark'] table th { background: var(--bg-warm); }
 :root[data-theme='dark'] table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+
+/* 画面が組み上がる前の静的な本文は、色を明るい配色で書いてある。暗い配色では字と箱の色を替える（図は App.css の明るい板） */
+:root[data-theme='dark'] #static-fallback :is(h1, h2, h3, h4, p, li, dt, dd, td, th, div, section, span, summary, ol, ul, time):not(.venn-figure *) { color: var(--text-body) !important; }
+:root[data-theme='dark'] #static-fallback a:not(.venn-figure *) { color: var(--primary) !important; }
+:root[data-theme='dark'] #static-fallback [style*='background']:not(.venn-figure *) { background: var(--bg-warm) !important; }
 
 body {
   margin: 0;

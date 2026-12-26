@@ -90,7 +90,7 @@ export const DistributionSelector: React.FC<Props> = ({ onSelect }) => {
   const current = flow[currentId];
 
   return (
-    <div className="card" style={{ background: 'var(--primary)', color: 'white', border: 'none' }}>
+    <div className="card" style={{ background: 'var(--primary-solid)', color: 'white', border: 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
         <Search size={20} />
         <h3 style={{ margin: 0 }}>目的から探す（逆引き診断）</h3>

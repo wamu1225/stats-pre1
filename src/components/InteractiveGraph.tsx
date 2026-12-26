@@ -267,7 +267,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       const { points, axis, axis2, contribution, rho } = chartData as { points: { x: number; y: number }[]; axis: { x: number; y: number }[]; axis2: { x: number; y: number }[]; contribution: number; rho: number };
       return (
         <div style={{ position: 'relative' }}>
-          <div className="stat-badge" style={{ position: 'absolute', top: -10, right: 0, zIndex: 10, background: 'var(--primary)', color: 'white' }}>
+          <div className="stat-badge" style={{ position: 'absolute', top: -10, right: 0, zIndex: 10, background: 'var(--primary-solid)', color: 'white' }}>
             赤線の向きの分散: {(1 + rho).toFixed(2)}
           </div>
           <ResponsiveContainer width="100%" height={260}>
@@ -283,7 +283,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           <div style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-secondary, #64748b)', marginTop: 2 }}>
             固有値 λ₁ = 1 + {rho.toFixed(2)} = {(1 + rho).toFixed(2)}、λ₂ = 1 − {rho.toFixed(2)} = {(1 - rho).toFixed(2)}
           </div>
-          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#94a3b8', marginTop: 2 }}>
+          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#64748b', marginTop: 2 }}>
             赤線: 第1主成分、灰色の破線: 第2主成分。相関を強めるとデータが赤線上に集中します。
           </div>
         </div>
@@ -305,7 +305,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               <Line data={boundary} dataKey="y" stroke="#4338ca" strokeWidth={2.5} dot={false} isAnimationActive={false} />
             </ComposedChart>
           </ResponsiveContainer>
-          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#94a3b8', marginTop: 2 }}>
+          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#64748b', marginTop: 2 }}>
             緑の点: 正常、赤の点: スパム。藍の線: LDA の境界、灰の破線:「無料」だけの境界。
           </div>
           <div style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-secondary, #64748b)', marginTop: 2 }}>
@@ -344,7 +344,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           </div>
           <motion.div
             animate={{ rotateX: 45, rotateZ: instability * 10 }}
-            style={{ width: 80, height: 80, background: 'var(--primary)', opacity: 0.6, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '0.8rem', fontWeight: 800 }}
+            style={{ width: 80, height: 80, background: 'var(--primary-solid)', opacity: 0.6, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '0.8rem', fontWeight: 800 }}
           >
             回帰平面
           </motion.div>
@@ -366,7 +366,7 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
               <Line type="monotone" dataKey="ref" stroke="#94a3b8" strokeDasharray="5 5" dot={false} isAnimationActive={false} />
             </ComposedChart>
           </ResponsiveContainer>
-          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#94a3b8', marginTop: 2 }}>
+          <div style={{ textAlign: 'center', fontSize: '0.72rem', color: '#64748b', marginTop: 2 }}>
             元の分布＝指数分布（右に歪み、歪度2）。点線: N(0,1)。横軸は標準化した平均。
           </div>
           <div style={{ textAlign: 'center', fontSize: '0.8rem', marginTop: 4 }}>

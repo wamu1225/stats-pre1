@@ -83,7 +83,7 @@
 }
 
 .nav-progress-badge {
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #ffffff;
   font-size: 0.6rem;
   font-weight: 700;
@@ -140,7 +140,7 @@
 /* ── Buttons ─────────────────────────────────────── */
 
 .btn {
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #ffffff;
   border: 1px solid transparent;
   padding: 0.5rem 1rem;
@@ -188,7 +188,7 @@
 }
 
 .btn-sm.active {
-  background: var(--primary);
+  background: var(--primary-solid);
   color: #ffffff;
 }
 
@@ -324,7 +324,6 @@
   align-items: center;
   gap: 0.4rem;
 }
-.module-key-formulas-icon { font-size: 1rem; }
 .module-key-formula-row {
   display: flex;
   align-items: center;
@@ -636,7 +635,7 @@
 }
 .module-bottom-nav .btn-back-to-list:hover { background: var(--bg-hover); }
 .module-bottom-nav .btn-next-module {
-  background: var(--ch-accent, var(--primary));
+  background: var(--ch-accent, var(--primary-solid));
   color: white;
   border: 1px solid transparent;
   flex: 2;
@@ -1233,60 +1232,6 @@ input[type="range"] {
   margin: 0;
 }
 
-/* ── Privacy / Static Pages ──────────────────────── */
-
-.privacy-page {
-  max-width: 600px;
-}
-
-.privacy-page h2 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  margin: 0 0 0.25rem;
-  letter-spacing: -0.3px;
-  color: var(--text);
-}
-
-.privacy-updated {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin: 0 0 2rem;
-}
-
-.privacy-page section {
-  margin-bottom: 2rem;
-}
-
-.privacy-page h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--primary);
-  margin: 0 0 0.75rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.privacy-page p {
-  font-size: 0.875rem;
-  line-height: 1.75;
-  color: var(--text-body);
-  margin: 0 0 0.75rem;
-}
-
-.privacy-page a {
-  color: var(--primary);
-  text-decoration: underline;
-}
-
-.privacy-disclaimer {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: var(--radius-sm);
-  padding: 0.75rem 1rem !important;
-  font-size: 0.8rem !important;
-  color: #92400e !important;
-}
-
 /* ── Interactive Graph ───────────────────────────── */
 
 .interactive-graph {
@@ -1445,7 +1390,7 @@ a.brand { color: inherit; }
 .pr-filters select { font-size: 0.85rem; padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); color: var(--text); max-width: 100%; }
 .pr-mode { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .pr-mode button { border-bottom: none; padding: 0.4rem 0.7rem; font-size: 0.8rem; }
-.pr-mode button.on { background: var(--primary); color: #fff; }
+.pr-mode button.on { background: var(--primary-solid); color: #fff; }
 .pr-card { border: 1px solid var(--border); }
 .pr-head { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
 .pr-type { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
@@ -1542,7 +1487,7 @@ a.brand { color: inherit; }
 .quiz-wrong-item { padding: 0.6rem 0; border-top: 1px solid var(--border); }
 .btn-next-module.muted { background: var(--bg-warm) !important; color: var(--text) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
 .pr-resume { border: 2px solid var(--primary); }
-.pr-grid button.ans { background: var(--primary); color: #fff; font-weight: 700; border-color: var(--primary); }
+.pr-grid button.ans { background: var(--primary-solid); color: #fff; font-weight: 700; border-color: var(--primary); }
 
 .tables-toc { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0.5rem 0 1rem; font-size: 0.82rem; }
 .tables-toc a { color: var(--primary); font-weight: 600; }
@@ -1578,12 +1523,14 @@ a.brand { color: inherit; }
 
 /* 出典（原典で確かめたモジュールだけに出る） */
 .module-sources { margin: 2rem 0 0; font-size: 0.85rem; line-height: 1.7; }
+.module-sources a, .pr-note a { color: var(--primary); }
 .module-sources h2 { font-size: 1rem; font-weight: 700; margin: 0 0 0.5rem; }
 .module-sources ul { margin: 0; padding-left: 1.2rem; }
 .module-sources li { margin-bottom: 0.6rem; overflow-wrap: anywhere; }
 
 /* ── 分野別の例題、章のテスト、トップの導入（12-26） ── */
 [hidden] { display: none !important; }
+.module-title { margin: 0.5rem 0 1.25rem; font-size: 1.5em; font-weight: 700; line-height: 1.5; }
 .page-title { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 800; line-height: 1.5; }
 .area-item { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); scroll-margin-top: 0.75rem; }
 .area-item > .content-h3 { margin-top: 0; }
