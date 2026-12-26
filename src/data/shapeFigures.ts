@@ -11964,7 +11964,99 @@ function emSteps(): string {
   return fig(svg, '更新のたびに三角が動き、棒の塗り分けもわずかに変わります。平均も確率も動かなくなったら終わりです。');
 }
 // </f-em-steps>
+// ============ 演習の分野ごとの例題（/practice/<分野>/）の図 ============
+// 正規分布の区間：平均をまたぐ範囲は、両側の裾を1から引く
+function prNormalBand(): string {
+  const W = 344, H = 216;
+  const b: Box = { x: 14, y: 16, w: 316, h: 140, xMin: 488, xMax: 512, yMax: normPdf(0, 0, 4) * 1.08 };
+  const f = (x: number) => normPdf(x, 500, 4);
+  const mid = Phi(1.5) - Phi(-0.5);
+  const svg = `${svgOpen(W, H, '平均500、標準偏差4の正規分布。498未満の裾が0.3085、506超の裾が0.0668、間が0.6247')}
+    ${area(b, f, 488, 498, ROSE)}${area(b, f, 498, 506, INDIGO, 0.3)}${area(b, f, 506, 512, ROSE)}${curve(b, f, INDIGO)}
+    ${axes(b, [490, 498, 500, 506, 510])}
+    ${halo(PX(b, 501.6), PY(b, 0.045), mid.toFixed(4), INDIGO, { anchor: 'middle', bold: true, size: 14 })}
+    ${halo(PX(b, 494.2), PY(b, 0.052), Phi(-0.5).toFixed(4), ROSE, { anchor: 'middle', bold: true })}
+    ${halo(PX(b, 509), PY(b, 0.03), (1 - Phi(1.5)).toFixed(4), ROSE, { anchor: 'middle', bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝内容量（mL）。498は z＝−0.5、506は z＝1.5' }])}</svg>`;
+  return fig(svg, '3つの面積を足すと1です。付表1で引けるのは赤い裾なので、青い部分は1から引いて求めます。');
+}
+// χ²(9) の両裾：下と上で中心からの距離が違う
+function prChi2Tails(): string {
+  const W = 344, H = 216, lo = 2.700, hi = 19.023;
+  const b: Box = { x: 14, y: 16, w: 316, h: 140, xMin: 0, xMax: 26, yMax: 0.115 };
+  const f = chi2Pdf(9);
+  const mark = (x: number, s: string) => `<line x1="${f1(PX(b, x))}" y1="${f1(PY(b, 0.03))}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.6" />${halo(PX(b, x), PY(b, 0.03) - 6, s, ROSE, { anchor: 'middle', bold: true })}`;
+  const svg = `${svgOpen(W, H, '自由度9のカイ二乗分布。下側2.5%の点は2.700、上側2.5%の点は19.023で、左右対称ではない')}
+    ${area(b, f, 0, lo, ROSE, 0.4)}${area(b, f, lo, hi, INDIGO, 0.14)}${area(b, f, hi, 26, ROSE, 0.4)}${curve(b, f, INDIGO)}
+    ${axes(b, [0, 5, 10, 15, 20, 25])}${mark(lo, '2.700')}${mark(hi, '19.023')}
+    ${halo(PX(b, 9), PY(b, 0.045), '95%', INDIGO, { anchor: 'middle', bold: true, size: 14 })}
+    ${footLines(W, H, [{ s: '横軸＝(n−1)s²/σ²（自由度9の χ² 分布）' }])}</svg>`;
+  return fig(svg, '赤い裾はどちらも面積2.5%です。右に長い分布なので、2つの点は中心から同じ距離にはありません。');
+}
+// t=1.95 は片側5%の境目と両側5%の境目の間にある
+function prOneTwoSided(): string {
+  const W = 344, H = 216, one = 1.796, two = 2.201, t = 1.95;
+  const b: Box = { x: 14, y: 16, w: 316, h: 140, xMin: 0.8, xMax: 3.4, yMax: 0.3 };
+  const f = tPdf(11);
+  const ln = (x: number, y: number, s: string, c: string, anchor: 'start' | 'middle' | 'end') => `<line x1="${f1(PX(b, x))}" y1="${y}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${c}" stroke-width="1.8" />${halo(PX(b, x) + (anchor === 'start' ? 5 : anchor === 'end' ? -5 : 0), y + 6, s, c, { anchor, bold: true })}`;
+  const svg = `${svgOpen(W, H, '自由度11のt分布の右側。片側5%の境目1.796と両側5%の境目2.201の間に、観測値1.95がある')}
+    ${area(b, f, one, 3.4, AMBER, 0.3)}${area(b, f, two, 3.4, ROSE, 0.4)}${curve(b, f, INDIGO)}
+    ${axes(b, [1, 1.5, 2, 2.5, 3])}
+    ${ln(one, 78, '片側 1.796', '#b45309', 'end')}${ln(two, 78, '両側 2.201', ROSE, 'start')}
+    <circle cx="${f1(PX(b, t))}" cy="${b.y + b.h}" r="5" fill="${INK}" /><line x1="${f1(PX(b, t))}" y1="40" x2="${f1(PX(b, t))}" y2="${b.y + b.h}" stroke="${INK}" stroke-dasharray="4 3" />${halo(PX(b, t), 34, '観測した t＝1.95', INK, { anchor: 'middle', bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝t。色の面積は、右の裾の5%（橙）と2.5%（赤）' }])}</svg>`;
+  return fig(svg, '1.95 は橙の範囲には入り、赤の範囲には届きません。両側検定では、左の裾にも同じ2.5%があります。');
+}
+// サイコロ120回の度数と期待度数20
+function prDieBars(): string {
+  const W = 344, H = 216, obs = [15, 18, 22, 25, 14, 26];
+  const b: Box = { x: 30, y: 16, w: 300, h: 140, xMin: 0.4, xMax: 6.6, yMax: 32 };
+  const svg = `${svgOpen(W, H, 'サイコロ120回の目の度数15、18、22、25、14、26と、期待度数20の横線')}
+    ${bars(b, range(1, 6), obs, INDIGO, 0.35)}${axes(b, range(1, 6))}
+    <line x1="${b.x}" y1="${f1(PY(b, 20))}" x2="${b.x + b.w}" y2="${f1(PY(b, 20))}" stroke="${ROSE}" stroke-width="2" stroke-dasharray="5 3" />
+    <text x="${b.x - 5}" y="${f1(PY(b, 20) + 4)}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">20</text>
+    ${obs.map((o, i) => halo(PX(b, i + 1), PY(b, Math.max(o, 20)) - 6, String(o), INDIGO, { anchor: 'middle', bold: true })).join('')}
+    ${footLines(W, H, [{ s: '横軸＝目、棒＝出た回数、赤い点線＝期待度数' }])}</svg>`;
+  return fig(svg, '棒の先と赤い線の差を2乗して、期待度数の20で割ったものを、6つの目で足します。');
+}
+// y を x に回帰した直線と、x を y に回帰した直線
+function prTwoLines(): string {
+  const W = 344, H = 250, d: [number, number][] = [[2, 5], [4, 8], [6, 8], [8, 12], [10, 12]];
+  const P = plane({ x0: 34, y0: 14, w: 296, h: 178, xMin: 0, xMax: 12, yMin: 2, yMax: 15 });
+  const svg = `${svgOpen(W, H, '5つの点と2本の直線。yをxに回帰した傾き0.9の直線と、xをyに回帰した傾き1.0の直線が、平均の点(6, 9)で交わる')}
+    ${P.yTicks([4, 6, 8, 10, 12, 14])}${P.xAxis([0, 2, 4, 6, 8, 10, 12])}
+    ${P.line(x => 3 + x, AMBER, 2, 0, 12, '5 3')}${P.line(x => 3.6 + 0.9 * x, INDIGO, 2.4, 0, 12)}
+    ${d.map(([x, y]) => `<line x1="${f1(P.X(x))}" y1="${f1(P.Y(y))}" x2="${f1(P.X(x))}" y2="${f1(P.Y(3.6 + 0.9 * x))}" stroke="${INDIGO}" stroke-opacity="0.5" stroke-width="1.6" /><circle cx="${f1(P.X(x))}" cy="${f1(P.Y(y))}" r="4.5" fill="${INK}" />`).join('')}
+    <circle cx="${f1(P.X(6))}" cy="${f1(P.Y(9))}" r="5" fill="#fff" stroke="${ROSE}" stroke-width="2" />
+    ${halo(P.X(5.4), P.Y(10.6), '平均 (6, 9)', ROSE, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: '実線＝x から y を予測（傾き0.9）', color: INDIGO }, { s: '点線＝y から x を予測した直線（x＝y−3）', color: '#b45309' }])}</svg>`;
+  return fig(svg, 'どちらも平均の点を通ります。実線は縦のずれ（細い線）の2乗和を、点線は横のずれの2乗和を最小にします。');
+}
+// カプラン・マイヤーの階段（6人）
+function prKmSteps(): string {
+  const W = 344, H = 240;
+  const P = plane({ x0: 40, y0: 14, w: 290, h: 164, xMin: 0, xMax: 16, yMin: 0, yMax: 1 });
+  const s = [1, 5 / 6, 2 / 3, 4 / 9, 2 / 9], t = [0, 3, 5, 9, 12, 15];
+  let path = `M${f1(P.X(0))},${f1(P.Y(1))}`;
+  for (let i = 1; i < 5; i++) path += ` H${f1(P.X(t[i]))} V${f1(P.Y(s[i]))}`;
+  path += ` H${f1(P.X(15))}`;
+  const plus = (x: number, y: number) => `<path d="M${f1(P.X(x))},${f1(P.Y(y) - 6)} v12 M${f1(P.X(x) - 6)},${f1(P.Y(y))} h12" stroke="${ROSE}" stroke-width="2.2" />`;
+  const lab = (x: number, y: number, v: string) => halo(P.X(x) + 6, P.Y(y) - 7, v, INDIGO, { bold: true });
+  const svg = `${svgOpen(W, H, 'カプラン・マイヤー曲線。3週で0.833、5週で0.667、9週で0.444、12週で0.222に下がり、7週と15週の打ち切りでは下がらない')}
+    ${P.yTicks([0, 0.5, 1])}${P.xAxis([0, 3, 5, 7, 9, 12, 15])}
+    <path d="${path}" fill="none" stroke="${INDIGO}" stroke-width="2.4" />${plus(7, 2 / 3)}${plus(15, 2 / 9)}
+    ${lab(3, 5 / 6, '0.833')}${halo(P.X(5) - 5, P.Y(2 / 3) + 14, '0.667', INDIGO, { bold: true, anchor: 'end' })}${lab(9, 4 / 9, '0.444')}${halo(P.X(12) - 5, P.Y(2 / 9) + 14, '0.222', INDIGO, { bold: true, anchor: 'end' })}
+    ${footLines(W, H, [{ s: '横軸＝週、縦軸＝生存率の推定値' }, { s: '＋＝打ち切り（下がらない）', color: ROSE }])}</svg>`;
+  return fig(svg, '打ち切りの7週では階段は下がりません。そのかわり残りの人数が減り、9週の段が3分の1と大きくなります。');
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-pr-normal-band': prNormalBand,
+  'f-pr-chi2-tails': prChi2Tails,
+  'f-pr-one-two-sided': prOneTwoSided,
+  'f-pr-die-bars': prDieBars,
+  'f-pr-two-lines': prTwoLines,
+  'f-pr-km-steps': prKmSteps,
   'f-em-steps': emSteps,
   'f-missing-types': missingTypes,
   'f-systematic-temp': systematicTemp,
