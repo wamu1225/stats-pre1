@@ -1583,3 +1583,13 @@ a.brand { color: inherit; }
 .test-row .content-h3 { border-left: none; padding-left: 0; }
 .roadmap-grid { margin-bottom: 1.5rem; }
 #faq a { color: var(--primary); }
+
+/* 1行の式の上下の余白。分野別の例題は式が多いので、入れ子の余白を外側の1つにまとめる（12-26） */
+.math-block-container { margin: 1rem 0; }
+.area-item .math-block-container { margin: 0.6rem 0; }
+.area-item .math-block-container .katex-display { margin: 0 !important; padding: 0.15rem 0 !important; }
+
+/* トップの検索の結果 */
+.search-count { margin: 0.25rem 0 0.75rem; font-size: 0.875rem; color: var(--text-muted); }
+.search-sub { margin: 1.25rem 0 0.6rem; font-size: 0.95rem; }
+.search-results { margin-bottom: 1.5rem; }

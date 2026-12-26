@@ -10,6 +10,7 @@ import { chapterNames, chapterColors, isRefresherChapter, sameTrack, chapterOrde
 import { homeIntro, HOME_PAGES, CH_STAGES } from './data/homeIntro';
 import { CHAPTER_POINTS, TEST_INTRO, TEST_ALL } from './data/chapterTests';
 import { aboutPage } from './data/aboutPage';
+import { searchModules } from './utils/search';
 import { AREA_PAGES, AREA_OF_TYPE, practiceIndexMarkdown } from './data/practice/areas';
 import { PracticeArea } from './components/PracticeArea';
 import { InteractiveGraph } from './components/InteractiveGraph';
@@ -150,7 +151,7 @@ type View = 'dashboard' | 'test' | 'privacy' | 'about' | 'guide' | 'usecase' | '
 // 頁の題（ブラウザのタブに出す。scripts/prerender.ts の題と同じ）
 const VIEW_TITLES: Partial<Record<View, string>> = {
   test: '章のテストと全範囲クイズ', privacy: 'プライバシーポリシー', about: 'サイトについて', guide: '試験ガイド', usecase: '検定・分布の使い分けガイド',
-  practice: '本番形式の演習・模試', tables: '統計数値表（正規分布表・t 分布表・χ² 分布表・F 分布表）', plan: '学習計画',
+  practice: '本番形式の演習・模試（CBT・数値入力・付表つき）', tables: '統計数値表（正規分布表・t 分布表・χ² 分布表・F 分布表）', plan: '学習計画',
 };
 const SITE = '統計検定 準1級 学習リファレンス';
 // 章のテストの頁で始めるテスト（URL の ?start=）
@@ -160,9 +161,25 @@ const readStart = (): number | 'all' | null => {
   return s !== null && /^\d+$/.test(s) && chapterNames[Number(s)] ? Number(s) : null;
 };
 
+// URL が指す画面。最初の表示もここから決める（トップを一度出してから替わると、画面がちらつく）
+const readLocation = () => {
+  const segments = window.location.pathname.split('/').filter(Boolean);
+  const last = segments[segments.length - 1] ?? '';
+  const area = segments[segments.length - 2] === 'practice' ? AREA_PAGES.find(a => a.slug === last) : undefined;
+  const isView = !area && last in VIEW_TITLES;
+  const moduleId = area || isView ? null : modules.find(m => m.id === last)?.id ?? null;
+  const view: View = area ? 'area' : isView ? last as View : 'dashboard';
+  return {
+    moduleId, view, areaSlug: area?.slug,
+    testRun: view === 'test' ? readStart() : null,
+    review: view === 'dashboard' && !moduleId && window.location.hash === '#review',
+  };
+};
+
 function App() {
-  const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
-  const [view, setView] = useState<View>('dashboard');
+  const [initial] = useState(readLocation);
+  const [activeModuleId, setActiveModuleId] = useState<string | null>(initial.moduleId);
+  const [view, setView] = useState<View>(initial.view);
   const [searchQuery, setSearchQuery] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
   // 章ごとの一覧は、開いた章だけを見せる（初めは次に学ぶ章）
@@ -180,9 +197,9 @@ function App() {
 
   // まとめテスト・全範囲クイズ（開くたびに nonce を変えて出題をやり直す）
   const [quizNonce, setQuizNonce] = useState(0);
-  const [testRun, setTestRun] = useState<number | 'all' | null>(null);
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [areaSlug, setAreaSlug] = useState(AREA_PAGES[0].slug);
+  const [testRun, setTestRun] = useState<number | 'all' | null>(initial.testRun);
+  const [reviewOpen, setReviewOpen] = useState(initial.review);
+  const [areaSlug, setAreaSlug] = useState(initial.areaSlug ?? AREA_PAGES[0].slug);
   const [chapterBest, setChapterBest] = useState<ChapterBest>(loadChapterBest);
   // 問題ごとの記録（utils/memory）が変わったら数え直すための目印
   const [logTick, setLogTick] = useState(0);
@@ -207,7 +224,7 @@ function App() {
     return { first, behind: behind.length, todays: todays.length };
   }, [planTick, progress]);
   const nextToStudy = useMemo(() => modules.find(m => !isRefresherChapter(m.chapter) && !passed(progress[m.id])) ?? null, [progress]);
-  const chapterOpen = (ch: number) => !!searchQuery || (openChapters ? openChapters.has(ch) : ch === (nextToStudy?.chapter ?? 1));
+  const chapterOpen = (ch: number) => (openChapters ? openChapters.has(ch) : ch === (nextToStudy?.chapter ?? 1));
   const setChapter = (ch: number, open: boolean) => setOpenChapters(prev => {
     const next = new Set(prev ?? [nextToStudy?.chapter ?? 1]);
     if (open) next.add(ch); else next.delete(ch);
@@ -314,26 +331,13 @@ function App() {
 
   useEffect(() => {
     const handlePath = () => {
-      const segments = window.location.pathname.split('/').filter(Boolean);
-      const last = segments[segments.length - 1] ?? '';
-      const query = new URLSearchParams(window.location.search);
-      const area = segments[segments.length - 2] === 'practice' ? AREA_PAGES.find(a => a.slug === last) : undefined;
-      const found = modules.find(m => m.id === last);
-      setTestRun(last === 'test' ? readStart() : null);
-      setReviewOpen(!area && !found && !(last in VIEW_TITLES) && window.location.hash === '#review');
-      if (area) {
-        setActiveModuleId(null);
-        setAreaSlug(area.slug);
-        setPracticeType(query.get('type') ?? undefined);
-        setView('area');
-      } else if (last in VIEW_TITLES) {
-        setActiveModuleId(null);
-        if (last === 'practice') setPracticeType(query.get('type') ?? undefined);
-        setView(last as View);
-      } else {
-        setActiveModuleId(found ? found.id : null);
-        setView('dashboard');
-      }
+      const loc = readLocation();
+      setTestRun(loc.testRun);
+      setReviewOpen(loc.review);
+      setActiveModuleId(loc.moduleId);
+      if (loc.areaSlug) setAreaSlug(loc.areaSlug);
+      if (loc.view === 'area' || loc.view === 'practice') setPracticeType(new URLSearchParams(window.location.search).get('type') ?? undefined);
+      setView(loc.view);
       setHashTick(n => n + 1);
     };
     handlePath();
@@ -888,15 +892,10 @@ function App() {
     );
   }, [parsePlain, parseInlineContent]);
 
-  const filteredModules = useMemo(() => {
-    const base = !searchQuery ? modules : modules.filter(m =>
-      m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      m.description.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    // 章順にソート（同一章内は配列の元順序を維持＝stable sort）
-    return [...base].sort((a, b) => chapterOrder.indexOf(a.chapter) - chapterOrder.indexOf(b.chapter));
-  }, [searchQuery]);
+  const searching = searchQuery.trim() !== '';
+  const search = useMemo(() => searchModules(modules, searchQuery), [searchQuery]);
+  // 章順に並べる（同じ章の中は配列の順のまま）
+  const chapterModules = useMemo(() => [...modules].sort((a, b) => chapterOrder.indexOf(a.chapter) - chapterOrder.indexOf(b.chapter)), []);
 
   const activeModule = useMemo(() => modules.find(m => m.id === activeModuleId), [activeModuleId]);
   const lastInChapter = useMemo(() => {
@@ -1001,6 +1000,62 @@ function App() {
       )}
     </section>
   );
+
+  // 一覧のカード。solo は検索結果（章の見出しの下につながず、1枚ずつ離して置く）
+  const moduleCard = (m: (typeof modules)[number], hidden: boolean, solo = false) => {
+    const cc = chapterColors[m.chapter] ?? chapterColors[1];
+    const p = progress[m.id];
+    const hasGraph = m.content.includes('[[interactive:');
+    // 文字数から学習時間を概算（日本語600文字/分）
+    const charCount = m.content.length;
+    const readMin = Math.max(5, Math.round(charCount / 600));
+    return (
+      <div key={m.id} className="card-module card-linked" hidden={hidden}
+        style={{
+          '--ch-accent': cc.accent,
+          '--ch-light': cc.light,
+          ...(solo ? {} : { borderRadius: '0', marginBottom: 0, borderTop: 'none' }),
+        } as React.CSSProperties}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{
+              background: cc.bg, color: cc.text,
+              fontSize: '0.6875rem', fontWeight: 600,
+              padding: '2px 8px', borderRadius: '9999px',
+            }}>{m.chapter === 0 ? "付録" : `Ch${m.chapter}`}</span>
+            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>約{readMin}分</span>
+            {hasGraph && (
+              <span title="インタラクティブグラフあり" style={{ fontSize: '0.7rem' }} aria-label="グラフ">📊</span>
+            )}
+            {m.keyFormulas && m.keyFormulas.length > 0 && (
+              <span title="主要公式あり" style={{ fontSize: '0.7rem' }} aria-label="公式">🔑</span>
+            )}
+          </div>
+          {p && (
+            <span className={`progress-badge ${passed(p) ? 'perfect' : 'retry'}`}>
+              {passed(p) ? '✓ 合格 ' : 'もう一度 '}{p.score}/{p.total}
+            </span>
+          )}
+        </div>
+        <h4 style={{ margin: '0.4rem 0 0.2rem', fontSize: '0.95rem' }}><a className="card-link" href={sitePath(m.id)} onClick={spaClick(() => updateModuleId(m.id))}>{parseContent(m.title)}</a></h4>
+        <div className="module-desc">{parseContent(m.description)}</div>
+      </div>
+    );
+  };
+  const searchResults = () => {
+    const head = search.hits.filter(h => h.where === 'head'), rest = search.hits.filter(h => h.where === 'body');
+    return (
+      <div className="search-results">
+        <p className="search-count" role="status">{search.hits.length ? `「${search.used}」が出てくるモジュール：${search.hits.length}件` : `「${search.used}」が出てくるモジュールは見つかりませんでした。`}</p>
+        {search.hits.length === 0 && (
+          <p className="content-p">語を短くするか、別の呼び方で探してください（例：「特性関数」なら「母関数」）。何を調べたいかで選ぶなら<a href={sitePath('usecase')} onClick={spaClick(() => switchView('usecase'))}>検定・分布の使い分けガイド</a>、章から選ぶなら<button className="btn-link" onClick={() => setSearchQuery('')}>検索をやめて一覧に戻る</button>が使えます。</p>
+        )}
+        {head.map(h => moduleCard(h.module, false, true))}
+        {rest.length > 0 && <h3 className="search-sub">{head.length ? `本文に出てくるモジュール（${rest.length}件）` : '本文に出てくるモジュール'}</h3>}
+        {rest.map(h => moduleCard(h.module, false, true))}
+      </div>
+    );
+  };
 
   return (
     <div className="container" style={{ maxWidth: '800px' }}>
@@ -1325,18 +1380,18 @@ function App() {
                 <div className="search-input-wrapper">
                   <SearchIcon size={18} className="search-icon" />
                   <input type="text" placeholder="用語や手法でモジュールを探す" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="search-input" />
-                  {searchQuery && <button onClick={() => setSearchQuery('')} className="search-clear"><X size={16} /></button>}
+                  {searchQuery && <button aria-label="検索語を消す" onClick={() => setSearchQuery('')} className="search-clear"><X size={16} /></button>}
                 </div>
               </div>
-              <div className="roadmap-grid">
-                {filteredModules.reduce<React.ReactNode[]>((acc, m, idx) => {
-                  const prev = filteredModules[idx - 1];
+              {searching ? searchResults() : <div className="roadmap-grid">
+                {chapterModules.reduce<React.ReactNode[]>((acc, m, idx) => {
+                  const prev = chapterModules[idx - 1];
                   const cc = chapterColors[m.chapter] ?? chapterColors[1];
                   if (!prev || prev.chapter !== m.chapter) {
                     if (prev) acc.push(<div key={`ch-end-${prev.chapter}`} hidden={!chapterOpen(prev.chapter)} style={{ marginBottom: '1.5rem' }} />);
                     const chMods = modules.filter(x => x.chapter === m.chapter);
                     const chDone = chMods.filter(x => passed(progress[x.id])).length;
-                    const stage = !searchQuery && CH_STAGES.find(st => st.chapters[0] === m.chapter);
+                    const stage = CH_STAGES.find(st => st.chapters[0] === m.chapter);
                     if (stage) acc.push(
                       <div key={`st-${stage.name}`} className="stage-label">{stage.name}<span>{stage.note}</span></div>
                     );
@@ -1369,47 +1424,8 @@ function App() {
                   }
                   // 閉じた章のカードも HTML には残し、見た目だけ隠す
                   const shut = !chapterOpen(m.chapter);
-                  const p = progress[m.id];
-                  const hasGraph = m.content.includes('[[interactive:');
-                  // 文字数から学習時間を概算（日本語600文字/分）
-                  const charCount = m.content.length;
-                  const readMin = Math.max(5, Math.round(charCount / 600));
-                  acc.push(
-                    <div key={m.id} className="card-module card-linked" hidden={shut}
-                      style={{
-                        '--ch-accent': cc.accent,
-                        '--ch-light': cc.light,
-                        borderRadius: searchQuery && (idx === filteredModules.length - 1 || filteredModules[idx + 1]?.chapter !== m.chapter)
-                          ? '0 0 var(--radius-card) var(--radius-card)' : '0',
-                        marginBottom: 0,
-                        borderTop: 'none',
-                      } as React.CSSProperties}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                          <span style={{
-                            background: cc.bg, color: cc.text,
-                            fontSize: '0.6875rem', fontWeight: 600,
-                            padding: '2px 8px', borderRadius: '9999px',
-                          }}>{m.chapter === 0 ? "付録" : `Ch${m.chapter}`}</span>
-                          <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>約{readMin}分</span>
-                          {hasGraph && (
-                            <span title="インタラクティブグラフあり" style={{ fontSize: '0.7rem' }} aria-label="グラフ">📊</span>
-                          )}
-                          {m.keyFormulas && m.keyFormulas.length > 0 && (
-                            <span title="主要公式あり" style={{ fontSize: '0.7rem' }} aria-label="公式">🔑</span>
-                          )}
-                        </div>
-                        {p && (
-                          <span className={`progress-badge ${passed(p) ? 'perfect' : 'retry'}`}>
-                            {passed(p) ? '✓ 合格 ' : 'もう一度 '}{p.score}/{p.total}
-                          </span>
-                        )}
-                      </div>
-                      <h4 style={{ margin: '0.4rem 0 0.2rem', fontSize: '0.95rem' }}><a className="card-link" href={sitePath(m.id)} onClick={spaClick(() => updateModuleId(m.id))}>{parseContent(m.title)}</a></h4>
-                      <div className="module-desc">{parseContent(m.description)}</div>
-                    </div>
-                  );
-                  if (!searchQuery && (idx === filteredModules.length - 1 || filteredModules[idx + 1]?.chapter !== m.chapter)) {
+                  acc.push(moduleCard(m, shut));
+                  if (idx === chapterModules.length - 1 || chapterModules[idx + 1].chapter !== m.chapter) {
                     const best = chapterBest[m.chapter];
                     const n = modules.filter(x => x.chapter === m.chapter).length;
                     acc.push(
@@ -1429,7 +1445,7 @@ function App() {
                   }
                   return acc;
                 }, [])}
-              </div>
+              </div>}
               <DistributionSelector onSelect={updateModuleId} />
               <section className="home-pages">
                 <h2 className="page-title">このサイトのページ</h2>

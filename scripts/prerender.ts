@@ -4,7 +4,7 @@ import { createHash } from 'crypto';
 import sharp from 'sharp';
 import katex from 'katex';
 import { modules } from '../src/data/modules';
-import { chapterNames, sameTrack, chapterJa, chapterOrder } from '../src/data/chapters';
+import { chapterNames, sameTrack, isRefresherChapter, chapterJa, chapterOrder } from '../src/data/chapters';
 import { covQuadrantsFigure, partialCorrFigure } from '../src/data/corrFigures';
 import { cdfPdfFigure } from '../src/data/distFigures';
 import { SHAPE_FIGS } from '../src/data/shapeFigures';
@@ -12,6 +12,7 @@ import { usecaseMarkdown, USECASE_LEAD } from '../src/data/usecaseGuide';
 import { homeIntro, HOME_PAGES, CH_STAGES } from '../src/data/homeIntro';
 import { CHAPTER_POINTS, TEST_INTRO, TEST_ALL } from '../src/data/chapterTests';
 import { aboutPage } from '../src/data/aboutPage';
+import { planGuide } from '../src/data/planGuide';
 import { AREA_PAGES, AREA_OF_TYPE, REFRESHER_TARGET, practiceIndexMarkdown, PRACTICE_INTRO } from '../src/data/practice/areas';
 import { moduleSources } from '../src/data/sources';
 import { GENERATORS, GENERATOR_BY_ID } from '../src/data/practice/generators';
@@ -31,7 +32,7 @@ const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 function renderMath(formula: string, block: boolean): string {
   try {
     const html = katex.renderToString(formula, { displayMode: block, throwOnError: false, output: 'htmlAndMathml' });
-    return block ? `<div class="math-block-container" style="margin:1rem 0"><div class="katex-display">${html}</div></div>` : `<span class="katex-inline">${html}</span>`;
+    return block ? `<div class="math-block-container"><div class="katex-display">${html}</div></div>` : `<span class="katex-inline">${html}</span>`;
   } catch {
     return escHtml(formula);
   }
@@ -571,17 +572,13 @@ for (const [page, config] of Object.entries(staticPageContents)) {
   const pageDir = path.join(DIST_DIR, page);
   fs.mkdirSync(pageDir, { recursive: true });
   const title = '学習計画 | 統計検定 準1級 学習リファレンス';
-  const body = `<article id="static-fallback" style="font-family:sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:24px 16px">
-  <nav style="margin-bottom:16px"><a href="${BASE}/" style="color:#2563eb;text-decoration:none">← ホームへ戻る</a></nav>
-  <h1 style="font-size:1.4rem;font-weight:700">学習計画</h1>
-  <p style="color:#555">試験日と1日に使える時間から、毎日学ぶモジュールを決めます。記録はこの端末だけに残ります。使うには、JavaScriptを有効にしてください。</p>
-</article>`;
-  const html = subDirTemplateHtml
+  const description = '統計検定準1級の試験日と1日に使える時間から、毎日学ぶモジュールを決める計画表。学ぶ時間の見積もりの内訳、試験までの日数ごとの1日の分量、最後の14日の使い方もまとめました。';
+  const planMods = modules.map(m => ({ id: m.id, title: m.title, chapter: m.chapter, chars: m.content.length, hasPractice: GENERATORS.some(g => g.moduleId === m.id), refresher: isRefresherChapter(m.chapter) }));
+  const body = pageShell(BASE, '学習計画', withLinks(() => `<p>試験日と1日に使える時間から、毎日学ぶモジュールを決めます。記録はこの端末だけに残ります（計画表を作る入力欄は、JavaScript が有効なときに出ます）。</p>
+${mdToHtml(planGuide(planMods))}`));
+  const html = headFor(subDirTemplateHtml, title, description, `${BASE_URL}/${page}/`)
     .replace(robotsMeta, '<meta name="robots" content="noindex, follow" />')
-    .replace('<title>統計検定 準1級 学習リファレンス</title>', `<title>${title}</title>`)
-    .replace('<link rel="canonical" href="https://study-apps.com/stats-pre1/" />', `<link rel="canonical" href="${BASE_URL}/${page}/" />`)
-    .replace('<meta property="og:url" content="https://study-apps.com/stats-pre1/" />', `<meta property="og:url" content="${BASE_URL}/${page}/" />`)
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+    .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
   if (!html.includes('noindex')) throw new Error('plan: noindex not applied');
   fs.writeFileSync(path.join(pageDir, 'index.html'), html);
 }

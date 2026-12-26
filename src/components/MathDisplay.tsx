@@ -118,7 +118,7 @@ export const MathDisplay: React.FC<Props> = ({ formula, block, wrap }) => {
   }
 
   return (
-    <div className="math-block-container" style={{ margin: '1rem 0' }}>
+    <div className="math-block-container">
       <div
         ref={fitRef}
         className="katex-display"

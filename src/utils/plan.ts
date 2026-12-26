@@ -29,9 +29,10 @@ export function daysBetween(a: string, b: string): number {
 }
 
 // 1モジュールにかかる時間の見積もり（分）：本文は1分400字で2回読む分＋理解度チェック15分＋本番形式の計算15分（型があるとき）
+export const READ_CPM = 400, READ_MIN = 20, QUIZ_MIN = 15, PRACTICE_MIN = 15;
 export function moduleMinutes(chars: number, hasPractice: boolean, known: boolean): number {
-  if (known) return 15 + (hasPractice ? 15 : 0);
-  return Math.max(20, Math.round((chars / 400) * 2)) + 15 + (hasPractice ? 15 : 0);
+  if (known) return QUIZ_MIN + (hasPractice ? PRACTICE_MIN : 0);
+  return Math.max(READ_MIN, Math.round((chars / READ_CPM) * 2)) + QUIZ_MIN + (hasPractice ? PRACTICE_MIN : 0);
 }
 
 export interface BuiltPlan { days: PlanDay[]; needPerDay: number; totalMinutes: number; studyDays: number; tight: boolean; }

@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, CheckCircle2, Circle } from 'lucide-react';
 import { buildPlan, loadPlan, savePlan, costsFor, planOrder, addDays, daysBetween, type PlanSettings, type PlanModule } from '../utils/plan';
+import { planGuide } from '../data/planGuide';
 import { todayStr } from '../utils/memory';
 import { readiness, exportRecords, importRecords } from '../utils/readiness';
 
@@ -158,8 +159,8 @@ export const Plan: React.FC<Props> = (props) => {
         <button className="btn" disabled={!valid} onClick={() => { const p = { exam, start: today, minutesPerDay: mins, known: known ?? [], math: math ?? [] }; savePlan(p); setPlan(p); saveDraft({}); onChange(); }}>
           この計画で始める <ArrowRight size={16} />
         </button>
-        <p className="plan-note">これは「ひととおり学ぶ」時間です。合格者の体験記では全体で200〜400時間をかけた人が多く、差の多くは、復習、計算の練習、模試の時間です。計画で余った日は、今日の復習と本番形式の演習に使ってください。</p>
       </div>
+      <div className="content-body">{props.renderContent(planGuide(mods))}</div>
       <Backup today={today} />
       </>
     );
