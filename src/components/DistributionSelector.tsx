@@ -34,7 +34,7 @@ const flow: Record<string, Question> = {
     text: '比較したいグループ（群）の数は？',
     options: [
       { label: '1つ（またはサンプル数が非常に多い）', nextId: 'normalclt' },
-      { label: '2つ（A/Bテストなど）', nextId: null, result: '1.12-sampling' },
+      { label: '2つ（A/Bテストなど）', nextId: null, result: '1.18c-t-tests' },
       { label: '3つ以上（複数の条件比較）', nextId: null, result: '1.21-anova' },
       { label: '検定のP値・検出力・サンプルサイズを設計したい', nextId: null, result: '1.18b-power' }
     ]
@@ -44,7 +44,8 @@ const flow: Record<string, Question> = {
     text: '何を学びたいですか？',
     options: [
       { label: '正規分布の性質（PDF・歪度・尖度・MGF）', nextId: null, result: '1.10-normal-dist' },
-      { label: '大数の法則・中心極限定理・推定量の条件', nextId: null, result: '1.11-lln-clt' },
+      { label: '大数の法則・中心極限定理', nextId: null, result: '1.11-lln-clt' },
+      { label: '良い推定量の条件（不偏性・一致性）', nextId: null, result: '1.15-estimator-props' },
       { label: '十分統計量（残す値と捨ててよい値）', nextId: null, result: '1.13-sufficient-stats' },
       { label: '最大値・最小値・順序統計量', nextId: null, result: '1.9c-extreme-value' },
     ]
