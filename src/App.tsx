@@ -374,7 +374,7 @@ function App() {
 
   const parseInlineContent = useCallback((text: string): React.ReactNode => {
     function parseInline(t: string): React.ReactNode {
-      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[think:.*?\]\][\s\S]*?\[\[\/think\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[venn-inclusion\]\]|\[\[venn-conditional\]\]|\[\[total-probability\]\]|\[\[ci-coverage\]\]|\[\[cov-quadrants\]\]|\[\[cdf-pdf\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[resid-steps\]\]|\[\[power-curve\]\]|\[\[markov-chain\]\]|\[\[logistic-sigmoid\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[\[pvalue-table\]\]|\[\[anova-table\]\]|\[\[type-error-table\]\]|\[\[confusion-matrix\]\]|\[\[pca-vs-fa-table\]\]|\[\[conjugate-table\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
+      const regex = /(\$\$[\s\S]*?\$\$|\$[\s\S]*?\$|\*\*[\s\S]*?\*\*|\[\[term:.*?\]\][\s\S]*?\[\[\/term\]\]|\[\[translate:.*?\]\][\s\S]*?\[\[\/translate\]\]|\[\[darts\]\]|\[\[practical:.*?\]\][\s\S]*?\[\[\/practical\]\]|\[\[think:.*?\]\][\s\S]*?\[\[\/think\]\]|\[\[conjugate\]\]|\[\[hierarchy\]\]|\[\[venn-inclusion\]\]|\[\[venn-conditional\]\]|\[\[total-probability\]\]|\[\[ci-coverage\]\]|\[\[cov-quadrants\]\]|\[\[cdf-pdf\]\]|\[\[f-[a-z0-9-]+\]\]|\[\[resid-steps\]\]|\[\[power-curve\]\]|\[\[logistic-sigmoid\]\]|\[\[interactive:.*?\]\]|\[\[regularization-card\]\]|\[\[pvalue-table\]\]|\[\[anova-table\]\]|\[\[type-error-table\]\]|\[\[confusion-matrix\]\]|\[\[pca-vs-fa-table\]\]|\[\[conjugate-table\]\]|\[[^\]\n]+\]\([^)\n]+\))/g;
       const parts = t.split(regex);
       return (
         <>
@@ -556,32 +556,6 @@ function App() {
                 </figure>
               );
             }
-            if (part === '[[markov-chain]]') return (
-              <figure key={key} className="venn-figure">
-                <svg viewBox="0 0 360 200" role="img" aria-label="マルコフ連鎖の状態遷移図：晴れと雨の2状態と推移確率" className="venn-svg ci-svg">
-                  <defs>
-                    <marker id="mkArrow" markerUnits="userSpaceOnUse" markerWidth={10} markerHeight={10} refX={7} refY={4} orient="auto">
-                      <path d="M0,0 L8,4 L0,8 Z" fill="#475569" />
-                    </marker>
-                  </defs>
-                  <path d="M139,93 Q180,55 221,93" fill="none" stroke="#475569" strokeWidth={1.6} markerEnd="url(#mkArrow)" />
-                  <path d="M221,127 Q180,165 139,127" fill="none" stroke="#475569" strokeWidth={1.6} markerEnd="url(#mkArrow)" />
-                  <path d="M78,98 C40,80 40,140 78,122" fill="none" stroke="#475569" strokeWidth={1.6} markerEnd="url(#mkArrow)" />
-                  <path d="M282,98 C320,80 320,140 282,122" fill="none" stroke="#475569" strokeWidth={1.6} markerEnd="url(#mkArrow)" />
-                  <circle cx={110} cy={110} r={34} fill="#fef3c7" stroke="#d97706" strokeWidth={2} />
-                  <circle cx={250} cy={110} r={34} fill="#dbeafe" stroke="#2563eb" strokeWidth={2} />
-                  <text x={110} y={117} textAnchor="middle" fontSize={20} fontWeight={700} fill="#b45309">晴</text>
-                  <text x={250} y={117} textAnchor="middle" fontSize={20} fontWeight={700} fill="#1d4ed8">雨</text>
-                  <text x={180} y={50} textAnchor="middle" fontSize={12.6} fontWeight={700} fill="#334155">0.2</text>
-                  <text x={180} y={181} textAnchor="middle" fontSize={12.6} fontWeight={700} fill="#334155">0.4</text>
-                  <text x={33} y={114} textAnchor="middle" fontSize={12.6} fontWeight={700} fill="#b45309">0.8</text>
-                  <text x={327} y={114} textAnchor="middle" fontSize={12.6} fontWeight={700} fill="#1d4ed8">0.6</text>
-                </svg>
-                <figcaption className="venn-caption">
-                  行列 P の1行目（晴れから出る矢印）が 0.8 と 0.2、2行目（雨から出る矢印）が 0.4 と 0.6 で、どちらも足すと1です。
-                </figcaption>
-              </figure>
-            );
             if (part === '[[logistic-sigmoid]]') {
               const x0 = 44, x1 = 332, yTop = 30, yBot = 182;
               const px = (eta: number) => x0 + ((eta + 6) / 12) * (x1 - x0);

@@ -45,7 +45,8 @@ const flow: Record<string, Question> = {
     options: [
       { label: '正規分布の性質（PDF・歪度・尖度・MGF）', nextId: null, result: '1.10-normal-dist' },
       { label: '大数の法則・中心極限定理・推定量の条件', nextId: null, result: '1.11-lln-clt' },
-      { label: '十分統計量・順序統計量', nextId: null, result: '1.13-sufficient-stats' },
+      { label: '十分統計量（残す値と捨ててよい値）', nextId: null, result: '1.13-sufficient-stats' },
+      { label: '最大値・最小値・順序統計量', nextId: null, result: '1.9c-extreme-value' },
     ]
   },
   model: {

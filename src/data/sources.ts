@@ -51,6 +51,21 @@ export const moduleSources: Record<string, Source[]> = {
     { title: "Flexible Imputation of Missing Data 第2版、2.3節", publisher: "S. van Buuren", url: "https://stefvanbuuren.name/fimd/sec-whyandwhen.html", use: "多重代入の結果を合わせる式（合計の分散 T）。", viewed: '2026-12-25' },
     { title: "Maximum Likelihood from Incomplete Data via the EM Algorithm（Journal of the Royal Statistical Society: Series B 39巻1号、1〜22ページ）", publisher: "A. P. Dempster、N. M. Laird、D. B. Rubin、1977年", url: "https://doi.org/10.1111/j.2517-6161.1977.tb01600.x", use: "EM アルゴリズムの原論文。要約で、更新のたびに尤度が減らないことと、混合分布への応用。", viewed: '2026-12-25' },
   ],
+  '1.9c-extreme-value': [
+    { title: "過去の気象データ検索「東京 年ごとの値」", publisher: "気象庁", url: "https://www.data.jma.go.jp/stats/etrn/view/annually_s.php?prec_no=44&block_no=47662&year=&month=&day=&view=", use: "1976〜2025年の日降水量の最大。平均、標準偏差、ガンベル分布の母数、10年と100年に1度の値はこの表から計算した値。", viewed: '2026-12-26' },
+  ],
+  '1.10-normal-dist': [
+    { title: "学校保健統計調査 令和7年度 全国表 表1「身長・体重の平均値及び標準偏差」", publisher: "文部科学省、e-Stat", url: "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040409507", use: "17歳男子の平均と標準偏差。", viewed: '2026-12-26' },
+    { title: "同 表2「身長の年齢別分布」", publisher: "文部科学省、e-Stat", url: "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040409508", use: "17歳男子の1cm刻みの割合。平均±標準偏差の範囲に入る割合はこの表から計算した値。", viewed: '2026-12-26' },
+    { title: "同 表3「体重の年齢別分布」", publisher: "文部科学省、e-Stat", url: "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040409509", use: "17歳男子の1kg刻みの割合。範囲に入る割合はこの表から計算した値。", viewed: '2026-12-26' },
+  ],
+  '2.6-glm': [
+    { title: "Challenger O-rings Data（orings）", publisher: "R パッケージ DAAG、Rdatasets", url: "https://vincentarelbundock.github.io/Rdatasets/doc/DAAG/orings.html", use: "23回の気温と、異常の件数。係数、標準誤差、オッズ比、逸脱度はこのデータから計算した値。", viewed: '2026-12-26' },
+    { title: "Report of the Presidential Commission on the Space Shuttle Challenger Accident 第1巻 第4章", publisher: "NASA", url: "https://www.nasa.gov/history/rogersrep/v1ch4.htm", use: "事故の日の継ぎ目の計算上の温度（最も低い所で28±5°F）。", viewed: '2026-12-26' },
+  ],
+  '3.3-markov': [
+    { title: "過去の気象データ検索「東京 2025年 日ごとの値」", publisher: "気象庁", url: "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=44&block_no=47662&year=2025&month=1&day=&view=", use: "2025年1月から12月までの日降水量。雨の日数、推移確率、2日後の割合はこの表から数えた値。", viewed: '2026-12-26' },
+  ],
 };
 
 export const jaDate = (d: string) => d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日');

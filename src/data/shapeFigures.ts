@@ -7,6 +7,7 @@
 
 import { normals, partialCorrStats } from './corrFigures';
 import { mulberry32, standardNormalPairs, whitenedPairs, drawZ, drawMeanSd, runMetropolis, mcmcTarget, CI_MU, CI_SIGMA, CI_N, CI_SEED_Z, CI_SEED_S } from '../utils/simDraws';
+import { TOKYO_MAX_DAILY_RAIN, TOKYO_2025_RAIN, HEIGHT17, WEIGHT17, ORINGS } from './realData';
 
 const INDIGO = '#4338ca';
 const AMBER = '#d97706';
@@ -1763,25 +1764,6 @@ function maxCdf(): string {
   return fig(svg, cap);
 }
 
-// ============ 1.9：100年に1度の水位（年最大水位がガンベル分布 μ = 3m、σ = 0.5m のとき） ============
-function returnLevel(): string {
-  const W = 344, H = 240, mu = 3, sg = 0.5;
-  const b: Box = { x: 14, y: 30, w: 316, h: 150, xMin: 1.8, xMax: 6.6, yMax: 0.8 };
-  const fz = (x: number) => { const z = (x - mu) / sg; return Math.exp(-(z + Math.exp(-z))) / sg; };
-  const lev = (T: number) => mu - sg * Math.log(-Math.log(1 - 1 / T));
-  const x10 = lev(10), x100 = lev(100);
-  const svg = `${svgOpen(W, H, '年最大水位の分布（ガンベル分布）。上側1%の境目が100年に1度の水位、10%の境目が10年に1度の水位')}
-    ${area(b, fz, x10, 6.6, AMBER, 0.25)}${area(b, fz, x100, 6.6, ROSE, 0.45)}
-    ${curve(b, fz, INDIGO, 1.8, 6.6, 2.2)}
-    ${[{ x: x10, c: '#b45309', t: '10年に1度' }, { x: x100, c: ROSE, t: '100年に1度' }].map(({ x, c, t }, i) => `<line x1="${f1(PX(b, x))}" y1="${b.y + 6 + i * 26}" x2="${f1(PX(b, x))}" y2="${b.y + b.h}" stroke="${c}" stroke-width="1.3" stroke-dasharray="4 3" />
-      <text x="${f1(PX(b, x) + (i ? -4 : 4))}" y="${b.y + 14 + i * 26}" text-anchor="${i ? 'end' : 'start'}" font-size="12.4" font-weight="700" fill="${c}">${t} ${f1(x)}m</text>`).join('')}
-    ${axes(b, [2, 3, 4, 5, 6])}
-    <text x="${b.x + b.w / 2}" y="${H - 22}" text-anchor="middle" font-size="12.4" fill="${SLATE}">横軸＝その年の最大水位（m）</text>
-    <text x="${b.x + b.w / 2}" y="${H - 5}" text-anchor="middle" font-size="12.4" fill="${SLATE}">ガンベル分布（位置 3m・尺度 0.5m）の例</text>
-  </svg>`;
-  const cap = `塗った部分は、その年の最大水位が境目を超える確率です。橙の10%の境目は μ + 2.25σ、赤の1%の境目は μ + 4.60σ です。`;
-  return fig(svg, cap);
-}
 
 // ============ 1.9：極値分布の3つの型（一般極値分布 ξ = −0.5, 0, 0.5） ============
 function gevTypes(): string {
@@ -1891,7 +1873,7 @@ function maxShifted(): string {
   return fig(svg, cap);
 }
 
-// ============ 1.9c：毎日の水位から、年ごとの最大値を1つずつ取り出す ============
+// ============ 1.9c：毎日の雨量から、年ごとの最大値を1つずつ取り出す ============
 function annualMax(): string {
   const W = 344, H = 200;
   const r = mulberry32(19011);
@@ -1905,7 +1887,7 @@ function annualMax(): string {
   const cols = [INDIGO, AMBER, TEAL];
   const maxes = vals.map((a) => { let k = 0; a.forEach((v, i) => { if (v > a[k]) k = i; }); return { k, v: a[k] }; });
   const hx = 300;
-  const svg = `${svgOpen(W, H, '3年分の毎日の水位の折れ線。各年の最大の点に印を付け、右の列に年最大値として3つ並べる')}
+  const svg = `${svgOpen(W, H, '3年分の毎日の雨量の折れ線。各年の最大の点に印を付け、右の列に年最大値として3つ並べる')}
     ${[1, 2].map((y) => `<line x1="${f1(X(y, 0))}" y1="${L.y}" x2="${f1(X(y, 0))}" y2="${L.y + L.h}" stroke="#e2e8f0" />`).join('')}
     ${vals.map((a, y) => `<polyline points="${a.map((v, d) => `${f1(X(y, d))},${f1(Y(v))}`).join(' ')}" fill="none" stroke="${SLATE}" stroke-width="1" />`).join('')}
     ${maxes.map(({ k, v }, y) => `<circle cx="${f1(X(y, k))}" cy="${f1(Y(v))}" r="4" fill="${cols[y]}" />
@@ -1913,7 +1895,7 @@ function annualMax(): string {
       <circle cx="${hx}" cy="${f1(Y(v))}" r="4" fill="${cols[y]}" />
       <text x="${f1(X(y, days / 2))}" y="${L.y + L.h + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${y + 1}年目</text>`).join('')}
     <line x1="${L.x}" y1="${L.y + L.h}" x2="${L.x + L.w}" y2="${L.y + L.h}" stroke="${SLATE}" />
-    <text x="${L.x}" y="${L.y - 14}" font-size="12.4" fill="${SLATE}">毎日の水位</text>
+    <text x="${L.x}" y="${L.y - 14}" font-size="12.4" fill="${SLATE}">毎日の雨量</text>
     <text x="${hx}" y="${L.y - 14}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">年最大値</text>
     <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">1年に1つ取り出した値を何年分も集め、その分布を見る</text>
   </svg>`;
@@ -2577,33 +2559,6 @@ function medianSpread(): string {
   return fig(svg, cap);
 }
 
-// ============ 1.17：母分散の比の信頼区間（n₁ = n₂ = 30、s₁ = 2.5、s₂ = 1.5） ============
-function varRatioCi(): string {
-  const W = 344, H = 312, df = 29, r = 6.25 / 2.25, hi = 2.101, lo = 1 / hi;
-  const top: Box = { x: 14, y: 30, w: 316, h: 120, xMin: 0, xMax: 3, yMax: 1.25 };
-  const f = fPdf(df, df);
-  const nl: Box = { x: 14, y: 206, w: 316, h: 54, xMin: 0, xMax: 7, yMax: 1 };
-  const yL = nl.y + nl.h;
-  const svg = `${svgOpen(W, H, 'F(29,29) 分布の両側2.5%点は0.48と2.10。標本分散の比2.78をそれぞれで割ると、母分散の比の95%信頼区間は1.32から5.84で、1を含まない')}
-    <text x="${top.x}" y="${top.y - 12}" font-size="12.4" font-weight="700" fill="${INK}">F(29, 29) の両側に 2.5% ずつ</text>
-    ${area(top, f, 0.01, lo, ROSE, 0.4)}${area(top, f, hi, 3, ROSE, 0.4)}${curve(top, f, INDIGO, 0.01, 3, 2.2)}
-    <text x="${f1(PX(top, 0.4))}" y="${f1(PY(top, 0.22))}" text-anchor="end" font-size="12.4" font-weight="700" fill="${ROSE}">0.48</text>
-    <text x="${f1(PX(top, hi))}" y="${f1(PY(top, 0.32))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">2.10</text>
-    ${axes(top, [0, 1, 2, 3])}
-    <text x="${nl.x}" y="${nl.y - 12}" font-size="12.4" font-weight="700" fill="${INK}">母分散の比 σ₁²/σ₂² の95%信頼区間</text>
-    <line x1="${f1(PX(nl, 1))}" y1="${nl.y - 4}" x2="${f1(PX(nl, 1))}" y2="${yL}" stroke="${SLATE}" stroke-width="1.2" stroke-dasharray="3 3" />
-    <text x="${f1(PX(nl, 1) + 5)}" y="${nl.y + 6}" font-size="12.4" fill="${SLATE}">比が1＝等しい</text>
-    <line x1="${f1(PX(nl, r / hi))}" y1="${yL - 22}" x2="${f1(PX(nl, r * hi))}" y2="${yL - 22}" stroke="${TEAL}" stroke-width="4" stroke-linecap="round" />
-    <circle cx="${f1(PX(nl, r))}" cy="${yL - 22}" r="5" fill="${INK}" />
-    <text x="${f1(PX(nl, r))}" y="${yL - 32}" text-anchor="middle" font-size="12.4" fill="${INK}">2.78</text>
-    <text x="${f1(PX(nl, r / hi))}" y="${yL - 32}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">1.32</text>
-    <text x="${f1(PX(nl, r * hi))}" y="${yL - 32}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${TEAL}">5.84</text>
-    ${axes(nl, [0, 1, 2, 3, 4, 5, 6, 7])}
-    <text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">黒丸＝標本分散の比 2.5² / 1.5² ＝ 2.78</text>
-  </svg>`;
-  const cap = `2.78 を上側の点 2.10 で割ると下端、下側の点 0.48 で割ると上端になります（上と下が入れ替わる）。`;
-  return fig(svg, cap);
-}
 
 // ============ 1.4：分位点関数（CDF を逆に読む） ============
 function quantileFn(): string {
@@ -4002,34 +3957,6 @@ function ridgeCv(): string {
   return fig(svg, cap);
 }
 
-// ============ 2.6：年齢と発症の確率（シグモイドと、直線で当てはめた場合） ============
-function logitAge(): string {
-  const W = 340, H = 236, b0 = -5, b1 = 0.08;
-  const bx = { x: 40, y: 22, w: 286, h: 170 }, xMin = 20, xMax = 100, yMin = -0.2, yMax = 1.1;
-  const X = (v: number) => bx.x + ((v - xMin) / (xMax - xMin)) * bx.w;
-  const Y = (v: number) => bx.y + bx.h - ((v - yMin) / (yMax - yMin)) * bx.h;
-  const p = (a: number) => 1 / (1 + Math.exp(-(b0 + b1 * a)));
-  const s = (p(60) - p(40)) / 20, line = (a: number) => p(40) + s * (a - 40);
-  const pts = Array.from({ length: 81 }, (_, i) => xMin + i).map((a) => `${f1(X(a))},${f1(Y(p(a)))}`).join(' ');
-  const ages = [30, 40, 50, 60, 70];
-  const xOver = 40 + (1 - p(40)) / s, xUnder = 40 - p(40) / s;
-  const svg = `${svgOpen(W, H, `横軸は年齢、縦軸は発症の確率。曲線は −5＋0.08×年齢 から求めた確率で、0と1の間に収まる。橙の段は10歳ごとの確率の増え方で、30→40歳 +${(p(40) - p(30)).toFixed(3)}、50→60歳 +${(p(60) - p(50)).toFixed(3)}。灰色の破線は確率をそのまま直線で表した場合で、${Math.round(xUnder)}歳より下で0を下回り、${Math.round(xOver)}歳より上で1を超える`)}
-    ${[0, 0.5, 1].map((v) => `<line x1="${bx.x}" y1="${f1(Y(v))}" x2="${bx.x + bx.w}" y2="${f1(Y(v))}" stroke="${v === 0.5 ? '#e2e8f0' : '#cbd5e1'}" ${v === 0.5 ? '' : 'stroke-dasharray="3 3"'} /><text x="${bx.x - 5}" y="${f1(Y(v) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
-    <line x1="${bx.x}" y1="${bx.y + bx.h}" x2="${bx.x + bx.w}" y2="${bx.y + bx.h}" stroke="${SLATE}" />
-    ${[20, 40, 60, 80, 100].map((v) => `<text x="${f1(X(v))}" y="${bx.y + bx.h + 15}" text-anchor="middle" font-size="12" fill="${SLATE}">${v}</text>`).join('')}
-    <line x1="${f1(X(xMin))}" y1="${f1(Y(line(xMin)))}" x2="${f1(X(xMax))}" y2="${f1(Y(line(xMax)))}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 3" />
-    <polyline points="${pts}" fill="none" stroke="${TEAL}" stroke-width="2.4" />
-    ${ages.map((a) => `<circle cx="${f1(X(a))}" cy="${f1(Y(p(a)))}" r="3.6" fill="${TEAL}" />`).join('')}
-    ${[[30, 40], [50, 60]].map(([a, z]) => `<polyline points="${f1(X(a))},${f1(Y(p(a)))} ${f1(X(z))},${f1(Y(p(a)))} ${f1(X(z))},${f1(Y(p(z)))}" fill="none" stroke="${AMBER}" stroke-width="1.8" />${halo(X(z) + 4, (Y(p(a)) + Y(p(z))) / 2 + 4, `+${(p(z) - p(a)).toFixed(3)}`, AMBER, { bold: true, size: 12 })}`).join('')}
-    <text x="${f1(X(70) + 6)}" y="${f1(Y(p(70)) + 14)}" font-size="12" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">70歳 ${f2(p(70))}</text>
-    <text x="${f1(X(30) + 8)}" y="${f1(Y(-0.1) + 4)}" font-size="12" fill="${TEAL}" stroke="#fff" stroke-width="3" paint-order="stroke">30歳 ${f2(p(30))}</text>
-    <text x="${f1(X(xMax) - 2)}" y="${f1(Y(1.07) + 2)}" text-anchor="end" font-size="12" fill="#64748b" stroke="#fff" stroke-width="3" paint-order="stroke">直線は1を超える</text>
-    <text x="${bx.x + 4}" y="${bx.y - 8}" font-size="12" fill="${SLATE}">確率 p</text>
-    <text x="${W / 2 + 10}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">年齢（歳）</text>
-  </svg>`;
-  const cap = `点は下の表の5つの年齢です。どの10歳もオッズは同じ2.23倍ですが、確率の増え方（橙の段）は30→40歳で +${(p(40) - p(30)).toFixed(3)}、50→60歳で +${(p(60) - p(50)).toFixed(3)} と違います。曲線は確率が0と1の間に収まり、確率が0.5になる62.5歳で最も急に上がります。灰色の破線は、40歳と60歳の確率を通る直線で確率を表した場合で、${Math.round(xUnder)}歳より下で0を下回り、${Math.round(xOver)}歳より上で1を超えてしまいます。`;
-  return fig(svg, cap);
-}
 
 // ============ 2.6：ロジットとプロビットの曲線を比べる ============
 function logitProbit(): string {
@@ -4054,36 +3981,6 @@ function logitProbit(): string {
     ${panel(196, `ロジット側を ×${k}`, (z) => lg(k * z), '線形予測子')}
   </svg>`;
   const cap = `左：同じ値の線形予測子を入れると、プロビットの方が急に上がります（確率の差は最大 ${f2(d1)}）。右：ロジットの線形予測子を ${k} 倍にすると、2本はほぼ重なり、差は最大 ${d2.toFixed(3)} です。ロジットの係数がプロビットの約 ${k} 倍になるのはこのためです。`;
-  return fig(svg, cap);
-}
-// ============ 2.6：隠れ層なし（＝ロジスティック回帰）と隠れ層1層のネットワーク ============
-function nnLayers(): string {
-  const W = 340, H = 228, r = 12;
-  const ins = [70, 110, 150], hid = [52, 92, 132, 172], outY = 110;
-  const edge = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1 + r}" y1="${y1}" x2="${x2 - r}" y2="${y2}" stroke="#94a3b8" stroke-width="1.2" />`;
-  const node = (x: number, y: number, label: string, col: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${col}" stroke-width="2" /><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" fill="${INK}">${label}</text>`;
-  const inputs = (x: number) => ins.map((y, i) => node(x, y, `x${'₁₂₃'[i]}`, INDIGO)).join('');
-  const lx = 26, lo = 104, rx = 166, rh = 238, ro = 312;
-  const nLeft = ins.length, nRight = ins.length * hid.length + hid.length;
-  const svg = `${svgOpen(W, H, `左は入力3つから出力 p へ直接つながる隠れ層なしのネットワークで、ロジスティック回帰と同じ。重みの線は${nLeft}本。右は間に4つのユニットの隠れ層を置いたもので、重みの線は${nRight}本`)}
-    <text x="${(lx + lo) / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">隠れ層なし</text>
-    <text x="${(lx + lo) / 2}" y="33" text-anchor="middle" font-size="12" fill="${SLATE}">＝ロジスティック回帰</text>
-    <text x="${(rx + ro) / 2}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">隠れ層1層</text>
-    <line x1="136" y1="8" x2="136" y2="${H - 8}" stroke="#e2e8f0" />
-    ${ins.map((y) => edge(lx, y, lo, outY)).join('')}
-    ${ins.map((y) => hid.map((h) => edge(rx, y, rh, h)).join('')).join('')}
-    ${hid.map((h) => edge(rh, h, ro, outY)).join('')}
-    ${inputs(lx)}${node(lo, outY, 'p', TEAL)}
-    ${inputs(rx)}${hid.map((h) => node(rh, h, '', AMBER)).join('')}${node(ro, outY, 'p', TEAL)}
-    <text x="${lx}" y="${H - 22}" text-anchor="middle" font-size="12" fill="${SLATE}">入力</text>
-    <text x="${lo}" y="${H - 22}" text-anchor="middle" font-size="12" fill="${SLATE}">出力</text>
-    <text x="${rx}" y="${H - 22}" text-anchor="middle" font-size="12" fill="${SLATE}">入力</text>
-    <text x="${rh}" y="${H - 22}" text-anchor="middle" font-size="12" fill="${AMBER}">隠れ層</text>
-    <text x="${ro}" y="${H - 22}" text-anchor="middle" font-size="12" fill="${SLATE}">出力</text>
-    <text x="${(lx + lo) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">重み ${nLeft} 個</text>
-    <text x="${(rx + ro) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="${SLATE}">重み ${ins.length}×${hid.length}＋${hid.length}＝${nRight} 個</text>
-  </svg>`;
-  const cap = `線1本が重み1個です（定数項は除く）。右の隠れ層の丸は、それぞれ入力の線形の式を活性化関数に通した値で、出力 p はその4つの値の線形の式をシグモイド関数に通したものです。`;
   return fig(svg, cap);
 }
 // ============ 2.6 節1：確率 → オッズ → 対数オッズ（3本の数直線） ============
@@ -4244,39 +4141,6 @@ function glmLink(): string {
   return fig(svg, cap);
 }
 
-// ============ 2.6 節4：S 字を2つ重ねると山ができる（隠れ層2ユニット） ============
-function nnHump(): string {
-  const W = 340, H = 300;
-  const sg = (z: number) => 1 / (1 + Math.exp(-z));
-  const h1 = (x: number) => sg(3 * (x - 3)), h2 = (x: number) => sg(3 * (x - 7));
-  const out = (x: number) => 0.1 + 0.8 * (h1(x) - h2(x));
-  const A = plane({ x0: 20, y0: 40, w: 132, h: 80, xMin: -3, xMax: 3, yMin: 0, yMax: 1.5 });
-  const B = plane({ x0: 186, y0: 40, w: 140, h: 80, xMin: 0, xMax: 10, yMin: 0, yMax: 1 });
-  const C = plane({ x0: 40, y0: 180, w: 286, h: 80, xMin: 0, xMax: 10, yMin: 0, yMax: 1 });
-  // 山なりの目標に、S 字1本（単調）で一番近い形の例：0〜10 の格子で二乗誤差が最小の単調ロジスティックを粗く探す
-  let best = { a: 0, b: 0, e: Infinity };
-  for (let a = -3; a <= 3; a += 0.05) for (let b = 0; b <= 10; b += 0.1) { let e = 0; for (let x = 0; x <= 10; x += 0.25) e += (sg(a * (x - b)) - out(x)) ** 2; if (e < best.e) best = { a, b, e }; }
-  const single = (x: number) => sg(best.a * (x - best.b));
-  const svg = `${svgOpen(W, H, '左上は活性化関数の形で、シグモイド関数は0から1へ上がる S 字、ReLU は負の入力で0、正の入力でそのまま。右上は隠れ層の2つのユニットの出力で、x＝3 と x＝7 で上がる S 字。下は2つの差で作った山なりの曲線と、S 字1本では山を表せないことを比べた図')}
-    <text x="${A.X(0)}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">① 活性化関数</text>
-    ${A.line((z) => Math.max(0, z), AMBER, 2.2, -3, 1.45)}${A.line(sg, INDIGO, 2.2, -3, 3, '5 3')}
-    ${A.xAxis([-3, 0, 3])}
-    ${halo(A.X(-2.9), A.Y(1.25), 'シグモイド', INDIGO, { size: 12 })}${halo(A.X(1.4), A.Y(0.35), 'ReLU', AMBER, { size: 12 })}
-    <text x="${B.X(5)}" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">② 隠れ層の2ユニット</text>
-    ${B.line(h1, TEAL, 2.2)}${B.line(h2, ROSE, 2.2)}
-    ${B.xAxis([0, 3, 7, 10])}
-    ${halo(B.X(0.2), B.Y(0.82), 'h₁', TEAL, { bold: true, size: 12 })}${halo(B.X(8.6), B.Y(0.7), 'h₂', ROSE, { bold: true, size: 12 })}
-    <text x="${C.X(5)}" y="${C.y0 - 18}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">③ h₁−h₂ で山ができる（S 字1本では無理）</text>
-    ${C.yTicks([0, 0.5, 1])}
-    ${C.line(single, SLATE, 1.8, 0, 10, '5 3')}${C.line(out, INDIGO, 2.4)}
-    ${C.xAxis([0, 2, 4, 6, 8, 10])}
-    ${halo(C.X(5), C.Y(out(5)) - 6, '隠れ層2ユニット', INDIGO, { anchor: 'middle', bold: true, size: 12 })}
-    ${halo(C.X(9.8), C.Y(single(9.8)) - 6, 'S 字1本', SLATE, { anchor: 'end', size: 12 })}
-    ${footLines(W, H, [{ s: '②③の横軸＝入力 x、③の縦軸＝確率 p' }])}
-  </svg>`;
-  const cap = `②の2つのユニットは、どちらも入力の線形の式をシグモイド関数に通しただけの S 字です。③のように一方から他方を引くと、上がって下がる山になります。隠れ層を置かないロジスティック回帰（S 字1本、破線は最も近いもの）では山は表せません。`;
-  return fig(svg, cap);
-}
 // ============ 2.6 節2：右の裾 1−p を対数の目盛りで比べる ============
 function probitTail(): string {
   const W = 340, H = 250, k = 1.7;
@@ -4348,31 +4212,31 @@ function devianceDiff(): string {
 }
 // ============ 2.6 節1：オッズ比の信頼区間（係数の区間を指数に戻す） ============
 function orCi(): string {
-  const W = 340, H = 206, b = 0.08, se = 0.02, z = 1.96;
+  const W = 340, H = 206, { b: slope, se } = fitLogit(ORINGS), b = -slope, z = 1.96;
   const lo = b - z * se, hi = b + z * se, E = Math.exp;
-  const top = { y: 52, min: 0, max: 0.16 }, bot = { y: 140, min: 0.98, max: 1.18 };
+  const top = { y: 52, min: 0, max: 0.5 }, bot = { y: 140, min: 0.92, max: 1.66 };
   const x0 = 30, x1 = 322;
   const X = (r: { min: number; max: number }, v: number) => x0 + ((v - r.min) / (r.max - r.min)) * (x1 - x0);
   const mk = 'or-ci-arrow';
-  const svg = `${svgOpen(W, H, `上は係数の目盛りで、推定値 ${b} の両側に 1.96×${se}＝${(z * se).toFixed(3)} をとった区間 ${lo.toFixed(3)}〜${hi.toFixed(3)}。下はオッズ比の目盛りで、両端を指数に戻した ${f2(E(lo))}〜${f2(E(hi))}、真ん中は ${E(b).toFixed(3)}。区間は1を含まない`)}
+  const svg = `${svgOpen(W, H, `上は係数の目盛りで、推定値 ${b.toFixed(3)} の両側に 1.96×${se.toFixed(3)}＝${(z * se).toFixed(3)} をとった区間 ${lo.toFixed(3)}〜${hi.toFixed(3)}。下はオッズ比の目盛りで、両端を指数に戻した ${f2(E(lo))}〜${f2(E(hi))}、真ん中は ${E(b).toFixed(3)}。区間は1を含まない`)}
     <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
-    <text x="${x0}" y="18" font-size="12.4" font-weight="700" fill="${INK}">係数 β（左右対称）</text>
+    <text x="${x0}" y="18" font-size="12.4" font-weight="700" fill="${INK}">1°F 下がるときの対数オッズの変化（左右対称）</text>
     <line x1="${x0}" y1="${top.y}" x2="${x1}" y2="${top.y}" stroke="${SLATE}" />
-    ${[0, 0.04, 0.08, 0.12, 0.16].map((t) => `<text x="${f1(X(top, t))}" y="${top.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    ${[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((t) => `<text x="${f1(X(top, t))}" y="${top.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
     <line x1="${f1(X(top, lo))}" y1="${top.y}" x2="${f1(X(top, hi))}" y2="${top.y}" stroke="${INDIGO}" stroke-width="5" />
     <circle cx="${f1(X(top, b))}" cy="${top.y}" r="4.6" fill="${INK}" />
-    ${halo(X(top, lo), top.y - 9, lo.toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 12 })}${halo(X(top, hi), top.y - 9, hi.toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 12 })}${halo(X(top, b), top.y - 9, `${b}±${(z * se).toFixed(3)}`, INK, { anchor: 'middle', size: 12 })}
+    ${halo(X(top, lo), top.y - 9, lo.toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 12 })}${halo(X(top, hi), top.y - 9, hi.toFixed(3), INDIGO, { anchor: 'middle', bold: true, size: 12 })}${halo(X(top, b), top.y - 9, `${b.toFixed(3)}±${(z * se).toFixed(3)}`, INK, { anchor: 'middle', size: 12 })}
     ${[lo, b, hi].map((v) => `<line x1="${f1(X(top, v))}" y1="${top.y + 22}" x2="${f1(X(bot, E(v)))}" y2="${bot.y - 22}" stroke="${SLATE}" stroke-dasharray="3 3" marker-end="url(#${mk})" />`).join('')}
     ${halo((X(top, b) + X(bot, E(b))) / 2 + 8, (top.y + bot.y) / 2 + 4, 'e<tspan baseline-shift="super" font-size="9">β</tspan> に戻す', SLATE, { size: 12 })}
     <line x1="${x0}" y1="${bot.y}" x2="${x1}" y2="${bot.y}" stroke="${SLATE}" />
-    ${[1, 1.05, 1.1, 1.15].map((t) => `<text x="${f1(X(bot, t))}" y="${bot.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
+    ${[1, 1.2, 1.4, 1.6].map((t) => `<text x="${f1(X(bot, t))}" y="${bot.y + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
     <line x1="${f1(X(bot, 1))}" y1="${bot.y - 10}" x2="${f1(X(bot, 1))}" y2="${bot.y + 4}" stroke="${ROSE}" stroke-width="1.6" />
     <line x1="${f1(X(bot, E(lo)))}" y1="${bot.y}" x2="${f1(X(bot, E(hi)))}" y2="${bot.y}" stroke="${TEAL}" stroke-width="5" />
     <circle cx="${f1(X(bot, E(b)))}" cy="${bot.y}" r="4.6" fill="${INK}" />
     ${halo(X(bot, E(lo)), bot.y - 9, f2(E(lo)), TEAL, { anchor: 'middle', bold: true, size: 12 })}${halo(X(bot, E(hi)), bot.y - 9, f2(E(hi)), TEAL, { anchor: 'middle', bold: true, size: 12 })}
     ${footLines(W, H, [{ s: 'オッズ比（真ん中から右へ少し長い）', color: TEAL }])}
   </svg>`;
-  const cap = `年齢の係数 ${b} の標準誤差が ${se} と出たとした例です。係数の区間 ${lo.toFixed(3)}〜${hi.toFixed(3)} の両端を指数に戻すと、オッズ比の95%信頼区間は ${f2(E(lo))}〜${f2(E(hi))} です。1（オッズが変わらない）を含まないので、年齢の効果は5%水準で有意です。`;
+  const cap = `気温の係数 −${b.toFixed(3)} の符号を変え、1°F 下がるときの変化にそろえました。標準誤差は ${se.toFixed(3)} です。区間 ${lo.toFixed(3)}〜${hi.toFixed(3)} の両端を指数に戻すと、オッズ比の95%信頼区間は ${f2(E(lo))}〜${f2(E(hi))} で、1（オッズが変わらない）をわずかに外れます。`;
   return fig(svg, cap);
 }
 // ============ 1.13：合計3人と分かれば、内訳の確率は λ によらない ============
@@ -10368,26 +10232,6 @@ function semFitLines(): string {
   const cap = `CFI と RMSEA は良い向きが逆です。χ² 検定は帰無仮説が「モデルが正しい」なので、棄却されない（P 値が大きい）ほうが良い結果です。`;
   return fig(svg, cap);
 }
-// ============ 2.7b 節3：3手法の選び方 ============
-function mv3Choose(): string {
-  const W = 344, H = 250;
-  const mk = 'mv3-arrow';
-  const node = (x: number, y: number, w: number, lines: { s: string; b?: boolean; c?: string }[], col: string) => `<rect x="${x}" y="${y}" width="${w}" height="${12 + lines.length * 16}" rx="6" fill="${col}" fill-opacity="0.1" stroke="${col}" stroke-width="1.4" />${lines.map((l, i) => `<text x="${x + w / 2}" y="${y + 19 + i * 16}" text-anchor="middle" font-size="12" fill="${l.c || INK}"${l.b ? ' font-weight="700"' : ''}>${l.s}</text>`).join('')}`;
-  const ar = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SLATE}" stroke-width="1.5" marker-end="url(#${mk})" />`;
-  const svg = `${svgOpen(W, H, 'データが分割表なら対応分析。量的なデータで、2組の変数の関連の強さを知りたいなら正準相関分析、直接測れない概念を含む因果の仮説を確かめたいなら共分散構造分析')}
-    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
-    ${node(102, 6, 140, [{ s: 'データの形は？', b: true }], INK)}
-    ${ar(140, 34, 70, 62)}${ar(204, 34, 262, 62)}
-    ${halo(84, 44, '分割表', SLATE, { anchor: 'end', size: 12 })}${halo(250, 44, '量的', SLATE, { size: 12 })}
-    ${node(6, 66, 128, [{ s: '対応分析', b: true }, { s: '年代 × 飲み物' }, { s: '構造を探す', c: AMBER }], AMBER)}
-    ${node(196, 66, 142, [{ s: '知りたいことは？', b: true }], INK)}
-    ${ar(236, 94, 120, 144)}${ar(282, 94, 270, 144)}
-    ${node(6, 148, 160, [{ s: '2組の関連の強さ', c: SLATE }, { s: '正準相関分析', b: true }, { s: '理系科目 × 文系科目' }, { s: '構造を探す', c: TEAL }], TEAL)}
-    ${node(178, 148, 160, [{ s: '測れない概念を含む仮説', c: SLATE }, { s: '共分散構造分析', b: true }, { s: '学習意欲 → 学力' }, { s: '仮説を確かめる', c: ROSE }], ROSE)}
-  </svg>`;
-  const cap = `分割表なら対応分析です。量的なデータなら、知りたいことで正準相関分析と SEM に分かれます。`;
-  return fig(svg, cap);
-}
 
 // ============ 2.5：第9章の多変量解析の選び方（目的変数の有無→何を見たいか） ============
 function mvChoose(): string {
@@ -10619,36 +10463,21 @@ function stateSpace(): string {
   return fig(svg, cap);
 }
 
-// ============ 3.3：晴れ・雨の連鎖が定常分布 2/3 へ近づく ============
+// ============ 3.3 節2：雨の確率が定常分布へ近づく ============
 function markovConverge(): string {
-  const days = 8;
-  const fromSun: number[] = [1], fromRain: number[] = [0];
-  for (let t = 1; t <= days; t++) {
-    const s = fromSun[t - 1], r = fromRain[t - 1];
-    fromSun.push(0.8 * s + 0.4 * (1 - s));
-    fromRain.push(0.8 * r + 0.4 * (1 - r));
-  }
-  const W = 350, H = 230;
-  const x0 = 44, x1 = 336, yT = 26, yB = 186;
-  const px = (t: number) => x0 + (t / days) * (x1 - x0);
-  const py = (p: number) => yB - p * (yB - yT);
-  const line = (v: number[], c: string, dash = '') => `<polyline points="${v.map((p, t) => `${f1(px(t))},${f1(py(p))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2" ${dash ? `stroke-dasharray="${dash}"` : ''} />
-    ${v.map((p, t) => `<circle cx="${f1(px(t))}" cy="${f1(py(p))}" r="3.2" fill="${c}" />`).join('')}`;
-  const lab = (v: number[], t: number, c: string, dy: number) => `<text x="${f1(px(t) + 13)}" y="${f1(py(v[t]) + dy)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${c}">${v[t] === 1 || v[t] === 0 ? v[t] : f2(v[t])}</text>`;
-  const svg = `${svgOpen(W, H, '今日が晴れでも雨でも、何日か先に晴れである確率は 2/3 に近づく')}
-    ${[0, 0.5, 1].map((p) => `<line x1="${x0}" y1="${f1(py(p))}" x2="${x1}" y2="${f1(py(p))}" stroke="#e2e8f0" /><text x="${x0 - 6}" y="${f1(py(p) + 4)}" text-anchor="end" font-size="12" fill="${SLATE}">${p}</text>`).join('')}
-    <line x1="${x0}" y1="${f1(py(2 / 3))}" x2="${x1}" y2="${f1(py(2 / 3))}" stroke="${INK}" stroke-dasharray="4 3" />
-    <text x="${x1}" y="${f1(py(2 / 3) - 6)}" text-anchor="end" font-size="12" font-weight="700" fill="${INK}">2/3</text>
-    ${line(fromSun, AMBER)}${line(fromRain, INDIGO)}
-    ${[1, 2, 3].map((t) => lab(fromSun, t, '#b45309', -8)).join('')}
-    ${[1, 2, 3].map((t) => lab(fromRain, t, INDIGO, 17)).join('')}
-    <text x="${f1(px(0) + 8)}" y="${f1(py(1) + 4)}" font-size="12" font-weight="700" fill="#b45309">今日が晴れ</text>
-    <text x="${f1(px(0) + 8)}" y="${f1(py(0) - 6)}" font-size="12" font-weight="700" fill="${INDIGO}">今日が雨</text>
-    ${range(0, days).map((t) => `<text x="${f1(px(t))}" y="${yB + 16}" text-anchor="middle" font-size="12" fill="${SLATE}">${t}</text>`).join('')}
-    <text x="${(x0 + x1) / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${SLATE}">何日後か　（縦軸：その日が晴れの確率）</text>
-  </svg>`;
-  const cap = `今日が晴れなら 1 → 0.8 → 0.72 → 0.688、雨なら 0 → 0.4 → 0.56 → 0.624 と進み、どちらも 2/3（点線）に近づきます。2本の差は1日ごとに 0.4 倍に縮みます。`;
-  return fig(svg, cap);
+  const { dr, rr } = RAIN_P, days = 6, pi = dr / (dr + 1 - rr);
+  const go = (s: number) => { const v = [s]; for (let t = 1; t <= days; t++) v.push(v[t - 1] * rr + (1 - v[t - 1]) * dr); return v; };
+  const rain = go(1), dry = go(0), W = 344, H = 250;
+  const P = plane({ x0: 34, y0: 22, w: 296, h: 170, xMin: 0, xMax: days, yMin: 0, yMax: 1 });
+  const ser = (v: number[], c: string) => `<polyline points="${v.map((p, t) => `${f1(P.X(t))},${f1(P.Y(p))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2.2" />${v.map((p, t) => `<circle cx="${f1(P.X(t))}" cy="${f1(P.Y(p))}" r="3.4" fill="${c}" />`).join('')}`;
+  const svg = `${svgOpen(W, H, `今日が雨でも降らない日でも、何日か先に雨である確率は${f3(pi)}に近づく`)}
+    ${P.yTicks([0, 0.5, 1])}<line x1="34" y1="${f1(P.Y(pi))}" x2="330" y2="${f1(P.Y(pi))}" stroke="${INK}" stroke-dasharray="4 3" />
+    ${halo(330, P.Y(pi) - 10, `定常分布 ${f3(pi)}`, INK, { anchor: 'end', bold: true })}
+    ${ser(rain, INDIGO)}${ser(dry, '#b45309')}
+    ${halo(P.X(0) + 10, P.Y(0.96), '今日が雨', INDIGO, { bold: true })}${halo(P.X(0) + 14, P.Y(0.02), '今日は降らない', '#b45309', { bold: true })}
+    ${halo(P.X(1) + 8, P.Y(rain[1]) - 4, f3(rain[1]), INDIGO)}${halo(P.X(2) + 2, P.Y(rain[2]) - 10, f3(rain[2]), INDIGO)}
+    ${P.xAxis(range(0, days))}${footLines(W, H, [{ s: '横軸＝何日先か、縦軸＝その日が雨である確率' }])}</svg>`;
+  return fig(svg, `今日が雨なら 1 → ${[1, 2, 3].map((i) => f3(rain[i])).join(' → ')}、降らないなら 0 → ${[1, 2, 3].map((i) => f3(dry[i])).join(' → ')} と進みます。2本の差は1日ごとに ${f2(rr - dr)} 倍に縮みます。`);
 }
 
 // ============ 3.3：定常分布に近づかない2つの連鎖 ============
@@ -12299,14 +12128,14 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-dice-venn': diceVenn,
   'f-pass-grid': passGrid,
   'f-overfit': overfit,
-  'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-return-level': returnLevel, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts, 'f-max-mean': maxMean, 'f-max-shifted': maxShifted, 'f-annual-max': annualMax, 'f-tail-types': tailTypes, 'f-weibull-mirror': weibullMirror,
+  'f-bivariate': bivariateNormal, 'f-cov-matrix': covMatrix, 'f-transform-strips': transformStrips, 'f-conditional': conditionalNormal, 'f-max-shift': maxShift, 'f-mahalanobis': mahalanobis, 'f-uncorr-dependent': uncorrelatedDependent, 'f-fold-square': foldSquare, 'f-wait-pair': expSum, 'f-shear-area': shearArea, 'f-shear-half': shearHalf, 'f-max-cdf': maxCdf, 'f-gev-types': gevTypes, 'f-marginal': marginalNormal, 'f-linear-uv': linearUV, 'f-independent-slices': independentSlices, 'f-min-parts': minParts, 'f-max-mean': maxMean, 'f-max-shifted': maxShifted, 'f-annual-max': annualMax, 'f-tail-types': tailTypes, 'f-weibull-mirror': weibullMirror,
   'f-lln': lln,
   'f-cauchy-mean': cauchyMean,
   'f-mean-narrow': meanNarrow,
   'f-dist-family': distFamily,
   'f-noncentral-t': noncentralT, 'f-chi2-tail': chi2Tail, 'f-t-tail': tTail, 'f-t-fold': tFold, 'f-df-three': dfThree, 'f-t-scale': tScale, 'f-rcbd-layout': rcbdLayout, 'f-rcbd-ss': rcbdSS, 'f-rep-repeat': repVsRepeat, 'f-rcbd-fields': rcbdDots, 'f-bibd': bibdGrid, 'f-latin': latinSquare, 'f-split-plot': splitPlot, 'f-l4-balance': l4Balance, 'f-l4-alias': l4Alias, 'f-confound': confoundFields, 'f-design-choice': designChoice, 'f-half-cube': halfCube, 'f-f-spread': fRatioSpread, 'f-runs-growth': runsGrowth, 'f-ln-df': lnDf, 'f-f-tail': fTail,
-  'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-var-ratio-ci': varRatioCi, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
-  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-welch-df': welchDf, 'f-pool-pull': poolPull, 'f-pool-coverage': poolCoverage, 'f-paired-indep': pairedIndep, 'f-ci-diff-choose': ciDiffChoose, 'f-pool-cases': poolCases, 'f-paired-var': pairedVar, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-age': logitAge, 'f-logit-probit': logitProbit, 'f-nn-layers': nnLayers, 'f-odds-lines': oddsLines, 'f-tolerance-s': toleranceS, 'f-logis-norm': logisNorm, 'f-pois-rain': poisRain, 'f-irls-loop': irlsLoop, 'f-glm-link': glmLink, 'f-nn-hump': nnHump, 'f-probit-tail': probitTail, 'f-pearson-resid': pearsonResid, 'f-deviance-diff': devianceDiff, 'f-or-ci': orCi, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
+  'f-order-stats': orderStats, 'f-order-split': orderSplit, 'f-median-spread': medianSpread, 'f-poisson-test': poissonTest, 'f-gof-dice': gofDice, 'f-corr-crit': corrCrit, 'f-fisher-z': fisherZ,
+  'f-quantile': quantileFn, 'f-hist-to-pdf': histToPdf, 'f-quantile-step': quantileStep, 'f-endpoints': endpoints, 'f-score-two': scoreTwo, 'f-score-cdf': scoreCdf, 'f-nminus1': nMinus1, 'f-ci-z': ciZ, 'f-ci-flip': ciFlip, 'f-ci-yardstick': () => ciRuler(false), 'f-ci-answer': () => ciRuler(true), 'f-z-levels': zLevels, 'f-ci-indiv': ciIndiv, 'f-ci-n-width': ciNWidth, 'f-t-df': tDf, 'f-ci-short-s': ciShortS, 'f-ci-t': ciT, 'f-ci-coverage': ciCoverage, 'f-ci-chi2': ciChi2, 'f-ci-chi2-flip': ciChi2Flip, 'f-ci-prop-n': ciPropN, 'f-ci-exact': ciExact, 'f-ci-diff': ciDiff, 'f-paired': pairedDiff, 'f-welch-df': welchDf, 'f-pool-pull': poolPull, 'f-pool-coverage': poolCoverage, 'f-paired-indep': pairedIndep, 'f-ci-diff-choose': ciDiffChoose, 'f-pool-cases': poolCases, 'f-paired-var': pairedVar, 'f-one-sided': oneSided, 'f-wald-coverage': waldCoverage, 'f-jackknife': jackknife, 'f-np-region': npRegion, 'f-ump-power': umpPower, 'f-three-tests': threeTests, 'f-canonical-disc': canonicalDisc, 'f-ci-ad': ciAd, 'f-power-design': powerDesign, 'f-power-curve': powerCurve, 'f-wls': wls, 'f-lasso-ridge': lassoRidge, 'f-logit-probit': logitProbit, 'f-odds-lines': oddsLines, 'f-tolerance-s': toleranceS, 'f-logis-norm': logisNorm, 'f-pois-rain': poisRain, 'f-irls-loop': irlsLoop, 'f-glm-link': glmLink, 'f-probit-tail': probitTail, 'f-pearson-resid': pearsonResid, 'f-deviance-diff': devianceDiff, 'f-or-ci': orCi, 'f-suff-poisson': suffPoisson, 'f-median-cdf': medianCdf,
   'f-likelihood': likelihood, 'f-estimator-flow': estimatorFlow, 'f-likelihood-peak': likelihoodLog, 'f-likelihood-trouble': likelihoodTrouble, 'f-mm-vs-mle': mmVsMle, 'f-uniform-mm-mle': uniformMmMle, 'f-mle-var-bias': mleVarBias, 'f-sumsq-min': sumSqMin,
   'f-darts': darts, 'f-variance-estimators': varianceEstimators, 'f-consistency': consistency, 'f-mean-vs-median': meanVsMedian, 'f-info-sharpness': infoSharpness, 'f-estimator-classes': estimatorClasses, 'f-weekend-slope': partialCoef,
   'f-reject': rejectRegion,
@@ -12326,7 +12155,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-elbow': elbowCurve,
   'f-dist-four': distFour, 'f-scale-std': scaleStd, 'f-dist-matrix': distMatrix, 'f-ward': wardMerge, 'f-link-shapes': linkShapes, 'f-kmeans-init': kmeansInit, 'f-kmeans-shape': kmeansShape, 'f-sil-ab': silAB, 'f-sil-k': silK,
   'f-timeseries': timeSeries, 'f-ts-diff': tsDiff, 'f-ts-acf': tsAcfPacf, 'f-state-space': stateSpace,
-  'f-markov-converge': markovConverge, 'f-markov-fail': markovFail, 'f-random-walk': randomWalkPaths,
+  'f-markov-converge': markovConverge, 'f-markov-tokyo': markovTokyo, 'f-orings': oringsLogit, 'f-height17': height17, 'f-tokyo-max': tokyoMaxRain, 'f-iv-four': ivFour, 'f-markov-fail': markovFail, 'f-random-walk': randomWalkPaths,
   'f-periodogram': periodogram,
   'f-km': kaplanMeier, 'f-hazard-shapes': hazardShapes, 'f-cox-ph': coxPH, 'f-fisher-exact': fisherExact, 'f-cond-indep': condIndep,
   'f-montecarlo': monteCarloPi,
@@ -12360,7 +12189,7 @@ const SHAPE_FIGS_RAW: Record<string, () => string> = {
   'f-ca-profile': caProfile,
   'f-mds-steps': mdsSteps,
   'f-sem-path': semPath,
-  'f-cca-weight': ccaWeight, 'f-cca-pairs': ccaPairs, 'f-cca-vs-reg': ccaVsReg, 'f-sem-gap': semGap, 'f-sem-fit': semFitLines, 'f-mv3-choose': mv3Choose, 'f-cca-matrix': ccaMatrix, 'f-sem-reverse': semReverse,
+  'f-cca-weight': ccaWeight, 'f-cca-pairs': ccaPairs, 'f-cca-vs-reg': ccaVsReg, 'f-sem-gap': semGap, 'f-sem-fit': semFitLines, 'f-cca-matrix': ccaMatrix, 'f-sem-reverse': semReverse,
   'f-mv-choose': mvChoose,
   'f-bayes-spam': bayesSpam, 'f-conjugate-coin': betaUpdate, 'f-shrinkage': shrinkage,
   'f-bayes-product': bayesProduct, 'f-normal-weight': normalWeight, 'f-prior-washout': priorWashout, 'f-credible': credibleInterval, 'f-prior-scale': priorScale, 'f-jeffreys': jeffreysU, 'f-marginal-samples': marginalSamples, 'f-hier-tree': hierTree, 'f-flat-posterior': flatPosterior, 'f-jeffreys-invariant': jeffreysInvariant, 'f-cred-vs-conf': credVsConf, 'f-school-noise': schoolNoise, 'f-shrink-weight': shrinkWeight,
@@ -12982,6 +12811,112 @@ function shrinkWeight(): string {
     ${block(16, 'A校', 50, 70, INDIGO)}${block(118, 'B校', 5, 75, ROSE)}
     ${footLines(W, H, [{ s: '灰の帯＝全体の平均の4人分、色の帯＝学校の人数' }, { s: '白丸＝学校の平均、塗りの丸＝推定値' }])}</svg>`;
   return fig(svg, '全体の平均 60 は4人分のデータと同じ重みです。5人の学校では、ほぼ半分が全体の平均で決まります。');
+}
+
+// ============ 3.7b 節3：やる気が混ざった傾きと、同じやる気の中の傾き ============
+function ivFour(): string {
+  const W = 344, H = 268;
+  const P = plane({ x0: 36, y0: 20, w: 294, h: 190, xMin: 2, xMax: 14, yMin: 56, yMax: 78 });
+  const pts = [{ x: 12, y: 73, u: 1 }, { x: 8, y: 71, u: 1 }, { x: 8, y: 63, u: 0 }, { x: 4, y: 61, u: 0 }];
+  const mx = pts.reduce((s, p) => s + p.x, 0) / 4, my = pts.reduce((s, p) => s + p.y, 0) / 4;
+  const b = pts.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / pts.reduce((s, p) => s + (p.x - mx) ** 2, 0);
+  const c = (u: number) => (u ? INDIGO : TEAL);
+  const svg = `${svgOpen(W, H, `4つのグループの平均点と回帰直線。全体をまとめた直線の傾きは1時間あたり${num(b)}点だが、やる気が同じグループどうしを結ぶ線の傾きは0.5点`)}
+    ${P.yTicks([60, 65, 70, 75])}${P.xAxis([4, 6, 8, 10, 12])}
+    ${P.line((x) => my + b * (x - mx), ROSE, 2.4, 2.4, 13.6)}
+    ${P.line((x) => 71 + 0.5 * (x - 8), INDIGO, 2, 6.6, 13.4, '5 3')}${P.line((x) => 61 + 0.5 * (x - 4), TEAL, 2, 2.6, 9.4, '5 3')}
+    ${pts.map((p) => `<circle cx="${f1(P.X(p.x))}" cy="${f1(P.Y(p.y))}" r="6" fill="${c(p.u)}" />`).join('')}
+    ${halo(P.X(5.4), P.Y(72.6), 'やる気が高い 傾き0.5', INDIGO, { anchor: 'middle', bold: true })}
+    ${halo(P.X(10.6), P.Y(61), 'やる気が低い 傾き0.5', TEAL, { anchor: 'middle', bold: true })}
+    ${halo(P.X(13.9), P.Y(77), `まとめた直線 傾き${num(b)}`, ROSE, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝平均利用時間（時間）、縦軸＝平均点' }])}</svg>`;
+  return fig(svg, `4つの丸は表の4行です。赤の直線は、右上にやる気の高い人、左下にやる気の低い人が集まるぶん、急になります。`);
+}
+
+// ============ 1.9c 節2：東京の年最大日降水量とガンベル分布 ============
+function tokyoMaxRain(): string {
+  const v = TOKYO_MAX_DAILY_RAIN, n = v.length, m = v.reduce((s, x) => s + x, 0) / n;
+  const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1)), sg = (sd * Math.sqrt(6)) / Math.PI, mu = m - 0.5772157 * sg;
+  const q = (T: number) => mu - sg * Math.log(-Math.log(1 - 1 / T)), pdf = (x: number) => { const z = (x - mu) / sg; return Math.exp(-z - Math.exp(-z)) / sg; };
+  const W = 344, H = 270, bw = 20;
+  const P = plane({ x0: 34, y0: 34, w: 298, h: 170, xMin: 40, xMax: 340, yMin: 0, yMax: 11 });
+  const bins = range(0, 14).map((i) => { const a = 40 + i * bw; return { a, c: v.filter((x) => x >= a && x < a + bw).length }; });
+  const q10 = q(10), q100 = q(100), over = v.filter((x) => x >= q10).length;
+  const vline = (x: number, c: string, y: number, s: string) => `<line x1="${f1(P.X(x))}" y1="${y + 4}" x2="${f1(P.X(x))}" y2="${f1(P.Y(0))}" stroke="${c}" stroke-width="1.8" stroke-dasharray="4 3" />${halo(P.X(x), y, s, c, { anchor: 'middle', bold: true })}`;
+  const svg = `${svgOpen(W, H, `東京の年最大日降水量50年分のヒストグラムと、平均${f1(m)}と標準偏差${f1(sd)}から決めたガンベル分布。10年に1度は${Math.round(q10)}ミリ、100年に1度は${Math.round(q100)}ミリ`)}
+    ${P.yTicks([0, 5, 10])}
+    ${bins.map((b) => (b.c ? `<rect x="${f1(P.X(b.a) + 1)}" y="${f1(P.Y(b.c))}" width="${f1(P.X(b.a + bw) - P.X(b.a) - 2)}" height="${f1(P.Y(0) - P.Y(b.c))}" fill="${INDIGO}" fill-opacity="0.3" />` : '')).join('')}
+    ${P.line((x) => pdf(x) * n * bw, INDIGO, 2.4)}${P.xAxis([50, 100, 150, 200, 250, 300])}
+    ${vline(q10, '#b45309', 28, `10年に1度 ${Math.round(q10)}`)}${vline(q100, ROSE, 60, `100年に1度 ${Math.round(q100)}`)}
+    ${footLines(W, H, [{ s: '横軸＝その年の最大の日降水量（mm）' }, { s: '棒＝年の数、曲線＝当てはめたガンベル分布×50年' }])}</svg>`;
+  return fig(svg, `東京、1976〜2025年。${Math.round(q10)} mm 以上の年は50年で${over}回あり、10年に1度なら期待される5回に近い数です。${Math.round(q100)} mm は、観測された最大の ${Math.max(...v)} mm（1996年）より右にあります。`);
+}
+
+// ============ 1.10 節4：17歳男子の身長と体重に正規分布を重ねる ============
+function height17(): string {
+  const W = 344, H = 404;
+  const panel = (d: typeof HEIGHT17, y0: number, xs: number[], yMax: number, c: string, title: string) => {
+    const xMin = d.from - 0.5, xMax = d.from + d.perMille.length - 0.5;
+    const P = plane({ x0: 14, y0, w: 316, h: 126, xMin, xMax, yMin: 0, yMax });
+    const lo = P.X(d.mean - 2 * d.sd), hi = P.X(d.mean + 2 * d.sd);
+    return `<text x="14" y="${y0 - 12}" font-size="12.4" font-weight="700" fill="${INK}">${title}</text>
+      <rect x="${f1(lo)}" y="${y0}" width="${f1(hi - lo)}" height="126" fill="${SLATE}" fill-opacity="0.09" />
+      ${d.perMille.map((h, i) => `<rect x="${f1(P.X(d.from + i - 0.5))}" y="${f1(P.Y(h))}" width="${f1(P.X(1) - P.X(0) - 0.6)}" height="${f1(P.Y(0) - P.Y(h))}" fill="${c}" fill-opacity="0.45" />`).join('')}
+      ${P.line((x) => 1000 * normPdf(x, d.mean, d.sd), ROSE, 2)}${P.xAxis(xs)}`;
+  };
+  const svg = `${svgOpen(W, H, '17歳男子の身長の分布は、平均170.6、標準偏差5.99の正規分布の曲線とほぼ重なる。体重の分布は山が曲線より左にあり、右の裾が長い')}
+    ${panel(HEIGHT17, 32, [155, 160, 165, 170, 175, 180, 185], 76, INDIGO, '身長（cm）平均170.6、標準偏差5.99')}
+    ${panel(WEIGHT17, 218, [40, 50, 60, 70, 80, 90, 100, 110], 53, TEAL, '体重（kg）平均62.2、標準偏差10.74')}
+    ${footLines(W, H, [{ s: '棒＝実際の割合、赤の線＝正規分布', color: INK }, { s: '灰の帯＝平均±標準偏差2つ分' }])}</svg>`;
+  return fig(svg, '令和7年度の17歳男子です。身長の棒は赤の線にほぼ沿います。体重は山が左に寄り、右の裾が線より長く伸びます。');
+}
+
+// ---- 2.6：Oリング23回。係数はここで最尤推定する ----
+function fitLogit(d: [number, 0 | 1][]) {
+  let a = 0, b = 0, A = 0, B = 0, C = 0;
+  for (let k = 0; k < 40; k++) {
+    let g0 = 0, g1 = 0; A = B = C = 0;
+    for (const [x, y] of d) { const p = 1 / (1 + Math.exp(-(a + b * x))), w = p * (1 - p); g0 += y - p; g1 += (y - p) * x; A += w; B += w * x; C += w * x * x; }
+    const D = A * C - B * B; a += (C * g0 - B * g1) / D; b += (A * g1 - B * g0) / D;
+  }
+  return { a, b, se: Math.sqrt(A / (A * C - B * B)) };
+}
+
+// 2.6 節1：気温と、Oリングに異常が出る確率
+function oringsLogit(): string {
+  const { a, b } = fitLogit(ORINGS), p = (x: number) => 1 / (1 + Math.exp(-(a + b * x)));
+  const n = ORINGS.length, mx = ORINGS.reduce((s, o) => s + o[0], 0) / n, my = ORINGS.reduce((s, o) => s + o[1], 0) / n;
+  const s1 = ORINGS.reduce((s, o) => s + (o[0] - mx) * (o[1] - my), 0) / ORINGS.reduce((s, o) => s + (o[0] - mx) ** 2, 0);
+  const W = 344, H = 268;
+  const P = plane({ x0: 34, y0: 22, w: 298, h: 178, xMin: 25, xMax: 85, yMin: -0.25, yMax: 1.15 });
+  const seen: Record<string, number> = {};
+  const svg = `${svgOpen(W, H, `気温と異常の有無23回分。ロジスティック回帰の曲線は53度で${f2(p(53))}、70度で${f2(p(70))}、81度で${f2(p(81))}。直線を当てはめると約78度より上で確率が0を下回る。53度より低い所にはデータが無い`)}
+    <rect x="${f1(P.X(25))}" y="22" width="${f1(P.X(53) - P.X(25))}" height="178" fill="${SLATE}" fill-opacity="0.1" />
+    ${P.yTicks([0, 0.5, 1])}
+    ${P.line((x) => my + s1 * (x - mx), SLATE, 1.8, 51, 85, '5 3')}
+    ${P.line(p, ROSE, 2.4, 53, 85)}${P.line(p, ROSE, 2, 25, 53, '2 4')}
+    ${ORINGS.map(([x, y]) => { const k = `${x}-${y}`; seen[k] = (seen[k] || 0) + 1; const dy = (seen[k] - 1) * 8 * (y ? -1 : 1); return `<circle cx="${f1(P.X(x))}" cy="${f1(P.Y(y) + dy)}" r="3.8" fill="${y ? AMBER : INDIGO}" />`; }).join('')}
+    ${halo(P.X(39), P.Y(0.62), 'この範囲には', SLATE, { anchor: 'middle' })}${halo(P.X(39), P.Y(0.62) + 16, 'データが無い', SLATE, { anchor: 'middle' })}
+    ${halo(P.X(66.5), P.Y(0.62), '曲線', ROSE, { bold: true })}${halo(P.X(80), P.Y(0.14), '直線', SLATE, { anchor: 'middle', bold: true })}
+    ${P.xAxis([30, 40, 50, 60, 70, 80])}
+    ${footLines(W, H, [{ s: '横軸＝気温（°F）、縦軸＝異常が出る確率' }, { s: '橙＝異常あり7回、紺＝異常なし16回' }])}</svg>`;
+  return fig(svg, `曲線は 53°F で ${f2(p(53))}、70°F で ${f2(p(70))}、81°F で ${f2(p(81))} です。灰の破線は同じ点に最小二乗法で引いた直線で、約${Math.round(mx - my / s1)}°F より上では確率が0を下回ります。`);
+}
+
+// ============ 3.3 節1：東京の雨の連鎖（状態遷移図） ============
+const RAIN_P = (() => { const t = TOKYO_2025_RAIN; return { dr: t.dryRain / (t.dryRain + t.dryDry), rr: t.rainRain / (t.rainRain + t.rainDry) }; })();
+function markovTokyo(): string {
+  const { dr, rr } = RAIN_P, W = 344, H = 176, mk = 'mk-tokyo';
+  const p = (d: string) => `<path d="${d}" fill="none" stroke="${SLATE}" stroke-width="1.7" marker-end="url(#${mk})" />`;
+  const node = (x: number, s: string, c: string, bg: string) => `<circle cx="${x}" cy="88" r="33" fill="${bg}" stroke="${c}" stroke-width="2" /><text x="${x}" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${s}</text>`;
+  const t = (x: number, y: number, v: number, c: string) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${f3(v)}</text>`;
+  const svg = `${svgOpen(W, H, `状態遷移図。降らない日の翌日は、確率${f3(1 - dr)}で降らず、${f3(dr)}で雨。雨の翌日は、確率${f3(1 - rr)}で降らず、${f3(rr)}で雨`)}
+    <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${SLATE}" /></marker></defs>
+    ${p('M136,70 Q172,34 208,70')}${p('M208,106 Q172,142 136,106')}${p('M80,72 C42,52 42,124 80,104')}${p('M264,72 C302,52 302,124 264,104')}
+    ${node(110, '降らない', '#b45309', '#fef3c7')}${node(234, '雨', INDIGO, '#eef2ff')}
+    ${t(172, 42, dr, '#b45309')}${t(172, 142, 1 - rr, INDIGO)}${t(28, 93, 1 - dr, '#b45309')}${t(316, 93, rr, INDIGO)}
+    ${footLines(W, H, [{ s: '矢印＝今日から明日へ移る確率' }])}</svg>`;
+  return fig(svg, `降らない日から出る2本を足すと1、雨の日から出る2本を足しても1です。雨の翌日が雨になる確率は、降らない日の翌日の約${num(rr / dr)}倍です。`);
 }
 
 export const SHAPE_FIGS: Record<string, () => string> = Object.fromEntries(
