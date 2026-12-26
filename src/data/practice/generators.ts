@@ -224,10 +224,12 @@ def({ id: 'exp-memoryless', title: '指数分布の確率と無記憶性', modul
   const lam = 1 / mean;
   const e = roundTo(Math.exp(-lam * t), 4);
   const ans = e;
+  // s と t が同じだと同じ値が2回並ぶので、重なりを外す
+  const hint = [...new Set([s, t, s + t].map(x => String.raw`$e^{-${num(lam * x, 2)}} = ${num(Math.exp(-lam * x), 4)}$`))].join('、');
   const d = 4;
   const c = makeChoices(r, ans, [roundTo(Math.exp(-lam * (s + t)), 4), 1 - e, roundTo(Math.exp(-lam * s), 4), lam * t], d, 'prob');
   return { gid: 'exp-memoryless', seed, digits: d, answer: ans, ...c,
-    stem: String.raw`ある部品の寿命（年）は、平均 $${mean}$ 年の指数分布に従います。すでに $${s}$ 年使えている部品が、さらに $${t}$ 年以上使える確率を求めてください。必要なら $e^{-${num(lam * s, 2)}} = ${num(Math.exp(-lam * s), 4)}$、$e^{-${num(lam * t, 2)}} = ${num(e, 4)}$、$e^{-${num(lam * (s + t), 2)}} = ${num(Math.exp(-lam * (s + t)), 4)}$ を使ってください。`,
+    stem: String.raw`ある部品の寿命（年）は、平均 $${mean}$ 年の指数分布に従います。すでに $${s}$ 年使えている部品が、さらに $${t}$ 年以上使える確率を求めてください。必要なら ${hint} を使ってください。`,
     steps: [
       String.raw`指数分布は無記憶性 $P(X > s + t \mid X > s) = P(X > t)$ をもちます`,
       String.raw`$P(X > ${t}) = e^{-${t}/${mean}} = e^{-${num(lam * t, 2)}} = ${num(e, 4)}$`,
