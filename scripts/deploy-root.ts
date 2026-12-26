@@ -136,7 +136,7 @@ const PORTAL_PROTECTED = new Set<string>([
 ]);
 
 // stats-pre1 のミラー時代に作られた、もはやポータルでは不要な静的ページ
-// 注: faq/ はポータル独自ページとして再構築されたため除外（PORTAL_PROTECTED 参照）
+// 注: faq/ は /about/ への転送頁（2026-12-26。sitemap.xml には載せない）。PORTAL_PROTECTED に入れて残す
 const LEGACY_STATIC_PAGES = ['glossary', 'cheatsheet', 'guide', 'randomquiz'];
 
 // ── 1. 旧 stats-pre1 ミラーの残骸を削除 ─────────────
@@ -199,16 +199,14 @@ type Site = {
   features: string[];       // カードの箇条書き
   sitemapMeta: string;      // HTMLサイトマップの一行説明
   sitemapPages: { label: string; subpath: string }[]; // HTMLサイトマップ内の下層リンク
+  listModules?: boolean;    // HTMLサイトマップに、解説の全部の頁も並べる
   aboutDesc: string;        // about.html のサイト位置づけリストで使う1〜2文の説明
-  useCaseLabel: string;     // 使い方ガイド「○○な方」のラベル
-  useCaseDetail: string;    // 使い方ガイドの本文（HTMLを含むことを許容）
   changefreq: string;
   priority: string;
 };
 
 // ── ポータルの数字はビルド時に数える（O-2-41。手で書くと古くなる）──
 const PRE1_MODULES = modules.length;
-const PRE1_FIGURES = new Set(modules.flatMap((m: { content: string }) => m.content.match(/\[\[f-[a-z0-9-]+\]\]/g) || [])).size;
 const PRE1_TYPES = GENERATORS.length; // 演習ページの「○○の型」と同じ数え方
 /** 公開中のサイトの sitemap.xml から、ある階層の頁を数える。数えられなければ止める（古い数を出さない）。 */
 function countPages(slug: string, under: string, exclude: string[] = []): number {
@@ -219,6 +217,28 @@ function countPages(slug: string, under: string, exclude: string[] = []): number
   if (!n) throw new Error(`countPages: ${slug} の ${under} が0件`);
   return n;
 }
+/** 公開中のサイトのトップから、解説の頁の番号と題を読む。sitemap.xml の数と合わなければ止める。 */
+type ModulePage = { id: string; title: string };
+function readModulePages(slug: string): ModulePage[] {
+  const html = execSync(`curl -sf https://study-apps.com/${slug}/`, { encoding: 'utf-8' });
+  const found = new Map<string, string>();
+  for (const m of html.matchAll(new RegExp(`<a href="/${slug}/(\\d+\\.\\d+[a-z]?-[a-z0-9-]+)/"[^>]*>([^<]+)</a>`, 'g'))) {
+    if (!found.has(m[1])) found.set(m[1], m[2]);
+  }
+  const xml = execSync(`curl -sf https://study-apps.com/${slug}/sitemap.xml`, { encoding: 'utf-8' });
+  const listed = [...xml.matchAll(new RegExp(`<loc>[^<]*/${slug}/(\\d+\\.\\d+[^<]*?)/</loc>`, 'g'))].map((m) => m[1]);
+  if (!listed.length || listed.length !== found.size || listed.some((id) => !found.has(id))) {
+    throw new Error(`readModulePages: ${slug} のトップの一覧（${found.size}）と sitemap.xml（${listed.length}）が合わない`);
+  }
+  return [...found].map(([id, title]) => ({ id, title }));
+}
+const G3_PAGES = readModulePages('stats-g3');
+const G2_PAGES = readModulePages('stats-g2');
+const MODULE_PAGES: Record<string, ModulePage[]> = {
+  'stats-g3': G3_PAGES,
+  'stats-g2': G2_PAGES,
+  'stats-pre1': modules.map((m: { id: string; title: string }) => ({ id: m.id, title: m.title })),
+};
 const YANAKA_ARTICLES = countPages('yanaka-history', 'articles/', ['articles/faq/']);
 const OJI_ARTICLES = countPages('oji-history', 'articles/', ['articles/faq/']);
 const TSUKUDA_ARTICLES = countPages('tsukuda-history', 'articles/', ['articles/faq/']);
@@ -232,17 +252,17 @@ const SITES_REGISTRY: Site[] = [
     name: '統計検定 準1級 学習リファレンス',
     shortName: '統計検定 準1級 学習リファレンス',
     tag: '統計検定',
-    target: '統計学を体系的に学びたい社会人・大学生',
-    desc: `確率分布から推測統計、多変量解析、ベイズ統計、時系列分析までの全範囲を、${PRE1_MODULES}モジュール・${PRE1_FIGURES}枚の図で解説。本番と同じ CBT 形式の計算問題と模試、試験日から逆算する学習計画で、合格まで進めます。`,
+    target: '大学の専門課程レベル（公式の目安）',
+    desc: `推定と検定の理論、回帰、多変量解析、ベイズ法、時系列解析、因果推論までの範囲を、${PRE1_MODULES}の頁に分けて解説しています。`,
     features: [
-      `本番と同じ5肢選択と数値入力の計算問題（${PRE1_TYPES}の型、数値を変えて何度でも）と、90分25問の模試`,
-      '解いた問題と公式が、忘れかけたころに戻ってくる「今日の復習」',
-      '試験日から逆算する学習計画と、本番の点の見込み',
-      `全${PRE1_MODULES}モジュールに${PRE1_FIGURES}枚の図と確認クイズ、付表1〜4`,
+      `数値を入力する問題と5肢選択の問題（${PRE1_TYPES}の型。数値を変えて解き直せます）`,
+      '90分25問の模試と、統計数値表（付表1〜4）',
+      '解いた問題が忘れかけたころに戻ってくる「今日の復習」',
     ],
-    sitemapMeta: '全モジュールのクイズと図／確率分布・推測統計・多変量解析・ベイズ統計・時系列分析',
+    sitemapMeta: '確率分布、推定と検定、回帰、多変量解析、ベイズ法、時系列解析、因果推論',
+    listModules: true,
     sitemapPages: [
-      { label: 'トップ・モジュール一覧', subpath: '' },
+      { label: 'トップ', subpath: '' },
       { label: '試験ガイド・よくある質問', subpath: 'guide/' },
       { label: '検定・分布の使い分けガイド', subpath: 'usecase/' },
       { label: '本番形式の演習・模試', subpath: 'practice/' },
@@ -257,9 +277,7 @@ const SITES_REGISTRY: Site[] = [
       { label: 'サイトについて', subpath: 'about/' },
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
-    aboutDesc: '大学院・実務レベルの統計学。多変量解析・ベイズ統計・時系列まで網羅するモジュール構成。各モジュールに図とクイズ。',
-    useCaseLabel: '上級・実務レベルの統計学を学びたい方',
-    useCaseDetail: '<a href="/stats-pre1/">統計検定準1級</a>で多変量解析・ベイズ統計・時系列分析まで網羅しています。本番と同じ CBT 形式の演習と模試で、分野ごとの弱点が分かります。',
+    aboutDesc: '推定と検定の理論、回帰、多変量解析、ベイズ法、時系列解析、因果推論の解説と、数値を入力する計算問題、90分の模試。',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -268,22 +286,21 @@ const SITES_REGISTRY: Site[] = [
     name: '統計検定 2級 学習リファレンス',
     shortName: '統計検定 2級 学習リファレンス',
     tag: '統計検定',
-    target: '大学初年級レベルの統計学',
-    desc: '記述統計・確率分布・推定・検定・回帰分析を、図解と練習問題で身につけます。準1級に進む前の橋渡しとしても利用できます。',
+    target: '大学の教養課程レベル（公式の目安）',
+    desc: '確率分布、推定、検定、回帰分析、分散分析を、最後まで解いた計算例で解説しています。',
     features: [
-      '全19モジュールに図と確認クイズ付き',
-      '検定の選び方を、間違えると結論が変わる計算例で説明',
+      `${G2_PAGES.length}の頁のそれぞれに、10問の確認クイズ`,
+      '試験ガイドに、問題文からどの検定を使うかを決める表',
     ],
-    sitemapMeta: '学部レベルの統計学／確率分布・推定・検定・回帰分析',
+    sitemapMeta: 'データの整理、確率分布、推定、検定、回帰分析、分散分析',
+    listModules: true,
     sitemapPages: [
-      { label: 'トップ・モジュール一覧', subpath: '' },
+      { label: 'トップ', subpath: '' },
       { label: '試験ガイド・検定の選び方・公式集', subpath: 'guide/' },
       { label: 'サイトについて', subpath: 'about/' },
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
-    aboutDesc: '大学初年級レベルの推測統計。記述統計・確率分布・推定・検定・回帰分析をモジュール単位で整理。',
-    useCaseLabel: '学部レベルの推測統計を学びたい方',
-    useCaseDetail: '<a href="/stats-g2/">統計検定2級</a>で推定・検定・回帰分析を扱います。',
+    aboutDesc: '確率分布、推定、検定、回帰分析、分散分析の解説と確認クイズ、検定の選び方。',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -292,23 +309,21 @@ const SITES_REGISTRY: Site[] = [
     name: '統計検定 3級 学習リファレンス',
     shortName: '統計検定 3級 学習リファレンス',
     tag: '統計検定',
-    target: '高校レベルの統計学',
-    desc: 'データの整理・代表値・散らばり・確率の基礎・標本調査など、統計検定3級の出題範囲を高校生でも読める言葉でまとめています。',
+    target: '高校卒業レベル（公式の目安）',
+    desc: '代表値、散らばり、相関、確率、推定と検定の基本を、手で追える計算で解説しています。',
     features: [
-      '全14モジュールに図と確認クイズ付き',
+      `${G3_PAGES.length}の頁のそれぞれに、10問の確認クイズ`,
       '気温や物価など、公的統計の実データを使った計算例',
-      '高校の「データの分析」分野の総まとめにも使えます',
     ],
-    sitemapMeta: '高校レベルの統計学／データの整理・代表値・確率の基礎',
+    sitemapMeta: 'データの整理、代表値と散らばり、相関、確率、推定と検定の基本',
+    listModules: true,
     sitemapPages: [
-      { label: 'トップ・モジュール一覧', subpath: '' },
+      { label: 'トップ', subpath: '' },
       { label: '試験ガイドと公式集', subpath: 'guide/' },
       { label: 'サイトについて', subpath: 'about/' },
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
-    aboutDesc: '高校レベルの統計学。データの整理・代表値・散らばり・確率の基礎・標本調査をモジュール単位で整理。',
-    useCaseLabel: '高校レベルの統計を確認したい方',
-    useCaseDetail: '<a href="/stats-g3/">統計検定3級</a>でデータの整理・代表値・確率の基礎を扱います。高校の「データの分析」分野の総まとめとしても使えます。',
+    aboutDesc: '代表値、散らばり、相関、確率、推定と検定の基本の解説と確認クイズ。気温や所得などの公的統計を使った計算例。',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -333,8 +348,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: 'メンタルヘルスマネジメント検定Ⅲ種（セルフケアコース）の出題範囲をモジュール単位で整理。ストレス対処と相談窓口の使い方を扱う。',
-    useCaseLabel: '仕事のストレスや職場の不調に関心のある方',
-    useCaseDetail: '<a href="/mhm-g3/">メンタルヘルスマネジメント検定Ⅲ種</a>でセルフケア・ストレスへの気づき・相談窓口の使い方を扱います。資格取得の有無に関わらず役立ちます。',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -359,8 +372,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: 'ビジネス実務法務検定3級の出題範囲。民法・商法・会社法・労働法・知的財産権の基本をモジュールと確認クイズで整理。',
-    useCaseLabel: 'ビジネスで法律トラブルを避けたい方',
-    useCaseDetail: '<a href="/bizlaw-g3/">ビジネス実務法務検定3級</a>で契約・労務・著作権など、社会人なら知っておきたい基本知識をカバーします。',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -385,8 +396,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '色彩検定3級の出題範囲。光と色・PCCSの色相環とトーン・色彩心理・配色技法・慣用色名を章立てのモジュールと確認クイズで整理。色相環とトーンマップの図つき。',
-    useCaseLabel: '色彩・配色の基礎を学びたい方',
-    useCaseDetail: '<a href="/color-g3/">色彩検定3級</a>でPCCSの色相環・トーン、配色技法、慣用色名を扱います。色相環・トーンマップの図で配色問題の土台を固められます。',
     changefreq: 'weekly',
     priority: '0.9',
   },
@@ -410,8 +419,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '混同しやすい英単語と熟語・句動詞を、スペル・意味・品詞・発音・熟語の5カテゴリで整理。1ペア1ページの比較表で違いと使い分けを引ける逆引きリファレンス。',
-    useCaseLabel: '似た英単語・熟語の使い分けを確認したい方',
-    useCaseDetail: '<a href="/eng-confusables/">まぎらわしい英単語・熟語ノート</a>で affect/effect・lie/lay のような単語の違いに加えて、look after／look up to のような熟語・句動詞の使い分けも、比較表と例文で引いて確認できます。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -436,8 +443,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '色彩検定UC級（色のユニバーサルデザイン）の出題範囲。色覚タイプ・高齢者の見え方・だれにでも伝わる配色を章立てのモジュールと確認クイズで整理。色覚の記述は公的・学術的解説に基づき中立。',
-    useCaseLabel: '色のユニバーサルデザインを学びたい方',
-    useCaseDetail: '<a href="/color-uc/">色彩検定UC級</a>で色覚タイプ・高齢者の見え方・CUDの配色を扱います。色彩検定3級と共通の基礎は相互にリンクしています。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -466,8 +471,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '東京・下町の亀戸（江東区）の歴史と文化を、公的・一次資料で確かめながら紹介。地名の由来・天神社と香取神社・亀戸大根・船橋屋のくず餅・広重の浮世絵を記事にまとめて整理。',
-    useCaseLabel: '亀戸の歴史と文化を知りたい方',
-    useCaseDetail: '<a href="/kameido-history/">亀戸の歴史と文化ガイド</a>で、地名の由来・二つの神社・亀戸大根・くず餅・広重の浮世絵を、公的資料に基づいて紹介します。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -496,8 +499,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '観葉植物ガジュマル（Ficus microcarpa）を植物学的な深さで。絞め殺しの木の生態、品種と育て方、ASPCAに基づくペット安全性、沖縄のキジムナー伝承と風水までを記事で解説。',
-    useCaseLabel: 'ガジュマルを育てたい・知りたい方',
-    useCaseDetail: '<a href="/gajumaru-info/">ガジュマルの育て方・種類ガイド</a>で、絞め殺しの木の生態や品種、育て方、ペットへの注意、キジムナー伝承までを出典つきで紹介します。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -526,8 +527,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '古墳の入門ガイド。前方後円墳などの墳形、竪穴式と横穴式の石室、古墳時代の流れ、仁徳天皇陵古墳、世界三大墳墓の規模比較を、公的な出典と図解でまとめる。',
-    useCaseLabel: '古墳を学びたい・訪ねたい方',
-    useCaseDetail: '<a href="/kofun-guide/">古墳の入門ガイド</a>で、前方後円墳の形や石室の構造、仁徳天皇陵古墳、世界三大墳墓の規模くらべを、図解と公的な出典で紹介します。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -556,8 +555,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '二十四節気と七十二候を国立天文台などの一次資料で。今日の節気と候、各節気の意味と太陽の動き、日本と中国の候の対比、暦のしくみ、雑節を記事にまとめて扱う。',
-    useCaseLabel: '今日の節気や候を知りたい方',
-    useCaseDetail: '<a href="/sekki-guide/">二十四節気・七十二候ガイド</a>で、今日の候や各節気の意味、七十二候の日本と中国の対比、暦のしくみを、国立天文台などの一次資料で紹介します。',
     changefreq: 'daily',
     priority: '0.7',
   },
@@ -588,8 +585,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '潮の満ち引き（潮汐）を気象庁や海上保安庁などの一次資料で。今日の潮回り、起潮力と潮汐バルジ、大潮と小潮、地域で違う干満差、潮汐表と基準面、高潮や津波との違いを記事にまとめて扱う。',
-    useCaseLabel: '今日の潮回りや潮の仕組みを知りたい方',
-    useCaseDetail: '<a href="/tide-guide/">潮の満ち引きガイド</a>で、今日の潮回りや起潮力と潮汐バルジ、大潮と小潮、地域で違う干満差、高潮や津波との違いを、気象庁や海上保安庁などの一次資料で紹介します。',
     changefreq: 'daily',
     priority: '0.7',
   },
@@ -620,8 +615,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '古代マケドニア王国を中心に、大王の東征、ヴェルギナの考古学、現代の北マケドニアと国名問題までを史料で。トップは古代から現代を結ぶ年表。',
-    useCaseLabel: '古代マケドニアや大王の歴史を知りたい方',
-    useCaseDetail: '<a href="/macedonia-info/">マケドニア史ガイド</a>で、フィリッポス2世の軍制改革、アレクサンドロス大王の東征、ヴェルギナの王墓、現代の北マケドニアと国名問題までを、信頼できる史料で紹介します。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -651,8 +644,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: 'ブロッコリースプラウトを家庭で。約1週間の育て方、根毛とカビの見分け、生食の食中毒予防、選び方や調理を、農林水産省や種苗メーカーの公開情報で扱う。健康効果はうたわない。',
-    useCaseLabel: 'スプラウトを家庭で育てて食べたい方',
-    useCaseDetail: '<a href="/sprout-info/">スプラウト栽培ノート</a>で、約1週間の育て方や、根元の白いふわふわ（根毛かカビか）の見分け、生食の食中毒予防、選び方や調理を、農林水産省や種苗メーカーの公開情報で紹介します。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -681,8 +672,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: `ビーツ（テーブルビート）の基礎・栄養・産地・レシピ・保存・注意点を${BEETS_SECTIONS}セクションで整理した食品情報サイト。`,
-    useCaseLabel: 'ビーツや食材情報に興味のある方',
-    useCaseDetail: '<a href="/beets-info/">ビーツの基本ガイド</a>でビーツの栄養・効能・選び方・調理・注意点をまとめています。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -715,8 +704,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: 'モンステラ（Monstera deliciosa）の基礎知識・育て方・剪定や増やし方・病害虫・選び方・ペット安全性を6セクションで整理した観葉植物情報サイト。',
-    useCaseLabel: 'モンステラを育てている・育てたい方',
-    useCaseDetail: '<a href="/monstera-info/">モンステラの基本ガイド</a>で育て方・剪定・増やし方・病害虫対処・選び方・ペット安全性を扱います。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -749,8 +736,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: 'チョークの成分・種類・作り方・歴史（羽衣チョーク）・白亜と白亜紀・スポーツ用までを、よみもの＋図鑑コレクション＋クイズで学べる全年齢向け情報サイト。',
-    useCaseLabel: 'チョークの意外な雑学を楽しみたい方',
-    useCaseDetail: '<a href="/chalk-lab/">チョークラボ</a>でチョークの成分・歴史・トリビアを、よみもの・チョーク図鑑・チョーク検定で楽しく学べます。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -771,8 +756,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'トップ・ゲーム一覧', subpath: '' },
     ],
     aboutDesc: '幼稚園〜小学3年生向けのミニゲーム集。PWA対応でオフライン利用可。',
-    useCaseLabel: '子どもとの移動時間を有効活用したい方',
-    useCaseDetail: '<a href="/densha_asobi/">でんしゃあそび</a>はひらがな探し・時計の読み・暗算・記憶ゲームなどミニゲーム集です。PWA対応でオフラインでも遊べます。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -796,8 +779,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '小学2年生向けの九九学習ゲーム。解くたびに王国が広がる体験で、九九の習得を楽しく続けられる。無料・登録不要。',
-    useCaseLabel: 'お子さんの九九学習をサポートしたい方',
-    useCaseDetail: '<a href="/kuku-oukoku/">九九おうこく</a>で1の段から9の段までを楽しく学べます。問題を解くたびに王国が広がり、なかまが自動でKPを集めてくれる放置ゲーム要素もあります。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -828,8 +809,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '髪型・印相・持物の3つの手がかりから、如来・菩薩・明王・天部のどの尊格かを絞り込める判定ツール。図鑑と、間違えやすい仏どうしの違いも扱う。',
-    useCaseLabel: '寺や博物館で見た仏像の名前を知りたい方',
-    useCaseDetail: '<a href="/butsuzo-guide/">仏像の見分け方ガイド</a>で、髪型・印相（手の形）・持物の手がかりから尊格を絞り込めます。印相は指の形そのものを図解し、間違えやすい仏どうしの違いも紹介します。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -853,8 +832,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '実際の地図データで47都道府県の位置と形を覚えるゲーム。さんぽ・かくれんぼ・かたちの3モードが同じ地図を共有する。',
-    useCaseLabel: 'お子さんの都道府県学習をサポートしたい方',
-    useCaseDetail: '<a href="/todofuken-master/">都道府県マスター</a>で、実際の地図データをさわりながら47都道府県を覚えられます。名前が見える「さんぽ」から、名前を頼りに探す「かくれんぼ」、形だけで当てる「かたち」まで、同じ地図の上で難易度が上がっていきます。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -877,8 +854,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: 'Snowpark Pythonの基礎知識とDataFrame/Column APIの逆引き比較。挙動の違いと移行時の落とし穴、検証済みコード例つき。',
-    useCaseLabel: 'Snowparkを業務で使い始めた・使うことを検討している方',
-    useCaseDetail: '<a href="/snowpark-guide/">Snowpark 実践ガイド</a>で、アーキテクチャ・料金・MLなどの基礎知識から、select・with_columns・group_byなどのメソッドをSnowparkとPolarsのコードで並べて確認できる逆引きリファレンスまで学べます。',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -903,8 +878,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '1回5問・1分で遊べる世界の首都クイズ。国旗・位置・タイムアタックの遊び方と、自己ベスト・到達度・復習つき。「訳あり」の首都は外務省の公表情報にもとづいて解説。',
-    useCaseLabel: '遊びながら世界の国と首都を覚えたい方',
-    useCaseDetail: '<a href="/capital-quiz/">世界の首都クイズ</a>で、国旗や地図の位置からも出題される1回5問のクイズに挑戦できます。答えるたびに世界地図で場所を確かめられ、自己ベストと196か国の到達度が残ります。「訳ありの首都」は外務省の公表情報にもとづく解説つきです。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -928,8 +901,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '深川の地名の由来、通史、富岡八幡宮と深川八幡祭り、芭蕉と辰巳芸者、木場の材木業と深川めしを一次情報で紹介。街路に残る運河の痕跡は実座標地図つき。',
-    useCaseLabel: '深川の歴史と文化をひととおり知りたい方',
-    useCaseDetail: '<a href="/fukagawa-history/">深川の歴史と文化ガイド</a>で、地名の由来から富岡八幡宮の祭礼、芭蕉と辰巳芸者、木場の材木業と深川めしまでを一次情報で確かめながら読めます。街路に残る運河の痕跡は実座標地図つきでたどれます。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -953,8 +924,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '谷中の地名の由来、寺町の成立、社寺、谷中生姜と羽二重団子、石工や植木職人の生業を一次情報で紹介。戦前の町並みが残る理由は震災と空襲の被災境界から解説。',
-    useCaseLabel: '谷中の歴史と文化をひととおり知りたい方',
-    useCaseDetail: '<a href="/yanaka-history/">谷中の歴史と文化ガイド</a>で、寺町の成り立ちから谷中生姜や羽二重団子の由来まで読めます。戦前の町並みが残る理由も、震災と空襲の被災境界から確かめられます。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -978,8 +947,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '王子の地名の由来、通史、王子神社・王子稲荷神社と王子田楽、渋沢栄一の製紙業と軍需産業、装束稲荷の狐火伝承を一次情報で紹介。飛鳥山公園から装束稲荷神社までの6地点は実座標地図つき。',
-    useCaseLabel: '王子の歴史と文化をひととおり知りたい方',
-    useCaseDetail: '<a href="/oji-history/">王子の歴史と文化ガイド</a>で、地名の由来から王子田楽、渋沢栄一の製紙業、装束稲荷の狐火伝承までを一次情報で確かめながら読めます。飛鳥山公園から装束稲荷神社までの6地点は実座標地図つきでたどれます。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -1003,8 +970,6 @@ const SITES_REGISTRY: Site[] = [
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
     aboutDesc: '佃島の地名の由来、通史、住吉神社、佃煮の老舗3軒、石川島造船所からリバーシティ21への変貌を一次情報で紹介。元佃とリバーシティ21の境界線は歩いてたどれる形で解説。',
-    useCaseLabel: '佃島の歴史と文化をひととおり知りたい方',
-    useCaseDetail: '<a href="/tsukuda-history/">佃島の歴史と文化ガイド</a>で、地名の由来から住吉神社の信仰、佃煮の老舗、石川島造船所からリバーシティ21への変貌までを一次情報で確かめながら読めます。',
     changefreq: 'monthly',
     priority: '0.7',
   },
@@ -1013,8 +978,52 @@ const SITES_REGISTRY: Site[] = [
 for (const id of visibility.hiddenSites) {
   if (!SITES_REGISTRY.some((s) => s.id === id)) throw new Error(`portal-visibility.json: 登録に無いサイト ${id}`);
 }
-/** ポータルに出すサイト。生成はすべてこれを使う（SITES_REGISTRY は消さない） */
-const SITES = SITES_REGISTRY.filter((s) => !isHidden(s.id));
+// カテゴリ定義（学習→情報→ゲームの3ブロック。順序は build-loop.md 凍結タスク4）
+// 🔒 並び順の規則（2026-09-12 ユーザー指摘「ポータルのサイトの並びがぐちゃぐちゃ」）
+//    **新しいサイトを配列の末尾に足さない**。下の小見出しが示す主題のかたまりの中へ入れる。
+//    かたまりの中は「入門→専門」「級の易しい順」「対象年齢の低い順」で並べる。
+const CATEGORIES: { label: string; ids: string[] }[] = [
+  {
+    label: '学習サイト',
+    ids: [
+      'stats-g3', 'stats-g2', 'stats-pre1',      // 統計検定（級の易しい順）
+      'color-g3', 'color-uc',                     // 色彩検定
+      'bizlaw-g3', 'mhm-g3',                      // 働くための法務・メンタルヘルス
+      'eng-confusables',                          // 語学
+    ],
+  },
+  {
+    label: '情報サイト',
+    ids: [
+      'kameido-history', 'fukagawa-history', 'yanaka-history', 'oji-history', 'tsukuda-history',   // 東京の地域史
+      'kofun-guide', 'butsuzo-guide', 'macedonia-info',          // 歴史と文化
+      'sekki-guide', 'tide-guide',                               // 暮らしの中の自然の周期
+      'monstera-info', 'gajumaru-info', 'sprout-info', 'beets-info', // 植物（観葉→育てて食べる）
+      'chalk-lab', 'snowpark-guide',                             // ものと技術
+    ],
+  },
+  {
+    label: 'ゲーム',
+    ids: ['densha_asobi', 'kuku-oukoku', 'todofuken-master', 'capital-quiz'],  // 対象年齢の低い順
+  },
+];
+const categoryOrder = CATEGORIES.flatMap((c) => c.ids);
+for (const s of SITES_REGISTRY) {
+  if (!categoryOrder.includes(s.id)) throw new Error(`CATEGORIES に無いサイト: ${s.id}`);
+}
+/** ポータルに出すサイト（CATEGORIES の順）。生成はすべてこれを使う（SITES_REGISTRY は消さない） */
+const SITES = SITES_REGISTRY.filter((s) => !isHidden(s.id))
+  .sort((a, b) => categoryOrder.indexOf(a.id) - categoryOrder.indexOf(b.id));
+const findSite = (id: string) => SITES.find((s) => s.id === id);
+/** 目印が見つからず差し替えが空振りしても replace は黙って通るので、全サイトと解説の頁へのリンクが入ったかを確かめる */
+function assertAllSites(html: string, file: string) {
+  const need = SITES.map((s) => `/${s.id}/`);
+  if (file.endsWith('sitemap/index.html')) {
+    for (const s of SITES) if (s.listModules) need.push(...MODULE_PAGES[s.id].map((m) => `/${s.id}/${m.id}/`));
+  }
+  const missing = need.filter((href) => !html.includes(`href="${href}"`));
+  if (missing.length) throw new Error(`${file} にリンクが無い: ${missing.slice(0, 5).join(' ')}（${missing.length}件）`);
+}
 
 const PORTAL_PAGES_SITEMAP = [
   { path: '/',                changefreq: 'weekly',  priority: '1.0' },
@@ -1024,45 +1033,10 @@ const PORTAL_PAGES_SITEMAP = [
   { path: '/sitemap/',        changefreq: 'monthly', priority: '0.4' },
   { path: '/terms/',          changefreq: 'yearly',  priority: '0.4' },
   { path: '/learning-guide/', changefreq: 'monthly', priority: '0.8' },
-  { path: '/faq/',            changefreq: 'monthly', priority: '0.7' },
   { path: '/editorial-policy/', changefreq: 'monthly', priority: '0.6' },
 ];
 
 const today = new Date().toISOString().split('T')[0];
-
-// ── 5a. portal sitemap.xml の自動生成 ──────────────
-const sitemapEntries = [
-  ...PORTAL_PAGES_SITEMAP,
-  ...SITES.map((s) => ({ path: `/${s.id}/`, changefreq: s.changefreq, priority: s.priority })),
-];
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapEntries.map(e => `  <url>
-    <loc>${BASE_URL}${e.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${e.changefreq}</changefreq>
-    <priority>${e.priority}</priority>
-  </url>`).join('\n')}
-</urlset>
-`;
-fs.writeFileSync(path.join(PORTAL_DIR, 'sitemap.xml'), sitemapXml);
-console.log(`✅ Portal sitemap.xml regenerated (${sitemapEntries.length} URLs, lastmod=${today})`);
-
-// ── 5a-2. portal sitemap-index.xml（ポータル＋全サブサイトの sitemap を束ねる）──
-const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${BASE_URL}/sitemap.xml</loc>
-    <lastmod>${today}</lastmod>
-  </sitemap>
-${SITES.map((s) => `  <sitemap>
-    <loc>${BASE_URL}/${s.id}/sitemap.xml</loc>
-    <lastmod>${today}</lastmod>
-  </sitemap>`).join('\n')}
-</sitemapindex>
-`;
-fs.writeFileSync(path.join(PORTAL_DIR, 'sitemap-index.xml'), sitemapIndexXml);
-console.log(`✅ Portal sitemap-index.xml regenerated (${SITES.length + 1} sitemaps)`);
 
 // ── 5a-3. portal robots.txt（サイトマップを列挙・自動維持）──
 // index だけを指していた時期（〜2026-08）に、GSC が sitemap-index.xml を
@@ -1081,6 +1055,8 @@ fs.writeFileSync(path.join(PORTAL_DIR, 'robots.txt'), robotsTxt);
 console.log(`✅ Portal robots.txt regenerated (${SITES.length + 2} sitemap lines)`);
 
 // ── 5b. portal 404.html の自動生成 ──────────────
+// 中の script は、旧URL（stats-pre1 がルート直下にあった時代の /1.1-probability/ など）を /stats-pre1/ の下へ送る。
+// 実在するモジュールの id だけをその頁へ送り、ほかは /stats-pre1/ のトップへ送る（soft-404 を避けるため。O-2-7）。
 const notFoundHtml = `<!doctype html>
 <html lang="ja">
   <head>
@@ -1089,14 +1065,8 @@ const notFoundHtml = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, follow" />
     <title>ページが見つかりません｜study-apps.com</title>
-    <meta name="description" content="お探しのページが見つかりません。study-apps.com の学習サイト一覧からお探しのコンテンツへお進みください。" />
+    <meta name="description" content="お探しのページが見つかりません。サイトの一覧から、お探しの内容へ進めます。" />
     <script>
-      // 旧URL（stats-pre1 がルート直下にあった時代の /1.X-name/ や /2.X-name/ 等）→ /stats-pre1/ 配下へ
-      // クライアントリダイレクトで救済（Search Console の 404 を解消し、被リンクの SEO 価値を維持）
-      // ⚠️2026-05-29導入時は[12]（chapter1-2）のみだったが、後日追加されたchapter3（3.1-3.6）が
-      // 404のまま放置されていた（2026-07-28 GSC実測で判明・O-2-7）。[1-9]へ拡張して将来のchapter追加にも対応。
-      // ⚠️2026-07-30追加：実在しないidも無条件に転送していた（soft-404。監督実測・O-2-7）ため、
-      // 実在するstats-pre1モジュールidの一覧と照合し、一致しないものは /stats-pre1/ トップへ送る。
       var STATS_PRE1_IDS = ${JSON.stringify(modules.map((m) => m.id))};
       (function () {
         var p = window.location.pathname;
@@ -1204,53 +1174,14 @@ const portalIndexPath = path.join(PORTAL_DIR, 'index.html');
 if (fs.existsSync(portalIndexPath)) {
   let portalIndex = fs.readFileSync(portalIndexPath, 'utf-8');
 
-  // カテゴリ定義（学習→情報→ゲームの3ブロック。順序は build-loop.md 凍結タスク4）
-  // 🔒 並び順の規則（2026-09-12 ユーザー指摘「ポータルのサイトの並びがぐちゃぐちゃ」）
-  //    **新しいサイトを配列の末尾に足さない**。下の小見出しが示す主題のかたまりの中へ入れる。
-  //    かたまりの中は「入門→専門」「級の易しい順」「対象年齢の低い順」で並べる。
-  const CATEGORIES: { label: string; ids: string[] }[] = [
-    {
-      label: '学習サイト',
-      ids: [
-        'stats-g3', 'stats-g2', 'stats-pre1',      // 統計検定（級の易しい順）
-        'color-g3', 'color-uc',                     // 色彩検定
-        'bizlaw-g3', 'mhm-g3',                      // 働くための法務・メンタルヘルス
-        'eng-confusables',                          // 語学
-      ],
-    },
-    {
-      label: '情報サイト',
-      ids: [
-        'kameido-history', 'fukagawa-history', 'yanaka-history', 'oji-history', 'tsukuda-history',   // 東京の地域史
-        'kofun-guide', 'butsuzo-guide', 'macedonia-info',          // 歴史と文化
-        'sekki-guide', 'tide-guide',                               // 暮らしの中の自然の周期
-        'monstera-info', 'gajumaru-info', 'sprout-info', 'beets-info', // 植物（観葉→育てて食べる）
-        'chalk-lab', 'snowpark-guide',                             // ものと技術
-      ],
-    },
-    {
-      label: 'ゲーム',
-      ids: ['densha_asobi', 'kuku-oukoku', 'todofuken-master', 'capital-quiz'],  // 対象年齢の低い順
-    },
-  ];
-  const findSite = (id: string) => SITES.find((s) => s.id === id);
-  const orderedSites = CATEGORIES.flatMap((c) => c.ids.map(findSite).filter((s): s is Site => !!s));
-  const uncategorized = SITES.filter((s) => !orderedSites.includes(s));
-  if (uncategorized.length) console.warn(`⚠️  未分類サイト（カテゴリ順に追加を）: ${uncategorized.map((s) => s.id).join(', ')}`);
-
   // JSON-LD ItemList: カテゴリ順（学習→情報→ゲーム）で position を再生成
-  const jsonSites = [...orderedSites, ...uncategorized];
-  const itemListJson = jsonSites.map((s, i) =>
+  const itemListJson = SITES.map((s, i) =>
     `            { "@type": "ListItem", "position": ${i + 1}, "name": "${s.shortName}", "url": "${BASE_URL}/${s.id}/" }`
   ).join(',\n');
   portalIndex = portalIndex.replace(
-    /("itemListElement"\s*:\s*\[)[\s\S]*?(\s*\])/,
-    `$1\n${itemListJson}$2`
+    /("itemListElement"\s*:\s*\[)[\s\S]*?\]/,
+    `$1\n${itemListJson}\n          ]`
   );
-  // 3カテゴリになったので JSON-LD name と見出しから「学習」限定を外す（静的部・冪等）
-  portalIndex = portalIndex.replace(/"name":\s*"study-apps\.com の学習サイト一覧"/, '"name": "study-apps.com のサイト一覧"');
-  portalIndex = portalIndex.replace(/(<h2 id="sites-h">)学習サイト一覧(<span class="ja-sub">SITES<\/span><\/h2>)/, '$1サイト一覧$2');
-
   // サイトカード: 単一 .cards グリッド内に「カテゴリ見出し（全幅）＋そのカテゴリのカード」を3ブロック
   const renderCard = (s: Site) => `
             <article class="card">
@@ -1261,14 +1192,15 @@ if (fs.existsSync(portalIndexPath)) {
               <ul class="features">
 ${s.features.map(f => `                <li>${f}</li>`).join('\n')}
               </ul>
-              <a class="open" href="/${s.id}/">サイトを開く</a>
+              <a class="open" href="/${s.id}/" aria-label="${s.name}を開く">サイトを開く</a>
             </article>`;
   const catHeading = (label: string, n: number) =>
     `\n            <h3 class="cat-heading" style="grid-column:1/-1;margin:26px 0 2px;padding-bottom:7px;border-bottom:2px solid #cbd5e1;font-size:1.12rem;color:#0f172a;letter-spacing:.02em;">${label} <span style="font-weight:400;color:#64748b;font-size:.78em;">${n}件</span></h3>`;
   const cardsHtml = CATEGORIES.map((c) => {
     const sites = c.ids.map(findSite).filter((s): s is Site => !!s);
     if (!sites.length) return ''; // 全部が非公開の分野は見出しも出さない
-    return catHeading(c.label, sites.length) + '\n' + sites.map(renderCard).join('\n');
+    const cards = sites.map(renderCard).join('\n');
+    return sites.length === SITES.length ? cards : catHeading(c.label, sites.length) + '\n' + cards; // 分野が1つだけなら見出しは要らない
   }).filter(Boolean).join('\n');
   const cardsBlock = `<div class="cards">\n            <!-- AUTO_SITES_START -->${cardsHtml}\n            <!-- AUTO_SITES_END -->\n          </div>`;
   portalIndex = portalIndex.replace(
@@ -1276,18 +1208,9 @@ ${s.features.map(f => `                <li>${f}</li>`).join('\n')}
     `${cardsBlock}\n        </section>`
   );
 
-  // 使い方ガイド: <ol> ... </ol> の中身を SITES から自動生成
-  const useCaseHtml = SITES.map((s) =>
-    `              <li><strong>${s.useCaseLabel}</strong>：${s.useCaseDetail}</li>`
-  ).join('\n');
-  const useCaseBlock = `<ol>\n              <!-- AUTO_USECASE_START -->\n${useCaseHtml}\n              <!-- AUTO_USECASE_END -->\n            </ol>`;
-  portalIndex = portalIndex.replace(
-    /<div class="guide">\s*<ol>[\s\S]*?<\/ol>\s*<\/div>/,
-    `<div class="guide">\n            ${useCaseBlock}\n          </div>`
-  );
-
+  assertAllSites(portalIndex, portalIndexPath);
   fs.writeFileSync(portalIndexPath, portalIndex);
-  console.log(`✅ Portal index.html regenerated (${SITES.length} site cards + JSON-LD + use cases)`);
+  console.log(`✅ Portal index.html regenerated (${SITES.length} site cards + JSON-LD)`);
 } else {
   console.warn(`⚠️  ${portalIndexPath} not found, skipping index.html update`);
 }
@@ -1298,7 +1221,7 @@ if (fs.existsSync(portalAboutPath)) {
   let portalAbout = fs.readFileSync(portalAboutPath, 'utf-8');
 
   const aboutItemsHtml = SITES.map((s) =>
-    `            <div class="item"><strong>${s.name}（/${s.id}/）</strong> — ${s.aboutDesc}</div>`
+    `            <div class="item"><strong><a href="/${s.id}/">${s.name}</a></strong><br />${s.aboutDesc}</div>`
   ).join('\n');
   const aboutBlock = `<div class="grid">\n            <!-- AUTO_ABOUT_SITES_START -->\n${aboutItemsHtml}\n            <!-- AUTO_ABOUT_SITES_END -->\n          </div>`;
 
@@ -1307,6 +1230,7 @@ if (fs.existsSync(portalAboutPath)) {
     aboutBlock
   );
 
+  assertAllSites(portalAbout, portalAboutPath);
   fs.writeFileSync(portalAboutPath, portalAbout);
   console.log(`✅ Portal about/index.html regenerated (${SITES.length} sites)`);
 } else {
@@ -1324,16 +1248,21 @@ if (fs.existsSync(portalSitemapPath)) {
             <p class="meta">${s.sitemapMeta}</p>
             <ul>
 ${s.sitemapPages.map(p => `              <li><a href="/${s.id}/${p.subpath}">${p.label}</a></li>`).join('\n')}
-            </ul>
+            </ul>${s.listModules ? `
+            <h4>解説の頁</h4>
+            <ul>
+${MODULE_PAGES[s.id].map((m) => `              <li><a href="/${s.id}/${m.id}/">${m.title}</a></li>`).join('\n')}
+            </ul>` : ''}
           </div>`).join('\n');
 
-  // <h2>学習サイト一覧</h2> 以降、</section> までの <div class="group"> を全て置換
-  const groupsBlock = `<h2>学習サイト一覧</h2>\n          <!-- AUTO_SITEMAP_GROUPS_START -->${sitemapGroupsHtml}\n          <!-- AUTO_SITEMAP_GROUPS_END -->`;
+  // <h2>サイト一覧</h2> 以降、</section> までの <div class="group"> を全て置換
+  const groupsBlock = `<h2>サイト一覧</h2>\n          <!-- AUTO_SITEMAP_GROUPS_START -->${sitemapGroupsHtml}\n          <!-- AUTO_SITEMAP_GROUPS_END -->`;
   portalSitemap = portalSitemap.replace(
-    /<h2>学習サイト一覧<\/h2>[\s\S]*?(<\/section>)/,
+    /<h2>サイト一覧<\/h2>[\s\S]*?(<\/section>)/,
     `${groupsBlock}\n        $1`
   );
 
+  assertAllSites(portalSitemap, portalSitemapPath);
   fs.writeFileSync(portalSitemapPath, portalSitemap);
   console.log(`✅ Portal sitemap/index.html regenerated (${SITES.length} site groups)`);
 } else {
@@ -1370,6 +1299,56 @@ ${s.sitemapPages.map(p => `              <li><a href="/${s.id}/${p.subpath}">${p
 
 // ── 5f. 手書きの頁の文を、公開中／非公開に合わせる ──
 applyHiddenEdits(PORTAL_DIR, HIDE);
+
+// ── 5g. 更新日。中身が変わった頁だけ今日にする（変わらない頁の日付を新しくしない）──
+/** ポータルの頁：いまのポータルの repo と中身が同じなら、最後に変えたコミットの日 */
+function pageLastmod(pagePath: string): string {
+  const file = `${pagePath.slice(1)}index.html`;
+  const git = (args: string) => execSync(`git -C "${PORTAL_REPO}" ${args}`, { encoding: 'utf-8', maxBuffer: 1 << 24 });
+  if (git(`show HEAD:${file}`) !== fs.readFileSync(path.join(PORTAL_DIR, file), 'utf-8')) return today;
+  return git(`log -1 --format=%cs -- ${file}`).trim();
+}
+/** 各サイト：そのサイトの sitemap.xml の中でいちばん新しい日 */
+function siteLastmod(id: string): string {
+  const xml = execSync(`curl -sf ${BASE_URL}/${id}/sitemap.xml`, { encoding: 'utf-8' });
+  const newest = [...xml.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]).sort().at(-1);
+  if (!newest) throw new Error(`siteLastmod: ${id} の sitemap.xml に lastmod が無い`);
+  return newest;
+}
+
+// ── 5a. portal sitemap.xml の自動生成 ──────────────
+const sitemapEntries = [
+  ...PORTAL_PAGES_SITEMAP.map((p) => ({ ...p, lastmod: pageLastmod(p.path) })),
+  ...SITES.map((s) => ({ path: `/${s.id}/`, changefreq: s.changefreq, priority: s.priority, lastmod: siteLastmod(s.id) })),
+];
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries.map(e => `  <url>
+    <loc>${BASE_URL}${e.path}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+    <changefreq>${e.changefreq}</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(PORTAL_DIR, 'sitemap.xml'), sitemapXml);
+console.log(`✅ Portal sitemap.xml regenerated (${sitemapEntries.length} URLs)`);
+
+// ── 5a-2. portal sitemap-index.xml（ポータル＋全サブサイトの sitemap を束ねる）──
+const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>${BASE_URL}/sitemap.xml</loc>
+    <lastmod>${sitemapEntries.map((e) => e.lastmod).sort().at(-1)}</lastmod>
+  </sitemap>
+${SITES.map((s) => `  <sitemap>
+    <loc>${BASE_URL}/${s.id}/sitemap.xml</loc>
+    <lastmod>${siteLastmod(s.id)}</lastmod>
+  </sitemap>`).join('\n')}
+</sitemapindex>
+`;
+fs.writeFileSync(path.join(PORTAL_DIR, 'sitemap-index.xml'), sitemapIndexXml);
+console.log(`✅ Portal sitemap-index.xml regenerated (${SITES.length + 1} sitemaps)`);
 
 // ── 6. git commit & push ─────────────────────────
 if (OUT_DIR) {
