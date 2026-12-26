@@ -1,4 +1,4 @@
-// 「プライバシーポリシー」の本文。画面（App.tsx）と静的HTML（scripts/prerender.ts）で共用する。
+// 「プライバシーポリシー」の本文。画面（App.tsx）と静的HTML（scripts/prerender.ts）で共用しています。
 // 全サイト共通の内容はポータルの https://study-apps.com/privacy/ が元。書き換えるときは両方を見比べる
 export const PRIVACY_UPDATED = '2026年12月26日';
 
