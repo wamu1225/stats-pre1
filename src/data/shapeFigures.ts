@@ -993,7 +993,7 @@ function normalAreas(): string {
     <line x1="${f1(PX(b, mu + 1.96 * sd))}" y1="${b.y}" x2="${f1(PX(b, mu + 1.96 * sd))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.2" stroke-dasharray="3 2" />
     <text x="${b.x + b.w / 2}" y="${H - 4}" text-anchor="middle" font-size="12.4" fill="${SLATE}">身長（cm）。平均 170・標準偏差 6</text>
   </svg>`;
-  const cap = `本文の身長の例（平均 170cm・標準偏差 6cm）で、色の濃い順に ±1σ・±2σ・±3σ の範囲です。赤の点線は ±1.96σ で、この内側がちょうど 95% です。どの正規分布も (X − μ)/σ で標準正規分布にそろうので、この割合は平均や標準偏差の値によらず同じです。`;
+  const cap = `身長を平均 170cm・標準偏差 6cm に丸めて、色の濃い順に ±1σ・±2σ・±3σ の範囲です。赤の点線は ±1.96σ で、この内側がちょうど 95% です。どの正規分布も (X − μ)/σ で標準正規分布にそろうので、この割合は平均や標準偏差の値によらず同じです。`;
   return fig(svg, cap);
 }
 
@@ -1025,12 +1025,12 @@ function normalParams(): string {
 // ============ 1.10：標準化（身長180cm以上の割合） ============
 function standardizeTail(): string {
   const W = 344, H = 236;
-  const mu = 170, sd = 6, cut = 180, z = (cut - mu) / sd, tail = 1 - Phi(z);
+  const mu = 170.6, sd = 5.99, cut = 180, z = (cut - mu) / sd, tail = 1 - Phi(z);
   const b: Box = { x: 14, y: 40, w: 316, h: 120, xMin: 152, xMax: 188, yMax: normPdf(mu, mu, sd) * 1.08 };
   const pdf = (x: number) => normPdf(x, mu, sd);
   const base = b.y + b.h;
   const zs = [-3, -2, -1, 0, 1, 2, 3];
-  const svg = `${svgOpen(W, H, '身長が平均170cm・標準偏差6cmの正規分布で、180cm以上の部分に色を付けた図。下に標準化した Z の目盛りを並べてある')}
+  const svg = `${svgOpen(W, H, '身長が平均170.6cm・標準偏差5.99cmの正規分布で、180cm以上の部分に色を付けた図。下に標準化した Z の目盛りを並べてある')}
     ${area(b, pdf, cut, b.xMax, ROSE, 0.45)}
     ${curve(b, pdf, INDIGO)}
     <line x1="${f1(PX(b, cut))}" y1="${b.y - 4}" x2="${f1(PX(b, cut))}" y2="${base}" stroke="${ROSE}" stroke-width="1.4" stroke-dasharray="4 3" />
@@ -1038,9 +1038,9 @@ function standardizeTail(): string {
     <text x="${f1(PX(b, 184.5))}" y="${f1(PY(b, 0.024))}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">約${(tail * 100).toFixed(1)}%</text>
     ${axes(b, [152, 158, 164, 170, 176, 182, 188])}
     ${zs.map((t) => `<text x="${f1(PX(b, mu + t * sd))}" y="${base + 32}" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INDIGO}">${t}</text>`).join('')}
-    <text x="${W / 2}" y="${base + 56}" text-anchor="middle" font-size="12.4" fill="${SLATE}">灰の目盛り＝身長 cm／藍の目盛り＝Z ＝（身長 − 170）÷ 6</text>
+    <text x="${W / 2}" y="${base + 56}" text-anchor="middle" font-size="12.4" fill="${SLATE}">灰の目盛り＝身長 cm／藍の目盛り＝Z ＝（身長 − 170.6）÷ 5.99</text>
   </svg>`;
-  const cap = `同じ山に、身長の目盛り（灰）と標準化した Z の目盛り（藍）を並べました。180cm は平均から 10cm、標準偏差6cmで割ると Z ≈ ${f2(z)} の位置です。色を付けた180cm以上の面積は、標準正規分布の Z ≥ ${f2(z)} の面積と同じで、約${(tail * 100).toFixed(1)}%です。`;
+  const cap = `同じ山に、身長の目盛り（灰）と標準化した Z の目盛り（藍）を並べました。180cm は平均から 9.4cm、標準偏差5.99cmで割ると Z ≈ ${f2(z)} の位置です。色を付けた180cm以上の面積は、標準正規分布の Z ≥ ${f2(z)} の面積と同じで、約${(tail * 100).toFixed(1)}%です。`;
   return fig(svg, cap);
 }
 
