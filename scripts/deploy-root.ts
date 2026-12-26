@@ -294,15 +294,14 @@ const SITES_REGISTRY: Site[] = [
     target: '高校レベルの統計学',
     desc: 'データの整理・代表値・散らばり・確率の基礎・標本調査など、統計検定3級の出題範囲を高校生でも読める言葉でまとめています。',
     features: [
-      'モジュール構成・各モジュールにクイズ付き',
+      '全14モジュールに図と確認クイズ付き',
+      '気温や物価など、公的統計の実データを使った計算例',
       '高校の「データの分析」分野の総まとめにも使えます',
     ],
     sitemapMeta: '高校レベルの統計学／データの整理・代表値・確率の基礎',
     sitemapPages: [
       { label: 'トップ・モジュール一覧', subpath: '' },
-      { label: '用語集', subpath: 'glossary/' },
-      { label: '試験ガイド', subpath: 'guide/' },
-      { label: '統計手法の使い分けガイド', subpath: 'usecase/' },
+      { label: '試験ガイドと公式集', subpath: 'guide/' },
       { label: 'サイトについて', subpath: 'about/' },
       { label: 'プライバシーポリシー', subpath: 'privacy/' },
     ],
