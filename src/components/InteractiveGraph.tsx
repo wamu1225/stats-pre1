@@ -15,10 +15,11 @@ import {
 } from 'recharts';
 import { motion } from 'framer-motion';
 import { normalPDF, tPDF, chi2PDF, fPDF } from '../utils/math';
+import { standardNormalPairs, whitenedPairs, mcmcTarget, runMetropolis } from '../utils/simDraws';
 import { BarChart3 } from 'lucide-react';
 
 interface Props {
-  type: 'normal' | 't' | 'chi2' | 'f' | 'pca' | 'regression' | 'logistic' | 'mcmc' | 'gibbs' | 'update' | 'overfit' | 'outlier' | 'multico' | 'skewkurt';
+  type: 'normal' | 't' | 'chi2' | 'f' | 'pca' | 'regression' | 'logistic' | 'mcmc' | 'gibbs' | 'update' | 'overfit' | 'outlier' | 'multico';
   renderContent?: (text: string) => React.ReactNode;
 }
 
@@ -32,58 +33,11 @@ const typeToTitle: Record<string, string> = {
   mcmc: 'サンプルで分布を近似する',
   update: 'ベイズ更新：事後分布の変化',
   overfit: '過学習：モデルの複雑さと汎化性能',
-  multico: '多重共線性：不安定な係数',
-  skewkurt: '尖度：裾の重さを比べる'
+  multico: '多重共線性：不安定な係数'
 };
 
-// 固定シードの疑似乱数（mulberry32）。スライダーを動かすたびに点群が
-// 総入れ替えになると「動かして観察する」体験にならないため、独立な
-// 標準正規乱数だけを一度生成し、相関係数はその上への線形変換で表現する。
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function standardNormalPairs(count: number, seed: number): { z1: number; z2: number }[] {
-  const rand = mulberry32(seed);
-  const out: { z1: number; z2: number }[] = [];
-  for (let i = 0; i < count; i++) {
-    // Box-Muller
-    const u1 = Math.max(rand(), 1e-9);
-    const u2 = rand();
-    const r = Math.sqrt(-2 * Math.log(u1));
-    out.push({ z1: r * Math.cos(2 * Math.PI * u2), z2: r * Math.sin(2 * Math.PI * u2) });
-  }
-  return out;
-}
-
-// MCMC実演用の目標分布（双峰）とメトロポリス法サンプラー。
-// 乱数列は固定シードで一度だけ生成し、スライダーは「先頭から何個使うか」を
-// 動かすだけにする＝サンプルが増えるほどヒストグラムが目標分布に近づく様子を
-// 滑らかに観察できる（毎回再サンプリングすると軌跡が飛んで比較にならない）。
-function mcmcTarget(x: number): number {
-  return 0.5 * normalPDF(x, -2, 0.7) + 0.5 * normalPDF(x, 2, 0.7);
-}
-function runMetropolis(steps: number, seed: number): number[] {
-  const rand = mulberry32(seed);
-  let x = 0;
-  const samples: number[] = [];
-  for (let i = 0; i < steps; i++) {
-    const u1 = Math.max(rand(), 1e-9);
-    const u2 = rand();
-    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-    const xProp = x + z * 1.2;
-    const accept = Math.min(1, mcmcTarget(xProp) / Math.max(mcmcTarget(x), 1e-12));
-    if (rand() < accept) x = xProp;
-    samples.push(x);
-  }
-  return samples;
-}
-
+// 乱数の列は utils/simDraws に固定シードで置く。スライダーを動かすたびに点群が総入れ替えに
+// なると「動かして観察する」体験にならないため、相関係数はその上への線形変換で表現する。
 // χ² の横軸の右端（期待値 k ＋ 標準偏差 √(2k) の4つ分。小さい k でも 20 は確保）
 function chi2XMax(k: number): number {
   return Math.max(20, Math.ceil((k + 4 * Math.sqrt(2 * k)) / 10) * 10);
@@ -109,15 +63,15 @@ function simpson(f: (x: number) => number, a: number, b: number, m: number): num
 
 export const InteractiveGraph: React.FC<Props> = ({ type }) => {
   const title = typeToTitle[type] || '統計シミュレーター';
-  const [n, setN] = useState(5);
-  const [df, setDf] = useState(type === 't' ? 9 : 5);
+  const [n, setN] = useState(10);
+  const [df, setDf] = useState(type === 't' ? 4 : 3);
   const [df2, setDf2] = useState(10);
   const [degree, setDegree] = useState(1);
   const [corr, setCorr] = useState(0.9);
-  const [pcaCorr, setPcaCorr] = useState(0.8);
-  const [ldaCorr, setLdaCorr] = useState(0.6);
-  const [mcmcN, setMcmcN] = useState(50);
-  const basePairs = useMemo(() => standardNormalPairs(60, 42), []);
+  const [pcaCorr, setPcaCorr] = useState(0.4);
+  const [ldaCorr, setLdaCorr] = useState(0.3);
+  const [mcmcN, setMcmcN] = useState(300);
+  const basePairs = useMemo(() => whitenedPairs(60, 42), []);
   const mcmcSamples = useMemo(() => runMetropolis(1500, 2), []);
   const ldaBasePairs = useMemo(
     () => ({ g1: standardNormalPairs(30, 7), g2: standardNormalPairs(30, 99) }),
@@ -180,30 +134,6 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
       for (let x = -4; x <= 4; x += 0.1) {
         data.push({ x: Math.round(x * 10) / 10, prior: normalPDF(x, pMean, pStd), posterior: normalPDF(x, postMean, postStd) });
       }
-    } else if (type === 'skewkurt') {
-      const kurtData: { x: string; normal: number; fat: number }[] = [];
-      const kurtTail: { x: string; normal: number; fat: number }[] = [];
-      // 🔒 尖度の比較は「分散を揃えて・真のPDFで」描く（2026-10-07 修正・ユーザー指摘）。
-      // 旧版の誤り2点：
-      //  (1) ラプラスに b=1.2 を使っていた。Var=2b²=2.88 なので σ=1.70 で、正規(σ=1)の1.7倍。
-      //      ⇒ 読者が見ていたのは「裾の重さ」ではなく「ばらつきの大きさ」だった（教える内容が違う）。
-      //  (2) 両方ピーク=1に正規化していた。尖度のいちばん素直な意味である
-      //      「山が高い」が消え、「鋭さ」しか残らなかった。
-      // 正しくは分散を揃える＝Var=2b²=1 より b=1/√2。すると面積1の真のPDFで次が同時に見える：
-      //      |x|<0.49 ラプラスが上（山が高い・1.77倍）／0.49〜2.34 正規が上（肩が痩せる）／
-      //      |x|>2.34 ラプラスが上（裾が厚い）＝**2回交差するのが高尖度の signature**。
-      const bL = 1 / Math.SQRT2;                                   // Var = 2b² = 1 ⇒ σ=1（正規と一致）
-      const pdfN = (x: number) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
-      const pdfL = (x: number) => Math.exp(-Math.abs(x) / bL) / (2 * bL);
-      for (let x = -5; x <= 5; x += 0.1) {
-        kurtData.push({ x: x.toFixed(1), normal: pdfN(x), fat: pdfL(x) });
-      }
-      // 裾だけを拡大した副図。重ねただけでは裾は見えない＝x=3 で 0.0044 対 0.0102 となり、
-      // 全体図（縦軸0〜0.78）では 0.7px 対 1.6px にしかならないため。縦軸を 1/13 に拡大して初めて差が出る。
-      for (let x = 2; x <= 5; x += 0.05) {
-        kurtTail.push({ x: x.toFixed(2), normal: pdfN(x), fat: pdfL(x) });
-      }
-      return { kurtData, kurtTail };
     } else if (type === 'overfit') {
       const basePoints = [{ x: -3, y: -2 }, { x: -1, y: -0.5 }, { x: 0, y: 0.2 }, { x: 1, y: 0.8 }, { x: 3, y: 2.5 }];
       const line = [];
@@ -441,76 +371,6 @@ export const InteractiveGraph: React.FC<Props> = ({ type }) => {
           </div>
           <div style={{ textAlign: 'center', fontSize: '0.8rem', marginTop: 4 }}>
             n = {n} のとき、標準化した平均の歪度 2/√n ≈ {(2 / Math.sqrt(n)).toFixed(2)}（元の歪度2 ÷ √n。0 で左右対称）
-          </div>
-        </div>
-      );
-    }
-
-    if (type === 'skewkurt') {
-      const { kurtData, kurtTail } = chartData as { kurtData: { x: string; normal: number; fat: number }[], kurtTail: { x: string; normal: number; fat: number }[] };
-      const kurtRows: { key: 'normal' | 'fat'; label: string; example: string; color: string }[] = [
-        { key: 'normal', label: '正規分布（尖度3・基準）',      example: '身長・測定誤差など',   color: '#94a3b8' },
-        { key: 'fat',    label: 'ラプラス分布（尖度6・裾が重い）', example: '株価の日次変動など', color: 'var(--primary)' },
-      ];
-      return (
-        <div>
-          {/* 歪度の3つの形は本文の図 f-skew-mean-median（節1の直後）へ移した（2026-11-08 読者視点レビュー：図が説明から離れていた） */}
-          {/* 🔒 尖度は「重ねて」見せる（2026-10-07 変更・ユーザー指摘「上下に見比べても裾が厚いことがわからない」）。
-              上下に分けると、x=3 での 0.7px 対 1.6px という差を別々の枠で見ることになり、比較が成立しない。
-              同じ軸に重ねると、2回交差する形（中心→肩→裾）がそのまま尖度の定義になる。 */}
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', margin: '10px 0 2px' }}>
-            正規分布とラプラス分布（どちらも平均0・標準偏差1に揃えてあります）
-          </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 2 }}>
-            {kurtRows.map(row => (
-              <span key={row.key} style={{ fontSize: '0.72rem', fontWeight: 600, color: row.color }}>
-                <span style={{ display: 'inline-block', width: 9, height: 9, background: row.color, borderRadius: 2, marginRight: 4 }} />
-                {row.label} <span style={{ color: '#94a3b8', fontWeight: 400 }}>— {row.example}</span>
-              </span>
-            ))}
-          </div>
-          <ResponsiveContainer width="100%" height={116}>
-            <ComposedChart data={kurtData} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
-              <YAxis hide domain={[0, 0.78]} />
-              {kurtRows.map(row => (
-                <Area key={row.key} type="monotone" dataKey={row.key} fill={row.color} fillOpacity={0.18}
-                      stroke={row.color} strokeWidth={2} dot={false} isAnimationActive={false} />
-              ))}
-            </ComposedChart>
-          </ResponsiveContainer>
-          <div style={{ fontSize: '0.72rem', color: '#64748b', margin: '0 0 8px', lineHeight: 1.5 }}>
-            中心（x=0）ではラプラスが<strong>約1.8倍高く</strong>、少し離れた肩では<strong>正規の方が上</strong>、
-            さらに外側で<strong>再び逆転</strong>する。標準偏差をそろえたので山と肩は形が変わっただけで、尖度の差は<strong>下の裾</strong>が作ります。
-          </div>
-
-          {/* 裾は全体図では潰れる（x=3 で 0.7px 対 1.6px）。縦軸を約13倍に拡大した副図を必ず添える。 */}
-          {/* 🔒 裾は「対数目盛」で見せる（2026-10-07）。
-              最初は縦軸を13倍に引き伸ばした普通の目盛で描いたが、x=2 付近が枠の9割を占めてしまい、
-              肝心の x=3〜5 が下2割に潰れて差が見えなかった（実機スクショで確認）。
-              対数目盛にすると **正規は急降下する曲線・ラプラスはほぼ直線** になり、
-              「落ち方そのものが違う」が一目で出る。これが裾の重さの正体。 */}
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', margin: '4px 0 2px' }}>
-            裾だけを拡大（x = 2 〜 5・<span style={{ color: 'var(--primary)' }}>縦軸は対数目盛</span>）
-          </div>
-          <ResponsiveContainer width="100%" height={118}>
-            <ComposedChart data={kurtTail} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              {/* 目盛は 10^-5 / 10^-3 / 10^-1 の3本だけ。負のマージンを掛けると
-                  いちばん長い "0.00001" が左端で切れる（実機で "00001" と出た）ので 0 にしてある。 */}
-              <YAxis scale="log" domain={[1e-6, 1e-1]} ticks={[1e-5, 1e-3, 1e-1]}
-                     tickFormatter={(v: number) => (v >= 0.1 ? '0.1' : v >= 0.001 ? '0.001' : '0.00001')}
-                     tick={{ fontSize: 11, fill: '#64748b' }} width={52} />
-              {kurtRows.map(row => (
-                <Line key={row.key} type="monotone" dataKey={row.key}
-                      stroke={row.color} strokeWidth={2} dot={false} isAnimationActive={false} />
-              ))}
-            </ComposedChart>
-          </ResponsiveContainer>
-          <div style={{ fontSize: '0.72rem', color: '#64748b', lineHeight: 1.5 }}>
-            正規（グレー）は右へ行くほど<strong>急降下</strong>し、ラプラス（紫）は<strong>ほぼ直線</strong>のまま下がります。
-            この<strong>落ち方そのものの違い</strong>が裾の重さです。x=5 では高さが<strong>約400倍</strong>も開きます。
-            数で言うと、<strong>±3σ の外に出る確率は 正規 0.27%（1000回に約3回）に対し、ラプラスは 1.44%（約14回）＝5.3倍</strong>。
-            これが「裾が厚い＝外れ値が出やすい」の中身です。
           </div>
         </div>
       );

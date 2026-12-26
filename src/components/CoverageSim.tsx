@@ -1,31 +1,20 @@
 // 1.16 信頼区間：「95%」は区間を作る手順の確率であることを、引き直して確かめる模擬。
 // 新薬の例：仮の本当の効果 μ = 4、σ = 6、n = 10（標準誤差 1.90）。最初の20本は固定の乱数（ページを開くたびに同じ図）。
 import { useMemo, useState } from 'react';
+import { mulberry32, drawZ, drawMeanSd, CI_MU as MU, CI_SIGMA as SIGMA, CI_N as N, CI_SEED_Z, CI_SEED_S } from '../utils/simDraws';
 
-const MU = 4, SIGMA = 6, N = 20;
 const Z: Record<number, number> = { 90: 1.645, 95: 1.96, 99: 2.576 };
 const INDIGO = '#4338ca', ROSE = '#be123c', SLATE = '#64748b';
 
-function mulberry32(a: number) {
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function draw(rand: () => number): number[] {
-  return Array.from({ length: N }, () => {
-    const u = Math.max(rand(), 1e-12), v = rand();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  });
-}
+// 最初の20本は本文の静止図（f-ci-twenty・f-ci-twenty-s）に出し、操作図はその続きの20本から始める
+function nextZ() { const r = mulberry32(CI_SEED_Z); const first = drawZ(r); return { first, next: drawZ(r) }; }
+function nextMeanSd() { const r = mulberry32(CI_SEED_S); const first = drawMeanSd(r); return { first, next: drawMeanSd(r) }; }
 
 export function CoverageSim() {
   const [level, setLevel] = useState(95);
   const [size, setSize] = useState(10);
-  const [zs, setZs] = useState<number[]>(() => draw(mulberry32(1013)));
-  const [total, setTotal] = useState({ n: 0, hit: 0 });
+  const [zs, setZs] = useState<number[]>(() => nextZ().next);
+  const [total, setTotal] = useState(() => ({ n: N, hit: nextZ().first.filter((z) => Math.abs(z) <= Z[95]).length }));
   const SE = SIGMA / Math.sqrt(size);
   const xs = useMemo(() => zs.map((z) => MU + SE * z), [zs, SE]);
   const m = Z[level] * SE;
@@ -34,7 +23,7 @@ export function CoverageSim() {
 
   const again = () => {
     setTotal({ n: sumN, hit: sumHit });
-    setZs(draw(Math.random));
+    setZs(drawZ(Math.random));
   };
   const switchLevel = (l: number) => { setLevel(l); setTotal({ n: 0, hit: 0 }); };
   const switchSize = (k: number) => { setSize(k); setTotal({ n: 0, hit: 0 }); };
@@ -100,26 +89,14 @@ export function CoverageSim() {
 }
 
 // 1.16 第3節：σ の代わりに s を使うと、倍率1.96のままでは95%に届かないことを確かめる。10人の標本を20組。
-function drawSamples(rand: () => number): { m: number; s: number }[] {
-  return Array.from({ length: N }, () => {
-    const x = Array.from({ length: 10 }, () => {
-      const u = Math.max(rand(), 1e-12), v = rand();
-      return MU + SIGMA * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-    });
-    const m = x.reduce((a, b) => a + b, 0) / 10;
-    const s = Math.sqrt(x.reduce((a, b) => a + (b - m) ** 2, 0) / 9);
-    return { m, s };
-  });
-}
-
 export function SdCoverageSim() {
   const [k, setK] = useState(1.96);
-  const [ds, setDs] = useState(() => drawSamples(mulberry32(5429)));
-  const [total, setTotal] = useState({ n: 0, hit: 0 });
+  const [ds, setDs] = useState(() => nextMeanSd().next);
   const se = (s: number) => s / Math.sqrt(10);
+  const [total, setTotal] = useState(() => ({ n: N, hit: nextMeanSd().first.filter((d) => Math.abs(d.m - MU) <= 1.96 * se(d.s)).length }));
   const hits = ds.filter((d) => Math.abs(d.m - MU) <= k * se(d.s)).length;
   const sumN = total.n + N, sumHit = total.hit + hits;
-  const again = () => { setTotal({ n: sumN, hit: sumHit }); setDs(drawSamples(Math.random)); };
+  const again = () => { setTotal({ n: sumN, hit: sumHit }); setDs(drawMeanSd(Math.random)); };
   const switchK = (v: number) => { setK(v); setTotal({ n: 0, hit: 0 }); };
   const btn = (on: boolean) => ({ padding: '6px 12px', borderRadius: 6, border: `1.5px solid ${INDIGO}`, background: on ? INDIGO : 'transparent', color: on ? '#fff' : INDIGO, fontWeight: 700, fontSize: '0.9rem' });
   const W = 340, x0 = 14, w = 312, lo = -6, hi = 14, top = 30;

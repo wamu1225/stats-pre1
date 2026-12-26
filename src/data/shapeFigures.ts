@@ -6,6 +6,7 @@
  */
 
 import { normals, partialCorrStats } from './corrFigures';
+import { mulberry32, standardNormalPairs, whitenedPairs, drawZ, drawMeanSd, runMetropolis, mcmcTarget, CI_MU, CI_SIGMA, CI_N, CI_SEED_Z, CI_SEED_S } from '../utils/simDraws';
 
 const INDIGO = '#4338ca';
 const AMBER = '#d97706';
@@ -1264,14 +1265,6 @@ function venn3(): string {
 }
 
 // ============ 2.1：過学習（同じ10点に直線・2次・9次を当てはめる） ============
-function mulberry32(a: number) {
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 function gaussFrom(rnd: () => number) {
   return () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
 }
@@ -12050,7 +12043,206 @@ function prKmSteps(): string {
   return fig(svg, '打ち切りの7週では階段は下がりません。そのかわり残りの人数が減り、9週の段が3分の1と大きくなります。');
 }
 
+// ============ 操作図と同じ数値で描く静止図（2.2・1.16・1.5・1.11・1.12・1.12b・2.3・3.1） ============
+// 操作図は静的HTMLに出ないので、本文が指す図はここで描き、画面と静的HTMLの両方に同じものを出す。
+
+// 2.2 節1：相関 0.8 の散布図と2つの主成分の向き
+function pcaAxes(): string {
+  const W = 344, H = 326, rho = 0.8, k = Math.SQRT1_2;
+  const P = plane({ x0: 40, y0: 12, w: 262, h: 262, xMin: -3, xMax: 3, yMin: -3, yMax: 3 });
+  const pts = whitenedPairs(60, 42).map(({ z1, z2 }) => ({ x: z1, y: rho * z1 + Math.sqrt(1 - rho * rho) * z2 }));
+  const seg = (a: number, sx: number, sy: number, c: string, dash = '') => `<line x1="${f1(P.X(-a * k * sx))}" y1="${f1(P.Y(-a * k * sy))}" x2="${f1(P.X(a * k * sx))}" y2="${f1(P.Y(a * k * sy))}" stroke="${c}" stroke-width="2.4"${dash ? ` stroke-dasharray="${dash}"` : ''} />`;
+  const svg = `${svgOpen(W, H, '数学と理科の標準化した点の散布図。相関0.8で右上がりの帯になり、赤線が帯の長い向き、灰色の破線が直交する短い向き')}
+    ${P.yTicks([-2, 0, 2])}${P.xAxis([-2, 0, 2])}
+    ${pts.map((p) => `<circle cx="${f1(P.X(p.x))}" cy="${f1(P.Y(p.y))}" r="3.2" fill="${INDIGO}" fill-opacity="0.5" />`).join('')}
+    ${seg(3.9, 1, 1, ROSE)}${seg(1.9, 1, -1, SLATE, '5 4')}
+    ${halo(P.X(-2.9), P.Y(2.55), '赤線：第1主成分の向き', ROSE, { bold: true })}
+    ${halo(P.X(2.95), P.Y(-1.75), '破線：第2主成分の向き', SLATE, { anchor: 'end', bold: true })}
+    ${footLines(W, H, [{ s: '横軸＝数学、縦軸＝理科（どちらも標準化）' }])}</svg>`;
+  return fig(svg, '60人分の点で、相関は 0.8 です。赤線の向きの分散は 1.8、破線の向きの分散は 0.2 です。');
+}
+
+// 1.16 共通：区間20本を1列に描く。lo〜hi mmHg を幅 w に写す
+function ciRows(x0: number, w: number, top: number, rows: { m: number; e: number }[], ticks: number[]): string {
+  const lo = -5, hi = 13, X = (v: number) => x0 + ((v - lo) / (hi - lo)) * w, base = top + CI_N * 8.4 + 8;
+  return `<line x1="${f1(X(CI_MU))}" y1="${top - 2}" x2="${f1(X(CI_MU))}" y2="${base}" stroke="${ROSE}" stroke-width="1.5" stroke-dasharray="4 3" />
+    ${rows.map(({ m, e }, i) => {
+      const y = f1(top + 6 + i * 8.4), miss = Math.abs(m - CI_MU) > e, c = miss ? ROSE : INDIGO;
+      return `<line x1="${f1(X(Math.max(lo, m - e)))}" y1="${y}" x2="${f1(X(Math.min(hi, m + e)))}" y2="${y}" stroke="${c}" stroke-width="${miss ? 2.8 : 1.9}" /><circle cx="${f1(X(m))}" cy="${y}" r="2.1" fill="${c}" />`;
+    }).join('')}
+    <line x1="${x0}" y1="${base}" x2="${x0 + w}" y2="${base}" stroke="${SLATE}" />
+    ${ticks.map((t) => `<text x="${f1(X(t))}" y="${base + 15}" text-anchor="middle" font-size="12.4" fill="${SLATE}">${t}</text>`).join('')}`;
+}
+const ciHits = (rows: { m: number; e: number }[]) => rows.filter(({ m, e }) => Math.abs(m - CI_MU) <= e).length;
+
+// 1.16 節2：σ が分かっているときの95%信頼区間20本
+function ciSim20(): string {
+  const W = 344, H = 244, se = CI_SIGMA / Math.sqrt(10);
+  const rows = drawZ(mulberry32(CI_SEED_Z)).map((z) => ({ m: CI_MU + se * z, e: 1.96 * se }));
+  const hit = ciHits(rows);
+  const svg = `${svgOpen(W, H, `10人に試して95%信頼区間を作ることを20回くり返した図。本当の効果4を含むのは20本中${hit}本`)}
+    <text x="${W / 2}" y="14" text-anchor="middle" font-size="12.4" font-weight="700" fill="${ROSE}">本当の効果 μ ＝ 4（動かない）</text>
+    ${ciRows(14, 316, 24, rows, [-4, 0, 4, 8, 12])}
+    ${footLines(W, H, [{ s: '横軸＝平均の下がり方（mmHg）、点＝その回の平均' }])}</svg>`;
+  return fig(svg, `20本のうち、青の ${hit}本は μ を含み、赤の ${CI_N - hit}本は外しました。横線の長さはどれも ±3.72 です。`);
+}
+
+// 1.16 節3：s を使うと、倍率1.96では足りない。同じ20組を2つの倍率で比べる
+function ciSimS(): string {
+  const W = 344, H = 262, ds = drawMeanSd(mulberry32(CI_SEED_S)), r10 = Math.sqrt(10);
+  const A = ds.map((d) => ({ m: d.m, e: (1.96 * d.s) / r10 })), B = ds.map((d) => ({ m: d.m, e: (2.262 * d.s) / r10 }));
+  const head = (x: number, k: string, h: number) => `<text x="${x}" y="14" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">倍率 ${k}</text><text x="${x}" y="30" text-anchor="middle" font-size="12.4" fill="${SLATE}">20本中 ${h}本が μ を含む</text>`;
+  const svg = `${svgOpen(W, H, `同じ20組の標本から、倍率1.96と2.262で作った区間。1.96では${ciHits(A)}本、2.262では${ciHits(B)}本が本当の効果4を含む`)}
+    ${head(87, '1.96', ciHits(A))}${head(257, '2.262', ciHits(B))}
+    ${ciRows(8, 158, 40, A, [-4, 0, 4, 8, 12])}${ciRows(178, 158, 40, B, [-4, 0, 4, 8, 12])}
+    ${footLines(W, H, [{ s: '赤い点線＝本当の効果 μ ＝ 4、赤い横線＝μ を外した区間' }])}</svg>`;
+  return fig(svg, '左右の同じ高さの線は、同じ10人から作った区間です。横線の長さが回ごとに違うのは、s が回ごとに違うからです。');
+}
+
+// 1.5 節3：正規分布とラプラス分布（平均0・標準偏差1にそろえる）。下は右の裾を対数目盛で拡大
+function kurtTails(): string {
+  const W = 344, H = 366;
+  const lap = (x: number) => Math.exp(-Math.abs(x) * Math.SQRT2) / Math.SQRT2;
+  const b: Box = { x: 14, y: 12, w: 316, h: 132, xMin: -5, xMax: 5, yMax: 0.75 };
+  const P = plane({ x0: 62, y0: 196, w: 268, h: 116, xMin: 2, xMax: 5, yMin: -6, yMax: -1 });
+  const lg = (f: (x: number) => number) => (x: number) => Math.log10(f(x));
+  const out = (f: (x: number) => number) => 2 * simpsonInt(f, 3, 30, 4000);
+  const pN = out((x) => normPdf(x)), pL = Math.exp(-3 * Math.SQRT2);
+  const svg = `${svgOpen(W, H, '平均と標準偏差をそろえた正規分布とラプラス分布。上は全体、下は2から5までの右の裾を対数目盛で拡大したもの')}
+    ${area(b, lap, -5, 5, INDIGO, 0.12)}${curve(b, (x) => normPdf(x), SLATE, -5, 5, 2.2, '6 3')}${curve(b, lap, INDIGO, -5, 5, 2.2)}
+    ${halo(PX(b, 0.5), PY(b, 0.6), 'ラプラス分布（尖度6）', INDIGO, { bold: true })}
+    ${halo(PX(b, 1.15), PY(b, 0.3), '正規分布（尖度3）', '#475569', { bold: true })}
+    ${axes(b, [-4, -2, 0, 2, 4])}
+    <text x="14" y="184" font-size="12.4" font-weight="700" fill="${INK}">右の裾を拡大（縦軸は1目盛りで100倍）</text>
+    ${[-5, -3, -1].map((v) => `<text x="56" y="${f1(P.Y(v) + 4)}" text-anchor="end" font-size="12.4" fill="${SLATE}">${v === -1 ? '0.1' : v === -3 ? '0.001' : '0.00001'}</text><line x1="62" y1="${f1(P.Y(v))}" x2="330" y2="${f1(P.Y(v))}" stroke="#e2e8f0" />`).join('')}
+    ${P.line(lg((x) => normPdf(x)), SLATE, 2.2, 2, 5, '6 3')}${P.line(lg(lap), INDIGO, 2.2)}
+    ${P.xAxis([2, 3, 4, 5])}
+    ${footLines(W, H, [{ s: '横軸＝平均から標準偏差の何倍離れているか' }])}</svg>`;
+  return fig(svg, `標準偏差の3倍より外に出る確率は、正規分布で ${pct(pN, 2)}、ラプラス分布で ${pct(pL, 2)} と約${(pL / pN).toFixed(1)}倍です。下の図では、正規分布の裾だけが急に落ちます。`);
+}
+
+// 1.11 節2：指数分布から n 個とった平均を標準化した分布（n = 1・5・30）
+function cltThree(): string {
+  const W = 344, H = 398;
+  const dens = (n: number) => (z: number) => { const r = Math.sqrt(n), v = z * r + n; return v < 0 ? 0 : gammaPdf(n)(v) * r; };
+  const panel = (y: number, n: number) => {
+    const b: Box = { x: 14, y, w: 316, h: 92, xMin: -4, xMax: 4, yMax: n === 1 ? 1.02 : 0.5 };
+    const a = -Math.sqrt(n) + 1e-6, L = Math.max(-4, a);
+    return `${area(b, dens(n), L, 4, INDIGO, 0.2)}${curve(b, dens(n), INDIGO, L, 4, 2.2)}${n === 1 ? `<line x1="${f1(PX(b, -1))}" y1="${f1(PY(b, 0))}" x2="${f1(PX(b, -1))}" y2="${f1(PY(b, 1))}" stroke="${INDIGO}" stroke-width="2.2" />` : ''}
+      ${curve(b, (x) => normPdf(x), SLATE, -4, 4, 1.8, '5 4')}
+      <text x="330" y="${y + 12}" text-anchor="end" font-size="12.4" font-weight="700" fill="${INDIGO}">n = ${n}</text>
+      <text x="330" y="${y + 28}" text-anchor="end" font-size="12.4" fill="${SLATE}">歪度 ${f2(2 / Math.sqrt(n))}</text>
+      ${axes(b, [-2, 0, 2])}`;
+  };
+  const svg = `${svgOpen(W, H, '指数分布から1個、5個、30個とった平均を標準化した分布と、標準正規分布。nが増えるほど標準正規分布に重なる')}
+    ${panel(8, 1)}${panel(130, 5)}${panel(252, 30)}
+    ${footLines(W, H, [{ s: '青＝標準化した平均の分布、灰の点線＝N(0,1)' }])}</svg>`;
+  return fig(svg, 'n = 1 は元の指数分布そのもので、左端で切れた形です。n = 5 で山になり、n = 30 で点線にほぼ重なります。');
+}
+
+// 1.12 節2：自由度 2・5・10 のカイ二乗分布
+function chi2Three(): string {
+  const W = 344, H = 244;
+  const b: Box = { x: 14, y: 14, w: 316, h: 174, xMin: 0, xMax: 25, yMax: 0.5 };
+  const ks: [number, string, string, number, number][] = [[2, ROSE, ROSE, 1.3, 0.36], [5, AMBER, '#b45309', 4.6, 0.165], [10, INDIGO, INDIGO, 11.5, 0.1]];
+  const svg = `${svgOpen(W, H, 'カイ二乗分布の密度。自由度2は0の近くが最も高く、5では山ができ、10では右へ動いて広がる')}
+    ${ks.map(([k, c]) => curve(b, chi2Pdf(k), c, k === 2 ? 1e-6 : 0.001, 25, 2.2)).join('')}
+    ${ks.map(([k, c]) => `<line x1="${f1(PX(b, k))}" y1="${b.y + b.h - 7}" x2="${f1(PX(b, k))}" y2="${b.y + b.h}" stroke="${c}" stroke-width="2.6" />`).join('')}
+    ${ks.map(([k, , t, x, y]) => halo(PX(b, x), PY(b, y), `自由度 ${k}`, t, { bold: true })).join('')}
+    ${axes(b, [0, 5, 10, 15, 20, 25])}
+    ${footLines(W, H, [{ s: '横軸＝χ² の値、軸の上の短い線＝期待値（自由度と同じ）' }])}</svg>`;
+  return fig(svg, '自由度 2・5・10 の期待値は 2・5・10、標準偏差は 2・3.16・4.47 で、山は右へ動きながら広がります。');
+}
+
+// 1.12 節3：t 分布と標準正規分布（自由度 2・9）
+function tThree(): string {
+  const W = 344, H = 366;
+  const b: Box = { x: 14, y: 14, w: 316, h: 146, xMin: -5, xMax: 5, yMax: 0.42 };
+  const z: Box = { x: 14, y: 208, w: 316, h: 104, xMin: 2, xMax: 5, yMax: 0.075 };
+  const three = (q: Box) => `${curve(q, (x) => normPdf(x), SLATE, q.xMin, q.xMax, 2, '5 4')}${curve(q, tPdf(9), INDIGO, q.xMin, q.xMax, 2.2)}${curve(q, tPdf(2), AMBER, q.xMin, q.xMax, 2.2)}`;
+  const svg = `${svgOpen(W, H, 't分布と標準正規分布。上は全体、下は2から5までの右の裾の拡大。自由度2の裾が最も高く、9、標準正規分布の順に低くなる')}
+    ${three(b)}${axes(b, [-4, -2, 0, 2, 4])}
+    ${halo(PX(b, 0.75), PY(b, 0.36), 'N(0,1)（点線）', '#475569', { bold: true })}${halo(PX(b, 1.35), PY(b, 0.24), '自由度 9', INDIGO, { bold: true })}${halo(PX(b, 2.4), PY(b, 0.1), '自由度 2', '#b45309', { bold: true })}
+    <text x="14" y="198" font-size="12.4" font-weight="700" fill="${INK}">右の裾を拡大（2より右）</text>
+    ${three(z)}${axes(z, [2, 3, 4, 5])}
+    ${footLines(W, H, [{ s: '横軸＝T の値。山が低い分布ほど、裾が高い' }])}</svg>`;
+  return fig(svg, `2を超える確率（右側だけ）は、自由度2で ${pct(simpsonInt(tPdf(2), 2, 4000, 400000))}、自由度9で ${pct(simpsonInt(tPdf(9), 2, 100, 4000))}、N(0,1) で ${pct(1 - Phi(2))} です。`);
+}
+
+// 1.12b 節1：F 分布（自由度の組 3つ）
+function fThree(): string {
+  const W = 344, H = 250;
+  const b: Box = { x: 14, y: 14, w: 316, h: 178, xMin: 0, xMax: 4, yMax: 1.45 };
+  const ks: [number, number, string, string, number, number][] = [[3, 10, AMBER, '#b45309', 1.85, 0.3], [10, 15, INDIGO, INDIGO, 1.3, 0.72], [50, 50, TEAL, TEAL, 1.12, 1.28]];
+  const svg = `${svgOpen(W, H, 'F分布の密度。自由度が3と10、10と15、50と50の3本。自由度が大きいほど1のまわりに集まる')}
+    <line x1="${f1(PX(b, 1))}" y1="${b.y}" x2="${f1(PX(b, 1))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.3" stroke-dasharray="4 3" />
+    ${ks.map(([p, q, c]) => curve(b, fPdf(p, q), c, 0.001, 4, 2.2)).join('')}
+    ${ks.map(([p, q, , t, x, y]) => halo(PX(b, x), PY(b, y), `F(${p}, ${q})`, t, { bold: true })).join('')}
+    ${axes(b, [0, 1, 2, 3, 4])}
+    ${footLines(W, H, [{ s: '横軸＝標本分散の比、赤い点線＝比が1' }])}</svg>`;
+  const over = (p: number, q: number) => simpsonInt(fPdf(p, q), 2, 400, 40000);
+  return fig(svg, `比が2以上になる確率は、F(3, 10) で ${pct(over(3, 10), 0)}、F(10, 15) で ${pct(over(10, 15), 0)}、F(50, 50) で ${pct(over(50, 50), 1)} です。自由度が大きいほど、比は1の近くに集まります。`);
+}
+
+// 2.3 節1：相関が 0.6 のときと 0 のときの LDA の境界（同じ乱数の60点）
+function ldaCorrZero(): string {
+  const W = 344, H = 262, L = [standardNormalPairs(30, 7), standardNormalPairs(30, 99)];
+  const panel = (x0: number, rho: number) => {
+    const P = plane({ x0, y0: 40, w: 150, h: 162, xMin: -3.7, xMax: 3.7, yMin: -4, yMax: 4 });
+    const g = L.map((zs, i) => zs.map(({ z1, z2 }) => ({ x: (i ? 1 : -1) + z1, y: rho * z1 + Math.sqrt(1 - rho * rho) * z2 })));
+    const err = g[0].filter((p) => p.x - rho * p.y > 0).length + g[1].filter((p) => p.x - rho * p.y < 0).length;
+    const mid = g[0].filter((p) => p.x > 0).length + g[1].filter((p) => p.x < 0).length;
+    return `<text x="${x0 + 75}" y="14" text-anchor="middle" font-size="12.4" font-weight="700" fill="${INK}">相関 ${rho}</text>
+      <text x="${x0 + 75}" y="31" text-anchor="middle" font-size="12.4" fill="${SLATE}">誤り：藍 ${err}点、破線 ${mid}点</text>
+      <rect x="${x0}" y="40" width="150" height="162" fill="none" stroke="#cbd5e1" />
+      ${g.map((ps, i) => ps.filter((p) => Math.abs(p.x) < 3.6 && Math.abs(p.y) < 3.9).map((p) => `<circle cx="${f1(P.X(p.x))}" cy="${f1(P.Y(p.y))}" r="2.8" fill="${i ? ROSE : TEAL}" fill-opacity="0.55" />`).join('')).join('')}
+      <line x1="${f1(P.X(-4 * rho))}" y1="${f1(P.Y(-4))}" x2="${f1(P.X(4 * rho))}" y2="${f1(P.Y(4))}" stroke="${INDIGO}" stroke-width="${rho ? 2.6 : 4}" />
+      <line x1="${f1(P.X(0))}" y1="${f1(P.Y(-4))}" x2="${f1(P.X(0))}" y2="${f1(P.Y(4))}" stroke="${rho ? SLATE : '#fff'}" stroke-width="1.8" stroke-dasharray="5 4" />`;
+  };
+  const svg = `${svgOpen(W, H, '同じ乱数の60点で比べたLDAの境界。相関0.6では斜めの線、相関0では「無料」だけで分ける縦の線に重なる')}
+    ${panel(12, 0.6)}${panel(182, 0)}
+    ${footLines(W, H, [{ s: '赤の点＝スパム、緑の点＝正常。藍の線＝LDA の境界' }, { s: '破線＝「無料」だけの境界。横軸＝「無料」、縦軸＝長さ' }])}</svg>`;
+  return fig(svg, '相関が0だと、LDA の境界は「無料」だけの境界と同じ縦線になります。2本の線は重なり、誤りの数も同じです。');
+}
+
+// 3.1 節2：機械のずれの事後分布（n = 1・5・20）
+function normalUpdateThree(): string {
+  const W = 344, H = 262;
+  const b: Box = { x: 14, y: 14, w: 316, h: 190, xMin: -2.5, xMax: 3, yMax: 3.8 };
+  const post = (n: number) => { const v = 1 / (1 + n / 0.25); return { m: v * n * 1.5 / 0.25, s: Math.sqrt(v) }; };
+  const ns: [number, string, string][] = [[1, AMBER, '#b45309'], [5, TEAL, TEAL], [20, INDIGO, INDIGO]];
+  const svg = `${svgOpen(W, H, '機械のずれの事前分布N(0,1)と、測定1回、5回、20回の後の事後分布。回数が増えるほど1.5に近づき細くなる')}
+    <line x1="${f1(PX(b, 1.5))}" y1="${b.y}" x2="${f1(PX(b, 1.5))}" y2="${b.y + b.h}" stroke="${ROSE}" stroke-width="1.3" stroke-dasharray="4 3" />
+    ${curve(b, (x) => normPdf(x), SLATE, -2.5, 3, 2, '5 4')}
+    ${ns.map(([n, c]) => { const q = post(n); return curve(b, (x) => normPdf(x, q.m, q.s), c, Math.max(-2.5, q.m - 5 * q.s), Math.min(3, q.m + 5 * q.s), 2.2); }).join('')}
+    ${halo(PX(b, -1.2), PY(b, 0.5), '事前分布', '#475569', { anchor: 'middle', bold: true })}
+    ${ns.map(([n, , t]) => { const q = post(n); return halo(PX(b, q.m - q.s) - 6, PY(b, normPdf(1) * 1.25 / q.s), `n = ${n}`, t, { anchor: 'end', bold: true }); }).join('')}
+    ${axes(b, [-2, -1, 0, 1, 1.5, 2, 3])}
+    ${footLines(W, H, [{ s: '横軸＝機械のずれ μ（mm）、赤い点線＝測定の平均 1.5' }])}</svg>`;
+  return fig(svg, `事後平均は、1回で ${f2(post(1).m)}、5回で ${f2(post(5).m)}、20回で ${f2(post(20).m)} mm です。標準偏差は ${f2(post(1).s)}、${f2(post(5).s)}、${f2(post(20).s)} mm と小さくなります。`);
+}
+
+// 3.1 節5：サンプル50個と1500個のヒストグラム（操作図と同じ鎖の先頭から使う）
+function mcmcTwo(): string {
+  const W = 344, H = 330, all = runMetropolis(1500, 2);
+  const panel = (y: number, n: number) => {
+    const b: Box = { x: 14, y, w: 316, h: 104, xMin: -5, xMax: 5, yMax: 0.62 };
+    const c = new Array(20).fill(0);
+    for (const v of all.slice(0, n)) c[Math.min(19, Math.max(0, Math.floor((v + 5) / 0.5)))]++;
+    const bw = 316 / 20;
+    return `${c.map((k, i) => { const d = Math.min(k / (n * 0.5), 0.62), h = (d / 0.62) * 104; return `<rect x="${f1(14 + i * bw + 0.6)}" y="${f1(y + 104 - h)}" width="${f1(bw - 1.2)}" height="${f1(h)}" fill="${INDIGO}" fill-opacity="0.45" />`; }).join('')}
+      ${curve(b, mcmcTarget, ROSE, -5, 5, 2.2)}
+      ${halo(14, y + 10, `サンプル ${n}個`, INDIGO, { bold: true })}${axes(b, [-4, -2, 0, 2, 4])}`;
+  };
+  const svg = `${svgOpen(W, H, '山が2つある分布を、サンプル50個と1500個のヒストグラムで近似した図。50個では右の山に偏り、1500個では曲線に沿う')}
+    ${panel(12, 50)}${panel(154, 1500)}
+    ${footLines(W, H, [{ s: '赤い線＝サンプルで近づけたい分布、棒＝ヒストグラム' }, { s: '横軸＝母数の値' }])}</svg>`;
+  const right = (n: number) => pct(all.slice(0, n).filter((v) => v > 0).length / n, 0);
+  return fig(svg, `答えの分かっている分布で試した例で、右の山に入る割合は本来50%です。50個では ${right(50)}、1500個では ${right(1500)} でした。`);
+}
+
 const SHAPE_FIGS_RAW: Record<string, () => string> = {
+  'f-pca-axes': pcaAxes, 'f-ci-twenty': ciSim20, 'f-ci-twenty-s': ciSimS, 'f-kurt-tails': kurtTails, 'f-clt-three': cltThree, 'f-chi2-three': chi2Three, 'f-t-three': tThree, 'f-f-three': fThree, 'f-lda-corr0': ldaCorrZero, 'f-normal-update': normalUpdateThree, 'f-mcmc-two': mcmcTwo,
   'f-pr-normal-band': prNormalBand,
   'f-pr-chi2-tails': prChi2Tails,
   'f-pr-one-two-sided': prOneTwoSided,
