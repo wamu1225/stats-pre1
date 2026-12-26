@@ -1,16 +1,16 @@
 {
  "practice": ["2e7bd33dab47", "2026-12-26"],
  "tables": ["d0dc7ea38029", "2026-12-04"],
- "guide": ["cc6f2fd5c111", "2026-12-26"],
- "usecase": ["06887c8585ce", "2026-12-26"],
- "about": ["cb880e10e791", "2026-12-26"],
+ "guide": ["1ebc7fc36852", "2026-12-26"],
+ "usecase": ["19a31e4536a1", "2026-12-26"],
+ "about": ["d44c1fd6e4be", "2026-12-26"],
  "privacy": ["9b0695479b36", "2026-12-04"],
- "home": ["fc0245366982", "2026-12-26"],
- "test": ["985e1594a174", "2026-12-26"],
- "practice/distribution": ["948396465050", "2026-12-26"],
- "practice/estimation": ["10a2e6574dc8", "2026-12-26"],
- "practice/mean-tests": ["f4f0147c9cb1", "2026-12-26"],
- "practice/variance-proportion-tests": ["18173166f782", "2026-12-26"],
- "practice/regression": ["0918f4758d35", "2026-12-26"],
- "practice/multivariate-bayes": ["397458610ca8", "2026-12-26"]
+ "home": ["34efe2b991be", "2026-12-26"],
+ "test": ["e58ace6c4139", "2026-12-26"],
+ "practice/distribution": ["087360c65dc4", "2026-12-26"],
+ "practice/estimation": ["f7f4e5018abc", "2026-12-26"],
+ "practice/mean-tests": ["002a80ab2b77", "2026-12-26"],
+ "practice/variance-proportion-tests": ["c8d48da30e1d", "2026-12-26"],
+ "practice/regression": ["5b62ed9ba4ec", "2026-12-26"],
+ "practice/multivariate-bayes": ["cd5d04c20131", "2026-12-26"]
 }

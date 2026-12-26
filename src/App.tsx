@@ -1048,8 +1048,9 @@ function App() {
       <div className="search-results">
         <p className="search-count" role="status">{search.hits.length ? `「${search.used}」が出てくるモジュール：${search.hits.length}件` : `「${search.used}」が出てくるモジュールは見つかりませんでした。`}</p>
         {search.hits.length === 0 && (
-          <p className="content-p">語を短くするか、別の呼び方で探してください（例：「特性関数」なら「母関数」）。何を調べたいかで選ぶなら<a href={sitePath('usecase')} onClick={spaClick(() => switchView('usecase'))}>検定・分布の使い分けガイド</a>、章から選ぶなら<button className="btn-link" onClick={() => setSearchQuery('')}>検索をやめて一覧に戻る</button>が使えます。</p>
+          <p className="content-p">語を短くするか、別の呼び方で探してください（例：「特性関数」なら「母関数」）。何を調べたいかで選ぶなら<a href={sitePath('usecase')} onClick={spaClick(() => switchView('usecase'))}>検定・分布の使い分けガイド</a>が使えます。</p>
         )}
+        {search.hits.length === 0 && <button className="btn-link" onClick={() => setSearchQuery('')}>章の一覧に戻る</button>}
         {head.map(h => moduleCard(h.module, false, true))}
         {rest.length > 0 && <h3 className="search-sub">{head.length ? `本文に出てくるモジュール（${rest.length}件）` : '本文に出てくるモジュール'}</h3>}
         {rest.map(h => moduleCard(h.module, false, true))}
