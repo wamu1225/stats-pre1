@@ -1,7 +1,7 @@
 // 学習計画の「計画の立て方」。画面（components/Plan.tsx）と静的HTML（scripts/prerender.ts）で共用
 import { buildPlan, costsFor, addDays, FINAL_DAYS, READ_MIN, QUIZ_MIN, PRACTICE_MIN, READ_CPM, type PlanModule } from '../utils/plan';
 
-const hours = (min: number) => `${Math.round(min / 60)}時間`;
+const hours = (min: number) => `${Math.round(min / 60)}`;
 
 export function planGuide(all: Omit<PlanModule, 'quiz'>[]): string {
   const mods = all.filter(m => !m.refresher);
@@ -19,7 +19,7 @@ export function planGuide(all: Omit<PlanModule, 'quiz'>[]): string {
 
 ひととおり学ぶ時間は、モジュールごとに次の3つを足して見積もっています。
 
-| すること | 見積もり方 | およそ |
+| すること | 見積もり方 | 時間（約） |
 | --- | --- | --- |
 | 本文を2回読む | 1分${READ_CPM}字、少なくとも${READ_MIN}分 | ${hours(total - quiz - practice)} |
 | 理解度チェック | ${mods.length}モジュール × ${QUIZ_MIN}分 | ${hours(quiz)} |
@@ -40,5 +40,5 @@ ${rows.join('\n')}
 
 - 学ぶ期間は、7日ごとに30分の[模試](/stats-pre1/practice/)（8問）で、ここまでの力を確かめます
 - 最後の${FINAL_DAYS}日は、3日に1回が90分25問の模試と間違えた型の練習、ほかの日が復習と苦手な分野の練習です。前日は[使い分けガイド](/stats-pre1/usecase/)の式の一覧と、[付表](/stats-pre1/tables/)の引き方を見直します
-- 早く進んで日が余ったら、「今日の復習」と[分野別の例題](/stats-pre1/practice/)に使います。合格者の[体験記](/stats-pre1/guide/)では全体で200〜400時間の人が多く、上の約${hours(total)}は1周目の分だけです`;
+- 早く進んで日が余ったら、「今日の復習」と[分野別の例題](/stats-pre1/practice/)に使います。合格者の[体験記](/stats-pre1/guide/)では全体で200〜400時間の人が多く、上の約${hours(total)}時間は1周目の分だけです`;
 }
