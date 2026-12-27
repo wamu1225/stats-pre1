@@ -41,7 +41,7 @@ export const ExamGuide: React.FC<{ renderInline: (text: string) => React.ReactNo
         {overviewTip}
       </div>
       <div style={{ marginTop: '0.6rem', fontSize: '0.75rem', color: muted, lineHeight: 1.6 }}>
-        ※ {CHECKED_AT}に{link(OFFICIAL.apply, '統計検定公式サイトの試験要項')}で確認した内容です。受験料や試験形式は変わることがあるので、申し込み前に公式サイトで確かめてください。
+        ※ {CHECKED_AT}に統計検定公式サイトの{link('https://www.toukei-kentei.jp/exam/grade1semi/', '準1級の試験の頁')}と{link(OFFICIAL.apply, '試験要項')}で確認した内容です。受験料や試験形式は変わることがあるので、申し込み前に公式サイトで確かめてください。
       </div>
     </Section>
 
