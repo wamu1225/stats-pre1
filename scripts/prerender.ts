@@ -545,7 +545,7 @@ ${a.items.map((it, i) => {
     const mod = modules.find(m => m.id === GENERATOR_BY_ID[it.gid].moduleId)!;
     return `<section id="${it.gid}" class="area-item"><h2 class="content-h3">${i + 1}. ${inlineHtml(it.title)}</h2><div class="area-q">${mdToHtml(it.q)}</div>${mdToHtml(it.body)}<p class="area-links"><a href="${BASE}/${mod.id}/">解説：${inlineHtml(mod.title)}</a> <a href="?type=${it.gid}#solve">この型を数値を変えて解く</a></p></section>`;
   }).join('\n')}
-<section id="solve" class="area-item"><h2 class="content-h3">数値を変えて解く</h2><p>このページの${a.items.length}つの型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p></section>`), { back: ['practice/', '演習・模試に戻る'] });
+<section id="solve" class="area-item"><h2 class="content-h3">数値を変えて解く</h2><p>このページの${a.items.length}${a.items.length < 10 ? 'つ' : ''}の型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p></section>`), { back: ['practice/', '演習・模試に戻る'] });
   const pageUrl = `${BASE_URL}/${page}/`;
   const jsonLd = JSON.stringify([
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['ホーム', `${BASE_URL}/`], ['演習・模試', `${BASE_URL}/practice/`], [a.name, pageUrl]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },

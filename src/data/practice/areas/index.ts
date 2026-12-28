@@ -19,5 +19,13 @@ export const practiceIndexMarkdown = (): string => `### 分野別の例題と解
 
 どのページも、問題文のどこを見て型を決めるかの表から始まります。型ごとに例題を1問、途中を省かずに解き、よく似た別の解き方をすると答えがいくつになるかも並べました。
 
-${AREA_PAGES.map(a => `#### [${a.name}](${areaUrl(a.slug)})\n\n${a.items.map(i => `- [${i.title}](${areaUrl(a.slug)}#${i.gid})`).join('\n')}`).join('\n\n')}`;
+${AREA_PAGES.map(a => `#### [${a.name}](${areaUrl(a.slug)})\n\n${a.items.map(i => `- [${i.title}](${areaUrl(a.slug)}#${i.gid})`).join('\n')}`).join('\n\n')}
+
+#### 数学の補習
+
+計算の練習の3つの型は、数学の補習のページで解き方を説明しています。
+
+- [置換積分とガンマ関数](/stats-pre1/${REFRESHER_TARGET['calc-gamma-moment']})
+- [2×2 の行列の固有値](/stats-pre1/${REFRESHER_TARGET['eigen-2x2']})
+- [等比級数で求める確率](/stats-pre1/${REFRESHER_TARGET['geo-series-prob']})`;
 export const PRACTICE_INTRO = '本番は CBT で、5肢選択と数値入力の問題を90分で25〜30問解きます。電卓は一般電卓か事務用電卓、数表は付表1〜4が使えます。ここでは、その形で計算問題を練習できます。数値は出すたびに変わり、答えは付表の値から計算してあります。';

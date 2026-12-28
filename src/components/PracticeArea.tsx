@@ -40,7 +40,7 @@ export const PracticeArea: React.FC<Props> = (props) => {
       ))}
       <section id="solve" className="area-item">
         <h3 className="content-h3"><Timer size={18} /> 数値を変えて解く</h3>
-        <p className="content-p">このページの{area.items.length}つの型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p>
+        <p className="content-p">このページの{area.items.length}{area.items.length < 10 ? 'つ' : ''}の型から、本番と同じ数値入力の問題を出します。数値は出すたびに変わります。</p>
         <PracticeOne key={`${solve.gid ?? 'any'}-${solve.n}`} types={types} initialType={solve.gid} renderContent={renderContent} renderInline={renderInline} onOpenModule={onOpenModule} moduleTitle={moduleTitle} />
       </section>
     </div>
