@@ -42,14 +42,13 @@ function renderMath(formula: string, block: boolean): string {
 
 // 素朴なトークナイザ：[[...]] / [ラベル](URL) / $$...$$ / $...$ / **太字** をこの優先順で切り出す。
 // 残りの地の文はescHtmlし、数式はrenderMathでHTML化（escHtmlしない＝renderMathの出力はそのまま埋め込む）。
-// 画面と同じ本文を共用する頁（分野の例題、テスト、使い分けガイドなど）では、[ラベル](URL) をリンクのまま出す。
-// モジュールの本文では、これまでどおり文字だけにする
+// withLinks の中では、[ラベル](URL) をリンクのまま出す（モジュールの本文とクイズの解説も、画面と同じようにリンクにする）
 let keepLinks = false;
 const withLinks = <T,>(fn: () => T): T => { keepLinks = true; try { return fn(); } finally { keepLinks = false; } };
 const inlineHtml = (raw: string): string => {
   // **[ラベル](URL)** は [**ラベル**](URL) と同じに扱う
-  if (keepLinks) return raw.replace(/\*\*\[([^\]\n]+)\]\(([^)\n]+)\)\*\*/g, '[**$1**]($2)').split(/(\[[^\]\n]+\]\([^)\n]+\))/g).map((part) => {
-    const m = part.match(/^\[([^\]\n]+)\]\(([^)\n]+)\)$/);
+  if (keepLinks) return raw.replace(/\[\[think:(.*?)\]\]([\s\S]*?)\[\[\/think\]\]/g, '$1　答え：$2').replace(/\[\[.*?\]\]/g, '').replace(/\*\*\[([^\]\n]+)\]\(([^)\n]+)\)\*\*/g, '[**$1**]($2)').split(/(\[[^\]\n]+\]\((?:\/|https?:|#)[^)\n]*\))/g).map((part) => {
+    const m = part.match(/^\[([^\]\n]+)\]\(((?:\/|https?:|#)[^)\n]*)\)$/);
     return m ? `<a href="${escHtml(m[2])}"${/^https?:/.test(m[2]) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${renderInline(m[1])}</a>` : renderInline(part);
   }).join('');
   const s = raw.replace(/\[\[think:(.*?)\]\]([\s\S]*?)\[\[\/think\]\]/g, '$1　答え：$2').replace(/\[\[.*?\]\]/g, '').replace(/\[([^\]\n]+)\]\([^)\n]+\)/g, '$1');
@@ -323,8 +322,8 @@ for (let i = 0; i < modules.length; i++) {
   }
 
   // A2: sections コンテンツも含めた本文
-  const sectionsHtml = (mod.sections ?? []).map(s => `<h2 class="content-h2">${escHtml(s.title)}</h2>${mdToHtml(s.content)}`).join('\n');
-  const seoText = mdToHtml(mod.content) + sectionsHtml;
+  const sectionsHtml = (mod.sections ?? []).map(s => `<h2 class="content-h2">${escHtml(s.title)}</h2>${withLinks(() => mdToHtml(s.content))}`).join('\n');
+  const seoText = withLinks(() => mdToHtml(mod.content)) + sectionsHtml;
 
   const pageUrl = `${BASE_URL}/${mod.id}/`;
   const pageTitle = `${mod.title} | 統計検定 準1級 学習リファレンス`;
@@ -335,7 +334,7 @@ for (let i = 0; i < modules.length; i++) {
   ${mod.quiz.slice(0, 3).map((q, qi) => `<div style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:6px;border-left:3px solid #2563eb">
   <p style="margin:0 0 6px;font-weight:600;color:#1e3a5f">問${qi + 1}. ${inlineHtml(q.question)}</p>
   <ol style="margin:0 0 8px;padding-left:24px;color:#333">${q.options.map(o => `<li>${inlineHtml(o)}</li>`).join('')}</ol>
-  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：${q.correctAnswer + 1}番</strong>　${inlineHtml(q.explanation)}</p></details>
+  <details><summary style="cursor:pointer;color:#1e3a5f">答えと解説</summary><p style="margin:6px 0 0;color:#333"><strong>答え：${q.correctAnswer + 1}番</strong>　${withLinks(() => inlineHtml(q.explanation))}</p></details>
 </div>`).join('\n')}
 </section>`;
 
