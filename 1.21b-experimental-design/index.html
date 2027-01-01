@@ -39,7 +39,7 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-BcWVxITt.js"></script>
+    <script type="module" crossorigin src="../assets/index-GmOBkzs8.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -60,7 +60,7 @@
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">実験計画法：反復・無作為化・ブロック計画</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">実験計画の3原則、乱塊法で畑の違いを誤差から取り除く数値例、不完備ブロック計画、ラテン方格法と分割法、一部実施要因計画と直交配列を学びます。</p>
   <div style="color:#333"><p class="content-p">3種類の肥料を4枚の畑で試した12個の収量があります。畑の違いを無視して比べると <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span></span> は0.70で、肥料の差は見えません。同じ12個から畑ごとの違いを取り除くと、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span></span> は21.0になります。</p>
-<p class="content-p"><span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span></span> は分散分析で使った、群間の平均平方を誤差の平均平方で割った値です。平均の差が同じでも、誤差が小さいほど大きくなります。</p>
+<p class="content-p"><span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi></mrow><annotation encoding="application/x-tex">F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span></span> は<a href="/stats-pre1/1.21-anova/">分散分析</a>で使った、群間の平均平方を誤差の平均平方で割った値です。平均の差が同じでも、誤差が小さいほど大きくなります。</p>
 <figure class="venn-figure"><svg viewBox="0 0 344 236" role="img" aria-label="肥料AとCの収量。上は畑の違いが入ったままで点が大きく重なりFは0.70。下は畑の違いを除いた値で、平均の差は同じ4kgのまま点が重ならずFは21.0" class="venn-svg">
     <text x="4" y="16" font-size="12.4" font-weight="700" fill="#1e293b">畑の違いが入ったまま</text>
       <text x="340" y="16" text-anchor="end" font-size="12.4" font-weight="700" fill="#be123c">F＝0.70</text>
@@ -103,7 +103,7 @@
     <line x1="264" y1="134" x2="218" y2="152" stroke="#0f766e" stroke-width="2" /><polygon points="218,152 223,145 228,153" fill="#0f766e" />
     <text x="172" y="228" text-anchor="middle" font-size="12.4" fill="#1e293b">因子＝肥料の種類、水準＝新しい・今の</text><text x="172" y="244" text-anchor="middle" font-size="12.4" fill="#1e293b">実験単位＝1枚の畑、処理＝そこに置く肥料</text>
   </svg><figcaption class="venn-caption">2つの原因が同じ差に重なり、どちらの効果か分けられません。図の下に、この例の因子・水準・実験単位・処理を書きました。各肥料が1枚だけなので、同じ肥料どうしの散らばり（誤差）も測れません。</figcaption></figure>
-<p class="content-p">収量に影響すると考えて比べる条件（肥料の種類）を<strong>因子</strong>と呼びます。二元配置分散分析の要因と同じもので、因子がとる値（肥料 A・B・C）が水準です。実際に割り当てる水準（因子が複数なら水準の組み合わせ）を<strong>処理</strong>、処理を割り当てる1つ1つの区画を<strong>実験単位</strong>と呼びます。</p>
+<p class="content-p">収量に影響すると考えて比べる条件（肥料の種類）を<strong>因子</strong>と呼びます。<a href="/stats-pre1/1.21c-two-way-anova/">二元配置分散分析</a>の要因と同じもので、因子がとる値（肥料 A・B・C）が水準です。実際に割り当てる水準（因子が複数なら水準の組み合わせ）を<strong>処理</strong>、処理を割り当てる1つ1つの区画を<strong>実験単位</strong>と呼びます。</p>
 <p class="content-p">上の困りごとを防ぐのが、フィッシャーが示した<strong>実験計画の3原則</strong>です。</p>
 <div class="content-table-wrap"><table class="content-table"><thead><tr><th>原則：すること</th><th>防ぐこと</th></tr></thead><tbody><tr><td><strong>反復</strong>：同じ処理を独立な実験単位に複数回</td><td>誤差の大きさが分からず、差がたまたまか判断できない</td></tr><tr><td><strong>無作為化</strong>：処理の割り当てをくじで決める</td><td>良い畑に新しい肥料を回すなどの偏り。測っていない要因もくじなら各処理へ偏りなく散る</td></tr><tr><td><strong>局所管理</strong>：似た条件のまとまり（<strong>ブロック</strong>）の中で処理を比べる</td><td>ブロック間の違いが誤差に混ざり、処理の差が埋もれる</td></tr></tbody></table></div>
 <p class="content-p">反復は、同じ実験単位を何度も測る「繰り返し測定」とは別物です。肥料 A を別々の3区画に使う場合と、1区画を3回測る場合を比べます。</p>
@@ -210,7 +210,7 @@
     <text x="330" y="192" text-anchor="end" font-size="12.4" fill="#64748b">誤差 4.7</text>
     <text x="14" y="214" font-size="12.4" fill="#64748b">肥料 32.7÷2＝16.3、誤差 4.7÷6＝0.78 → F＝21.0</text>
   </svg><figcaption class="venn-caption">棒の長さは平方和で、どちらも合計 243.7 です。肥料の分（橙）は同じなのに、畑を無視すると畑の違い（緑）が誤差（灰）に入ります。÷の右は自由度で、ブロックにすると誤差の自由度は 9 から 6 に減りますが、誤差の平均平方は 23.4 から 0.78 へ約30分の1になります。</figcaption></figure>
-<p class="content-p">畑をブロックにした分析は、畑と肥料を2つの要因にした、反復の無い二元配置です。二元配置分散分析で見たとおり、反復が無いときは平行からのずれ（交互作用）を誤差とみなします。畑の収量の図の点線が、その予測にあたります。</p>
+<p class="content-p">畑をブロックにした分析は、畑と肥料を2つの要因にした、反復の無い二元配置です。<a href="/stats-pre1/1.21c-two-way-anova/">二元配置分散分析</a>で見たとおり、反復が無いときは平行からのずれ（交互作用）を誤差とみなします。畑の収量の図の点線が、その予測にあたります。</p>
 <hr class="content-hr">
 <h3 id="h-3" class="content-h3">3. 乱塊法が合わないとき：不完備型・ラテン方格法・分割法</h3>
 <p class="content-p">乱塊法のように1つのブロックに全部の処理が入る計画を<strong>完備型</strong>と呼びます。乱塊法の条件が合わないときや、変えにくい因子があるときの型を見ます。</p>

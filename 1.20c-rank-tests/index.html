@@ -39,7 +39,7 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-BcWVxITt.js"></script>
+    <script type="module" crossorigin src="../assets/index-GmOBkzs8.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -231,8 +231,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <hr class="content-hr">
 <h3 id="h-2" class="content-h3">2. 検定の選び方</h3>
 <p class="content-p">外れ値は、2群以外の比べ方でも起こります。検定は、データを見る前に、測る量の性質（作業時間や所得は右に裾が長い、など）と比べ方から決めます。</p>
-<p class="content-p">3群以上の平均を1回で比べる分散分析と、ブロック（人や畑）ごとの差を除く<strong>乱塊法</strong>は、分散分析と実験計画法で学びます。</p>
-<p class="content-p">順位の検定どうしで違うのは、1回に順位を付ける範囲です。<strong>符号付き順位検定</strong>（同じ人の前後）、<strong>クラスカル・ウォリス検定</strong>（3群以上）、<strong>フリードマン検定</strong>（同じ人が全条件）の計算は順位の検定の計算で扱います（フリードマン検定の計算はこのサイトでは扱いません）。</p>
+<p class="content-p">3群以上の平均を1回で比べる分散分析と、ブロック（人や畑）ごとの差を除く<strong>乱塊法</strong>は、<a href="/stats-pre1/1.21-anova/">分散分析</a>と<a href="/stats-pre1/1.21b-experimental-design/">実験計画法</a>で学びます。</p>
+<p class="content-p">順位の検定どうしで違うのは、1回に順位を付ける範囲です。<strong>符号付き順位検定</strong>（同じ人の前後）、<strong>クラスカル・ウォリス検定</strong>（3群以上）、<strong>フリードマン検定</strong>（同じ人が全条件）の計算は<a href="/stats-pre1/1.20e-rank-tests-calc/">順位の検定の計算</a>で扱います（フリードマン検定の計算はこのサイトでは扱いません）。</p>
 <figure class="venn-figure"><svg viewBox="0 0 350 330" role="img" aria-label="順位を付ける範囲の違い。符号付き順位検定は前後の差の絶対値に順位、クラスカル・ウォリス検定は全員まとめて順位、フリードマン検定は人ごとの行の中で順位" class="venn-svg">
     <text x="61" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="#1e293b">符号付き順位</text><text x="61" y="31" text-anchor="middle" font-size="12.4" font-weight="700" fill="#1e293b">（同じ人の前後）</text><text x="178" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="#1e293b">クラスカル・</text><text x="178" y="31" text-anchor="middle" font-size="12.4" font-weight="700" fill="#1e293b">ウォリス（3群）</text><text x="291" y="16" text-anchor="middle" font-size="12.4" font-weight="700" fill="#1e293b">フリードマン</text><text x="291" y="31" text-anchor="middle" font-size="12.4" font-weight="700" fill="#1e293b">（人×条件）</text>
     <text x="39" y="44" text-anchor="middle" font-size="12.2" fill="#64748b">差</text><text x="86" y="44" text-anchor="middle" font-size="12.2" fill="#64748b">順位</text>
@@ -294,8 +294,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     <line x1="6" y1="258" x2="344" y2="258" stroke="#be123c" stroke-width="1" stroke-dasharray="4 3" />
     <text x="175" y="278" text-anchor="middle" font-size="12.4" fill="#be123c">人数がとても少なく近似が心配なら、どの道でも</text><text x="175" y="294" text-anchor="middle" font-size="12.4" fill="#be123c">二項分布や分け方の数え上げで出す正確検定を使う</text>
   </svg><figcaption class="venn-caption">上から順に問いに答えていくと、使う検定が決まります。「表」は直前の表で、比べ方（群の数と対応の有無）でどの行を使うかが決まります。</figcaption></figure>
-<p class="content-p">数えたデータの検定は検定の実践：相関と適合度と検定の実践：比率とポアソン分布、期待度数の小さい分割表に使うフィッシャーの正確検定は分割表の解析で扱います。</p>
-<p class="content-p callout-warning">同じデータの正規性の検定の結果で <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></span> 検定と順位の検定を選び分けるやり方は、勧められません。理由は分散の検定の、F 検定で選ぶ2段の図と同じです。Q-Q プロットは、前もって決めた検定の確認に使います。</p>
+<p class="content-p">数えたデータの検定は<a href="/stats-pre1/1.20-testing-applied/">検定の実践：相関と適合度</a>と<a href="/stats-pre1/1.20d-proportion-poisson/">検定の実践：比率とポアソン分布</a>、期待度数の小さい分割表に使うフィッシャーの正確検定は<a href="/stats-pre1/3.4-contingency/">分割表の解析</a>で扱います。</p>
+<p class="content-p callout-warning">同じデータの正規性の検定の結果で <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></span> 検定と順位の検定を選び分けるやり方は、勧められません。理由は<a href="/stats-pre1/1.18d-variance-tests/">分散の検定</a>の、F 検定で選ぶ2段の図と同じです。Q-Q プロットは、前もって決めた検定の確認に使います。</p>
 <p class="content-p">まとめます。遅れた1人は23分を超えれば何分でも14位にすぎないので、順位和検定は P値 0.026 で差を見つけ、その時間で揺れません。値のまま並べ替えると P値は1で、効いているのは順位に置き換えたことです。外れ値が出やすい量なら、データを見る前に順位の検定を選びます。</p></div>
   
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-14">2026年12月14日</time></p>

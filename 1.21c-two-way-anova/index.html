@@ -39,7 +39,7 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-BcWVxITt.js"></script>
+    <script type="module" crossorigin src="../assets/index-GmOBkzs8.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -63,7 +63,7 @@
 <p class="content-p">トッピングの効果、立地の効果、組み合わせによって効果が変わる分。この3つを、1つの分散分析表で分けて調べます。</p>
 <hr class="content-hr">
 <h3 id="h-1" class="content-h3">1. 二元配置：2つの要因と交互作用</h3>
-<p class="content-p">売上はトッピングだけでなく、店の立地でも変わるかもしれません。トッピング（煮玉子・チャーシュー）と立地（オフィス街・住宅街）の2つの要因を同時に調べるのが<strong>二元配置分散分析</strong>です。分散分析：一元配置の F 検定と多重比較のように要因が1つなら<strong>一元配置</strong>です。要因がとる値（煮玉子・チャーシューなど）を<strong>水準</strong>と呼びます。</p>
+<p class="content-p">売上はトッピングだけでなく、店の立地でも変わるかもしれません。トッピング（煮玉子・チャーシュー）と立地（オフィス街・住宅街）の2つの要因を同時に調べるのが<strong>二元配置分散分析</strong>です。<a href="/stats-pre1/1.21-anova/">分散分析：一元配置の F 検定と多重比較</a>のように要因が1つなら<strong>一元配置</strong>です。要因がとる値（煮玉子・チャーシューなど）を<strong>水準</strong>と呼びます。</p>
 <p class="content-p">4つの組み合わせを、それぞれ3日ずつ試しました（説明のための模擬の数字）。</p>
 <div class="content-table-wrap"><table class="content-table"><thead><tr><th>売上（万円）</th><th>煮玉子</th><th>チャーシュー</th></tr></thead><tbody><tr><td>オフィス街</td><td>48, 50, 52（平均50）</td><td>58, 60, 62（平均60）</td></tr><tr><td>住宅街</td><td>52, 54, 56（平均54）</td><td>50, 52, 54（平均52）</td></tr></tbody></table></div>
 <p class="content-p">トッピングだけで平均すると「チャーシューの方が4万円売れる」と言いたくなります。ところが、組み合わせごとの平均をグラフにすると話が変わります。</p>
@@ -202,7 +202,7 @@
     <text x="264" y="200" text-anchor="middle" font-size="12.4" font-weight="700" fill="#be123c">→ 平行からのずれは</text>
     <text x="264" y="218" text-anchor="middle" font-size="12.4" font-weight="700" fill="#be123c">交互作用か誤差か不明</text>
   </svg><figcaption class="venn-caption">左は各組み合わせを3日ずつ試した場合で、マスの中の3点の散らばりが日ごとの揺れ（誤差）です。右は1日ずつで、マスの中に散らばりが無く、誤差を別に測れません。白丸の予測からのずれ ±3 が、組み合わせの効果なのか日ごとの揺れなのか見分けられません。</figcaption></figure>
-<p class="content-p">反復が無いときは、交互作用が無いとみなして、平行からのずれを誤差に回します（この形は実験計画法の乱塊法で使います）。結論の出し方をまとめると次のようになります。</p>
+<p class="content-p">反復が無いときは、交互作用が無いとみなして、平行からのずれを誤差に回します（この形は<a href="/stats-pre1/1.21b-experimental-design/">実験計画法</a>の乱塊法で使います）。結論の出し方をまとめると次のようになります。</p>
 <figure class="venn-figure"><svg viewBox="0 0 350 266" role="img" aria-label="結論の出し方。反復が無ければ交互作用を誤差に回して主効果だけを検定し、反復があり交互作用が有意なら立地ごとに比べ、有意でなければ主効果で結論する" class="venn-svg">
     <defs><marker id="tw-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b" /></marker></defs>
     <rect x="40" y="6" width="270" height="34" rx="6" fill="#fff" stroke="#1e293b" stroke-width="1.4" />

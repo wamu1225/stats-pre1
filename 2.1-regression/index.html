@@ -39,7 +39,7 @@
         } catch (e) { /* noop */ }
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-BcWVxITt.js"></script>
+    <script type="module" crossorigin src="../assets/index-GmOBkzs8.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-COnpUsM8.js">
     <link rel="modulepreload" crossorigin href="../assets/motion-Ml2aNURp.js">
     <link rel="modulepreload" crossorigin href="../assets/react-DL9wba-t.js">
@@ -60,7 +60,7 @@
   <h1 style="font-size:1.6rem;font-weight:700;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px">重回帰分析：偏回帰係数と最小二乗法</h1>
   <p style="color:#555;margin-bottom:20px;font-size:1.05rem">カフェの8日分のデータで、単回帰の傾きが週末の効果まで拾う様子と、正規方程式から偏回帰係数が出るまでを手で計算します。</p>
   <div style="color:#333"><p class="content-p">カフェの売上は、気温が1度上がるとどれだけ増えるでしょうか。暑い日に週末が重なっていると、気温だけで引いた直線は、週末の上乗せまで気温のせいにします。8日分のデータで、2つの効きを切り分ける計算を最後までやってみます。</p>
-<p class="content-p">直線を1本当てはめる単回帰は、統計検定2級の「回帰分析」で扱っています。</p>
+<p class="content-p">直線を1本当てはめる単回帰は、<a href="/stats-g2/5.1-regression/">統計検定2級の「回帰分析」</a>で扱っています。</p>
 <hr class="content-hr">
 <h3 id="h-1" class="content-h3">1. 偏回帰係数：ほかの変数をそろえたときの差</h3>
 <p class="content-p">計算しやすいように作った、イベントの無い8日分の売上（万円）です。</p>
@@ -114,13 +114,13 @@
 <hr class="content-hr">
 <h3 id="h-3" class="content-h3">3. 列が重なると、係数が決まらない</h3>
 <p class="content-p">平日と週末の2区分なら、ダミー変数は1個で足ります。区分が <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span></span> 個なら <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span> 個です。全部作ると、上の図の右側のように足して常に1になり、切片の列と重なります。このとき <span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi mathvariant="normal">⊤</mi></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X^{\top}X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span></span> には逆行列がありません。</p>
-<p class="content-p">完全には重ならなくても、気温と体感温度のようにほぼ同じ動きをする変数を並べると、逆行列が不安定になり、データが少し変わるだけで係数が大きく動きます（多重共線性）。</p>
+<p class="content-p">完全には重ならなくても、気温と体感温度のようにほぼ同じ動きをする変数を並べると、逆行列が不安定になり、データが少し変わるだけで係数が大きく動きます（<a href="/stats-pre1/2.1b-regression-diagnostics/">多重共線性</a>）。</p>
 <hr class="content-hr">
 <h3 id="h-4" class="content-h3">4. ガウス＝マルコフの定理：最小二乗法が「最良」になる条件</h3>
 <p class="content-p">二乗和を最小にする求め方は、ほかの求め方より良いのでしょうか。誤差項について次の3つが成り立てば、OLS 推定量は、<span class="katex-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">y</mi></mrow><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf" style="margin-right:0.01597em;">y</span></span></span></span></span> の1次式で書ける不偏推定量の中で分散が最小になります。これが<strong>ガウス＝マルコフの定理</strong>で、そうした推定量を<strong>最良線形不偏推定量（BLUE: Best Linear Unbiased Estimator）</strong>と呼びます。</p>
 <div class="content-table-wrap"><table class="content-table"><thead><tr><th>条件</th><th>カフェの例で崩れるのは</th></tr></thead><tbody><tr><td>期待値が0</td><td>週末を式に入れ忘れ、暑い日ほど上にずれる</td></tr><tr><td>分散がどの日も同じ</td><td>週末だけ売上のばらつきが大きい</td></tr><tr><td>誤差どうしが無相関</td><td>近所の工事の影響が翌日も続く</td></tr></tbody></table></div>
-<p class="content-p">1つ目が崩れると、節2で見たように係数そのものが偏ります。2つ目と3つ目が崩れても係数は不偏のままですが、分散は最小でなくなります。対処は一般化最小二乗法で扱います。</p>
-<p class="content-p">正規分布であることは、この定理には要りません。係数の検定や区間を正確に出すときに加える仮定です。誤差が正規分布なら、線形に限らずすべての不偏推定量の中でも分散が最小になります（クラーメル・ラオの下限に届きます）。偏りを許せば、OLS より平均二乗誤差の小さい推定量もあります。</p>
+<p class="content-p">1つ目が崩れると、節2で見たように係数そのものが偏ります。2つ目と3つ目が崩れても係数は不偏のままですが、分散は最小でなくなります。対処は<a href="/stats-pre1/2.1d-regularization-gls/">一般化最小二乗法</a>で扱います。</p>
+<p class="content-p">正規分布であることは、この定理には要りません。<a href="/stats-pre1/2.1e-regression-inference/">係数の検定や区間</a>を正確に出すときに加える仮定です。誤差が正規分布なら、線形に限らずすべての不偏推定量の中でも分散が最小になります（<a href="/stats-pre1/1.15b-efficiency-cramer-rao/">クラーメル・ラオの下限</a>に届きます）。偏りを許せば、OLS より平均二乗誤差の小さい推定量もあります。</p>
 <figure class="venn-figure"><svg viewBox="0 0 344 250" role="img" aria-label="すべての推定量の中に不偏推定量があり、その中に線形不偏推定量がある。ガウス＝マルコフの定理は線形不偏の中で最小分散、正規誤差ならすべての不偏の中で最小分散" class="venn-svg">
     <rect x="6" y="6" width="332" height="238" rx="10" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-width="1.5" />
     <text x="16" y="24" font-size="13.2" font-weight="700" fill="#1e293b">すべての推定量</text>
@@ -136,7 +136,7 @@
     <text x="204" y="178" font-size="12.4" fill="#be123c">← この中で</text>
     <text x="204" y="194" font-size="12.4" fill="#be123c">分散が最小</text>
   </svg><figcaption class="venn-caption">ガウス＝マルコフの定理が言えるのは、藍の枠（線形不偏推定量）の中で OLS の分散が最小ということです。誤差が正規分布なら、緑の枠（すべての不偏推定量）の中でも最小になります。</figcaption></figure>
-<p class="content-p">どの変数を式に入れるかは、モデルの評価と変数選択で扱います。</p></div>
+<p class="content-p">どの変数を式に入れるかは、<a href="/stats-pre1/2.1c-model-evaluation/">モデルの評価と変数選択</a>で扱います。</p></div>
   <section style="margin-top:28px"><h2 style="font-size:1.1rem;font-weight:700;color:#1e3a5f">出典</h2><ul style="padding-left:20px;color:#444;font-size:0.92rem"><li style="margin-bottom:8px"><a href="https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm" style="color:#2563eb" target="_blank" rel="noopener noreferrer">e-Handbook of Statistical Methods「Least Squares」</a>（NIST/SEMATECH、2026年12月25日閲覧）<br>残差の二乗和を最小にして係数を決める基準。</li><li style="margin-bottom:8px"><a href="https://encyclopediaofmath.org/wiki/Least_squares,_method_of" style="color:#2563eb" target="_blank" rel="noopener noreferrer">Least squares, method of</a>（Encyclopedia of Mathematics、2026年12月25日閲覧）<br>最小二乗推定量が観測値の1次式で不偏なこと、正規分布の誤差で有効になること、ガウス＝マルコフの定理の呼び名。</li></ul></section>
   <p style="font-size:0.85rem;color:#666;text-align:right">最終更新：<time datetime="2026-12-25">2026年12月25日</time></p>
   <section style="margin-top:28px">
